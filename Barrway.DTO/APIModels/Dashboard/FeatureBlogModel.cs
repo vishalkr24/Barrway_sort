@@ -19,5 +19,6 @@ namespace Barrway.DTO.APIModels.Dashboard
         public int total_records { get; set; }
         public int page { get; set; }
         public int size { get; set; }
+
     }
 }
