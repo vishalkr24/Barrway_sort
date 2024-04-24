@@ -25,7 +25,7 @@ namespace Barrway.Service.IRepository
         Task<AddUpdateDelete> GetSuperAssignedBusinessList(string UserId);
         Task<AddUpdateDelete> SendEmailInvite(BusinessUserInvitationModel inviteModel);
         Task<AddUpdateDelete> ValidateInvitationTokenAndUser(string Token, string UserId);
-        Task<AddUpdateDelete> UpdateInvitationStatus(string Token, string status);
+        Task<AddUpdateDelete> UpdateInvitationStatus(string Token, string status, string UserId);
         Task<AddUpdateDelete> GetAllRecentInvites(GenerateDynamicFormData data, string UserId);
         
         #endregion
@@ -153,5 +153,8 @@ namespace Barrway.Service.IRepository
         Task<AddUpdateDelete> GetBlogbyId(string Id);
         Task<AddUpdateDelete> GetEnrollUserDetails(int eventId, string email);
         Task<AddUpdateDelete> updateAssesstmentUploadFiles(int transactionId, string downloadable_attachment, string download_file_list);
+
+        Task<AddUpdateDelete> GetCalanderSubCategoryNameList(string CompanyCode);
+        Task<AddUpdateDelete> GetCalanderCategoryNameList(string CompanyCode);
     }
 }

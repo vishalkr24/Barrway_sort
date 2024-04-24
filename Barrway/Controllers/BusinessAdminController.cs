@@ -220,7 +220,7 @@ namespace Barrway.Controllers
                         calendarModel.DISPLAY_MIN_TIME = calendarModel2.DISPLAY_MIN_TIME;
                         calendarModel.DISPLAY_MAX_TIME = calendarModel2.DISPLAY_MAX_TIME;
                         calendarModel.DEFAULT_RESOURCE = calendarModel2.DEFAULT_RESOURCE;
-                        calendarModel.DEFAULT_DATE = (!string.IsNullOrEmpty(calendarModel2.DEFAULT_DATE)) ? Convert.ToDateTime(calendarModel2.DEFAULT_DATE).ToString("dd/MM/yyyy") : null;
+                        calendarModel.DEFAULT_DATE = (!string.IsNullOrEmpty(calendarModel2.DEFAULT_DATE)) ? Convert.ToDateTime(calendarModel2.DEFAULT_DATE).ToString("MM/dd/yyyy") : null;
                         calendarModel.DISTRICT_ID = calendarModel2.DISTRICT_ID;
                         calendarModel.ADDITIONAL_FORM_ID = calendarModel2.ADDITIONAL_FORM_ID;
                         calendarModel.NEED_ADDITIONAL_FORM = calendarModel2.NEED_ADDITIONAL_FORM;
@@ -938,7 +938,6 @@ namespace Barrway.Controllers
                     REQUEST_TOKEN = Token,
                     Id = validationResult.Data["COMPANY_ID"]?.ToString(),
                 };
-                var updateResult = await businessUserService.UpdateInvitationStatus(Token, "OPENED");
             }
 
             return View(model);
@@ -949,7 +948,7 @@ namespace Barrway.Controllers
         {
             try
             {
-                var result = await businessUserService.UpdateInvitationStatus(model.REQUEST_TOKEN, model.STATUS);
+                var result = await businessUserService.UpdateInvitationStatus(model.REQUEST_TOKEN, model.STATUS, User.Identity.Name);
                 if (result.Status)
                 {
                     if (model.STATUS.ToUpper() == "ACCEPT")
@@ -970,7 +969,7 @@ namespace Barrway.Controllers
                 }
                 else
                 {
-                    ViewBag.ErrorMessage = "Some error occured!";
+                    ViewBag.ErrorMessage = result.Message;
                     return View(model);
                 }
             }
