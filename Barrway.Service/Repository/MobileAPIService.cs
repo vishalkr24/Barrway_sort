@@ -147,9 +147,20 @@ namespace Barrway.Service.Repository
         {
             data.page = data.page == 0 ? 1 : data.page;
             data.size = data.size == 0 ? 10 : data.size;
+
+            List<string> filterQuery = new List<string>();
+            if (data.districtIds != null && data.districtIds.Count() > 0) {
+                filterQuery.Add("DISTRICT_ID in ('" +string.Join("','", data.districtIds)+"')");
+            }
+            //if (data. != null && data.districtIds.Count() > 0)
+            //{
+            //    districtQuery += "DISTRICT_ID in ('" + string.Join("','", data.districtIds) + "')";
+            //}
             string sqlString = $@"declare @PageSize int= {data.size}, 
                                   @PageNumber int= {data.page}; with formdata as 
-                                  (select Id,COMPANY_NAME_ENGLISH +'|'+COMPANY_NAME_CHINESE AS COMPANY_NAME,COMPANY_NAME_ENGLISH,COMPANY_BANNER_PATH,COMPANY_LOGO_PATH,COMPANY_BANNER_NAME,TAGS  from BUSINESS_COMPANY_MASTER_1924
+                                  (select Id,COMPANY_NAME_ENGLISH +'|'+COMPANY_NAME_CHINESE AS COMPANY_NAME,COMPANY_NAME_ENGLISH,COMPANY_BANNER_PATH,COMPANY_LOGO_PATH,
+                                  COMPANY_BANNER_NAME,TAGS  from BUSINESS_COMPANY_MASTER_1924
+                                  
                                   ) Select COUNT(*) OVER() total_records,@PageSize size, @PageNumber as 'page',* from formdata ORDER BY Id OFFSET @PageSize * (@PageNumber - 1) ROWS 
                                   FETCH NEXT @PageSize ROWS ONLY OPTION(RECOMPILE);";
             var companies = (await sqlFunction.ExecuteSqlQuery<CompanyModel>(sqlString)).ToList();
