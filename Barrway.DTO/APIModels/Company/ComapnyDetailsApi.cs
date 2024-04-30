@@ -25,8 +25,9 @@ namespace Barrway.DTO.APIModels.Company
     public class ServiceList
     {
         public int Id { get; set; }
-        public string ACTIVITY_NAME { get; set; }
+        public string ACTIVITY_NAME { get; set;}
         public string DESCRIPTION { get; set; }
+        public string REVIEW_SCORE { get; set; }
     }
 
     public class ServiceString
