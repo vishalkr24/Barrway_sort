@@ -37,6 +37,16 @@
         body {
             opacity: 0;
         }
+
+        .btn-default {
+            color: #fff;
+            background-color: #3fbfc7;
+            border-color: #3fbfc7;
+            width: 100%;
+            border-radius: 40px;
+            padding: 12px 0px;
+            margin: 10px 0px;
+        }
     </style>
 
     <script>
@@ -143,7 +153,7 @@
 
         <!-- Content -->
         <div class="container py-5 py-sm-7">
-            <a class="d-flex justify-content-center mb-5" href="index.html">
+            <a class="d-flex justify-content-center mb-5" href="/">
                 <img class="zi-2" src="~/assets/marketplace/image/logo.png" alt="Image Description">
             </a>
 
@@ -160,8 +170,10 @@
                         @if (TempData["success"] != null)
                         {
                             <h2 class="text-success">@TempData["success"].ToString()</h2>
+                            <a href="/Account/BusinessLogin" style="color: #fff; background-color: #3fbfc7; border-color: #3fbfc7; width: 100%; border-radius: 40px; padding: 12px 0px; margin: 10px 0px; display: block; text-align: center;">Login</a>
                         }
                         <!-- End Form -->
+
                     </div>
                 </div>
                 <!-- End Card -->

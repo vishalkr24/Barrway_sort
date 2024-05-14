@@ -1372,7 +1372,17 @@ namespace Barrway.Service.Repository
                 if (formResult.res > 0)
                 {
                     string tableName = (await CheckAdditionalFormDetails(CalendarCode, UserId)).Data;
-                    string query = $@"update {tableName} set created_by = '{UserId}' where Id = '{formResult.Id}'";
+
+                    string recordId = "";
+
+                    if (sd.ContainsKey("COMPANY_CODE"))
+                    {
+                        recordId = sd["COMPANY_CODE"]?.ToString() + "-";
+                    }
+
+                    recordId += formResult.Id.ToString().PadLeft(5, '0');
+
+                    string query = $@"update {tableName} set RECORD_ID = '{recordId}', created_by = '{UserId}' where Id = '{formResult.Id}'";
                     var result = await sqlFunction.ExecuteSqlCommandQuery(query);
 
                     if (result > 0)
@@ -2508,14 +2518,15 @@ where ord.ORDER_TYPE = 'PACKAGE' and led.USER_ID = '{userId}' and led.CALENDAR_C
 
                 var alreadyEnrolledEvents = await sqlFunction.ExecuteSqlQuery(query);
 
-                if (alreadyEnrolledEvents != null)
+                if (result != null)
                 {
-                    if (alreadyEnrolledEvents.Count > 0)
+                    foreach (var item in result)
                     {
-                        if (result != null)
+                        if (alreadyEnrolledEvents != null)
                         {
-                            foreach (var item in result)
+                            if (alreadyEnrolledEvents.Count > 0)
                             {
+
                                 bool checkOverlapBooking = false;
                                 if (item["ALLOW_OVERLAP"]?.ToString() == "Y")
                                 {
@@ -2530,7 +2541,7 @@ where ord.ORDER_TYPE = 'PACKAGE' and led.USER_ID = '{userId}' and led.CALENDAR_C
                                 {
                                     if (checkOverlapBooking)
                                     {
-                                        item.Add("OverlapBookingFlag", "Y");
+                                        item.Add("OverlapBookingFlag", "N");
                                     }
 
                                     item["IsAlreadyBooked"] = 'Y';
@@ -2552,7 +2563,7 @@ where ord.ORDER_TYPE = 'PACKAGE' and led.USER_ID = '{userId}' and led.CALENDAR_C
                                     item["IsReviewable"] = 'N';
                                     item["ATTEND"] = 'N';
                                     item["TransactionId"] = '0';
-                                    
+
 
                                     if (checkOverlapBooking)
                                     {
@@ -2594,6 +2605,14 @@ where ord.ORDER_TYPE = 'PACKAGE' and led.USER_ID = '{userId}' and led.CALENDAR_C
 
                                 }
                             }
+                            else
+                            {
+                                item.Add("OverlapBookingFlag", "Y");
+                            }
+                        }
+                        else
+                        {
+                            item.Add("OverlapBookingFlag", "Y");
                         }
                     }
                 }
@@ -2620,7 +2639,7 @@ where ord.ORDER_TYPE = 'PACKAGE' and led.USER_ID = '{userId}' and led.CALENDAR_C
             timeB.end = Convert.ToDateTime(timeB.end).ToShortTimeString();
 
             // case 1
-            if (Convert.ToDateTime(timeA.start) <= Convert.ToDateTime(timeB.start) && (Convert.ToDateTime(timeA.end) <= Convert.ToDateTime(timeB.end) && Convert.ToDateTime(timeA.end) >= Convert.ToDateTime(timeB.start)))
+            if (Convert.ToDateTime(timeA.start) <= Convert.ToDateTime(timeB.start) && (Convert.ToDateTime(timeA.end) <= Convert.ToDateTime(timeB.end) && Convert.ToDateTime(timeA.end) > Convert.ToDateTime(timeB.start)))
             {
                 testResult = false;
             }
@@ -2632,7 +2651,7 @@ where ord.ORDER_TYPE = 'PACKAGE' and led.USER_ID = '{userId}' and led.CALENDAR_C
             }
 
             // case 3
-            if ((Convert.ToDateTime(timeA.start) >= Convert.ToDateTime(timeB.start) && Convert.ToDateTime(timeA.start) <= Convert.ToDateTime(timeB.end)) && Convert.ToDateTime(timeA.end) >= Convert.ToDateTime(timeB.end))
+            if ((Convert.ToDateTime(timeA.start) >= Convert.ToDateTime(timeB.start) && Convert.ToDateTime(timeA.start) < Convert.ToDateTime(timeB.end)) && Convert.ToDateTime(timeA.end) >= Convert.ToDateTime(timeB.end))
             {
                 testResult = false;
             }

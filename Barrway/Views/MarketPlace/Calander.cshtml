@@ -92,6 +92,7 @@
         #vertical-resource-view .fc-view-container {
             overflow-x: scroll;
         }
+       
         /*   div#agenda-view .fc-view-container {
             height: auto !important;
         }*/
@@ -816,6 +817,9 @@
             }
             .fc-toolbar .fc-center {
                 display: grid;
+            }
+            #vertical-resource-view .fc-scroller.fc-time-grid-container {
+                height: auto !important;
             }
         }
 
@@ -2309,7 +2313,7 @@
                                 })
 
                                 dataModelList.forEach(x => {
-                                    if (x.name == "COMPANY_CODE" || x.name == "CALENDAR_CODE") {
+                                    if (x.name == "COMPANY_CODE" || x.name == "CALENDAR_CODE" || x.name == "RECORD_ID") {
                                         //$("#service-div #service-elem-" + dataModel.Id + " .row ").
                                         $(`#service-div .border-${x.name}`).hide();
                                     } else {
