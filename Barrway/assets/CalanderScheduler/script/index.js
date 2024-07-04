@@ -1,6 +1,9 @@
 
 
+
+
 const container = document.querySelector('.Barrwaycalendy');
+let Base_Url = container.getAttribute('base-Url');
 const tempContainer = document.createElement('div');
 tempContainer.innerHTML = `<div  id="loader" class="Cal_loader-wrap cal_loader_hide"><div class="Cal_spinner"></div></div>
     <div class="BarrwayCalenderHome">
@@ -10,7 +13,7 @@ tempContainer.innerHTML = `<div  id="loader" class="Cal_loader-wrap cal_loader_h
                     <h4 id="scheduler"></h4>
                     <h2 id="event"></h2>
                     <div class="icon-text-div">
-                        <img src="https://localhost:44360/assets/CalanderScheduler/icons/clock.png" alt="clock-icon">
+                        <img src="`+ Base_Url+`/assets/CalanderScheduler/icons/clock.png" alt="clock-icon">
                         <h4 id="duration"></h4>
                     </div>
                 </hgroup>
@@ -29,17 +32,17 @@ tempContainer.innerHTML = `<div  id="loader" class="Cal_loader-wrap cal_loader_h
     <div class="BarrwayCalenderRegister">
         <div class="container Schedular_container">
             <section class="description-section">
-                <button class="back-btn" onclick="goBack()"><img class="arrow-icon" src="https://localhost:44360/assets/CalanderScheduler/icons/arrow (1).svg" alt="back-arrow"></button>
+                <button class="back-btn" onclick="goBack()"><img class="arrow-icon" src="`+ Base_Url +`/assets/CalanderScheduler/icons/arrow (1).svg" alt="back-arrow"></button>
                 <hgroup>
                     <h4 id="Register_scheduler">ACME Sales</h4>
                     <h2 id="Register_event">Pricing Review</h2>
                     <div class="icon-text-div">
-                        <img src="https://localhost:44360/assets/CalanderScheduler/icons/clock.svg" alt="clock-icon">
+                        <img src="`+ Base_Url +`/assets/CalanderScheduler/icons/clock.svg" alt="clock-icon">
                         <h4 id="duration">15 min</h4>
                     </div>
                     <br>
                     <div class="icon-text-div">
-                        <img src="https://localhost:44360/assets/CalanderScheduler/icons/calendar (1).svg" alt="calendar-icon">
+                        <img src="`+ Base_Url +`/assets/CalanderScheduler/icons/calendar (1).svg" alt="calendar-icon">
                         <h4 id="Register_event-time-stamp">9:00am - 9:15am, Monday, July 13, 2020</h4>
                     </div>
                 </hgroup>
@@ -1386,7 +1389,7 @@ function handleNextButtonClick() {
             });
     }
     else {
-        removeLoader();
+          removeLoader();
     }
 
     
