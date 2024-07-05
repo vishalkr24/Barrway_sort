@@ -70,6 +70,20 @@ namespace Barrway.Controllers.API.v1
             }
         }
 
+        [Route("api/calendar/getCalendarList")]
+        [HttpPost]
+        public async Task<IHttpActionResult> getCalendarList(string CompanyCode)
+        {
+            try
+            {
+                return Ok(await mobileAPIService.getCalendarList(CompanyCode));
+            }
+            catch (Exception ex)
+            {
+                return InternalServerError();
+            }
+        }
+
         [Route("api/calendar/myfavorite/companys")]
         [HttpGet]
         [ResponseType(typeof(List<MyFavouriteCompany>))]

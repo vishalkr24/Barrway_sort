@@ -27,7 +27,7 @@ namespace Barrway.DTO.APIModels.Calendar
 
     public class CalendarAPIFilterModel
     {
-        public int FilterType { get; set; }
+        public int FilterFormId { get; set; }
         public string FilterValue { get; set; }
     }
 
