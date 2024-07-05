@@ -1440,7 +1440,7 @@ function isDateAvailable(dateToCheck, storedEventData) {
 
 async function getCalendarEvents(Data) {
     try {
-        const url = 'https://localhost:44360/api/calendar/CalanderEvents'; // Replace with your actual API URL
+        const url = Base_Url + '/api/calendar/CalanderEvents'; // Replace with your actual API URL
 
         // Format dates as ISO strings for transmission
         //Data.start = Data.start.toISOString();
@@ -1473,7 +1473,7 @@ async function getCalendarEvents(Data) {
 
 async function getCalendarEventDetails(Data) {
     try {
-        const url = 'https://localhost:44360/api/calendar/CalanderDetails';
+        const url = Base_Url + '/api/calendar/CalanderDetails';
         const response = await fetch(url, {
             method: 'POST',
             headers: {

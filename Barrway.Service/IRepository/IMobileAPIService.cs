@@ -80,6 +80,7 @@ namespace Barrway.Service.IRepository
         Task<List<IDictionary<string, object>>> GetUserEvents(UserEventsViewmodel model, string userEmail);
 
         Task<AddUpdateDelete> GetCalendarFilters(string CompanyCode, string CalendarCode);
+        Task<AddUpdateDelete> getCalendarList(string CompanyCode);
 
         Task<AddUpdateDelete<BlogDetailModel>> GetBlogdetail(int BlogId);
 
