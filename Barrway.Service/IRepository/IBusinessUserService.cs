@@ -113,22 +113,20 @@ namespace Barrway.Service.IRepository
 
         Task<AddUpdateDelete> GetCompanyPaymentHistory(GenerateDynamicFormData data, string CompanyId);
 
-        Task<AddUpdateDelete> GetCompanyFreeSubscriptionDetails(string CompanyId);
+        //Task<AddUpdateDelete> GetCompanyFreeSubscriptionDetails(string CompanyId);
 
         Task<AddUpdateDelete> GetFreeCompanyPackage();
 
-        Task<AddUpdateDelete> GetCompanyActiveSubscriptionDetails(string Id, bool isCompanyCode = false);
+        Task<AddUpdateDelete> GetUserActiveSubscriptionDetails(string Username);
+
+        Task<AddUpdateDelete> GetCompanyActiveSubscriptionDetails(string CompanyCode);
 
         Task<AddUpdateDelete> GetSessionsForThisMonth(string CompanyCode, string CalendarCode);
 
         Task<AddUpdateDelete> GetSessionsForThisMonthCalendarWise(string CompanyCode);
 
-        Task<AddUpdateDelete> CheckCreditLimit(string CompanyCode);
-
         Task<AddUpdateDelete> GetBookingsForThisMonth(string CompanyCode, string SlotId);
 
-
-        Task<AddUpdateDelete> AddCompanySubscriptionDetails(CompanySubscriptionDetailsModel model);
 
         #endregion
 

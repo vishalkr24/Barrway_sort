@@ -849,6 +849,32 @@ namespace Barrway.Controllers
                     return View("SetupCompanyProfile");
                 }
 
+                var _user = await authService.GetUser(UserIdentity.UserName);
+
+                if (_user.Status && _user.Data != null)
+                {
+                    if (_user.Data["CURRENT_STEP"]?.ToString() == "COMPLETED")
+                    {
+                        var _checkValidationResult = await businessUserService.GetUserActiveSubscriptionDetails(UserIdentity.UserName);
+
+                        if (!_checkValidationResult.Status)
+                        {
+                            ViewBag.IsNew = IsNew;
+                            ViewBag.ErrorMessage = _checkValidationResult.Message;
+                            return View("SetupCompanyProfile");
+                        }
+                        else
+                        {
+                            if (Convert.ToInt32(_checkValidationResult.Data["AVAILABLE_COMPANY"]?.ToString()) <= 0 && Convert.ToInt32(_checkValidationResult.Data["ASSIGNED_COMPANY"]?.ToString()) != -1)
+                            {
+                                ViewBag.IsNew = IsNew;
+                                ViewBag.ErrorMessage = "Upgrade your plan to create a new company.";
+                                return View("SetupCompanyProfile");
+                            }
+                        }
+                    }
+                }
+
                 BusinessCompanyModel businessCompanyModel = new BusinessCompanyModel()
                 {
                     CREATED_USER_ID = UserIdentity.UserID,
@@ -916,13 +942,51 @@ namespace Barrway.Controllers
             }
         }
 
+        public async Task<ActionResult> GetUserActiveSubscriptionPlan()
+        {
+            try
+            {
+                var activeSubscription = await businessUserService.GetUserActiveSubscriptionDetails(UserIdentity.UserName);
+                if (activeSubscription.Status)
+                {
+                    return Json(new AddUpdateDelete() { Status = true, Message = AppMessage.Success }, JsonRequestBehavior.AllowGet);
+                }
+                else
+                {
+                    if (activeSubscription.Data != null)
+                    {
+                        return Json(new AddUpdateDelete() { Status = false, Message = "You subscription plan is expired! Renew your subscription to continue." }, JsonRequestBehavior.AllowGet);
+                    }
+                    else
+                    {
+                        return Json(new AddUpdateDelete() { Status = false, Message = "Seems like you don't have any active subscription plan." }, JsonRequestBehavior.AllowGet);
+                    }
+                    
+                }
+
+            }
+            catch (Exception ex)
+            {
+                return Json(new AddUpdateDelete() { Status = false, Message = "Seems like you don't have any active subscription plan." }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
         public async Task<ActionResult> GetCompanyActiveSubscriptionPlan(string CompanyId)
         {
             try
             {
-                var activeSubscription = await businessUserService.GetCompanyActiveSubscriptionDetails(CompanyId);
+                var company = await businessUserService.GetSingleCompanyById(CompanyId);
+                if (company.Status)
+                {
+                    var activeSubscription = await businessUserService.GetCompanyActiveSubscriptionDetails(company.Data["COMPANY_CODE"]?.ToString());
 
-                return Json(new AddUpdateDelete() { Status = true, Message = AppMessage.Success, Data = activeSubscription.Data }, JsonRequestBehavior.AllowGet);
+                    return Json(new AddUpdateDelete() { Status = true, Message = AppMessage.Success, Data = activeSubscription.Data }, JsonRequestBehavior.AllowGet);
+                }
+                else
+                {
+                    return Json(new AddUpdateDelete() { Status = false, Message = "Invalid company Id" }, JsonRequestBehavior.AllowGet);
+                }
+                
             }
             catch (Exception ex)
             {
@@ -956,6 +1020,21 @@ namespace Barrway.Controllers
         {
             try
             {
+
+                var _validation = await businessUserService.GetCompanyActiveSubscriptionDetails(model.COMPANY_ID);
+
+                if (!_validation.Status)
+                {
+                    return Json(new AddUpdateDelete() { Status = false, Message = "Can't assign you as admin!" }, JsonRequestBehavior.AllowGet);
+                }
+                else
+                {
+                    if (Convert.ToInt32(_validation.Data["AVAILABLE_ADMIN"]?.ToString()) <= 0)
+                    {
+                        return Json(new AddUpdateDelete() { Status = false, Message = "Can't assign you as admin!" }, JsonRequestBehavior.AllowGet);
+                    }
+                }
+
                 var result = await businessUserService.UpdateInvitationStatus(model.REQUEST_TOKEN, model.STATUS, User.Identity.Name);
                 if (result.Status)
                 {
@@ -994,6 +1073,35 @@ namespace Barrway.Controllers
         {
             try
             {
+
+                var invitationHistory = await businessUserService.GetAllRecentInvites(new GenerateDynamicFormData(), UserIdentity.UserID);
+                var _validation = await businessUserService.GetUserActiveSubscriptionDetails(UserIdentity.UserName);
+
+                if (!_validation.Status)
+                {
+                    return Json(new AddUpdateDelete() { Status = false, Message = _validation.Message }, JsonRequestBehavior.AllowGet);
+                }
+                else
+                {
+                    if (Convert.ToInt32(_validation.Data["AVAILABLE_ADMIN"]?.ToString()) > 0)
+                    {
+                        var _invitationData = invitationHistory.Data as List<IDictionary<string, object>>;
+                        if (_invitationData.Count > 0) 
+                        {
+                            if (_invitationData.Where(x=> x["STATUS"]?.ToString() == "Pending").ToList().Count > Convert.ToInt32(_validation.Data["AVAILABLE_ADMIN"]?.ToString()))
+                            {
+                                return Json(new AddUpdateDelete() { Status = false, Message = "You have already invited maximum admins allowed." });
+                            }
+                        }
+
+                    }
+                    else
+                    {
+                        return Json(new AddUpdateDelete() { Status = false, Message = "Upgrade your plan to add more admin(s)." }, JsonRequestBehavior.AllowGet);
+                    }
+                    
+                }
+
                 var targetUser = await authService.GetUserByEmail(Email);
 
                 if (targetUser.Status)
@@ -1194,7 +1302,8 @@ namespace Barrway.Controllers
                 {
                     return View("ManageCompanyWebsite", model);
                 }
-                
+
+
                 if (!string.IsNullOrEmpty(model.PAGE_URL))
                 {
                     string PAGE_URL = string.IsNullOrEmpty(model.PAGE_URL) ? model.PAGE_URL : model.PAGE_URL.Replace(" ", "_");
@@ -1399,26 +1508,16 @@ namespace Barrway.Controllers
 
                 if (company.Status)
                 {
-                    var currentPlan = await businessUserService.GetCompanyActiveSubscriptionDetails(company.Data["Id"]?.ToString());
+                    var currentPlan = await businessUserService.GetCompanyActiveSubscriptionDetails(model.COMPANY_CODE);
 
                     if (currentPlan.Status || !IsPartial)
                     {
                         var currentPlanData = currentPlan.Data as IDictionary<string, object>;
 
-                        AddUpdateDelete allCalendars = await businessUserService.GetCompanyCalendarByCompanyId(company.Data["Id"]?.ToString());
+                        int calendarLimit = Convert.ToInt32(currentPlanData["AVAILABLE_CALENDARS"]?.ToString());
+                        bool UnilimitedCalendars = (Convert.ToInt32(currentPlanData["ASSIGNED_CALENDARS"]?.ToString()) == -1) ? true : false;
 
-                        int calendarLimit = Convert.ToInt32(currentPlanData["ASSIGNED_CALENDARS"]?.ToString());
-
-                        int currentCalendars = 0;
-                        if (allCalendars.Status)
-                        {
-                            if (allCalendars.Data != null)
-                            {
-                                currentCalendars = allCalendars.Data.Count;
-                            }
-                        }
-
-                        if (calendarLimit > 0 || !IsPartial)
+                        if (calendarLimit > 0 || !IsPartial || UnilimitedCalendars)
                         {
                             string path = "";
                             string fileName = "";

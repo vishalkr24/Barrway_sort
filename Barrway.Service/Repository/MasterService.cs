@@ -2115,8 +2115,9 @@ join BUSINESS_COMPANY_MASTER_1924 company on company.COMPANY_CODE = f.COMPANY_CO
                                 ,[PLAN_NAME]
                                 ,[PLAN_DESC]
                                 ,[PLAN_PRICE]
-                                ,[PLAN_PRICE]*12- ((PLAN_PRICE*12*{disc})/100) [YEARA_PRICE]
+                                ,[YEARLY_PRICE] as 'YEARA_PRICE'
                                 ,NUM_OF_AVAIL_CLR
+                                ,COMPANY_ADMIN, AVAILABLE_COMPANY
 								,VALID_SESSIONS
                                 ,[PAYMENT_TRAN_FEE]
                                 ,[PLAN_STATUS]

@@ -41,17 +41,28 @@ function setDashboardData() {
                 let len = sessionData.length;
 
                 for (var i = 0; i < len; i++) {
-                    if (((parseInt(sessionData[i].ASSIGNED_SESSIONS) * 20) / 100) <= sessionData[i].SESSIONS_CREATED) {
+                    if (sessionData[i].ASSIGNED_SESSIONS == "-1") {
                         tr += `<tr>
+                                                    <td>${sessionData[i].CALENDAR_NAME}</td>
+                                                    <td class=""><span class="">${sessionData[i].SESSIONS_CREATED}/Unlimited</span></td>
+                                                </tr>`;
+                    } else {
+
+                        let session20perc = (parseInt(sessionData[i].ASSIGNED_SESSIONS) * 20) / 100;
+
+                        if (parseInt(session20perc) <= parseInt(sessionData[i].SESSIONS_CREATED)) {
+                            tr += `<tr>
                                                     <td>${sessionData[i].CALENDAR_NAME}</td>
                                                     <td class=""><span class="warning">${sessionData[i].SESSIONS_CREATED}/${sessionData[i].ASSIGNED_SESSIONS}</span></td>
                                                 </tr>`;
-                    } else {
-                        tr += `<tr>
+                        } else {
+                            tr += `<tr>
                                                     <td>${sessionData[i].CALENDAR_NAME}</td>
                                                     <td class=""><span class="">${sessionData[i].SESSIONS_CREATED}/${sessionData[i].ASSIGNED_SESSIONS}</span></td>
                                                 </tr>`;
+                        }
                     }
+                    
 
                 }
 

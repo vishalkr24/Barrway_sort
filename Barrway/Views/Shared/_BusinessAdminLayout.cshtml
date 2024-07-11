@@ -1294,13 +1294,36 @@
 
         function checkLogin() {
 
+            
+
             $.ajax({
                 url: "/public/GetRole",
                 type: "get",
                 success: function (response) {
-                    if (response != "BUSINESS_USER" && response != "SUPERADMIN_USER" && response != "GENERAL_USER") {
+                    if (response != "GENERAL_USER") {
                         window.location.href = "/Account/BusinessLogin"
                     }
+
+                    $.ajax({
+                        url: "/BusinessAdmin/GetUserActiveSubscriptionPlan",
+                        type: "get",
+                        success: function (response) {
+                            debugger;
+                            if (!response.Status) {
+                                if (!window.location.href.includes('/BusinessAdmin/SubscriptionPlan') && !window.location.href.includes('/Payment')) {
+                                    swal({
+                                        icon: "warning",
+                                        title: "Oops!",
+                                        text: response.Message
+                                    }).then(function (check) {
+                                        window.location.href = '/BusinessAdmin/SubscriptionPlan';
+                                    })
+                                }
+                                
+                            }
+                        }
+                    })
+
                 }
             })
 

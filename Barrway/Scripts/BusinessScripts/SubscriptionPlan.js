@@ -17,7 +17,7 @@ function setSubscriptionPlans() {
 
         if (currentPlanData.Data != null) {
             var currentPlan = currentPlanData.Data;
-
+            debugger;
             var colorCounter = 0;
             for (var i = 0; i < plans.length; i++) {
                 colorCounter++;
