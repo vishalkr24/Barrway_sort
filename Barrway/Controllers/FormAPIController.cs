@@ -360,12 +360,12 @@ namespace Barrway.Controllers
                                 return Json(new AddUpdateDelete() { Status = false, Message = "Can not create event after the package expiry date." });
                             }
 
-                            if (Convert.ToInt32(checkResult.Data["AVAILABLE_SESSIONS"]?.ToString()) == 0)
+                            if (Convert.ToInt32(checkResult.Data["AVAILABLE_SESSIONS"]?.ToString()) == 0 && Convert.ToInt32(checkResult.Data["ASSIGNED_SESSIONS"]?.ToString()) != -1)
                             {
                                 return Json(new AddUpdateDelete() { Status = false, Message = "You have reached the maximum limit of creating Session for this month. Upgrade your Plan to create Sessions." });
                             }
 
-                            var package = await businessUserService.GetCompanyActiveSubscriptionDetails(companyCode, true);
+                            var package = await businessUserService.GetCompanyActiveSubscriptionDetails(companyCode);
 
                             if (data.action == 1)
                             {

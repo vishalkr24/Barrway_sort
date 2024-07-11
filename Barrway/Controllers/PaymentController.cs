@@ -710,7 +710,11 @@ namespace Barrway.Controllers
                     USER_ID = User.Identity.Name,
                     PAYMENT_ID = "",
                     PAYMENT_STATUS = "",
-                    TRANSACTION_FEE = Convert.ToDouble(PackageData.Data["PAYMENT_TRAN_FEE"]?.ToString())
+                    TRANSACTION_FEE = Convert.ToDouble(PackageData.Data["PAYMENT_TRAN_FEE"]?.ToString()),
+                    ADMIN_AVAILABLE = PackageData.Data["COMPANY_ADMIN"]?.ToString(),
+                    COMPANY_AVAILABLE = PackageData.Data["AVAILABLE_COMPANY"]?.ToString(),
+                    IS_ACTIVE = "N",
+                    IS_FREE_PLAN = PackageData.Data["IS_FREE_PLAN"]?.ToString()
                 };
 
                 var result = await masterService.CreateBusinessOrder(order);
@@ -839,7 +843,8 @@ namespace Barrway.Controllers
                     var session = service.Get(SessionId);
                     var PackageData = JsonConvert.DeserializeObject<IDictionary<string, object>>(session.Metadata["Data"]);
 
-                    string query = $@"update BUSINESS_ORDER_MASTER_1970 set PAYMENT_STATUS = '{session.Status}',PAYMENT_ID = '{session.PaymentIntentId}' where ORDER_NO = '{PackageData["OrderNo"].ToString()}' ";
+                    string query = $@"update BUSINESS_ORDER_MASTER_1970 set PAYMENT_STATUS = '{session.Status}',PAYMENT_ID = '{session.PaymentIntentId}', PAYMENT_DATE = '{DateTimeUtility.Now().ToString("yyyy-MM-dd HH:mm")}', IS_ACTIVE = 'Y' where ORDER_NO = '{PackageData["OrderNo"].ToString()}';
+                                        update BUSINESS_ORDER_MASTER_1970 set IS_ACTIVE = 'N' where ORDER_NO != '{PackageData["OrderNo"].ToString()}' and USER_ID = '{UserIdentity.UserName}'";
                     var updateResult = await sqlFunction.ExecuteSqlCommandQuery(query);
 
                     PaymentTrackerModel tracker = new PaymentTrackerModel()
@@ -867,19 +872,19 @@ namespace Barrway.Controllers
 
                     var resultPaymentHistory = await masterService.CreateCompanyPaymentHistory(paymentHistoryModel);
 
-                    CompanySubscriptionDetailsModel details = new CompanySubscriptionDetailsModel()
-                    {
-                        ASSIGNED_BOOKINGS = Convert.ToDouble(PackageData["VALID_BOOKING_SESSION"]?.ToString()),
-                        ASSIGNED_CALENDARS = Convert.ToDouble(PackageData["NUM_OF_AVAIL_CLR"]?.ToString()),
-                        ASSIGNED_SESSIONS = Convert.ToDouble(PackageData["VALID_SESSIONS"]?.ToString()),
-                        COMPANY_ID = PackageData["CompanyId"]?.ToString(),
-                        IS_ACTIVE = "Y",
-                        IS_FREE_PLAN = "N",
-                        PLAN_ID = PackageData["Id"]?.ToString(),
-                        ORDER_ID = PackageData["OrderNo"]?.ToString(),
-                    };
+                    //CompanySubscriptionDetailsModel details = new CompanySubscriptionDetailsModel()
+                    //{
+                    //    ASSIGNED_BOOKINGS = Convert.ToDouble(PackageData["VALID_BOOKING_SESSION"]?.ToString()),
+                    //    ASSIGNED_CALENDARS = Convert.ToDouble(PackageData["NUM_OF_AVAIL_CLR"]?.ToString()),
+                    //    ASSIGNED_SESSIONS = Convert.ToDouble(PackageData["VALID_SESSIONS"]?.ToString()),
+                    //    COMPANY_ID = PackageData["CompanyId"]?.ToString(),
+                    //    IS_ACTIVE = "Y",
+                    //    IS_FREE_PLAN = "N",
+                    //    PLAN_ID = PackageData["Id"]?.ToString(),
+                    //    ORDER_ID = PackageData["OrderNo"]?.ToString(),
+                    //};
 
-                    var result2 = await businessUserService.AddCompanySubscriptionDetails(details);
+                    //var result2 = await businessUserService.AddCompanySubscriptionDetails(details);
 
                     ViewBag.PaymentId = PackageData["OrderNo"].ToString();
                 }
