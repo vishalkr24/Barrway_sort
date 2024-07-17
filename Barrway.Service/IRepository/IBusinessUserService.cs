@@ -119,7 +119,7 @@ namespace Barrway.Service.IRepository
 
         Task<AddUpdateDelete> GetUserActiveSubscriptionDetails(string Username);
 
-        Task<AddUpdateDelete> GetCompanyActiveSubscriptionDetails(string CompanyCode);
+        Task<AddUpdateDelete> GetCompanyActiveSubscriptionDetails(string CompanyCode, bool IsCompanyId = false);
 
         Task<AddUpdateDelete> GetSessionsForThisMonth(string CompanyCode, string CalendarCode);
 
