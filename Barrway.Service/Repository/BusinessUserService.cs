@@ -1709,7 +1709,7 @@ FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
 
                             }
                         }
-                        
+
                         BusinessAssignedUsersModel businessAssignedUsersModel = new BusinessAssignedUsersModel()
                         {
                             ASSIGNED_USER = UserId,
@@ -1992,11 +1992,11 @@ FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
 
         }
 
-        public async Task<AddUpdateDelete> GetCompanyActiveSubscriptionDetails(string CompanyCode)
+        public async Task<AddUpdateDelete> GetCompanyActiveSubscriptionDetails(string CompanyCode, bool IsCompanyId = false)
         {
 
             string query = $@"-- for company code OR basic details
-                                declare @CompanyCode varchar(10) = '{CompanyCode}';
+                                declare @CompanyCode varchar(10) = {((IsCompanyId) ? $@"(select COMPANY_CODE from BUSINESS_COMPANY_MASTER_1924 where Id = {CompanyCode})" : "'" + CompanyCode + "'")};
                                 declare @CompanySuperadminUserId nvarchar(50) = (select bau.ASSIGNED_USER from BUSINESS_ASSIGNED_USERS_1964 bau join BUSINESS_COMPANY_MASTER_1924 company_m on company_m.Id = bau.COMPANY_ID where company_m.COMPANY_CODE = @CompanyCode and bau.ROLE_TYPE = 'SUPERUSER')
                                 IF OBJECT_ID(N'tempdb..#temptable') IS NOT NULL  BEGIN DROP TABLE #temptable END;
                                 with cte as (
@@ -2355,9 +2355,9 @@ FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
                                 var companyData = await GetAllCompaniesByUserId(UserId);
 
                                 var companies = companyData.Data as List<IDictionary<string, object>>;
-                                
+
                                 CompanyCreated = Convert.ToInt32(currentPackage.Data["COMPANY_CREATED"]?.ToString());
-                                
+
                                 if (requestedPackage.Data["NUM_OF_AVAIL_CLR"]?.ToString() == "Unlimited" || requestedPackage.Data["NUM_OF_AVAIL_CLR"]?.ToString() == "-1")
                                 {
                                     RequestedCalendar = -1;

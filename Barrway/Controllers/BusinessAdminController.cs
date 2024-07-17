@@ -1111,7 +1111,7 @@ namespace Barrway.Controllers
             {
 
                 var invitationHistory = await businessUserService.GetAllRecentInvites(new GenerateDynamicFormData(), UserIdentity.UserID);
-                var _validation = await businessUserService.GetCompanyActiveSubscriptionDetails(BusinessId);
+                var _validation = await businessUserService.GetCompanyActiveSubscriptionDetails(BusinessId, true);
 
                 if (!_validation.Status)
                 {
@@ -1119,21 +1119,25 @@ namespace Barrway.Controllers
                 }
                 else
                 {
-                    if (Convert.ToInt32(_validation.Data["AVAILABLE_ADMIN"]?.ToString()) > 0)
+                    if (Convert.ToInt32(_validation.Data["AVAILABLE_ADMIN"]?.ToString()) <= 0 && Convert.ToInt32(_validation.Data["ASSIGNED_ADMIN"]?.ToString()) != -1)
                     {
-                        var _invitationData = invitationHistory.Data as List<IDictionary<string, object>>;
-                        if (_invitationData.Count > 0) 
-                        {
-                            if (_invitationData.Where(x=> x["STATUS"]?.ToString() == "Pending").ToList().Count > Convert.ToInt32(_validation.Data["AVAILABLE_ADMIN"]?.ToString()))
-                            {
-                                return Json(new AddUpdateDelete() { Status = false, Message = "You have already invited maximum admins allowed." });
-                            }
-                        }
-
+                        
+                        return Json(new AddUpdateDelete() { Status = false, Message = "Upgrade your plan to add more admin(s)." }, JsonRequestBehavior.AllowGet);
                     }
                     else
                     {
-                        return Json(new AddUpdateDelete() { Status = false, Message = "Upgrade your plan to add more admin(s)." }, JsonRequestBehavior.AllowGet);
+                        var _invitationData = invitationHistory.Data as List<IDictionary<string, object>>;
+                        if (_invitationData != null)
+                        {
+                            if (_invitationData.Count > 0)
+                            {
+                                if (_invitationData.Where(x => x["STATUS"]?.ToString() == "Pending").ToList().Count >= Convert.ToInt32(_validation.Data["AVAILABLE_ADMIN"]?.ToString()) && Convert.ToInt32(_validation.Data["ASSIGNED_ADMIN"]?.ToString()) != -1)
+                                {
+                                    return Json(new AddUpdateDelete() { Status = false, Message = "You have already invited maximum admins allowed." });
+                                }
+                            }
+                        }
+                        
                     }
                     
                 }
