@@ -28,7 +28,7 @@ function setDashboardData() {
             
             $(".valid-till").text(moment(data[6].VALID_TILL).format("YYYY-MM-DD"));
             $(".valid-till").append(`<span style="margin-left: 4px; font-size:smaller;">${((data[6].IS_MONTHLY == "Y") ? "(1 Month)" : "(1 Year)")}</span>`);
-            $(".plan-name-and-price").text(capitalizeFirstLetter(data[6].PLAN_NAME) + " HK$" + ((data[6].IS_MONTHLY == "Y") ? parseFloat(priceBeforeFee).toFixed(2) : (parseFloat(priceBeforeFee) / parseInt((parseInt(data[6].VALIDITY_DAYS) / 30))).toFixed(2)) + "/month");
+            $(".plan-name-and-price").text(capitalizeFirstLetter(data[6].PLAN_NAME) + " HK$" + (parseFloat(priceBeforeFee).toFixed(2)) + "/month");
             $(".booking-available").text(data[6].ASSIGNED_CALENDARS);
         }
 

@@ -1626,11 +1626,11 @@
         })()</script>
     <script>
         $(document).ready(function () {
-            if (("@ViewBag.SuccessMessage" != null && "@ViewBag.SuccessMessage" != "") || ("@ViewBag.ErrorMessage" != null && "@ViewBag.ErrorMessage" != "")) {
+            if ((`@ViewBag.SuccessMessage` != null && `@ViewBag.SuccessMessage` != ``) || (`@ViewBag.ErrorMessage` != null && `@ViewBag.ErrorMessage` != ``)) {
                 swal({
-                    icon: ("@ViewBag.SuccessMessage" != null) ? "success" : "error",
-                    title: ("@ViewBag.SuccessMessage" != null) ? "Success" : "Error",
-                    text: ("@ViewBag.SuccessMessage" != null) ? "@ViewBag.SuccessMessage" : "@ViewBag.ErrorMessage",
+                    icon: (`@ViewBag.SuccessMessage` != null) ? `success` : `error`,
+                    title: (`@ViewBag.SuccessMessage` != null) ? `Success` : `Error`,
+                    text: (`@ViewBag.SuccessMessage` != null) ? `@ViewBag.SuccessMessage` : `@ViewBag.ErrorMessage`,
                 })
             }
         });

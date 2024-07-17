@@ -109,7 +109,7 @@ namespace Barrway.Service.IRepository
 
         #region Company Suscription
 
-        Task<AddUpdateDelete> GetAllSubscriptionPlansForBusiness();
+        Task<AddUpdateDelete> GetAllSubscriptionPlansForBusiness(string Username);
 
         Task<AddUpdateDelete> GetCompanyPaymentHistory(GenerateDynamicFormData data, string CompanyId);
 
@@ -127,6 +127,9 @@ namespace Barrway.Service.IRepository
 
         Task<AddUpdateDelete> GetBookingsForThisMonth(string CompanyCode, string SlotId);
 
+        Task<AddUpdateDelete> CheckValidationsForSubscription(string packageId, string Username, string UserId);
+
+        Task<AddUpdateDelete> GetSingleBusinessOrder(string OrderNo);
 
         #endregion
 
