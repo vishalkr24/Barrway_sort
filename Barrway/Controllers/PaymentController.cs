@@ -865,7 +865,7 @@ namespace Barrway.Controllers
                     {
                         PAYMENT_ID = session.PaymentIntentId,
                         PLAN_ID = (PackageData["Id"]).ToString(),
-                        COMPANY_ID = PackageData["CompanyId"].ToString(),
+                        COMPANY_ID = PackageData["CompanyId"]?.ToString(),
                         HKD = (long)session.AmountTotal / 100,
                         PAYMENT_STATUS = session.Status,
                         PAYMENT_METHOD = "Card",
@@ -932,7 +932,7 @@ namespace Barrway.Controllers
                 {
                     PAYMENT_ID = session.PaymentIntentId,
                     PLAN_ID = (PackageData["Id"]).ToString(),
-                    COMPANY_ID = PackageData["CompanyId"].ToString(),
+                    COMPANY_ID = PackageData["CompanyId"]?.ToString(),
                     HKD = (long)session.AmountTotal / 100,
                     PAYMENT_STATUS = session.Status,
                     PAYMENT_METHOD = "Card",

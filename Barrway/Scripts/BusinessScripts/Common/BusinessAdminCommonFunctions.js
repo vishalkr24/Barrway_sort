@@ -428,6 +428,22 @@ function GetCompanyActiveSubscriptionPlan(companyId) {
     return data;
 }
 
+function GetUserActiveSubscriptionPlan() {
+    var data;
+    $.ajax({
+        url: "/BusinessAdmin/GetUserActiveSubscriptionPlan/",
+        async: false,
+        type: "GET",
+        success: function (response) {
+            data = response;
+        },
+        error: function (errorResponse) {
+            data = null;
+        }
+    })
+    return data;
+}
+
 function getAllCompanies() {
     var data;
     $.ajax({
