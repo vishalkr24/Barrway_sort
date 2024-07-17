@@ -1699,11 +1699,11 @@ namespace Barrway.Service.Repository
         }
 
 
-        public async Task<List<EventLIst>> GetCalnderEvents(CalendarEvents Request)
+        public async Task<List<EventList>> GetCalnderEvents(CalendarEvents Request)
         {
             try
             {
-                List<EventLIst> EventData = new List<EventLIst>();
+                List<EventList> EventData = new List<EventList>();
                 Form_DataTable data = new Form_DataTable();
                 data.action = 1;
                 data.ActivityFormId = (int)FormSetting.SERVICE_MASTER;
@@ -1764,15 +1764,14 @@ namespace Barrway.Service.Repository
                     List<Event> events = JsonConvert.DeserializeObject<List<Event>>(JsonConvert.SerializeObject(result.events));
 
                     var groupedEvents = events.GroupBy(e => e.Start.Date)
-                                              .Select(g => new EventLIst
+                                              .Select(g => new EventList
                                               {
                                                   Date = g.Key.ToString("yyyy-MM-dd"),
-                                                  EventTimes = g.Select(e => new EventTiming
+                                                  EventTimes = g.GroupBy(x=>x.Start.ToString("hh:mm tt")).Select(e => new EventTiming
                                                   {
-                                                      Timeing = e.Start.ToString("hh:mm tt")
-                                                  })
-                                                                .Distinct()
-                                                                .ToList()
+                                                      Timeing = e.Key,
+                                                      eventData=e.ToList()
+                                                  }).ToList()
                                               })
                                               .ToList();
                     return groupedEvents;
@@ -1784,11 +1783,11 @@ namespace Barrway.Service.Repository
 
 
                 }
-                return new List<EventLIst>();
+                return new List<EventList>();
             }
             catch (Exception ex)
             {
-                return new List<EventLIst>();
+                return new List<EventList>();
             }
         }
 
@@ -1861,67 +1860,7 @@ namespace Barrway.Service.Repository
 
 
 
-        public class Event
-        {
-            public int ROWNUMBER { get; set; }
-            public int Id { get; set; }
-            public string FormGroupKey { get; set; }
-            public int FormID { get; set; }
-            public int UserID { get; set; }
-            public string Current_Status { get; set; }
-            public int Cycle { get; set; }
-            public int MasterFormID { get; set; }
-            public string MasterFormRow { get; set; }
-            public int FormRecordOrder { get; set; }
-            public int FormRecordStatus { get; set; }
-            public string ApprovalStatus { get; set; }
-            public string COMPANY_CODE { get; set; }
-            public string CALENDAR_CODE { get; set; }
-            public string Hidden_Fullcalendar { get; set; }
-            public string SchedulerFormGroupKey { get; set; }
-            public string Title { get; set; }
-            public DateTime Start { get; set; }
-            public DateTime End { get; set; }
-            public string AllDay { get; set; }
-            public string Resources { get; set; }
-            public string Activities { get; set; }
-            public string Description { get; set; }
-            public string Color { get; set; }
-            public DateTime Created_At { get; set; }
-            public DateTime Updated_At { get; set; }
-            public string Created_By { get; set; }
-            public string Updated_By { get; set; }
-            public string ResForm_2304 { get; set; }
-            public string ActFormID { get; set; }
-            public string ParentID { get; set; }
-            public string SeperatedFormIDs { get; set; }
-            public string SeperatedTitles { get; set; }
-            public string SeperatedIds { get; set; }
-            public string SeperatedResFormIDs { get; set; }
-            public string SeperatedResEntryIDs { get; set; }
-            public string SeperatedResColValues { get; set; }
-            public string SeperatedColorValues { get; set; }
-            public string Tabulator_1683726769059 { get; set; }
-            public string Tabulator_1683785383381 { get; set; }
-            public string SCHEDULAR_FORM_ID { get; set; }
-            public string CREATION_TYPE { get; set; }
-            public string SLOT_DURATION_IN_MINS { get; set; }
-            public string EVENT_TYPE { get; set; }
-            public string COMPANY_SUBSCRIPTION_ID { get; set; }
-            public string IS_UPLOAD_REQUIRED { get; set; }
-            public string UPLOAD_TIME { get; set; }
-            public string DOWNLOADABLE_ATTACHMENT { get; set; }
-            public string DOWNLOAD_FILE_LIST { get; set; }
-            public string IS_COURSE_EVENT { get; set; }
-            public string ResourceId { get; set; }
-            public string CustomFourthTitle { get; set; }
-            public string CustomTitle { get; set; }
-            public string CustomForms { get; set; }
-            public string CustomFormIds { get; set; }
-            public string Referrences_1 { get; set; }
-            public string Referrences_2 { get; set; }
-            public string Referrences_3 { get; set; }
-        }
+       
 
 
 
