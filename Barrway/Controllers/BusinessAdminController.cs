@@ -504,6 +504,15 @@ namespace Barrway.Controllers
 
         public async Task<ActionResult> SubscriptionPlan()
         {
+            if (TempData["ErrorMessage"] != null)
+            {
+                ViewBag.ErrorMessage = TempData["ErrorMessage"];
+            }
+
+            if (TempData["SuccessMessage"] != null)
+            {
+                ViewBag.SuccessMessage = TempData["SuccessMessage"];
+            }
             return View();
         }
 
@@ -853,24 +862,30 @@ namespace Barrway.Controllers
 
                 if (_user.Status && _user.Data != null)
                 {
-                    if (_user.Data["CURRENT_STEP"]?.ToString() == "COMPLETED")
-                    {
-                        var _checkValidationResult = await businessUserService.GetUserActiveSubscriptionDetails(UserIdentity.UserName);
+                    var _checkValidationResult = await businessUserService.GetUserActiveSubscriptionDetails(UserIdentity.UserName);
 
-                        if (!_checkValidationResult.Status)
+                    if (!_checkValidationResult.Status)
+                    {
+                        ViewBag.IsNew = IsNew;
+                        ViewBag.ErrorMessage = _checkValidationResult.Message;
+
+                        if (_checkValidationResult.Data == null)
                         {
-                            ViewBag.IsNew = IsNew;
-                            ViewBag.ErrorMessage = _checkValidationResult.Message;
-                            return View("SetupCompanyProfile");
+                            TempData["ErrorMessage"] = _checkValidationResult.Message;
+                            return RedirectToAction("SubscriptionPlan");
                         }
                         else
                         {
-                            if (Convert.ToInt32(_checkValidationResult.Data["AVAILABLE_COMPANY"]?.ToString()) <= 0 && Convert.ToInt32(_checkValidationResult.Data["ASSIGNED_COMPANY"]?.ToString()) != -1)
-                            {
-                                ViewBag.IsNew = IsNew;
-                                ViewBag.ErrorMessage = "Upgrade your plan to create a new company.";
-                                return View("SetupCompanyProfile");
-                            }
+                            return View("SetupCompanyProfile");
+                        }
+                    }
+                    else
+                    {
+                        if (Convert.ToInt32(_checkValidationResult.Data["AVAILABLE_COMPANY"]?.ToString()) <= 0 && Convert.ToInt32(_checkValidationResult.Data["ASSIGNED_COMPANY"]?.ToString()) != -1)
+                        {
+                            ViewBag.IsNew = IsNew;
+                            ViewBag.ErrorMessage = "Upgrade your plan to create a new company.";
+                            return View("SetupCompanyProfile");
                         }
                     }
                 }
@@ -955,11 +970,32 @@ namespace Barrway.Controllers
                 {
                     if (activeSubscription.Data != null)
                     {
-                        return Json(new AddUpdateDelete() { Status = false, Message = "You subscription plan is expired! Renew your subscription to continue." }, JsonRequestBehavior.AllowGet);
+                        return Json(new AddUpdateDelete() { Status = false, Message = "You subscription plan is expired! Renew your subscription to continue.", Data = activeSubscription.Data }, JsonRequestBehavior.AllowGet);
                     }
                     else
                     {
-                        return Json(new AddUpdateDelete() { Status = false, Message = "Seems like you don't have any active subscription plan." }, JsonRequestBehavior.AllowGet);
+                        var user = await authService.GetUser(UserIdentity.UserName);
+
+                        if (user.Status)
+                        {
+                            var userData = user.Data as IDictionary<string, object>;
+
+                            if (userData != null)
+                            {
+                                if (userData["CURRENT_STEP"]?.ToString() == "COMPLETED")
+                                {
+                                    return Json(new AddUpdateDelete() { Status = false, Message = "Seems like you don't have any active subscription plan." }, JsonRequestBehavior.AllowGet);
+                                }
+                                else
+                                {
+                                    return Json(new AddUpdateDelete() { Status = true, Message = "" }, JsonRequestBehavior.AllowGet);
+                                }
+                            }
+
+                        }
+
+                        return Json(new AddUpdateDelete() { Status = true, Message = "" }, JsonRequestBehavior.AllowGet);
+
                     }
                     
                 }
@@ -1069,13 +1105,13 @@ namespace Barrway.Controllers
         }
 
         [HttpPost]
-        public async Task<ActionResult> SendEmailInvite(string Email, string BusinessId)
+        public async Task<ActionResult> SendEmailInvite(string Email, string BusinessId) // BusinessId is CompanyId
         {
             try
             {
 
                 var invitationHistory = await businessUserService.GetAllRecentInvites(new GenerateDynamicFormData(), UserIdentity.UserID);
-                var _validation = await businessUserService.GetUserActiveSubscriptionDetails(UserIdentity.UserName);
+                var _validation = await businessUserService.GetCompanyActiveSubscriptionDetails(BusinessId);
 
                 if (!_validation.Status)
                 {
@@ -1893,7 +1929,7 @@ namespace Barrway.Controllers
         {
             try
             {
-                var subscriptionPlanData = await businessUserService.GetAllSubscriptionPlansForBusiness();
+                var subscriptionPlanData = await businessUserService.GetAllSubscriptionPlansForBusiness(UserIdentity.UserName);
 
                 return Json(new AddUpdateDelete() { Status = true, Message = "Sucess", Data = subscriptionPlanData.Data }, JsonRequestBehavior.AllowGet);
 

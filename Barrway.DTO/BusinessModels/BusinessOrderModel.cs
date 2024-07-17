@@ -31,5 +31,6 @@ namespace Barrway.DTO.BusinessModels
         public string COMPANY_AVAILABLE { get; set; }
         public string ADMIN_AVAILABLE { get; set; }
         public string IS_FREE_PLAN { get; set; }
+        public double UPGRADE_PACKAGE_ADJUSTMENT { get; set; } = 0;
     }
 }

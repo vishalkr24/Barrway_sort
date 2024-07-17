@@ -2114,16 +2114,15 @@ join BUSINESS_COMPANY_MASTER_1924 company on company.COMPANY_CODE = f.COMPANY_CO
                                 ,[formGroupKey]
                                 ,[PLAN_NAME]
                                 ,[PLAN_DESC]
-                                ,[PLAN_PRICE]
-                                ,[YEARLY_PRICE] as 'YEARA_PRICE'
-                                ,NUM_OF_AVAIL_CLR
-                                ,COMPANY_ADMIN, AVAILABLE_COMPANY
-								,VALID_SESSIONS
-                                ,[PAYMENT_TRAN_FEE]
+                                ,[PLAN_PRICE]   
+                                ,[YEARLY_PRICE] [YEARA_PRICE]
+                                ,(case when NUM_OF_AVAIL_CLR=-1 then 'Unlimited' else cast(NUM_OF_AVAIL_CLR as varchar(50)) end) NUM_OF_AVAIL_CLR
+								,(case when VALID_SESSIONS=-1 then 'Unlimited' else cast(VALID_SESSIONS as varchar(50)) end) VALID_SESSIONS
+                                ,isnull(COMPANY_ADMIN,'N/A') as COMPANY_ADMIN ,Isnull(COMPANY_WEBSITE,'N/A') as COMPANY_WEBSITE,isnull(PAYMENT_GATEWAY,'N/A') as PAYMENT_GATEWAY ,[PAYMENT_TRAN_FEE], AVAILABLE_COMPANY
                                 ,[PLAN_STATUS]
                                 ,[created_at]
                                 ,[IS_FREE_PLAN]
-								,VALID_BOOKING_SESSION
+								,(case when VALID_BOOKING_SESSION=-1 then 'Unlimited' else cast(VALID_BOOKING_SESSION as varchar(50)) end) VALID_BOOKING_SESSION
                               FROM [dbo].[BUSINESS_PLAN_MASTER_1966] where PLAN_STATUS = 'ACTIVE' and Id = '{PackageId}'";
                 var result = await sqlFunction.ExecuteSqlQuery(query);
 
