@@ -14,7 +14,7 @@ function setSubscriptionPlans() {
 
     if (data.Status) {
         plans = data.Data;
-        var currentPlanData = GetCompanyActiveSubscriptionPlan(localStorage.getItem("COMPANY_ID"));
+        var currentPlanData = GetUserActiveSubscriptionPlan();
 
         if (currentPlanData.Data != null) {
             var currentPlan = currentPlanData.Data;

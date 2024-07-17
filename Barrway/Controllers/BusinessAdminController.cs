@@ -964,7 +964,7 @@ namespace Barrway.Controllers
                 var activeSubscription = await businessUserService.GetUserActiveSubscriptionDetails(UserIdentity.UserName);
                 if (activeSubscription.Status)
                 {
-                    return Json(new AddUpdateDelete() { Status = true, Message = AppMessage.Success }, JsonRequestBehavior.AllowGet);
+                    return Json(new AddUpdateDelete() { Status = true, Message = AppMessage.Success, Data = activeSubscription.Data }, JsonRequestBehavior.AllowGet);
                 }
                 else
                 {
