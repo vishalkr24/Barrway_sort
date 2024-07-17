@@ -92,9 +92,9 @@ namespace Barrway.Service.IRepository
 
         Task<AddUpdateDelete> UpdatePublicUserProfilePic(PublicAccountModel model);
 
-        Task<List<EventLIst>> GetCalnderEvents(CalendarEvents Request);
-
+        Task<List<EventList>> GetCalnderEvents(CalendarEvents Request);
         Task<AddUpdateDelete> GetcalanderDetails(FavoriteCalendarViewModel model);
+
         #region
 
         Task<AddUpdateDelete> GetSingleCalendarPackage(string PackageId);
