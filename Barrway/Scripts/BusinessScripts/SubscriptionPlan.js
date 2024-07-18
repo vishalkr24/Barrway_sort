@@ -227,7 +227,7 @@ function generateButtonSection(planData, isUnilimitedPlan, isFreePlan, currentPl
         
     } else {
         if (currentPlan != null) {
-            if (parseFloat(currentPlan.ORDER_PRICE) > parseFloat(planData.YEARA_PRICE)) {
+            if (parseFloat(currentPlan.ORDER_PRICE) > (parseFloat(planData.YEARA_PRICE)*12)) {
                 str = `<div class="price-btn"><button class="payment" onclick='buyPackage(${planData.Id}, false)'>Downgrade</button></div>`;
             } else {
                 str = `<div class="price-btn"><button class="payment" onclick='buyPackage(${planData.Id}, false)'>Upgrade</button></div>`;
