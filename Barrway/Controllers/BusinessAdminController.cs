@@ -1065,7 +1065,7 @@ namespace Barrway.Controllers
                 }
                 else
                 {
-                    if (Convert.ToInt32(_validation.Data["AVAILABLE_ADMIN"]?.ToString()) <= 0)
+                    if (Convert.ToInt32(_validation.Data["AVAILABLE_ADMIN"]?.ToString()) <= 0 && Convert.ToInt32(_validation.Data["ASSIGNED_ADMIN"]?.ToString()) != -1)
                     {
                         return Json(new AddUpdateDelete() { Status = false, Message = "Can't assign you as admin!" }, JsonRequestBehavior.AllowGet);
                     }
