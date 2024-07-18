@@ -2323,7 +2323,7 @@ FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
                     {
                         // subscription is active and can only upgrade the package
 
-                        if (Convert.ToDouble(currentPackage.Data["ORDER_PRICE"]?.ToString()) >= Convert.ToDouble(requestedPackage.Data["YEARA_PRICE"]?.ToString()))
+                        if (Convert.ToDouble(currentPackage.Data["ORDER_PRICE"]?.ToString()) >= Convert.ToDouble(requestedPackage.Data["YEARA_PRICE"]?.ToString())*12)
                         {
                             // downgrade
                             return new AddUpdateDelete() { Status = false, Message = "Can not downgrade an ongoing subscription plan." };
@@ -2331,7 +2331,7 @@ FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
                         else
                         {
                             // upgrade
-                            double priceDiff = Convert.ToDouble(requestedPackage.Data["YEARA_PRICE"]?.ToString()) - Convert.ToDouble(currentPackage.Data["ORDER_PRICE"]?.ToString());
+                            double priceDiff = (Convert.ToDouble(requestedPackage.Data["YEARA_PRICE"]?.ToString()) * 12) - Convert.ToDouble(currentPackage.Data["ORDER_PRICE"]?.ToString());
                             return new AddUpdateDelete() { Status = true, Message = "Success", Data = priceDiff };
                         }
 
@@ -2342,11 +2342,11 @@ FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
 
                         if (currentPackage.Data == null)
                         {
-                            return new AddUpdateDelete() { Status = true, Message = "Success", Data = Convert.ToDouble(requestedPackage.Data["YEARA_PRICE"]?.ToString()) };
+                            return new AddUpdateDelete() { Status = true, Message = "Success", Data = Convert.ToDouble(requestedPackage.Data["YEARA_PRICE"]?.ToString()) * 12 };
                         }
                         else
                         {
-                            if (Convert.ToDouble(currentPackage.Data["ORDER_PRICE"]?.ToString()) >= Convert.ToDouble(requestedPackage.Data["YEARA_PRICE"]?.ToString()))
+                            if (Convert.ToDouble(currentPackage.Data["ORDER_PRICE"]?.ToString()) >= Convert.ToDouble(requestedPackage.Data["YEARA_PRICE"]?.ToString()) * 12)
                             {
                                 // downgrade
 
@@ -2412,7 +2412,7 @@ FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
 
                                 if (finalCheck)
                                 {
-                                    return new AddUpdateDelete() { Status = true, Message = "Succes", Data = Convert.ToDouble(requestedPackage.Data["YEARA_PRICE"]?.ToString()) };
+                                    return new AddUpdateDelete() { Status = true, Message = "Succes", Data = Convert.ToDouble(requestedPackage.Data["YEARA_PRICE"]?.ToString()) * 12 };
                                 }
                                 else
                                 {
@@ -2433,7 +2433,7 @@ FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
                             else
                             {
                                 // upgrade
-                                double packagePrice = Convert.ToDouble(requestedPackage.Data["YEARA_PRICE"]?.ToString());
+                                double packagePrice = Convert.ToDouble(requestedPackage.Data["YEARA_PRICE"]?.ToString()) * 12;
                                 return new AddUpdateDelete() { Status = true, Message = "Success", Data = packagePrice };
                             }
                         }
