@@ -196,9 +196,16 @@ function generatePriceSection (planData, color, isUnilimitedPlan, currentPlan = 
     }
 
     if (isUnilimitedPlan) {
-        str = `<div class="empty-space"></div>
+        if (currentPlan.PACKAGE_ID == planData.Id) {
+            str = `<div class="empty-space"></div>
+                <h2>${planData.PLAN_NAME}</h2>
+                <div style="height: 80px;"></div>`
+        } else {
+            str = `<div class="empty-space"></div>
                 <h2>${planData.PLAN_NAME}</h2>
                 <div style="height: 95px;"></div>`
+        }
+        
     } else {
 
         str = `${emptySpace}
@@ -224,7 +231,6 @@ function generateButtonSection(planData, isUnilimitedPlan, isFreePlan, currentPl
         } else {
             str = `<div class="price-btn" style="height: 70px;"></div>`;
         }
-        
     } else {
         if (currentPlan != null) {
             if (parseFloat(currentPlan.ORDER_PRICE) > (parseFloat(planData.YEARA_PRICE)*12)) {
