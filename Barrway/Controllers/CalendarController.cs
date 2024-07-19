@@ -5,6 +5,7 @@ using Barrway.Security;
 using Barrway.Service.IRepository;
 using Barrway.Service.Repository;
 using Barrway.Utility.Common;
+using ClosedXML.Excel;
 using FormGeneratorDTOs.DTOs;
 using Newtonsoft.Json;
 using QRCoder;
@@ -1043,6 +1044,124 @@ namespace Barrway.Controllers
             return Json("Failed", JsonRequestBehavior.DenyGet);
         }
 
+
+        [HttpPost]
+        public async Task<ActionResult> UploadScheduleAsync(HttpPostedFileBase file, string COMPANY_CODE, string CALENDAR_CODE)
+        {
+            if (file != null && file.ContentLength > 0)
+            {
+                if (file.FileName.EndsWith(".xlsx"))
+                {
+                    List<xlsEventModel> eventList = new List<xlsEventModel>();
+                    string SCH_FROM_DATE = "";
+                    string SCH_TO_DATE = "";
+                    using (var stream = new MemoryStream())
+                    {
+                        file.InputStream.CopyTo(stream);
+                        using (var workbook = new XLWorkbook(stream))
+                        {
+                            var worksheet = workbook.Worksheet(1); // Assuming the data is in the first worksheet
+                            var rows = worksheet.RowsUsed().Skip(1); // Skip header row
+                            int count = 0;
+                            foreach (var row in rows)
+                            {
+                                var excelData = new xlsEventModel
+                                {
+                                    SCH_ACTIVITY = row.Cell(1).GetValue<string>(),
+                                    SCH_RESOURCE = row.Cell(2).GetValue<string>(),
+                                    SCH_LOCATION = row.Cell(3).GetValue<string>(),
+                                    SCH_FROM_DATE = row.Cell(4).GetValue<string>(),
+                                    SCH_TO_DATE = row.Cell(5).GetValue<string>(),
+                                    SCH_DESCRIPTION = row.Cell(6).GetValue<string>()
+                                };
+                                if (count == 0)
+                                {
+                                    SCH_FROM_DATE = row.Cell(4).GetValue<string>();
+                                }
+                                SCH_TO_DATE = row.Cell(5).GetValue<string>();
+                                count++;
+                                eventList.Add(excelData);
+                            }
+
+                        }
+                    }
+                    var data = new SchedularFormModel
+                    {
+                        COMPANY_CODE = COMPANY_CODE,
+                        CALENDAR_CODE = CALENDAR_CODE,
+                        SCH_FROM_DATE = SCH_FROM_DATE,
+                        SCH_TO_DATE = SCH_TO_DATE,
+                        SCHEDULAR_TYPE = "INDIVIDUAL",
+                        SCH__NAME = "",
+                        SCH_LOCATION = "",
+                        SCH_ACTIVITY = "",
+                        SCH_RESOURCE = "",
+                        SCH_MEDIUM = "ZOOM",
+                        DURATION_FIELD = "",
+                        REST_PERIOD_BETWEEN_SESSION = "",
+                        MAXIMUM_NO_OF_PARTICIPANTS = "",
+                        SCH_DESCRIPTION = "",
+                        SCH_ALTERNATIVE_WEEK = "EVERY-WEEK",
+                        IF_SLOT_EXIST = "SKIP",
+                        IF_SLOT_DOES_NOT_EXIST = "INSERT",
+                        table = null,
+                        CREATION_TYPE = "AUTOMATIC"
+                    };
+
+                    if (data.SCH_FROM_DATE.Contains("/"))
+                    {
+                        var startObject = data.SCH_FROM_DATE.ToString().Split('/');
+                        data.SCH_FROM_DATE = Convert.ToDateTime(startObject[2] + "-" + startObject[1] + "-" + startObject[0]).ToString("yyyy-MM-dd");
+                    }
+
+                    if (data.SCH_TO_DATE.Contains("/"))
+                    {
+                        var endObject = data.SCH_TO_DATE.ToString().Split('/');
+                        data.SCH_TO_DATE = Convert.ToDateTime(endObject[2] + "-" + endObject[1] + "-" + endObject[0]).ToString("yyyy-MM-dd");
+                    }
+
+                    var calendarCountCheckData = await businessUserService.GetSessionsForThisMonth(data.COMPANY_CODE, data.CALENDAR_CODE);
+                    var package = await businessUserService.GetCompanyActiveSubscriptionDetails(data.COMPANY_CODE);
+
+                    if (!calendarCountCheckData.Status)
+                    {
+                        return Json(calendarCountCheckData);
+                    }
+                    else
+                    {
+                        DateTime PackageValidity = Convert.ToDateTime(calendarCountCheckData.Data["VALID_TILL"]?.ToString());
+
+                        if (PackageValidity < Convert.ToDateTime(data.SCH_TO_DATE))
+                        {
+                            data.SCH_TO_DATE = PackageValidity.ToString("yyyy-MM-dd");
+                        }
+
+                        if (Convert.ToInt32(calendarCountCheckData.Data["AVAILABLE_SESSIONS"]?.ToString()) < eventList.Count && Convert.ToInt32(calendarCountCheckData.Data["ASSIGNED_SESSIONS"]?.ToString()) != -1)
+                        {
+                            return Json(new AddUpdateDelete() { Status = false, Message = $"You can only create {calendarCountCheckData.Data["AVAILABLE_SESSIONS"]?.ToString()} sessions for this month. Upgrade your plan to create all the sessions." });
+                        }
+                    }
+                    string formGroupKey = CustomMethods.CreateUUID();
+                    var response = await businessUserService.AddSchedularForm(data, formGroupKey, UserIdentity.UserName);
+                    var executeResponse = await ExecuteSchedularForm(response.Data.Id.ToString(), response.Data.formGroupKey.ToString());
+                    return executeResponse;
+                }
+                else
+                {
+                    return Json(new { success = false, message = "Please upload a valid Excel file (.xlsx)." });
+                }
+            }
+            else
+            {
+                return Json(new { success = false, message = "Please upload a file." });
+            }
+        }
+
+
+
+
+
+
         [HttpPost]
         public async Task<ActionResult> DeleteSchedule(int ScheduleId)
         {
@@ -1523,7 +1642,7 @@ namespace Barrway.Controllers
 
                             List<IDictionary<string, object>> serviceListRaw = (await businessUserService.GetServiceList(data.CALENDAR_CODE, data.COMPANY_CODE)).Data;
 
-                            
+
 
                             string script = "";
                             int eventCounter = 0;
