@@ -9,7 +9,7 @@
 
 
     /* Hide the browser's default radio button */
-    .container input {
+    .container input[type=radio] {
         position: absolute;
         opacity: 0;
         cursor: pointer;
@@ -122,6 +122,8 @@
 </style>
 
 <div style="min-height: 100vh;">
+    <input type="number" id="readonly-price-value" readonly disabled class="d-none" value="@Model.Order.ORDER_PRICE" />
+    <input type="number" id="readonly-upgrade-value" readonly disabled class="d-none" value="@Model.Order.UPGRADE_PACKAGE_ADJUSTMENT" />
     <div class="container">
         <div class="order-details-card">
             <div class="row">
@@ -142,19 +144,39 @@
                                         <table width="100%" class="primary-order-details-table">
                                             <thead>
                                                 <tr>
-                                                    <td width="80%">
+                                                    <td width="60%">
                                                         <span style="font-weight: 500">@Resource.Package_Details</span><br />
-                                                        <span style="color:crimson; font-size:smaller;">*Package will be activated ONLY on the current Company</span>
+                                                        @*<span style="color:crimson; font-size:smaller;">*Package will be activated ONLY on the current Company</span>*@
                                                     </td>
-
+                                                    <td class="text-center" width="20%">
+                                                        <span style="font-weight: 500">Duration</span>
+                                                    </td>
                                                     <td class="text-right">
                                                         <span style="font-weight: 500">@Resource.Price</span>
                                                     </td>
                                                 </tr>
+
+                                                <style>
+                                                    .math-action-controller {
+                                                        display: flex;
+                                                        width: 100%;
+                                                        min-width: 150px;
+                                                        justify-content: space-between;
+                                                        margin: auto;
+                                                        text-align: center;
+                                                    }
+
+                                                        .math-action-controller input {
+                                                            border: none;
+                                                            outline: none;
+                                                            text-align: center;
+                                                            margin: auto 4px;
+                                                        }
+                                                </style>
                                             </thead>
                                             <tbody>
                                                 <tr>
-                                                    <td width="80%">
+                                                    <td width="60%">
                                                         <span>@Model.Order.PLAN_NAME</span><br />
                                                         <span style="color:grey; font-size: smaller;">
                                                             @Model.Order.PLAN_DESCRIPTION<br />
@@ -162,6 +184,22 @@
                                                             @((Model.Order.SESSION_MONTH_COMPANY == "-1")? "Unilimited": Model.Order.SESSION_MONTH_COMPANY) x Sessions per Month<br />
                                                             @((Model.Order.BOOKING_SESSION_COMPANY == "-1")? "Unilimited": Model.Order.BOOKING_SESSION_COMPANY) x Bookings per Session
                                                         </span>
+                                                    </td>
+                                                    <td width="20%" class="text-center" style="vertical-align: top;">
+                                                        @if (Model.Order.IS_MONTHLY == "Y")
+                                                        {
+                                                            <div class="math-action-controller">
+                                                                <button class="btn btn-primary math-action-btns" data-action="MINUS"><i class="fa fa-minus" aria-hidden="true"></i></button>
+                                                                @Html.TextBoxFor(x => x.Order.VALIDITY_MONTHS, new { @class = "form-control quantity-input", @readonly = "true", @required = "true", @min = "1" })
+                                                                <button class="btn btn-primary math-action-btns" data-action="ADD"><i class="fa fa-plus" aria-hidden="true"></i></button>
+                                                            </div>
+                                                        }
+                                                        else
+                                                        {
+                                                            <div> 1 year </div>
+                                                        }
+
+
                                                     </td>
                                                     <td class="text-right" style="vertical-align:top;">
                                                         <span><b>$@Model.Order.ORDER_PRICE.ToString("n2") HKD</b></span>
@@ -202,7 +240,7 @@
                                         </span>
                                     </td>
                                     <td class="text-right">
-                                        $@Model.Order.ORDER_PRICE.ToString("n2") HKD
+                                        $<span class="common-price-value">@Model.Order.ORDER_PRICE.ToString("n2")</span> HKD
                                     </td>
                                 </tr>
                             </table>
@@ -212,7 +250,7 @@
                                         @Resource.Sub_Total:
                                     </td>
                                     <td class="text-right">
-                                        $@Model.Order.ORDER_PRICE.ToString("n2") HKD
+                                        $<span class="common-price-value">@Model.Order.ORDER_PRICE.ToString("n2")</span> HKD
                                     </td>
                                 </tr>
                                 @if (Model.Order.UPGRADE_PACKAGE_ADJUSTMENT > 0)
@@ -228,28 +266,21 @@
                                 }
 
                                 <tr>
-                                    <td width="60%" class="pt-0">
-                                        Transaction Fee (@Model.Order.TRANSACTION_FEE%):
-                                    </td>
-                                    <td class="text-right pt-0">
-                                        $@(Convert.ToDouble(((Model.Order.ORDER_PRICE - Model.Order.UPGRADE_PACKAGE_ADJUSTMENT) * Model.Order.TRANSACTION_FEE)/100).ToString("n2")) HKD
-                                    </td>
-                                </tr>
-                                <tr>
                                     <td width="60%">
                                         <b>@Resource.Grand_Total:</b>
                                     </td>
                                     <td class="text-right">
-                                        <b>$@(((Model.Order.ORDER_PRICE - Model.Order.UPGRADE_PACKAGE_ADJUSTMENT) + Convert.ToDouble(((Model.Order.ORDER_PRICE - Model.Order.UPGRADE_PACKAGE_ADJUSTMENT) * Model.Order.TRANSACTION_FEE) / 100)).ToString("n2")) HKD</b>
+                                        <b>$<span class="common-price-value">@((Model.Order.ORDER_PRICE - Model.Order.UPGRADE_PACKAGE_ADJUSTMENT).ToString("n2"))</span> HKD</b>
                                     </td>
                                 </tr>
                             </table>
                             <br />
-                            <form action="/Payment/CreateBusinessCheckoutSession" method="post">
+                            <form action="/Payment/CreateBusinessCheckoutSession" method="post" id="final-payment-form">
                                 <input name="PACKAGE_ID" style="display:none;" readonly value="@Model.Order.PACKAGE_ID" />
                                 <input name="ORDER_NO" style="display:none;" readonly value="@Model.Order.ORDER_NO" />
                                 <input name="COMPANY_ID" style="display:none;" readonly value="@Model.Order.COMPANY_ID" />
                                 <input name="IS_MONTHLY" style="display:none;" readonly value="@Model.Order.IS_MONTHLY" />
+                                <input name="VALIDITY_MONTHS" style="display:none;" readonly value="@Model.Order.VALIDITY_MONTHS" />
                                 <button type="submit" class="btn btn-primary" style="width: 100%;">Proceed to pay <i class="bi bi-lock-fill"></i></button>
                             </form>
 
@@ -265,6 +296,89 @@
 
 </div>
 <script>
-    $("#nav-company-package").addClass("active")
+
+
+    $(document).ready(function () {
+
+        $("#nav-company-package").addClass("active");
+
+        $(".math-action-btns").on("click", function () {
+            let value = parseFloat($("#Order_VALIDITY_MONTHS").val());
+            let action = $(this).attr("data-action");
+            let price = parseFloat($("#readonly-price-value").val());
+            let upgradeValue = parseFloat($("#readonly-upgrade-value").val());
+
+            if (upgradeValue < 0)
+                upgradeValue = 0;
+
+            if (value <= 0) {
+                value = 1;
+            } else {
+                if (action == "ADD") {
+                    value++;
+                } else {
+                    if (value > 1)
+                        value--;
+                }
+            }
+
+            showLoader();
+
+            setTimeout(function () {
+                $("#Order_VALIDITY_MONTHS").val(value);
+                $("input[name=VALIDITY_MONTHS]").val(value);
+                $("#Order_VALIDITY_MONTHS").trigger("change");
+                hideLoader();
+            }, 2000)
+
+        });
+
+        $("#Order_VALIDITY_MONTHS").on("change paste keypress", function () {
+            let value = parseFloat($("#Order_VALIDITY_MONTHS").val());
+            let price = parseFloat($("#readonly-price-value").val());
+            let upgradeValue = parseFloat($("#readonly-upgrade-value").val());
+
+            $("input[name=VALIDITY_MONTHS]").val(value);
+            let finalPrice = (parseFloat(price) * parseFloat(value)) - upgradeValue;
+            if (finalPrice < 0)
+                finalPrice = 0
+
+            $(".common-price-value").text(parseFloat(finalPrice).toFixed(2));
+        })
+
+        $("#final-payment-form").on("submit", function (evnt) {
+            showLoader();
+
+            evnt.preventDefault();
+
+            let value = parseFloat($("#Order_VALIDITY_MONTHS").val());
+            let price = parseFloat($("#readonly-price-value").val());
+            let upgradeValue = parseFloat($("#readonly-upgrade-value").val());
+
+            if (upgradeValue > (price * value)) {
+                hideLoader();
+                swal({
+                    icon: 'warning',
+                    title: "Alert",
+                    text: `You can still add more months to your subscription or you will loose ${parseFloat(upgradeValue - (price * value)).toFixed(2)} HKD. Do you still wish to continue?`,
+                    buttons: {
+                        confirm: "Yes, Continue",
+                        cancel: "No!"
+                    }
+                }).then(function (check) {
+                    if (check) {
+                        $('#final-payment-form').off('submit').submit();
+                    }
+                })
+            } else {
+                $('#final-payment-form').off('submit').submit();
+            }
+
+
+
+        })
+
+    })
+
 </script>
 

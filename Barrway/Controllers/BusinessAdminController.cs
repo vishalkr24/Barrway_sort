@@ -18,6 +18,7 @@ using Barrway.Utility.Common;
 using Microsoft.AspNet.SignalR;
 using Barrway.WebSocket;
 using Microsoft.IdentityModel.Tokens;
+using DocumentFormat.OpenXml.Office2010.Excel;
 
 namespace Barrway.Controllers
 {
