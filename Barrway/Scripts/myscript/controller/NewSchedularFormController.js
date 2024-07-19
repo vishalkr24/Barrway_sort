@@ -3,7 +3,7 @@
 
     FormGeneratorApp.controller('NewSchedularFormController', function ($scope, $rootScope, $filter, $http, $location, $window, mainService, adminService, $state, $stateParams, DataService, $timeout, notifierService, CookiesPersistenceService, $ngBootbox, translationService) {
         checkLogin();
-
+        alert("hh");
         var queueList = [];
         var sessionList = [];
         var createdCalendarCode = localStorage.getItem("CALENDAR_CODE");
@@ -1448,7 +1448,29 @@
 
         }
         
-        
+
+        $scope.UploadSchedular = function () {
+
+            var formData = new FormData();
+            formData.append('file', $('#ScheduleUpload')[0].files[0]);            
+            formData.append('COMPANY_CODE', localStorage.getItem("COMPANY_CODE"));
+            formData.append('CALENDAR_CODE', localStorage.getItem("CALENDAR_CODE"));
+            $.ajax({
+                url: 'Calendar/UploadSchedule',
+                type: 'POST',
+                data: formData,
+                processData: false,
+                contentType: false,
+                success: function (response) {
+
+                },
+                error: function (xhr, status, error) {
+                    $('#uploadStatus').text('Error: ' + error);
+                }
+            });
+
+        }
+
         
         // add file upload code 02-04-24 developer deepak
 
