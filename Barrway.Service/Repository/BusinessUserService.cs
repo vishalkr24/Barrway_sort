@@ -2303,12 +2303,19 @@ FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
         }
 
         #endregion
-
+        /// <summary>
+        /// The Data returns Previously paid amount which needs to be adjusted in case of upgradation
+        /// </summary>
+        /// <param name="packageId"></param>
+        /// <param name="Username"></param>
+        /// <param name="UserId"></param>
+        /// <returns></returns>
         public async Task<AddUpdateDelete> CheckValidationsForSubscription(string packageId, string Username, string UserId)
         {
             try
             {
                 var currentPackage = await GetUserActiveSubscriptionDetails(Username);
+
                 var requestedPackage = await masterService.GetSingleCompanyPackage(packageId);
 
                 if (requestedPackage.Status)
@@ -2322,8 +2329,10 @@ FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
                     if (currentPackage.Status)
                     {
                         // subscription is active and can only upgrade the package
+                        
+                        var currentPackageFromMaster = await masterService.GetSingleCompanyPackage(currentPackage.Data["PACKAGE_ID"]?.ToString());
 
-                        if (Convert.ToDouble(currentPackage.Data["ORDER_PRICE"]?.ToString()) >= Convert.ToDouble(requestedPackage.Data["YEARA_PRICE"]?.ToString())*12)
+                        if (Convert.ToDouble(currentPackageFromMaster.Data["YEARA_PRICE"]?.ToString()) >= Convert.ToDouble(requestedPackage.Data["YEARA_PRICE"]?.ToString()))
                         {
                             // downgrade
                             return new AddUpdateDelete() { Status = false, Message = "Can not downgrade an ongoing subscription plan." };
@@ -2331,8 +2340,8 @@ FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
                         else
                         {
                             // upgrade
-                            double priceDiff = (Convert.ToDouble(requestedPackage.Data["YEARA_PRICE"]?.ToString()) * 12) - Convert.ToDouble(currentPackage.Data["ORDER_PRICE"]?.ToString());
-                            return new AddUpdateDelete() { Status = true, Message = "Success", Data = priceDiff };
+                            double previouslyPaidAmount = Convert.ToDouble(currentPackage.Data["ORDER_PRICE"]?.ToString());
+                            return new AddUpdateDelete() { Status = true, Message = "Success", Data = previouslyPaidAmount };
                         }
 
                     }
@@ -2342,14 +2351,15 @@ FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
 
                         if (currentPackage.Data == null)
                         {
-                            return new AddUpdateDelete() { Status = true, Message = "Success", Data = Convert.ToDouble(requestedPackage.Data["YEARA_PRICE"]?.ToString()) * 12 };
+                            return new AddUpdateDelete() { Status = true, Message = "Success", Data = 0.00 };
                         }
                         else
                         {
-                            if (Convert.ToDouble(currentPackage.Data["ORDER_PRICE"]?.ToString()) >= Convert.ToDouble(requestedPackage.Data["YEARA_PRICE"]?.ToString()) * 12)
+                            var currentPackageFromMaster = await masterService.GetSingleCompanyPackage(currentPackage.Data["PACKAGE_ID"]?.ToString());
+
+                            if (Convert.ToDouble(currentPackageFromMaster.Data["YEARA_PRICE"]?.ToString()) >= Convert.ToDouble(requestedPackage.Data["YEARA_PRICE"]?.ToString()))
                             {
                                 // downgrade
-
                                 int CompanyCreated = 0;
                                 int RequestedCalendar = 0, RequestedCompany = 0;
                                 var companyData = await GetAllCompaniesByUserId(UserId);
@@ -2412,7 +2422,7 @@ FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
 
                                 if (finalCheck)
                                 {
-                                    return new AddUpdateDelete() { Status = true, Message = "Succes", Data = Convert.ToDouble(requestedPackage.Data["YEARA_PRICE"]?.ToString()) * 12 };
+                                    return new AddUpdateDelete() { Status = true, Message = "Succes", Data = 0 };
                                 }
                                 else
                                 {
@@ -2433,8 +2443,8 @@ FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
                             else
                             {
                                 // upgrade
-                                double packagePrice = Convert.ToDouble(requestedPackage.Data["YEARA_PRICE"]?.ToString()) * 12;
-                                return new AddUpdateDelete() { Status = true, Message = "Success", Data = packagePrice };
+                                double previouslyPaidAmount = 0.00;
+                                return new AddUpdateDelete() { Status = true, Message = "Success", Data = previouslyPaidAmount };
                             }
                         }
                     }

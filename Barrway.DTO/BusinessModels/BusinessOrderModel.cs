@@ -16,10 +16,10 @@ namespace Barrway.DTO.BusinessModels
         public string CALENDAR_AVAILABLE { get; set; }
         public string SESSION_MONTH_COMPANY { get; set; }
         public string BOOKING_SESSION_COMPANY { get; set; }
-        public double TRANSACTION_FEE { get; set; }
+        //public double TRANSACTION_FEE { get; set; }                // commented by rohan on 19/07/2024
         public string COMPANY_ID { get; set; }
         public string VALID_TILL { get; set; }
-        public int VALIDITY_DAYS { get; set; }
+        public int VALIDITY_MONTHS { get; set; }
         public string IS_MONTHLY { get; set; }
         public double ORDER_PRICE { get; set; }
         public string PAYMENT_ID { get; set; }

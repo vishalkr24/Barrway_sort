@@ -3,6 +3,17 @@ $(document).ready(function () {
     showNavbarNavigation('subscriptionsMegaMenu');
     setSubscriptionPlans();
 
+    $("input[name=Is_Monthly_Check]").on("change", function () {
+        if ($("input[name=Is_Monthly_Check]").is(":checked")) {
+            $(".slider label[data-check-value=month]").addClass("active");
+            $(".slider label[data-check-value=year]").removeClass("active");
+        } else {
+            $(".slider label[data-check-value=year]").addClass("active");
+            $(".slider label[data-check-value=month]").removeClass("active");
+        }
+    })
+
+    $("input[name=Is_Monthly_Check]").trigger("change");
 });
 
 function setSubscriptionPlans() {
@@ -123,9 +134,6 @@ function setSubscriptionPlans() {
 
 
 // Functions for subscription binding
-
-
-
 function generateSubscriptionHTML(planData, color, currentPlan = null) {
     
     // keys based on plans
@@ -182,6 +190,7 @@ function generateSubscriptionHTML(planData, color, currentPlan = null) {
 
 }
 
+
 function generatePriceSection (planData, color, isUnilimitedPlan, currentPlan = null) {
     let $ele = $(`div[data-id=brwy-subs-${planData.Id}] .pricing-body [element-id=price-section]`);
     let str = ``;
@@ -196,16 +205,9 @@ function generatePriceSection (planData, color, isUnilimitedPlan, currentPlan = 
     }
 
     if (isUnilimitedPlan) {
-        if (currentPlan.PACKAGE_ID == planData.Id) {
-            str = `<div class="empty-space"></div>
-                <h2>${planData.PLAN_NAME}</h2>
-                <div style="height: 80px;"></div>`
-        } else {
-            str = `<div class="empty-space"></div>
+        str = `${emptySpace}
                 <h2>${planData.PLAN_NAME}</h2>
                 <div style="height: 95px;"></div>`
-        }
-        
     } else {
 
         str = `${emptySpace}
@@ -369,6 +371,11 @@ function buyPackage(PackageId, isMonthly) {
     //        return;
     //    }
     //}
+
+    if ($("input[name=Is_Monthly_Check]").is(":checked")) {
+        isMonthly = true;
+    }
+
     $.ajax({
         url: "/Account/CheckPublicUserLogin",
         type: "POST",

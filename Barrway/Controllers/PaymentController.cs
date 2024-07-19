@@ -63,7 +63,7 @@ namespace Barrway.Controllers
                 PAYMENT_TYPE = "STRIPE",
                 ORDER_PRICE = Convert.ToDouble(EventData.Data["fees_1"]),
                 ORDER_QTY = 1,
-                SLOT_ID = (EventType == 1 || (EventType == 1))? Id: null,
+                SLOT_ID = (EventType == 1 || (EventType == 1)) ? Id : null,
                 SERVICE_ID = (EventType == 3) ? Id : null,
                 ORDER_TYPE = (EventType == 1) ? "SLOT1" : (EventType == 2) ? "SLOT2" : "COURSE",
                 USER_ID = User.Identity.Name,
@@ -690,8 +690,6 @@ namespace Barrway.Controllers
         {
             var PackageData = await masterService.GetSingleCompanyPackage(Id);
 
-
-
             var checkResult = await businessUserService.CheckValidationsForSubscription(Id, UserIdentity.UserName, UserIdentity.UserID);
 
             if (!checkResult.Status)
@@ -711,15 +709,14 @@ namespace Barrway.Controllers
                 PLAN_DESCRIPTION = PackageData.Data["PLAN_DESC"]?.ToString(),
                 PLAN_NAME = PackageData.Data["PLAN_NAME"]?.ToString(),
                 SESSION_MONTH_COMPANY = PackageData.Data["VALID_SESSIONS"]?.ToString(),
-                VALIDITY_DAYS = (isMonthly) ? 30 : 365,
+                VALIDITY_MONTHS = (isMonthly) ? 1 : 12,
                 VALID_TILL = (isMonthly) ? DateTimeUtility.Now().AddMonths(1).ToString("yyyy-MM-dd HH:mm") : DateTimeUtility.Now().AddYears(1).ToString("yyyy-MM-dd HH:mm"),
-                ORDER_PRICE = Convert.ToDouble(PackageData.Data["YEARA_PRICE"]?.ToString())*12,
-                UPGRADE_PACKAGE_ADJUSTMENT = (Convert.ToDouble(PackageData.Data["YEARA_PRICE"]?.ToString()) * 12) - Convert.ToDouble(checkResult.Data),
+                ORDER_PRICE = (isMonthly) ? Convert.ToDouble(PackageData.Data["PLAN_PRICE"]?.ToString()) : Convert.ToDouble(PackageData.Data["YEARA_PRICE"]?.ToString()) * 12,
+                UPGRADE_PACKAGE_ADJUSTMENT = ((Convert.ToDouble(checkResult.Data) < 0) ? Convert.ToDouble(checkResult.Data) * -1 : Convert.ToDouble(checkResult.Data)),
                 ORDER_QTY = 1,
                 USER_ID = User.Identity.Name,
                 PAYMENT_ID = "",
                 PAYMENT_STATUS = "",
-                TRANSACTION_FEE = Convert.ToDouble(PackageData.Data["PAYMENT_TRAN_FEE"]?.ToString()),
                 ADMIN_AVAILABLE = PackageData.Data["COMPANY_ADMIN"]?.ToString(),
                 COMPANY_AVAILABLE = PackageData.Data["AVAILABLE_COMPANY"]?.ToString(),
                 IS_ACTIVE = (PackageData.Data["IS_FREE_PLAN"]?.ToString() == "Y") ? "Y" : "N",
@@ -756,7 +753,6 @@ namespace Barrway.Controllers
             {
                 return RedirectToAction("BusinessOrderFailed");
             }
-
         }
 
         [HttpPost]
@@ -780,7 +776,18 @@ namespace Barrway.Controllers
                 metaData.Add("Data", temp.ToString());
 
                 double price = 0;
-                price = Convert.ToDouble(orderData.Data["ORDER_PRICE"]?.ToString()) - Convert.ToDouble(orderData.Data["UPGRADE_PACKAGE_ADJUSTMENT"]?.ToString());
+                if (orderData.Data["IS_MONTHLY"]?.ToString() == "Y")
+                {
+                    price = (Convert.ToDouble(orderData.Data["ORDER_PRICE"]?.ToString()) * model.VALIDITY_MONTHS) - Convert.ToDouble(orderData.Data["UPGRADE_PACKAGE_ADJUSTMENT"]?.ToString());
+                }
+                else
+                {
+                    price = (Convert.ToDouble(orderData.Data["ORDER_PRICE"]?.ToString()) * 12) - Convert.ToDouble(orderData.Data["UPGRADE_PACKAGE_ADJUSTMENT"]?.ToString());
+                }
+
+
+                string query = $@"update BUSINESS_ORDER_MASTER_1970 set VALID_TILL = '{DateTimeUtility.Now().AddMonths(model.VALIDITY_MONTHS).ToString("yyyy-MM-dd HH:mm")}', VALIDITY_MONTHS = {model.VALIDITY_MONTHS}, ORDER_PRICE = '{price}' where ORDER_NO = '{OrderNo}'";
+
 
                 var options = new SessionCreateOptions
                 {
@@ -790,7 +797,7 @@ namespace Barrway.Controllers
                         {
                             PriceData = new SessionLineItemPriceDataOptions
                             {
-                               UnitAmount = (long)(price + (price * Convert.ToDouble(PackageData.Data["PAYMENT_TRAN_FEE"]?.ToString())) / 100)*100,
+                               UnitAmount = (long)price*100,
                                Currency = "hkd",
                                ProductData = new SessionLineItemPriceDataProductDataOptions
                                {
