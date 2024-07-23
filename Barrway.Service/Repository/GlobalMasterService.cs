@@ -195,7 +195,7 @@ namespace Barrway.Service.Repository
 
         public async Task<AddUpdateDelete> GetCountryMaster()
         {
-            string query = "SELECT [Id]        ,[created_at]      ,[updated_at]      ,[created_by]      ,[updated_by]      ,[COUNTRY_NAME]  FROM [dbo].[COUNTRY_MASTER_1926]";
+            string query = "SELECT [Id]        ,[created_at]      ,[updated_at]      ,[created_by]      ,[updated_by]      ,[COUNTRY_NAME],[Is_default_co]  FROM [dbo].[COUNTRY_MASTER_1926]";
 
             List<IDictionary<string, object>> result = await sqlFunction.ExecuteSqlQuery(query);
 
@@ -211,7 +211,7 @@ namespace Barrway.Service.Repository
 
         public async Task<AddUpdateDelete> GetCityMaster(string countryId)
         {
-            string query = $@"SELECT [Id]      ,[created_at]      ,[updated_at]      ,[created_by]      ,[updated_by]      ,[CITY_NAME]      ,[COUNTRY_ID]  FROM [dbo].[CITY_MASTER_1927] WHERE COUNTRY_ID = '{countryId}'";
+            string query = $@"SELECT [Id]      ,[created_at]      ,[updated_at]      ,[created_by]      ,[updated_by]      ,[CITY_NAME]      ,[COUNTRY_ID],[Is_default_city]  FROM [dbo].[CITY_MASTER_1927] WHERE COUNTRY_ID = '{countryId}'";
 
             List<IDictionary<string, object>> result = await sqlFunction.ExecuteSqlQuery(query);
 
@@ -227,7 +227,7 @@ namespace Barrway.Service.Repository
 
         public async Task<AddUpdateDelete> GetDistrictMaster(string cityId)
         {
-            string query = $@"SELECT [Id]      ,[created_at]      ,[updated_at]      ,[created_by]      ,[updated_by]      ,[DISTRICT_NAME]      ,[CITY_ID]  FROM [dbo].[DISTRICT_MASTER_1928] WHERE CITY_ID = '{cityId}'";
+            string query = $@"SELECT [Id]      ,[created_at]      ,[updated_at]      ,[created_by]      ,[updated_by]      ,[DISTRICT_NAME]      ,[CITY_ID],[Is_default_dist]  FROM [dbo].[DISTRICT_MASTER_1928] WHERE CITY_ID = '{cityId}'";
 
             List<IDictionary<string, object>> result = await sqlFunction.ExecuteSqlQuery(query);
 
@@ -243,7 +243,7 @@ namespace Barrway.Service.Repository
 
         public async Task<AddUpdateDelete> GetDistrictMaster()
         {
-            string query = $@"SELECT [Id]      ,[created_at]      ,[updated_at]      ,[created_by]      ,[updated_by]      ,[DISTRICT_NAME]      ,[CITY_ID]  FROM [dbo].[DISTRICT_MASTER_1928]";
+            string query = $@"SELECT [Id]      ,[created_at]      ,[updated_at]      ,[created_by]      ,[updated_by]      ,[DISTRICT_NAME] ,[Is_default_dist]      ,[CITY_ID]  FROM [dbo].[DISTRICT_MASTER_1928]";
 
             List<IDictionary<string, object>> result = await sqlFunction.ExecuteSqlQuery(query);
 
