@@ -933,27 +933,27 @@ namespace Barrway.Controllers
 
                         if (createNewSchedule)
                         {
-                            var calendarCountCheckData = await businessUserService.GetSessionsForThisMonth(data.COMPANY_CODE, data.CALENDAR_CODE);
+                            //var calendarCountCheckData = await businessUserService.GetSessionsForThisMonth(data.COMPANY_CODE, data.CALENDAR_CODE);
                             var package = await businessUserService.GetCompanyActiveSubscriptionDetails(data.COMPANY_CODE);
 
-                            if (!calendarCountCheckData.Status)
-                            {
-                                return Json(calendarCountCheckData);
-                            }
-                            else
-                            {
-                                DateTime PackageValidity = Convert.ToDateTime(calendarCountCheckData.Data["VALID_TILL"]?.ToString());
+                            //if (!calendarCountCheckData.Status)
+                            //{
+                            //    return Json(calendarCountCheckData);
+                            //}
+                            //else
+                            //{
+                            //    DateTime PackageValidity = Convert.ToDateTime(calendarCountCheckData.Data["VALID_TILL"]?.ToString());
 
-                                if (PackageValidity < Convert.ToDateTime(data.SCH_TO_DATE))
-                                {
-                                    data.SCH_TO_DATE = PackageValidity.ToString("yyyy-MM-dd");
-                                }
+                            //    if (PackageValidity < Convert.ToDateTime(data.SCH_TO_DATE))
+                            //    {
+                            //        data.SCH_TO_DATE = PackageValidity.ToString("yyyy-MM-dd");
+                            //    }
 
-                                if (Convert.ToInt32(calendarCountCheckData.Data["AVAILABLE_SESSIONS"]?.ToString()) < eventList.Count && Convert.ToInt32(calendarCountCheckData.Data["ASSIGNED_SESSIONS"]?.ToString()) != -1)
-                                {
-                                    return Json(new AddUpdateDelete() { Status = false, Message = $"You can only create {calendarCountCheckData.Data["AVAILABLE_SESSIONS"]?.ToString()} sessions for this month. Upgrade your plan to create all the sessions." });
-                                }
-                            }
+                            //    if (Convert.ToInt32(calendarCountCheckData.Data["AVAILABLE_SESSIONS"]?.ToString()) < eventList.Count && Convert.ToInt32(calendarCountCheckData.Data["ASSIGNED_SESSIONS"]?.ToString()) != -1)
+                            //    {
+                            //        return Json(new AddUpdateDelete() { Status = false, Message = $"You can only create {calendarCountCheckData.Data["AVAILABLE_SESSIONS"]?.ToString()} sessions for this month. Upgrade your plan to create all the sessions.", Code = (int)CodeList.REDIRECT_TO_SUBSCRIPTION });
+                            //    }
+                            //}
 
                             string formGroupKey = CustomMethods.CreateUUID();
 
@@ -1000,27 +1000,27 @@ namespace Barrway.Controllers
 
                         if (createNewSchedule)
                         {
-                            var calendarCountCheckData = await businessUserService.GetSessionsForThisMonth(data.COMPANY_CODE, data.CALENDAR_CODE);
+                            //var calendarCountCheckData = await businessUserService.GetSessionsForThisMonth(data.COMPANY_CODE, data.CALENDAR_CODE);
                             var package = await businessUserService.GetCompanyActiveSubscriptionDetails(data.COMPANY_CODE);
 
-                            if (!calendarCountCheckData.Status)
-                            {
-                                return Json(calendarCountCheckData);
-                            }
-                            else
-                            {
-                                DateTime PackageValidity = Convert.ToDateTime(calendarCountCheckData.Data["VALID_TILL"]?.ToString());
+                            //if (!calendarCountCheckData.Status)
+                            //{
+                            //    return Json(calendarCountCheckData);
+                            //}
+                            //else
+                            //{
+                            //    DateTime PackageValidity = Convert.ToDateTime(calendarCountCheckData.Data["VALID_TILL"]?.ToString());
 
-                                if (PackageValidity < Convert.ToDateTime(data.SCH_TO_DATE))
-                                {
-                                    data.SCH_TO_DATE = PackageValidity.ToString("yyyy-MM-dd");
-                                }
+                            //    if (PackageValidity < Convert.ToDateTime(data.SCH_TO_DATE))
+                            //    {
+                            //        data.SCH_TO_DATE = PackageValidity.ToString("yyyy-MM-dd");
+                            //    }
 
-                                if (Convert.ToInt32(calendarCountCheckData.Data["AVAILABLE_SESSIONS"]?.ToString()) == 0 && Convert.ToInt32(calendarCountCheckData.Data["ASSIGNED_SESSIONS"]?.ToString()) != -1)
-                                {
-                                    return Json(new AddUpdateDelete() { Status = false, Message = "You have reached maximum limit of creating sessions for this month. Upgrade you plan to create more sessions." });
-                                }
-                            }
+                            //    if (Convert.ToInt32(calendarCountCheckData.Data["AVAILABLE_SESSIONS"]?.ToString()) == 0 && Convert.ToInt32(calendarCountCheckData.Data["ASSIGNED_SESSIONS"]?.ToString()) != -1)
+                            //    {
+                            //        return Json(new AddUpdateDelete() { Status = false, Message = "You have reached maximum limit of creating sessions for this month. Upgrade you plan to create more sessions.", Code = (int)CodeList.REDIRECT_TO_SUBSCRIPTION });
+                            //    }
+                            //}
 
                             string formGroupKey = CustomMethods.CreateUUID();
 
@@ -1138,7 +1138,7 @@ namespace Barrway.Controllers
 
                         if (Convert.ToInt32(calendarCountCheckData.Data["AVAILABLE_SESSIONS"]?.ToString()) < eventList.Count && Convert.ToInt32(calendarCountCheckData.Data["ASSIGNED_SESSIONS"]?.ToString()) != -1)
                         {
-                            return Json(new AddUpdateDelete() { Status = false, Message = $"You can only create {calendarCountCheckData.Data["AVAILABLE_SESSIONS"]?.ToString()} sessions for this month. Upgrade your plan to create all the sessions." });
+                            return Json(new AddUpdateDelete() { Status = false, Message = $"You can only create {calendarCountCheckData.Data["AVAILABLE_SESSIONS"]?.ToString()} sessions for this month. Upgrade your plan to create all the sessions.", Code = (int)CodeList.REDIRECT_TO_SUBSCRIPTION });
                         }
                     }
                     string formGroupKey = CustomMethods.CreateUUID();
@@ -1156,11 +1156,6 @@ namespace Barrway.Controllers
                 return Json(new { success = false, message = "Please upload a file." });
             }
         }
-
-
-
-
-
 
         [HttpPost]
         public async Task<ActionResult> DeleteSchedule(int ScheduleId)
@@ -1225,6 +1220,17 @@ namespace Barrway.Controllers
                         }
 
                         SchedularFormModel data = JsonConvert.DeserializeObject<SchedularFormModel>(JsonConvert.SerializeObject(rawData));
+
+                        var sessionValidationCheck = await businessUserService.CheckSessionValidationForSchedular(data, chopIntoSessions);
+
+                        if (!sessionValidationCheck.Status)
+                        {
+                            string query = $@"delete from SCHEDULAR_FORM_1941 where Id = '{Id}'";
+
+                            var executeResponse = await sqlFunction.ExecuteSqlCommandQuery(query);
+
+                            return Json(sessionValidationCheck);
+                        }
 
                         if (data.SCHEDULAR_TYPE == "QUEUE_1")
                         {
@@ -1355,13 +1361,13 @@ namespace Barrway.Controllers
                             }
                             else
                             {
-                                return Json(new AddUpdateDelete() { Status = false, Message = "No Sessions Created. Session limit reached as per your plan. Upgrade your plan to create more sessions." }, JsonRequestBehavior.AllowGet);
+                                return Json(new AddUpdateDelete() { Status = false, Message = "No Sessions Created. Session limit reached as per your plan. Upgrade your plan to create more sessions.", Code = (int)CodeList.REDIRECT_TO_SUBSCRIPTION }, JsonRequestBehavior.AllowGet);
                             }
 
                         }
                         else if (data.SCHEDULAR_TYPE == "CALENDAR")
                         {
-                            var calendarCountCheckData = await businessUserService.GetSessionsForThisMonth(data.COMPANY_CODE, data.CALENDAR_CODE);
+                            //var calendarCountCheckData = await businessUserService.GetSessionsForThisMonth(data.COMPANY_CODE, data.CALENDAR_CODE);
                             var package = await businessUserService.GetCompanyActiveSubscriptionDetails(data.COMPANY_CODE);
 
                             List<IDictionary<string, object>> serviceListRaw = (await businessUserService.GetServiceList(data.CALENDAR_CODE, data.COMPANY_CODE)).Data;
@@ -1387,12 +1393,6 @@ namespace Barrway.Controllers
 
                             while (dateTracker <= end)
                             {
-                                if (Convert.ToInt32(calendarCountCheckData.Data["AVAILABLE_SESSIONS"]?.ToString()) <= eventCounter && Convert.ToInt32(calendarCountCheckData.Data["ASSIGNED_SESSIONS"]?.ToString()) != -1)
-                                {
-                                    caseBreak = true;
-                                    break;
-                                }
-
                                 string SchedularFormId = Id;
                                 DateTime SlotStartTime = DateTimeUtility.Now();
                                 DateTime SlotEndTime = DateTimeUtility.Now();
@@ -1422,12 +1422,6 @@ namespace Barrway.Controllers
                                         var tempEndTime = SlotStartTime.AddMinutes(Duration);
                                         while (tempEndTime <= SlotEndTime)
                                         {
-                                            if (Convert.ToInt32(calendarCountCheckData.Data["AVAILABLE_SESSIONS"]?.ToString()) <= eventCounter)
-                                            {
-                                                caseBreak = true;
-                                                break;
-                                            }
-
                                             // Code to insert the slot
                                             CalendarFormModel eventData = new CalendarFormModel()
                                             {
@@ -1617,7 +1611,7 @@ namespace Barrway.Controllers
                                     {
                                         if (eventCounter == 0)
                                         {
-                                            return Json(new AddUpdateDelete() { Status = false, Message = "No Sessions Created. Session limit reached as per your plan. Upgrade your plan to create more sessions." }, JsonRequestBehavior.AllowGet);
+                                            return Json(new AddUpdateDelete() { Status = false, Message = "No Sessions Created. Session limit reached as per your plan. Upgrade your plan to create more sessions.", Code = (int)CodeList.REDIRECT_TO_SUBSCRIPTION }, JsonRequestBehavior.AllowGet);
                                         }
                                         else
                                         {
@@ -1632,17 +1626,15 @@ namespace Barrway.Controllers
                             }
                             else
                             {
-                                return Json(new AddUpdateDelete() { Status = false, Message = "No Sessions Created. Session limit reached as per your plan. Upgrade your plan to create more sessions." }, JsonRequestBehavior.AllowGet);
+                                return Json(new AddUpdateDelete() { Status = false, Message = "No Sessions Created. Session limit reached as per your plan. Upgrade your plan to create more sessions.", Code = (int)CodeList.REDIRECT_TO_SUBSCRIPTION }, JsonRequestBehavior.AllowGet);
                             }
                         }
                         else
                         {
-                            var calendarCountCheckData = await businessUserService.GetSessionsForThisMonth(data.COMPANY_CODE, data.CALENDAR_CODE);
+                            //var calendarCountCheckData = await businessUserService.GetSessionsForThisMonth(data.COMPANY_CODE, data.CALENDAR_CODE);
                             var package = await businessUserService.GetCompanyActiveSubscriptionDetails(data.COMPANY_CODE);
 
                             List<IDictionary<string, object>> serviceListRaw = (await businessUserService.GetServiceList(data.CALENDAR_CODE, data.COMPANY_CODE)).Data;
-
-
 
                             string script = "";
                             int eventCounter = 0;
@@ -1662,11 +1654,11 @@ namespace Barrway.Controllers
                                     IsCourseEvent = ((!string.IsNullOrEmpty(serviceData["SERVICE_PAY_PER"]?.ToString()) && serviceData["SERVICE_PAY_PER"]?.ToString() == "COURSE") ? "Y" : "N");
                                 }
 
-                                if (Convert.ToInt32(calendarCountCheckData.Data["AVAILABLE_SESSIONS"]?.ToString()) <= eventCounter && Convert.ToInt32(calendarCountCheckData.Data["ASSIGNED_SESSIONS"]?.ToString()) != -1)
-                                {
-                                    caseBreak = true;
-                                    break;
-                                }
+                                //if (Convert.ToInt32(calendarCountCheckData.Data["AVAILABLE_SESSIONS"]?.ToString()) <= eventCounter && Convert.ToInt32(calendarCountCheckData.Data["ASSIGNED_SESSIONS"]?.ToString()) != -1)
+                                //{
+                                //    caseBreak = true;
+                                //    break;
+                                //}
 
                                 string SchedularFormId = Id;
 
@@ -1748,7 +1740,7 @@ namespace Barrway.Controllers
                                     {
                                         if (eventCounter == 0)
                                         {
-                                            return Json(new AddUpdateDelete() { Status = false, Message = "No Sessions Created. Session limit reached as per your plan. Upgrade your plan to create more sessions." }, JsonRequestBehavior.AllowGet);
+                                            return Json(new AddUpdateDelete() { Status = false, Message = "No Sessions Created. Session limit reached as per your plan. Upgrade your plan to create more sessions.", Code = (int)CodeList.REDIRECT_TO_SUBSCRIPTION }, JsonRequestBehavior.AllowGet);
                                         }
                                         else
                                         {
@@ -1763,7 +1755,7 @@ namespace Barrway.Controllers
                             }
                             else
                             {
-                                return Json(new AddUpdateDelete() { Status = false, Message = "No Sessions Created. Session limit reached as per your plan. Upgrade your plan to create more sessions." }, JsonRequestBehavior.AllowGet);
+                                return Json(new AddUpdateDelete() { Status = false, Message = "No Sessions Created. Session limit reached as per your plan. Upgrade your plan to create more sessions.", Code = (int)CodeList.REDIRECT_TO_SUBSCRIPTION }, JsonRequestBehavior.AllowGet);
                             }
                         }
                     }

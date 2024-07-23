@@ -19,6 +19,8 @@ using System.Runtime.InteropServices;
 using System.IO;
 using System.Web;
 using System.ComponentModel;
+using NLog.LayoutRenderers.Wrappers;
+using Barrway.DTO.FormAPI;
 
 namespace Barrway.Service.Repository
 {
@@ -423,7 +425,7 @@ namespace Barrway.Service.Repository
 
         public async Task<AddUpdateDelete> GetSingleCompanyById(string Id)
         {
-            string query = $@"SELECT company.[Id], company.TEMPLATE_ID, company.PALETTE_ID, city.CITY_NAME as 'COMPANY_CITY_NAME', district.DISTRICT_NAME as 'COMPANY_DISTRICT_NAME', country.COUNTRY_NAME as 'COMPANY_COUNTRY_NAME', company.[created_at]      ,company.[updated_at]      ,company.[created_by]      ,company.[updated_by],company.Latitude,company.Longitude,[BUSINESS_ACCOUNT_ID]      ,[COMPANY_CODE],     [COMPANY_EMAIL]      ,[COMPANY_NAME_ENGLISH]      ,[COMPANY_NAME_CHINESE]      ,[COMPANY_LOGO_NAME]      ,[COMPANY_LOGO_PATH]      ,[COMPANY_BANNER_NAME]      ,[COMPANY_BANNER_PATH]      ,[COMPANY_PHONE]      ,[COMPANY_ADDRESS]      ,[FACEBOOK_URL]      ,[INSTAGRAM_URL]      ,[WECHAT_URL]      ,[TWITTER_URL]      ,[PAGE_URL]      ,[COMPANY_DESCRIPTION]      ,[COMPANY_SERVICE]      ,[TAGS]      ,[IS_SEARCHABLE_IN_MARKETPLACE],     [COMPANY_EMAIL]      ,company.[COMPANY_CATEGORY_ID]      ,[COMPANY_SUB_CATEGORY_ID]      ,company.[COUNTRY_ID]      ,company.[CITY_ID]      ,[DISTRICT_ID]      ,[TOTAL_WEBSITE_VISITS]      ,[IS_DEFAULT],[IS_ACTIVE]  
+            string query = $@"SELECT company.[Id], company.TEMPLATE_ID, company.PALETTE_ID, city.CITY_NAME as 'COMPANY_CITY_NAME', district.DISTRICT_NAME as 'COMPANY_DISTRICT_NAME', country.COUNTRY_NAME as 'COMPANY_COUNTRY_NAME', company.[created_at]      ,company.[updated_at]      ,company.[created_by]      ,company.[updated_by],company.Latitude,company.Longitude,[BUSINESS_ACCOUNT_ID]      ,[COMPANY_CODE],     [COMPANY_EMAIL]      ,[COMPANY_NAME_ENGLISH]      ,[COMPANY_NAME_CHINESE]      ,[COMPANY_LOGO_NAME]      ,[COMPANY_LOGO_PATH]      ,[COMPANY_BANNER_NAME]      ,[COMPANY_BANNER_PATH]      ,[COMPANY_PHONE]      ,[COMPANY_ADDRESS]      ,[FACEBOOK_URL]      ,[INSTAGRAM_URL]      ,[WECHAT_URL]      ,[TWITTER_URL]      ,[PAGE_URL]      ,[COMPANY_DESCRIPTION]      ,[COMPANY_SERVICE]      ,[TAGS]      ,[IS_SEARCHABLE_IN_MARKETPLACE],     [COMPANY_EMAIL]      ,company.[COMPANY_CATEGORY_ID]      ,[COMPANY_SUB_CATEGORY_ID]      ,company.[COUNTRY_ID]      ,company.[CITY_ID]      ,[DISTRICT_ID]      ,[TOTAL_WEBSITE_VISITS]      ,company.[IS_DEFAULT],[IS_ACTIVE]  
                                 FROM [dbo].[BUSINESS_COMPANY_MASTER_1924] company
                                 left join DISTRICT_MASTER_1928 district on district.Id = company.DISTRICT_ID
                                 left join CITY_MASTER_1927 city on city.Id = company.CITY_ID
@@ -1521,7 +1523,7 @@ FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
 
         public async Task<AddUpdateDelete> GetSingleCompanyByCompanyCode(string CompanyCode)
         {
-            string query = $@"SELECT company.[Id], company.[IS_TEMPLATE], company.TEMPLATE_ID,company.Latitude,company.Longitude, company.PALETTE_ID, country.COUNTRY_NAME as 'COMPANY_COUNTRY_NAME', city.CITY_NAME as 'COMPANY_CITY_NAME', district.DISTRICT_NAME as 'COMPANY_DISTRICT_NAME'     ,company.[created_at]      ,company.[updated_at]      ,company.[created_by]      ,company.[updated_by]      ,[BUSINESS_ACCOUNT_ID]      ,[COMPANY_CODE]      ,[COMPANY_NAME_ENGLISH]      ,[COMPANY_NAME_CHINESE]      ,[COMPANY_LOGO_NAME]      ,[COMPANY_LOGO_PATH]      ,[COMPANY_BANNER_NAME]      ,[COMPANY_BANNER_PATH]      ,[COMPANY_PHONE]      ,[COMPANY_ADDRESS]      ,[FACEBOOK_URL]      ,[INSTAGRAM_URL]      ,[WECHAT_URL]      ,[TWITTER_URL]      ,[PAGE_URL]      ,[COMPANY_DESCRIPTION]      ,[COMPANY_SERVICE]      ,[TAGS]      ,[IS_SEARCHABLE_IN_MARKETPLACE]      ,company.[COMPANY_CATEGORY_ID]      ,[COMPANY_SUB_CATEGORY_ID],     [COMPANY_EMAIL]      ,company.[COUNTRY_ID]      ,company.[CITY_ID]      ,[DISTRICT_ID]      ,[TOTAL_WEBSITE_VISITS]      ,[IS_DEFAULT],[IS_ACTIVE]  
+            string query = $@"SELECT company.[Id], company.[IS_TEMPLATE], company.TEMPLATE_ID,company.Latitude,company.Longitude, company.PALETTE_ID, country.COUNTRY_NAME as 'COMPANY_COUNTRY_NAME', city.CITY_NAME as 'COMPANY_CITY_NAME', district.DISTRICT_NAME as 'COMPANY_DISTRICT_NAME'     ,company.[created_at]      ,company.[updated_at]      ,company.[created_by]      ,company.[updated_by]      ,[BUSINESS_ACCOUNT_ID]      ,[COMPANY_CODE]      ,[COMPANY_NAME_ENGLISH]      ,[COMPANY_NAME_CHINESE]      ,[COMPANY_LOGO_NAME]      ,[COMPANY_LOGO_PATH]      ,[COMPANY_BANNER_NAME]      ,[COMPANY_BANNER_PATH]      ,[COMPANY_PHONE]      ,[COMPANY_ADDRESS]      ,[FACEBOOK_URL]      ,[INSTAGRAM_URL]      ,[WECHAT_URL]      ,[TWITTER_URL]      ,[PAGE_URL]      ,[COMPANY_DESCRIPTION]      ,[COMPANY_SERVICE]      ,[TAGS]      ,[IS_SEARCHABLE_IN_MARKETPLACE]      ,company.[COMPANY_CATEGORY_ID]      ,[COMPANY_SUB_CATEGORY_ID],     [COMPANY_EMAIL]      ,company.[COUNTRY_ID]      ,company.[CITY_ID]      ,[DISTRICT_ID]      ,[TOTAL_WEBSITE_VISITS]      ,[IS_ACTIVE]  
                                 FROM [dbo].[BUSINESS_COMPANY_MASTER_1924] company
                                 left join COUNTRY_MASTER_1926 country on country.Id = company.COUNTRY_ID
                                 left join CITY_MASTER_1927 city on city.Id = company.CITY_ID
@@ -1939,7 +1941,8 @@ FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
                                 declare @CompanySuperadminUserId nvarchar(50) = '{Username}';
                                 IF OBJECT_ID(N'tempdb..#temptable') IS NOT NULL  BEGIN DROP TABLE #temptable END;
                                 with cte as (
-                                select top 1 bom.* from BUSINESS_ORDER_MASTER_1970 bom
+                                select top 1 bom.*, plans.YEARLY_PRICE as 'ORIGINAL_YEARA_PRICE' from BUSINESS_ORDER_MASTER_1970 bom
+                                join BUSINESS_PLAN_MASTER_1966 plans on plans.Id = bom.PACKAGE_ID
                                 where bom.USER_ID = @CompanySuperadminUserId and bom.IS_ACTIVE = 'Y'
                                 order by bom.Id desc
                                 )
@@ -1957,6 +1960,7 @@ FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
                         subs.PAYMENT_DATE as 'ACTIVATION_DATE',
                         subs.VALID_TILL as 'EXPIRY_DATE',
                         subs.VALID_TILL as 'BUFFER_EXPIRY_DATE',
+                        subs.ORIGINAL_YEARA_PRICE,
                         subs.PLAN_NAME,
                         subs.PLAN_DESCRIPTION,
                         subs.USER_ID
@@ -2000,8 +2004,9 @@ FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
                                 declare @CompanySuperadminUserId nvarchar(50) = (select bau.ASSIGNED_USER from BUSINESS_ASSIGNED_USERS_1964 bau join BUSINESS_COMPANY_MASTER_1924 company_m on company_m.Id = bau.COMPANY_ID where company_m.COMPANY_CODE = @CompanyCode and bau.ROLE_TYPE = 'SUPERUSER')
                                 IF OBJECT_ID(N'tempdb..#temptable') IS NOT NULL  BEGIN DROP TABLE #temptable END;
                                 with cte as (
-                                select top 1 bom.* from BUSINESS_ORDER_MASTER_1970 bom
+                                select top 1 bom.*, plans.YEARLY_PRICE as 'ORIGINAL_YEARA_PRICE' from BUSINESS_ORDER_MASTER_1970 bom
                                 join USER_MASTER_1915 um on um.USER_ID = bom.USER_ID
+                                join BUSINESS_PLAN_MASTER_1966 plans on plans.Id = bom.PACKAGE_ID
                                 where um.Id = @CompanySuperadminUserId and bom.IS_ACTIVE = 'Y'
                                 order by bom.Id desc
                                 )
@@ -2022,6 +2027,7 @@ FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
                         subs.PAYMENT_DATE as 'ACTIVATION_DATE',
                         subs.VALID_TILL as 'EXPIRY_DATE',
                         subs.VALID_TILL as 'BUFFER_EXPIRY_DATE',
+                        subs.ORIGINAL_YEARA_PRICE,
                         subs.PLAN_NAME,
                         subs.PLAN_DESCRIPTION,
                         subs.USER_ID
@@ -2095,8 +2101,8 @@ FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
 		                                end
 		                                else
 		                                begin
-			                                set @StartDate = @EndDate
-			                                set @EndDate = cast(DATEADD(MONTH, 1, @EndDate) as datetime)
+			                                set @StartDate = cast(dateadd(day, 1, @EndDate) as datetime)
+			                                set @EndDate = cast(DATEADD(MONTH, 1, @StartDate) as datetime)
 		                                end
 		
 	                                end
@@ -2107,7 +2113,7 @@ FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
 		                                    (select assign_m.SESSION_MONTH_COMPANY from #temptable assign_m) as 'ASSIGNED_SESSIONS',
                                             (select assign_m.VALID_TILL from #temptable assign_m) as 'VALID_TILL'		                                    
                                             from CALENDAR_FORM_1935 f
-		                                    where f.COMPANY_CODE = @CompanyCode and f.CALENDAR_CODE = @CalendarCode and created_at >= @StartDate and created_at <= @EndDate)
+		                                    where f.COMPANY_CODE = @CompanyCode and f.CALENDAR_CODE = @CalendarCode and f.[start] >= @StartDate and f.[start] <= @EndDate)
 		                                    select *, (ASSIGNED_SESSIONS - CREATED_EVENTS) as 'AVAILABLE_SESSIONS' from cte2
 	                                else 
 		                                select null as 'result'
@@ -2133,6 +2139,425 @@ FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
                 return new AddUpdateDelete() { Status = false, Message = "You Don't have any active subscription plan" };
             }
 
+        }
+
+        public async Task<AddUpdateDelete> GetSessionsForCustomMonth(string CompanyCode, string CalendarCode, DateTime CustomDate)
+        {
+            string query = $@"  -- for Session Details
+                                declare @CompanyCode varchar(10) = '{CompanyCode}';
+								declare @CustomDate datetime = '{CustomDate.ToString("yyyy-MM-dd HH:mm")}';
+                                declare @CompanySuperadminUserId nvarchar(50) = (select bau.ASSIGNED_USER from BUSINESS_ASSIGNED_USERS_1964 bau join BUSINESS_COMPANY_MASTER_1924 company_m on company_m.Id = bau.COMPANY_ID where company_m.COMPANY_CODE = @CompanyCode and bau.ROLE_TYPE = 'SUPERUSER')
+                                IF OBJECT_ID(N'tempdb..#temptable') IS NOT NULL  BEGIN DROP TABLE #temptable END;
+                                with cte as (
+                                select top 1 bom.* from BUSINESS_ORDER_MASTER_1970 bom
+                                join USER_MASTER_1915 um on um.USER_ID = bom.USER_ID
+                                where um.Id = @CompanySuperadminUserId and bom.IS_ACTIVE = 'Y'
+                                order by bom.Id desc
+                                )
+                                select * into #temptable from cte
+  
+                                declare @CalendarCode varchar(100) = '{CalendarCode}';
+                                declare @SubscriptionDate varchar(200);
+                                declare @SubscriptionEndDate varchar(200);
+                                set @SubscriptionDate = (select top 1 f.created_at from #temptable f order by Id desc)
+                                set @SubscriptionEndDate = (select top 1 f.VALID_TILL from #temptable f order by Id desc)
+								
+                                if(@SubscriptionDate is not null and @SubscriptionEndDate is not null)
+                                begin
+	                                declare @StartDate datetime;
+	                                declare @EndDate datetime;
+	                                declare @Validity varchar(2) = 'N';
+
+	                                set @StartDate = cast(@SubscriptionDate as datetime);
+	                                set @EndDate = cast(DATEADD(MONTH, 1, @StartDate) as datetime);
+	
+	                                while (cast(@EndDate as datetime) <= cast(@SubscriptionEndDate as datetime)) 
+	                                begin
+		                                if(@StartDate <= cast(@CustomDate as datetime) and cast(@CustomDate as datetime) <= @EndDate)
+		                                begin
+			                                set @Validity = 'Y'
+			                                break;
+		                                end
+		                                else
+		                                begin
+			                                set @StartDate = cast(dateadd(day, 1, @EndDate) as datetime)
+			                                set @EndDate = cast(DATEADD(MONTH, 1, @StartDate) as datetime)
+		                                end
+		
+	                                end
+
+	                                if(@Validity = 'Y')
+		                                with cte2 as (
+		                                    select count(*) as 'CREATED_EVENTS',
+		                                    (select assign_m.SESSION_MONTH_COMPANY from #temptable assign_m) as 'ASSIGNED_SESSIONS',
+                                            (select assign_m.VALID_TILL from #temptable assign_m) as 'VALID_TILL'		                                    
+                                            from CALENDAR_FORM_1935 f
+		                                    where f.COMPANY_CODE = @CompanyCode and f.CALENDAR_CODE = @CalendarCode and f.[start] >= @StartDate and f.[start] <= @EndDate)
+		                                    select *, (ASSIGNED_SESSIONS - CREATED_EVENTS) as 'AVAILABLE_SESSIONS' from cte2
+	                                else 
+		                                select null as 'result'
+                                end
+                                else
+	                                select null as 'result'";
+
+            var result = await sqlFunction.ExecuteSqlQuery(query);
+
+            if (result.Count > 0)
+            {
+                if (result.Any(x => x.ContainsKey("result")))
+                {
+                    return new AddUpdateDelete() { Status = false, Message = "You Don't have any active subscription plan" };
+                }
+                else
+                {
+                    return new AddUpdateDelete() { Status = true, Message = AppMessage.Success, Data = result.FirstOrDefault() };
+                }
+            }
+            else
+            {
+                return new AddUpdateDelete() { Status = false, Message = "You Don't have any active subscription plan" };
+            }
+
+        }
+
+        public async Task<AddUpdateDelete> GetSessionsForAllSubscriptionMonth(string CompanyCode, string CalendarCode)
+        {
+            string query = $@"  -- for Session Details
+                                declare @CompanyCode varchar(10) = '{CompanyCode}';
+                                declare @CompanySuperadminUserId nvarchar(50) = (select bau.ASSIGNED_USER from BUSINESS_ASSIGNED_USERS_1964 bau join BUSINESS_COMPANY_MASTER_1924 company_m on company_m.Id = bau.COMPANY_ID where company_m.COMPANY_CODE = @CompanyCode and bau.ROLE_TYPE = 'SUPERUSER')
+                                IF OBJECT_ID(N'tempdb..#temptable') IS NOT NULL  BEGIN DROP TABLE #temptable END;
+                                with cte as (
+                                select top 1 bom.* from BUSINESS_ORDER_MASTER_1970 bom
+                                join USER_MASTER_1915 um on um.USER_ID = bom.USER_ID
+                                where um.Id = @CompanySuperadminUserId and bom.IS_ACTIVE = 'Y'
+                                order by bom.Id desc
+                                )
+                                select * into #temptable from cte
+  
+                                declare @CalendarCode varchar(100) = '{CalendarCode}';
+                                declare @SubscriptionDate varchar(200);
+                                declare @SubscriptionEndDate varchar(200);
+                                set @SubscriptionDate = (select top 1 f.created_at from #temptable f order by Id desc)
+                                set @SubscriptionEndDate = (select top 1 f.VALID_TILL from #temptable f order by Id desc)
+								
+                                if(@SubscriptionDate is not null and @SubscriptionEndDate is not null)
+                                begin
+	                                declare @StartDate datetime;
+	                                declare @EndDate datetime;
+	                                
+	                                set @StartDate = cast(@SubscriptionDate as datetime);
+	                                set @EndDate = cast(DATEADD(MONTH, 1, @StartDate) as datetime);
+									
+									IF OBJECT_ID(N'tempdb..#brwy_sessional_records') IS NOT NULL BEGIN drop table #brwy_sessional_records END;
+									create table #brwy_sessional_records(
+										CREATED_EVENTS INT,
+										ASSIGNED_SESSIONS INT,
+										VALID_TILL DATETIME,
+										RANGE_START DATETIME,
+										RANGE_END DATETIME
+									);
+	                                while (cast(@EndDate as datetime) <= cast(@SubscriptionEndDate as datetime)) 
+	                                begin
+		                                insert into #brwy_sessional_records
+										select count(*) as 'CREATED_EVENTS',
+		                                (select assign_m.SESSION_MONTH_COMPANY from #temptable assign_m) as 'ASSIGNED_SESSIONS',
+                                        (select assign_m.VALID_TILL from #temptable assign_m) as 'VALID_TILL',
+										@StartDate as 'RANGE_START',
+										@EndDate as 'RANGE_END'
+                                        from CALENDAR_FORM_1935 f
+		                                where f.COMPANY_CODE = @CompanyCode and f.CALENDAR_CODE = @CalendarCode and f.[start] >= @StartDate and f.[start] <= @EndDate
+
+										set @StartDate = cast(dateadd(day, 1, @EndDate) as datetime)
+			                            set @EndDate = cast(DATEADD(MONTH, 1, @StartDate) as datetime)
+	                                end
+
+									;with cte2 as (
+										select * from #brwy_sessional_records
+		                            )
+		                            select *, (ASSIGNED_SESSIONS - CREATED_EVENTS) as 'AVAILABLE_SESSIONS' from cte2
+									
+                                end
+                                else
+	                                select null as 'result'";
+
+            var result = await sqlFunction.ExecuteSqlQuery(query);
+
+            if (result.Count > 0)
+            {
+                if (result.Any(x => x.ContainsKey("result")))
+                {
+                    return new AddUpdateDelete() { Status = false, Message = "You Don't have any active subscription plan" };
+                }
+                else
+                {
+                    return new AddUpdateDelete() { Status = true, Message = AppMessage.Success, Data = result.ToList() };
+                }
+            }
+            else
+            {
+                return new AddUpdateDelete() { Status = false, Message = "You Don't have any active subscription plan" };
+            }
+
+        }
+
+        public async Task<AddUpdateDelete> CheckSessionValidationForSchedular(SchedularFormModel data, bool chopIntoSessions = false)
+        {
+            try
+            {
+                if (data.SCHEDULAR_TYPE == "CALENDAR")
+                {
+                    var SessionData = await GetSessionsForAllSubscriptionMonth(data.COMPANY_CODE, data.CALENDAR_CODE);
+
+                    if (SessionData.Status)
+                    {
+                        var start = Convert.ToDateTime(data.SCH_FROM_DATE);
+
+                        var end = Convert.ToDateTime(data.SCH_TO_DATE);
+
+                        DateTime dateTracker = start;
+                        
+                        var SessionList = SessionData.Data as List<IDictionary<string, object>>;
+
+                        if (SessionList.FirstOrDefault()["ASSIGNED_SESSIONS"]?.ToString() == "-1")
+                        {
+                            return new AddUpdateDelete()
+                            {
+                                Status = true,
+                                Message = "All Sessions can be created"
+                            };
+                        }
+
+                        while (dateTracker <= end)
+                        {
+                            DateTime SlotStartTime = DateTimeUtility.Now();
+                            DateTime SlotEndTime = DateTimeUtility.Now();
+
+                            var dictionaryDataList = JsonConvert.DeserializeObject<Dictionary<string, List<Dictionary<string, string>>>>(data.SCH_SCHEDULE_TABLE);
+
+                            foreach (var x in JsonConvert.DeserializeObject<List<CommonTimeObject>>(JsonConvert.SerializeObject(dictionaryDataList[dateTracker.DayOfWeek.ToString().Substring(0, 3)])))
+                            {
+                                if (string.IsNullOrEmpty(x.start) || string.IsNullOrEmpty(x.end))
+                                {
+                                    // if time is not mentioned then skip that day
+                                    //dateTracker = dateTracker.AddDays(1);
+                                    continue;
+                                }
+                                else
+                                {
+                                    SlotStartTime = Convert.ToDateTime(dateTracker.ToShortDateString() + " " + x.start.ToString());
+                                    SlotEndTime = Convert.ToDateTime(dateTracker.ToShortDateString() + " " + x.end.ToString());
+                                }
+
+                                if (chopIntoSessions)
+                                {
+                                    int ChopSlotCounter = 1;
+                                    int Duration = Convert.ToInt32(data.DURATION_FIELD?.ToString());
+                                    int RestPeriod = Convert.ToInt32(data.REST_PERIOD_BETWEEN_SESSION?.ToString());
+                                    var tempStartTime = SlotStartTime;
+                                    var tempEndTime = SlotStartTime.AddMinutes(Duration);
+                                    while (tempEndTime <= SlotEndTime)
+                                    {
+                                        var session = SessionList.FirstOrDefault(y => Convert.ToDateTime(y["RANGE_START"]?.ToString()) <= tempStartTime && Convert.ToDateTime(y["RANGE_END"]?.ToString()) >= tempEndTime);
+                                        if (session != null)
+                                        {
+                                            if (session.ContainsKey("ADDITIONAL_SESSIONS"))
+                                            {
+                                                int AdditionalSessions =
+                                                    Convert.ToInt32(session["ADDITIONAL_SESSIONS"]);
+
+                                                session["ADDITIONAL_SESSIONS"] = ++AdditionalSessions;
+                                            }
+                                            else
+                                            {
+                                                session.Add("ADDITIONAL_SESSIONS", 1);
+                                            }
+
+                                        }
+
+                                        tempStartTime = tempEndTime.AddMinutes(RestPeriod);
+                                        tempEndTime = tempStartTime.AddMinutes(Duration);
+                                    }
+                                }
+                                else
+                                {
+                                    var session = SessionList.FirstOrDefault(y => Convert.ToDateTime(y["RANGE_START"]?.ToString()) <= SlotStartTime && Convert.ToDateTime(y["RANGE_END"]?.ToString()) >= SlotEndTime);
+                                    if (session != null)
+                                    {
+                                        if (session.ContainsKey("ADDITIONAL_SESSIONS"))
+                                        {
+                                            int AdditionalSessions =
+                                                Convert.ToInt32(session["ADDITIONAL_SESSIONS"]);
+
+                                            session["ADDITIONAL_SESSIONS"] = ++AdditionalSessions;
+                                        }
+                                        else
+                                        {
+                                            session.Add("ADDITIONAL_SESSIONS", 1);
+                                        }
+
+                                    }
+                                }
+
+                            }
+
+                            if (data.SCH_ALTERNATIVE_WEEK == "ALTERNATE-WEEK")
+                            {
+                                var weekNum = ((int)dateTracker.DayOfWeek);
+
+                                if (weekNum == 0)
+                                {
+                                    dateTracker = dateTracker.AddDays(8);
+                                    continue;
+                                }
+                            }
+                            else if (data.SCH_ALTERNATIVE_WEEK == "EVERY-3-WEEK")
+                            {
+                                var weekNum = GetWeekNumberOfMonth(dateTracker);
+                                if (weekNum > 3)
+                                {
+                                    dateTracker = dateTracker.AddDays((7 * 3));
+                                    continue;
+                                }
+                            }
+                            else if (data.SCH_ALTERNATIVE_WEEK == "EVERY-4-WEEK")
+                            {
+                                var weekNum = GetWeekNumberOfMonth(dateTracker.AddDays(1));
+                                if (weekNum > 4)
+                                {
+                                    dateTracker = dateTracker.AddDays((7 * 4));
+                                    continue;
+                                }
+                            }
+
+                            dateTracker = dateTracker.AddDays(1);
+                        }
+
+                        // ------ imtehan ki ghadi ------ //
+                        SessionList = SessionList.Where(x => x.ContainsKey("ADDITIONAL_SESSIONS")).ToList();
+
+                        string returnMessage = "All Slots can be created.";
+                        bool hasError = false;
+
+                        if (SessionList.Count > 0)
+                        {
+                            if (SessionList.Any(x => Convert.ToInt32(x["ADDITIONAL_SESSIONS"]) > Convert.ToInt32(x["AVAILABLE_SESSIONS"])))
+                            {
+                                returnMessage = "Please check available no. of slots below:\n\n";
+                                hasError = true;
+                                int counter = 0;
+
+                                foreach (var item in SessionList)
+                                {
+                                    if (Convert.ToInt32(item["ADDITIONAL_SESSIONS"]) > Convert.ToInt32(item["AVAILABLE_SESSIONS"]))
+                                    {
+                                        returnMessage += $"{++counter}.) {Convert.ToDateTime(item["RANGE_START"]).ToString("dd MMM, yyyy hh:mm tt")} - {Convert.ToDateTime(item["RANGE_END"]).ToString("dd MMM, yyyy hh:mm tt")} : {Convert.ToInt32(item["AVAILABLE_SESSIONS"])} session available \n";
+                                    }
+                                }
+                            }
+                        }
+
+                        return new AddUpdateDelete()
+                        {
+                            Status = hasError ? false : true,
+                            Message = returnMessage,
+                            Data = data
+                        };
+                    }
+                    else
+                    {
+                        return SessionData;
+                    }
+                }
+                else if (data.SCHEDULAR_TYPE == "INDIVIDUAL")
+                {
+                    List<IndividualEventModel> eventList = JsonConvert.DeserializeObject<List<IndividualEventModel>>(data.SCH_SCHEDULE_TABLE);
+
+                    var SessionData = await GetSessionsForAllSubscriptionMonth(data.COMPANY_CODE, data.CALENDAR_CODE);
+
+                    if (SessionData.Status)
+                    {
+                        var SessionList = SessionData.Data as List<IDictionary<string, object>>;
+
+                        if (SessionList.FirstOrDefault()["ASSIGNED_SESSIONS"]?.ToString() != "-1")
+                        {
+                            foreach (var item in eventList)
+                            {
+                                var session = SessionList.FirstOrDefault(x => Convert.ToDateTime(x["RANGE_START"]?.ToString()) <= item.SCH_FROM_DATE && Convert.ToDateTime(x["RANGE_END"]?.ToString()) >= item.SCH_TO_DATE);
+                                if (session != null)
+                                {
+                                    if (session.ContainsKey("ADDITIONAL_SESSIONS"))
+                                    {
+                                        int AdditionalSessions =
+                                            Convert.ToInt32(session["ADDITIONAL_SESSIONS"]);
+
+                                        session["ADDITIONAL_SESSIONS"] = ++AdditionalSessions;
+                                    }
+                                    else
+                                    {
+                                        session.Add("ADDITIONAL_SESSIONS", 1);
+                                    }
+
+                                }
+                            }
+                        }
+                        // imtehaan ki ghadi
+                        SessionList = SessionList.Where(x => x.ContainsKey("ADDITIONAL_SESSIONS")).ToList();
+
+                        string returnMessage = "All Slots can be created.";
+                        bool hasError = false;
+
+                        if (SessionList.Count > 0)
+                        {
+                            if (SessionList.Any(x => Convert.ToInt32(x["ADDITIONAL_SESSIONS"]) > Convert.ToInt32(x["AVAILABLE_SESSIONS"])))
+                            {
+                                returnMessage = "Please check available no. of slots below:\n\n";
+                                hasError = true;
+                                int counter = 0;
+
+                                foreach (var item in SessionList)
+                                {
+                                    if (Convert.ToInt32(item["ADDITIONAL_SESSIONS"]) > Convert.ToInt32(item["AVAILABLE_SESSIONS"]))
+                                    {
+                                        returnMessage += $"{++counter}.) {Convert.ToDateTime(item["RANGE_START"]).ToString("dd MMM, yyyy hh:mm tt")} - {Convert.ToDateTime(item["RANGE_END"]).ToString("dd MMM, yyyy hh:mm tt")} : {Convert.ToInt32(item["AVAILABLE_SESSIONS"])} session available \n";
+                                    }
+                                }
+                            }
+                        }
+
+                        return new AddUpdateDelete()
+                        {
+                            Status = hasError ? false : true,
+                            Message = returnMessage,
+                            Data = data
+                        };
+
+                    }
+                    else
+                    {
+                        return SessionData;
+                    }
+
+                }
+            }
+            catch (Exception ex)
+            {
+
+            }
+
+            return new AddUpdateDelete() { Status = false, Message = "Schedular type is not configured!" };
+        }
+
+        private int GetWeekNumberOfMonth(DateTime date)
+        {
+            date = date.Date;
+            DateTime firstMonthDay = new DateTime(date.Year, date.Month, 1);
+            DateTime firstMonthMonday = firstMonthDay.AddDays((DayOfWeek.Monday + 7 - firstMonthDay.DayOfWeek) % 7);
+            if (firstMonthMonday > date)
+            {
+                firstMonthDay = firstMonthDay.AddMonths(-1);
+                firstMonthMonday = firstMonthDay.AddDays((DayOfWeek.Monday + 7 - firstMonthDay.DayOfWeek) % 7);
+            }
+            return (date - firstMonthMonday).Days / 7 + 1;
         }
 
         public async Task<AddUpdateDelete> GetSessionsForThisMonthCalendarWise(string CompanyCode)
@@ -2187,7 +2612,7 @@ FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
 											f.CALENDAR_NAME, 
 		                                    (select assign_m.SESSION_MONTH_COMPANY from #temptable assign_m) as 'ASSIGNED_SESSIONS',
                                             (select assign_m.VALID_TILL from #temptable assign_m) as 'VALID_TILL',
-											(select count(*) from CALENDAR_FORM_1935 where CALENDAR_CODE = f.CALENDAR_CODE and created_at >= @StartDate and created_at <= @EndDate) as 'SESSIONS_CREATED'
+											(select count(*) from CALENDAR_FORM_1935 cf where CALENDAR_CODE = f.CALENDAR_CODE and cf.[start] >= @StartDate and cf.[start] <= @EndDate) as 'SESSIONS_CREATED'
                                             from BUSINESS_CALENDAR_MASTER_1925 f
 											JOIN BUSINESS_COMPANY_MASTER_1924 CMP ON CMP.COMPANY_CODE = F.COMPANY_CODE
 		                                     where f.COMPANY_CODE = @CompanyCode and f.IS_VISIBLE = 'Y')
@@ -2329,10 +2754,8 @@ FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
                     if (currentPackage.Status)
                     {
                         // subscription is active and can only upgrade the package
-                        
-                        var currentPackageFromMaster = await masterService.GetSingleCompanyPackage(currentPackage.Data["PACKAGE_ID"]?.ToString());
 
-                        if (Convert.ToDouble(currentPackageFromMaster.Data["YEARA_PRICE"]?.ToString()) >= Convert.ToDouble(requestedPackage.Data["YEARA_PRICE"]?.ToString()))
+                        if (Convert.ToDouble(currentPackage.Data["ORIGINAL_YEARA_PRICE"]?.ToString()) >= Convert.ToDouble(requestedPackage.Data["YEARA_PRICE"]?.ToString()))
                         {
                             // downgrade
                             return new AddUpdateDelete() { Status = false, Message = "Can not downgrade an ongoing subscription plan." };
@@ -2355,9 +2778,7 @@ FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
                         }
                         else
                         {
-                            var currentPackageFromMaster = await masterService.GetSingleCompanyPackage(currentPackage.Data["PACKAGE_ID"]?.ToString());
-
-                            if (Convert.ToDouble(currentPackageFromMaster.Data["YEARA_PRICE"]?.ToString()) >= Convert.ToDouble(requestedPackage.Data["YEARA_PRICE"]?.ToString()))
+                            if (Convert.ToDouble(currentPackage.Data["ORIGINAL_YEARA_PRICE"]?.ToString()) >= Convert.ToDouble(requestedPackage.Data["YEARA_PRICE"]?.ToString()))
                             {
                                 // downgrade
                                 int CompanyCreated = 0;
@@ -2559,7 +2980,7 @@ FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
                     }
                     else
                     {
-                        return new AddUpdateDelete() { Status = false, Message = "Calendar Limit Reached. Upgrade your Plan to create new calendars." };
+                        return new AddUpdateDelete() { Status = false, Message = "Calendar Limit Reached. Upgrade your Plan to create new calendars.", Data = "LIMIT" };
                     }
 
                 }

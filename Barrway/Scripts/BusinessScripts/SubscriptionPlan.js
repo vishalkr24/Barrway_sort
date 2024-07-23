@@ -1,18 +1,19 @@
 ﻿var plans = null;
 $(document).ready(function () {
     showNavbarNavigation('subscriptionsMegaMenu');
-    setSubscriptionPlans();
 
     $("input[name=Is_Monthly_Check]").on("change", function () {
         if ($("input[name=Is_Monthly_Check]").is(":checked")) {
             $(".slider label[data-check-value=month]").addClass("active");
             $(".slider label[data-check-value=year]").removeClass("active");
+            setSubscriptionPlans();
         } else {
             $(".slider label[data-check-value=year]").addClass("active");
             $(".slider label[data-check-value=month]").removeClass("active");
+            setSubscriptionPlans();
         }
     })
-
+        
     $("input[name=Is_Monthly_Check]").trigger("change");
 });
 
@@ -195,6 +196,8 @@ function generatePriceSection (planData, color, isUnilimitedPlan, currentPlan = 
     let $ele = $(`div[data-id=brwy-subs-${planData.Id}] .pricing-body [element-id=price-section]`);
     let str = ``;
     let emptySpace = `<div class="empty-space"></div>`;
+    let IsMonthly = $("input[name=Is_Monthly_Check]").is(":checked");
+    let IsFreePlan = (planData.IS_FREE_PLAN == "Y") ? true : false;
 
     $ele.empty();
 
@@ -209,13 +212,22 @@ function generatePriceSection (planData, color, isUnilimitedPlan, currentPlan = 
                 <h2>${planData.PLAN_NAME}</h2>
                 <div style="height: 95px;"></div>`
     } else {
-
-        str = `${emptySpace}
+        if (IsMonthly) {
+            str = `${emptySpace}
                 <h2>${planData.PLAN_NAME}</h2>
                 <div>
-                    <p><span class="extra-larg ${color}-color">$${planData.YEARA_PRICE}</span> <span class="sm">paid yearly</span></p>
+                    <p><span class="extra-larg ${color}-color">$${planData.PLAN_PRICE}</span> ${((IsFreePlan) ? `` : `<span class="sm"> paid monthly</span>` )} </p>
                     <p>HK$ ${parseFloat(planData.PLAN_PRICE)}/ month</p>
                 </div>`
+        } else {
+            str = `${emptySpace}
+                <h2>${planData.PLAN_NAME}</h2>
+                <div>
+                    <p><span class="extra-larg ${color}-color">$${planData.YEARA_PRICE}</span> ${((IsFreePlan) ? `` : `<span class="sm">/month (paid yearly)</span></p>`)} 
+                    <p>HK$ ${parseFloat(planData.PLAN_PRICE)}/ month</p>
+                </div>`
+        }
+        
     }
     
     $ele.append(str);
@@ -235,7 +247,7 @@ function generateButtonSection(planData, isUnilimitedPlan, isFreePlan, currentPl
         }
     } else {
         if (currentPlan != null) {
-            if (parseFloat(currentPlan.ORDER_PRICE) > (parseFloat(planData.YEARA_PRICE)*12)) {
+            if (parseFloat(currentPlan.ORIGINAL_YEARA_PRICE) > (parseFloat(planData.YEARA_PRICE))) {
                 str = `<div class="price-btn"><button class="payment" onclick='buyPackage(${planData.Id}, false)'>Downgrade</button></div>`;
             } else {
                 str = `<div class="price-btn"><button class="payment" onclick='buyPackage(${planData.Id}, false)'>Upgrade</button></div>`;

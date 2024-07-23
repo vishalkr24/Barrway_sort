@@ -5,7 +5,7 @@
         $("#content-2").show();
         $("#content").hide();
     }
-    
+
     showNavbarNavigation('dashboardMegaMenu');
     setDashboardData();
 });
@@ -25,11 +25,16 @@ function setDashboardData() {
         $(".lblNumberOfAdmin").text(data[5].Admins)
         if (data.length > 6 && data[6] != null) {
             var priceBeforeFee = parseFloat(data[6].ORDER_PRICE);
-            
-            $(".valid-till").text(moment(data[6].VALID_TILL).format("YYYY-MM-DD"));
-            $(".valid-till").append(`<span style="margin-left: 4px; font-size:smaller;">${((data[6].IS_MONTHLY == "Y") ? "(1 Month)" : "(1 Year)")}</span>`);
+
+            $(".valid-till").text(moment(data[6].EXPIRY_DATE).format("YYYY-MM-DD"));
             $(".plan-name-and-price").text(capitalizeFirstLetter(data[6].PLAN_NAME) + " HK$" + (parseFloat(priceBeforeFee).toFixed(2)) + "/month");
-            $(".booking-available").text(data[6].ASSIGNED_CALENDARS);
+            $(".booking-available").text(((parseInt(data[6].ASSIGNED_CALENDARS) == -1) ? "Unlimited" : data[6].AVAILABLE_CALENDARS));
+
+            if (parseInt(data[6].ASSIGNED_CALENDARS) != -1 && parseInt(data[6].AVAILABLE_CALENDARS) == 0)
+            {
+                $(".booking-available").addClass("text-danger fw-bold")
+            }
+
         }
 
         if (response.Data[1] != null) {
@@ -62,7 +67,7 @@ function setDashboardData() {
                                                 </tr>`;
                         }
                     }
-                    
+
 
                 }
 
@@ -79,7 +84,7 @@ function setDashboardData() {
                                                 </tr>`;
             $("#subs-det-table tbody").append(tr);
         }
-        
+
     }
 
 }
@@ -112,7 +117,7 @@ function setPageStatus() {
             /*$("#CalendarSetupBtn a").text("Done");*/
             $("#CalendarSetupBtn").empty();
             $("#CalendarSetupBtn").append(`<a href="/BusinessAdmin/CalendarMaster" class="activated">View > </a>`);
-            
+
         }
 
         $("#content-2").hide();

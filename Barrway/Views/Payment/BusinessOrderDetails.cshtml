@@ -270,7 +270,7 @@
                                         <b>@Resource.Grand_Total:</b>
                                     </td>
                                     <td class="text-right">
-                                        <b>$<span class="common-price-value">@((Model.Order.ORDER_PRICE - Model.Order.UPGRADE_PACKAGE_ADJUSTMENT).ToString("n2"))</span> HKD</b>
+                                        <b>$<span class="grand-price-value">@(((Model.Order.ORDER_PRICE - Model.Order.UPGRADE_PACKAGE_ADJUSTMENT < 0 )? 0: Model.Order.ORDER_PRICE - Model.Order.UPGRADE_PACKAGE_ADJUSTMENT).ToString("n2"))</span> HKD</b>
                                     </td>
                                 </tr>
                             </table>
@@ -299,7 +299,7 @@
 
 
     $(document).ready(function () {
-
+        
         $("#nav-company-package").addClass("active");
 
         $(".math-action-btns").on("click", function () {
@@ -339,11 +339,14 @@
             let upgradeValue = parseFloat($("#readonly-upgrade-value").val());
 
             $("input[name=VALIDITY_MONTHS]").val(value);
+            let priceBeforeAdjustment = (parseFloat(price) * parseFloat(value));
             let finalPrice = (parseFloat(price) * parseFloat(value)) - upgradeValue;
+
             if (finalPrice < 0)
                 finalPrice = 0
 
-            $(".common-price-value").text(parseFloat(finalPrice).toFixed(2));
+            $(".grand-price-value").text(parseFloat(finalPrice).toFixed(2));
+            $(".common-price-value").text(parseFloat(priceBeforeAdjustment).toFixed(2));
         })
 
         $("#final-payment-form").on("submit", function (evnt) {

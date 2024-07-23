@@ -551,7 +551,7 @@
                                         <div class="dropdown-item">
                                             <a href="/UserAdmin#/userdashboard">My Dashboard</a>
                                         </div>
-                                        
+
                                         <div class="dropdown-item">
                                             <a href="/Marketplace/Index">Marketplace</a>
                                         </div>
@@ -648,8 +648,9 @@
                                         @*<a class="dropdown-item" href="javascript:void(0)">Manage team</a>*@
 
                                         <div class="dropdown-divider hide-for-superadmin"></div>
-                                        @if (User.Identity.IsAuthenticated) { 
-                                            <input type="hidden" id="logon-user-id" value="@Barrway.Security.UserIdentity.UserName"/>
+                                        @if (User.Identity.IsAuthenticated)
+                                        {
+                                            <input type="hidden" id="logon-user-id" value="@Barrway.Security.UserIdentity.UserName" />
                                         }
                                         <form id="mySignOutForm" name="mySignOutForm" method="post" action="@Url.Action("Logout","Account")">
                                             <a class="dropdown-item" href="javascript:void(0)" onclick="Logout()">@Resource.Sign_out</a>
@@ -1660,7 +1661,7 @@
                         url: "/BusinessAdmin/GetUserActiveSubscriptionPlan",
                         type: "get",
                         success: function (response) {
-                            debugger;
+
                             if (!response.Status) {
                                 if (!window.location.href.includes('/BusinessAdmin/SubscriptionPlan') && !window.location.href.includes('/Payment')) {
                                     swal({
@@ -1668,7 +1669,14 @@
                                         title: "Oops!",
                                         text: response.Message
                                     }).then(function (check) {
-                                        window.location.href = '/BusinessAdmin/SubscriptionPlan';
+                                        if (response.Data != null) {
+                                            if (moment(response.Data.BUFFER_EXPIRY_DATE) < moment()) {
+                                                window.location.href = '/BusinessAdmin/SubscriptionPlan';
+                                            }
+                                        } else {
+                                            window.location.href = '/BusinessAdmin/SubscriptionPlan';
+                                        }
+
                                     })
                                 }
 
