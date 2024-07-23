@@ -698,6 +698,11 @@ namespace Barrway.Controllers
                 return RedirectToAction("SubscriptionPlan", "BusinessAdmin");
             }
 
+            if (PackageData.Data["IS_FREE_PLAN"]?.ToString() == "Y")
+            {
+                isMonthly = true;
+            }
+
             BusinessOrderModel order = new BusinessOrderModel()
             {
                 PAYMENT_TYPE = "STRIPE",
@@ -785,13 +790,36 @@ namespace Barrway.Controllers
                     price = (Convert.ToDouble(orderData.Data["ORDER_PRICE"]?.ToString()) * 12) - Convert.ToDouble(orderData.Data["UPGRADE_PACKAGE_ADJUSTMENT"]?.ToString());
                 }
 
-
-                string query = $@"update BUSINESS_ORDER_MASTER_1970 set VALID_TILL = '{DateTimeUtility.Now().AddMonths(model.VALIDITY_MONTHS).ToString("yyyy-MM-dd HH:mm")}', VALIDITY_MONTHS = {model.VALIDITY_MONTHS}, ORDER_PRICE = '{price}' where ORDER_NO = '{OrderNo}'";
-
-
-                var options = new SessionCreateOptions
+                if (price <= 0)
                 {
-                    LineItems = new List<SessionLineItemOptions>
+                    // package upgrade no need to take payment
+                    string query = $@"update BUSINESS_ORDER_MASTER_1970 set VALID_TILL = '{DateTimeUtility.Now().AddMonths(model.VALIDITY_MONTHS).ToString("yyyy-MM-dd HH:mm")}', VALIDITY_MONTHS = {model.VALIDITY_MONTHS}, ORDER_PRICE = '{((price < 0) ? 0 : price)}', IS_ACTIVE = 'Y' where ORDER_NO = '{OrderNo}'
+                                      update BUSINESS_ORDER_MASTER_1970 set IS_ACTIVE = 'N' where ORDER_NO != '{OrderNo}' and USER_ID = '{UserIdentity.UserName}'";
+
+                    var updateOrderResult = await sqlFunction.ExecuteSqlCommandQuery(query);
+
+                    if (updateOrderResult > 0)
+                    {
+                        TempData["SuccessMessage"] = "Your package has been upgraded successfully!";
+                        return RedirectToAction("SubscriptionPlan", "BusinessAdmin");
+                    }
+                    else
+                    {
+                        TempData["SuccessMessage"] = "Failed to upgrade your package. Please try after some time!";
+                        return RedirectToAction("SubscriptionPlan", "BusinessAdmin");
+                    }
+
+                }
+                else
+                {
+                    // implement payment module
+                    string query = $@"update BUSINESS_ORDER_MASTER_1970 set VALID_TILL = '{DateTimeUtility.Now().AddMonths(model.VALIDITY_MONTHS).ToString("yyyy-MM-dd HH:mm")}', VALIDITY_MONTHS = {model.VALIDITY_MONTHS}, ORDER_PRICE = '{price}' where ORDER_NO = '{OrderNo}'";
+
+                    var updateOrderResult = await sqlFunction.ExecuteSqlCommandQuery(query);
+
+                    var options = new SessionCreateOptions
+                    {
+                        LineItems = new List<SessionLineItemOptions>
                     {
                         new SessionLineItemOptions
                         {
@@ -809,26 +837,29 @@ namespace Barrway.Controllers
                             Quantity = 1
                         }
                     },
-                    Mode = "payment",
-                    Metadata = metaData,
-                    SuccessUrl = ConfigurationManager.AppSettings["baseurl"] + "Payment/BzSuccess?SessionId={CHECKOUT_SESSION_ID}",
-                    CancelUrl = ConfigurationManager.AppSettings["baseurl"] + "Payment/BzCancel?SessionId={CHECKOUT_SESSION_ID}"
-                };
+                        Mode = "payment",
+                        Metadata = metaData,
+                        SuccessUrl = ConfigurationManager.AppSettings["baseurl"] + "Payment/BzSuccess?SessionId={CHECKOUT_SESSION_ID}",
+                        CancelUrl = ConfigurationManager.AppSettings["baseurl"] + "Payment/BzCancel?SessionId={CHECKOUT_SESSION_ID}"
+                    };
 
-                var service = new SessionService();
-                Session session = service.Create(options);
+                    var service = new SessionService();
+                    Session session = service.Create(options);
 
-                PaymentTrackerModel tracker = new PaymentTrackerModel()
-                {
-                    ORDER_NO = OrderNo,
-                    PAYMENT_REQUEST_JSON = JsonConvert.SerializeObject(options),
-                    REQUEST_TIME = DateTimeUtility.Now(),
-                    PAYMENT_RESPONSE_JSON = ""
-                };
+                    PaymentTrackerModel tracker = new PaymentTrackerModel()
+                    {
+                        ORDER_NO = OrderNo,
+                        PAYMENT_REQUEST_JSON = JsonConvert.SerializeObject(options),
+                        REQUEST_TIME = DateTimeUtility.Now(),
+                        PAYMENT_RESPONSE_JSON = ""
+                    };
 
-                var resultTracker = await masterService.CreatePaymentTracker(tracker);
+                    var resultTracker = await masterService.CreatePaymentTracker(tracker);
 
-                Response.Headers.Add("Location", session.Url);
+                    Response.Headers.Add("Location", session.Url);
+                }
+
+
 
             }
             catch (Exception ex)

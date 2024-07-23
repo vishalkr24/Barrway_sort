@@ -270,6 +270,16 @@ namespace Barrway.Controllers
                     ViewBag.SuccessMessage = TempData["SuccessMessage"];
                 }
 
+                if (TempData.ContainsKey("ErrorMessage"))
+                {
+                    ViewBag.ErrorMessage = TempData["ErrorMessage"];
+                }
+
+                if (TempData.ContainsKey("ReturnUrl"))
+                {
+                    ViewBag.ReturnUrl = TempData["ReturnUrl"];
+                }
+
                 if (string.IsNullOrEmpty(CompanyId) && string.IsNullOrEmpty(CalendarCode))
                 {
                     return RedirectToAction("Dashboard");
@@ -398,6 +408,11 @@ namespace Barrway.Controllers
                             ViewBag.ErrorMessage = TempData["ErrorMessage"]?.ToString();
                         }
 
+                        if (TempData.Any(x => x.Key == "ReturnUrl"))
+                        {
+                            ViewBag.ReturnUrl = TempData["ReturnUrl"]?.ToString();
+                        }
+
                         return View(businessCompanyModel);
                     }
                     else
@@ -443,6 +458,17 @@ namespace Barrway.Controllers
             {
                 ViewBag.SuccessMessage = TempData["SuccessMessage"]?.ToString();
             }
+
+            if (TempData.ContainsKey("ErrorMessage"))
+            {
+                ViewBag.ErrorMessage = TempData["ErrorMessage"]?.ToString();
+            }
+
+            if (TempData.ContainsKey("ReturnUrl"))
+            {
+                ViewBag.ReturnUrl = TempData["ReturnUrl"]?.ToString();
+            }
+
             return View();
         }
 
@@ -513,6 +539,11 @@ namespace Barrway.Controllers
             if (TempData["SuccessMessage"] != null)
             {
                 ViewBag.SuccessMessage = TempData["SuccessMessage"];
+            }
+
+            if (TempData["ReturnUrl"] != null)
+            {
+                ViewBag.ReturnUrl = TempData["ReturnUrl"];
             }
             return View();
         }
@@ -873,6 +904,7 @@ namespace Barrway.Controllers
                         if (_checkValidationResult.Data == null)
                         {
                             TempData["ErrorMessage"] = _checkValidationResult.Message;
+                            TempData["ReturnUrl"] = "/BusinessAdmin/SubscriptionPlan";
                             return RedirectToAction("SubscriptionPlan");
                         }
                         else
@@ -886,6 +918,7 @@ namespace Barrway.Controllers
                         {
                             ViewBag.IsNew = IsNew;
                             ViewBag.ErrorMessage = "Upgrade your plan to create a new company.";
+                            ViewBag.ReturnUrl = "/BusinessAdmin/SubscriptionPlan";
                             return View("SetupCompanyProfile");
                         }
                     }
@@ -1652,6 +1685,11 @@ namespace Barrway.Controllers
                             {
                                 ViewBag.IsPartial = IsPartial;
                                 ViewBag.ErrorMessage = result.Message;
+                                if (result.Data == "LIMIT")
+                                {
+
+                                    ViewBag.ReturnUrl = "/BusinessAdmin/SubscriptionPlan";
+                                }
                                 ViewBag.IsStep2 = 'Y';
                                 return View("SetupCompanyCalendar", model);
                             }
@@ -1662,7 +1700,8 @@ namespace Barrway.Controllers
                             ViewBag.IsPartial = IsPartial;
                             ViewBag.IsStep2 = 'Y';
                             ViewBag.ErrorMessage = "You have already created maximum no. of calendars in your current package. Please upgrade you package to create more calendars.";
-                            
+
+                            ViewBag.ReturnUrl = "/BusinessAdmin/SubscriptionPlan";
                             return View("SetupCompanyCalendar", model);
                         }
                     }
@@ -1671,6 +1710,7 @@ namespace Barrway.Controllers
                         ModelState.AddModelError("UNIVERSAL_ERROR", "No active package found for this company. Kindly subscribe to a package and try again!");
                         ViewBag.IsPartial = IsPartial;
                         ViewBag.ErrorMessage = "No active package found for this company. Kindly subscribe to a package and try again!";
+                        ViewBag.ReturnUrl = "/BusinessAdmin/SubscriptionPlan";
                         ViewBag.IsStep2 = 'Y';
                         return View("SetupCompanyCalendar", model);
                     }

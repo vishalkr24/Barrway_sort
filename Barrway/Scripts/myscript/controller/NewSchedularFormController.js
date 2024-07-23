@@ -420,6 +420,11 @@
                             text: res.data.Message
                         }).then(function () {
                             debugger;
+
+                            if (res.data.Code == 1001) {
+                                window.location.href = '/BusinessAdmin/SubscriptionPlan';
+                            }
+
                             if (res.data.Message == "Slots Overlaping!") {
                                 let arr = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 

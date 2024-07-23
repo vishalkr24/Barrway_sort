@@ -731,6 +731,7 @@ namespace Barrway.Service.Repository
                         ORDER_NO = (model.transaction.transaction_fees == "0") ? "" : paymentId,
                         TRANSACTION_TYPE = "Booking"
                     };
+
                     var ledgerResult = await masterService.CreateLedgerEntry(ledger);
 
                 }

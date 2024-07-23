@@ -15,6 +15,7 @@ namespace Barrway.DTO.BusinessModels
         public DateTime SCH_FROM_DATE { get; set; }
         public DateTime SCH_TO_DATE { get; set; }
         public string SCH_DESCRIPTION { get; set; }
+        public bool IsValid { get; set; } = true;
     }
 
     public class xlsEventModel
