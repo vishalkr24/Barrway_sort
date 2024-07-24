@@ -528,6 +528,7 @@
     <Compile Include="Security\ApiKeyAuthorizationFilterAttribute.cs" />
     <Compile Include="Security\ApplicationAuthProvider.cs" />
     <Compile Include="Security\AuthenticationFailureResult.cs" />
+    <Compile Include="Security\CustomValidateAntiForgeryTokenAttribute.cs" />
     <Compile Include="Security\HttpAuthenticationChallengeContextExtensions.cs" />
     <Compile Include="Security\JwtAuthenticationAttribute.cs" />
     <Compile Include="Security\MyAuthorize.cs" />
@@ -3609,6 +3610,7 @@
     <Content Include="Views\Account\ChangePassword.cshtml" />
     <Content Include="Views\PublicCalendar\Index.cshtml" />
     <Content Include="Views\PublicCalendar\SchortCodetoembade.cshtml" />
+    <Content Include="Views\Account\sessionerror.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\TempFileUploads\" />

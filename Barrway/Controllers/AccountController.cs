@@ -213,7 +213,7 @@ namespace Barrway.Controllers
 
         [AllowAnonymous]
         [HttpPost]
-        [ValidateAntiForgeryToken]
+        [RedirectAntiforgeryValidationFailed]
         public async Task<ActionResult> ResendForgetPasswordVerificationOTP()
         {
             try
@@ -254,7 +254,7 @@ namespace Barrway.Controllers
 
         [AllowAnonymous]
         [HttpPost]
-        [ValidateAntiForgeryToken]
+        [RedirectAntiforgeryValidationFailed]
         public async Task<ActionResult> PhoneOtpVerification(PhoneOtp model)
         {
             try
@@ -402,7 +402,7 @@ namespace Barrway.Controllers
 
         [AllowAnonymous]
         [HttpPost]
-        [ValidateAntiForgeryToken]
+        [RedirectAntiforgeryValidationFailed]
         public async Task<ActionResult> SuperAdminLogin(LoginViewModel model)
         {
             if (!ModelState.IsValid)
@@ -462,7 +462,8 @@ namespace Barrway.Controllers
 
         [AllowAnonymous]
         [HttpPost]
-        [ValidateAntiForgeryToken]
+        //[ValidateAntiForgeryToken]
+        [RedirectAntiforgeryValidationFailed]
         public async Task<ActionResult> BusinessLogin(LoginViewModel model, string returnUrl = null)
         {
             if (!ModelState.IsValid)
@@ -531,7 +532,7 @@ namespace Barrway.Controllers
 
         [AllowAnonymous]
         [HttpPost]
-        [ValidateAntiForgeryToken]
+        [RedirectAntiforgeryValidationFailed]
         public async Task<ActionResult> BusinessPhoneLogin(PhoneLoginViewModel model, string returnUrl = null)
         {
             if (!ModelState.IsValid)
@@ -660,7 +661,7 @@ namespace Barrway.Controllers
 
         [AllowAnonymous]
         [HttpPost]
-        [ValidateAntiForgeryToken]
+        [RedirectAntiforgeryValidationFailed]
         public async Task<ActionResult> BusinessSignUp(EmailSignUpViewModel model)
         {
             TempData.Keep();
@@ -820,7 +821,7 @@ namespace Barrway.Controllers
 
         [AllowAnonymous]
         [HttpPost]
-        [ValidateAntiForgeryToken]
+        [RedirectAntiforgeryValidationFailed]
         public async Task<ActionResult> BusinessSignUpPhone(PhoenSignUpViewModel model)
         {
             if (!ModelState.IsValid)
@@ -970,7 +971,7 @@ namespace Barrway.Controllers
 
         [AllowAnonymous]
         [HttpPost]
-        [ValidateAntiForgeryToken]
+        [RedirectAntiforgeryValidationFailed]
         public async Task<ActionResult> MobileVerification(PhoneOtp model)
         {
             try
@@ -1014,7 +1015,7 @@ namespace Barrway.Controllers
 
         [AllowAnonymous]
         [HttpPost]
-        [ValidateAntiForgeryToken]
+        [RedirectAntiforgeryValidationFailed]
         public async Task<ActionResult> ResendVerificationOTP()
         {
             try
@@ -1656,7 +1657,10 @@ namespace Barrway.Controllers
 
 
 
-
+        [HttpGet]
+        public async Task<ActionResult> sessionerror() {
+            return View();
+        }
 
 
 
