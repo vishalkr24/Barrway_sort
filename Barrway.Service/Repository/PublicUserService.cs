@@ -2823,6 +2823,8 @@ where led.LEDGER_TYPE = 'COIN' and ord.ORDER_TYPE = 'PACKAGE' and led.USER_ID = 
                 var calendar = await sqlFunction.ExecuteSqlQuery($@"select cmp.COMPANY_NAME_ENGLISH, cal.* from BUSINESS_CALENDAR_MASTER_1925 cal
                                                                     join BUSINESS_COMPANY_MASTER_1924 cmp on cmp.COMPANY_CODE = cal.COMPANY_CODE where cal.CALENDAR_CODE = '{CalendarCode}'");
 
+                var packages = await sqlFunction.ExecuteSqlQuery($@"select * from CALENDAR_PACKAGE_MASTER_1952 where CALENDAR_CODE = '{CalendarCode}'");
+
                 bool IsServicePaid = false;
                 double ServiceFees = 0;
                 if (service.Count() > 0 && !string.IsNullOrEmpty(service[0]["IS_SERVICE_PAID"]?.ToString()))
@@ -2885,19 +2887,19 @@ where led.LEDGER_TYPE = 'COIN' and ord.ORDER_TYPE = 'PACKAGE' and led.USER_ID = 
                     {
                         if (Convert.ToInt32(balance.Data) < ServiceFees)
                         {
-                            return new AddUpdateDelete() { Status = false, Message = $"You have {balance.Data} credits, not enough to book this slot.", Data = new { fees = ServiceFees.ToString(), company = calendar[0]["COMPANY_NAME_ENGLISH"].ToString() } };
+                            return new AddUpdateDelete() { Status = false, Message = $"You have {balance.Data} credits, not enough to book this slot.", Data = new { fees = ServiceFees.ToString(), company = calendar[0]["COMPANY_NAME_ENGLISH"].ToString(), hasPackages = (packages.Count > 0) ? true : false } };
                         }
                     }
                     else
                     {
-                        return new AddUpdateDelete() { Status = false, Message = $"You have {balance.Data} credits, not enough to book this slot.", Data = new { fees = ServiceFees.ToString(), company = calendar[0]["COMPANY_NAME_ENGLISH"].ToString() } };
+                        return new AddUpdateDelete() { Status = false, Message = $"You have {balance.Data} credits, not enough to book this slot.", Data = new { fees = ServiceFees.ToString(), company = calendar[0]["COMPANY_NAME_ENGLISH"].ToString(), hasPackages = (packages.Count > 0) ? true : false } };
                     }
 
-                    return new AddUpdateDelete() { Status = true, Message = "" + ServiceFees.ToString() + " credits will be deducted from your " + calendar[0]["CALENDAR_NAME"].ToString() + " Calendar package.<br />(Balance after purchase " + (Convert.ToInt32(balance.Data) - ServiceFees).ToString() + " credits).", Data = new { fees = ServiceFees.ToString(), company = calendar[0]["COMPANY_NAME_ENGLISH"].ToString() } };
+                    return new AddUpdateDelete() { Status = true, Message = "" + ServiceFees.ToString() + " credits will be deducted from your " + calendar[0]["CALENDAR_NAME"].ToString() + " Calendar package.<br />(Balance after purchase " + (Convert.ToInt32(balance.Data) - ServiceFees).ToString() + " credits).", Data = new { fees = ServiceFees.ToString(), company = calendar[0]["COMPANY_NAME_ENGLISH"].ToString(), hasPackages = (packages.Count > 0) ? true : false } };
                 }
                 else
                 {
-                    return new AddUpdateDelete() { Status = true, Message = "Are you sure to book this event?", Data = new { fees = ServiceFees.ToString(), company = calendar[0]["COMPANY_NAME_ENGLISH"].ToString() } };
+                    return new AddUpdateDelete() { Status = true, Message = "Are you sure to book this event?", Data = new { fees = ServiceFees.ToString(), company = calendar[0]["COMPANY_NAME_ENGLISH"].ToString(), hasPackages = (packages.Count > 0) ? true : false } };
                 }
 
             }

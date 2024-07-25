@@ -2130,6 +2130,16 @@
                                             cancel: "Cancel",
                                             confirm: "Yes"
                                         }
+                                    } else {
+                                        if (!response.Data.hasPackages && !response.Status) {
+                                            buttonsWrap = {
+                                                cancel: "Cancel",
+                                                individualButton: {
+                                                    text: "Buy Now",
+                                                    value: "other"
+                                                },
+                                            }
+                                        }
                                     }
 
                                     swal({
@@ -2314,6 +2324,16 @@
                                         buttonsWrap = {
                                             cancel: "Cancel",
                                             confirm: "Yes"
+                                        }
+                                    } else {
+                                        if (!response.Data.hasPackages && !response.Status) {
+                                            buttonsWrap = {
+                                                cancel: "Cancel",
+                                                individualButton: {
+                                                    text: "Buy Now",
+                                                    value: "other"
+                                                },
+                                            }
                                         }
                                     }
 
