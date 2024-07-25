@@ -132,13 +132,21 @@ namespace Barrway.Service.Repository
                               ,calendar.IS_FEATURED
                               ,category.Id AS  CategoryId      
                               ,calendar.[PRIORITY],calendar.[SEQUENCE]
+							  ,(select top 1 VALID_TILL from BUSINESS_ORDER_MASTER_1970 bom1 where bom1.IS_ACTIVE = 'Y' and bom1.USER_ID = um.USER_ID order by Id desc) VALID_TILL
+							  ,(select top 1 IS_FREE_PLAN from BUSINESS_ORDER_MASTER_1970 bom1 where bom1.IS_ACTIVE = 'Y' and bom1.USER_ID = um.USER_ID order by Id desc) IS_FREE_PLAN
                          FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
                          left join  CALENDAR_SUB_CATEGORY_MASTER_1930  subCategory on EXISTS(SELECT * FROM split_string(calendar.[CALENDAR_SUB_CATEGORY_ID] , ',') where tuple=subCategory.[Id]) 
                          join CALENDAR_COMMON_CATEGORY_1978 category on category.Id = calendar.CALENDAR_COMMON_CATEGORY_ID
                          join DISTRICT_MASTER_1928 district on district.Id = calendar.DISTRICT_ID
                          join BUSINESS_COMPANY_MASTER_1924 company on company.COMPANY_CODE = calendar.COMPANY_CODE
-
-                         where calendar.STATUS = 'PUBLISH' and company.IS_SEARCHABLE_IN_MARKETPLACE = 'Y' and company.IS_ACTIVE = 'Y' and company.IS_TEMPLATE = 'N' and calendar.CALENDAR_USE_TYPE = 'PUBLIC' and calendar.IS_VISIBLE_ON_MARKETPLACE_HOME='Y'  {(!string.IsNullOrEmpty(filter) ? filter : "")}) as t ORDER BY  t.[PRIORITY] DESC , t.[SEQUENCE] asc";
+                         join BUSINESS_ASSIGNED_USERS_1964 bau on bau.COMPANY_ID = company.Id and bau.ROLE_TYPE = 'SUPERUSER'
+						 join USER_MASTER_1915 um on um.Id = bau.ASSIGNED_USER
+                         where calendar.STATUS = 'PUBLISH' and company.IS_SEARCHABLE_IN_MARKETPLACE = 'Y' and company.IS_ACTIVE = 'Y' and company.IS_TEMPLATE = 'N' and calendar.CALENDAR_USE_TYPE = 'PUBLIC' and calendar.IS_VISIBLE_ON_MARKETPLACE_HOME='Y'  {(!string.IsNullOrEmpty(filter) ? filter : "")}
+                        ) as t where  (
+							((cast(DATEADD(day, 2, VALID_TILL) as datetime) > '{DateTimeUtility.Now().ToString("yyyy-MM-dd HH:mm")}') and IS_FREE_PLAN = 'N')
+							or
+							((cast(DATEADD(month, 3, VALID_TILL) as datetime) > '{DateTimeUtility.Now().ToString("yyyy-MM-dd HH:mm")}') and IS_FREE_PLAN = 'Y')
+						 ) ORDER BY  t.[PRIORITY] DESC , t.[SEQUENCE] asc";
 
 
 

@@ -284,18 +284,92 @@ namespace Barrway.Controllers
 
                 var resultPaymentHistory = await masterService.CreatePaymentHistory(paymentHistoryModel);
 
-                LedgerModel ledgerModel = new LedgerModel()
-                {
-                    CALENDAR_CODE = PackageData["CALENDAR_CODE"].ToString(),
-                    COMPANY_CODE = PackageData["COMPANY_CODE"].ToString(),
-                    CREDIT_COIN = Convert.ToDouble(PackageData["fees_1"]),
-                    DEBIT_COIN = 0,
-                    ORDER_NO = tracker.ORDER_NO,
-                    USER_ID = User.Identity.Name,
-                    TRANSACTION_TYPE = "Purchase"
-                };
+                var currentSubscription = await businessUserService.GetUserActiveSubscriptionDetails(UserIdentity.UserName);
+                var companySuperUser = await businessUserService.GetCompanySuperUserByCompanyCode(PackageData["COMPANY_CODE"].ToString());
+                var barrwayAdminUser = await businessUserService.GetBarrwayAdminAccount();
 
-                var resultLedger = await masterService.CreateLedgerEntry(ledgerModel);
+                // -------- Ledger entries ----------- //
+                {
+                    LedgerModel ledgerModel;
+                    AddUpdateDelete resultLedger;
+
+                    if (currentSubscription.Data != null && companySuperUser.Data != null)
+                    {
+                        // amount deducted from user entry
+                        ledgerModel = new LedgerModel()
+                        {
+                            CALENDAR_CODE = PackageData["CALENDAR_CODE"].ToString(),
+                            COMPANY_CODE = PackageData["COMPANY_CODE"].ToString(),
+                            CREDIT_COIN = 0,
+                            DEBIT_COIN = Convert.ToDouble(PackageData["fees_1"]),
+                            ORDER_NO = tracker.ORDER_NO,
+                            USER_ID = User.Identity.Name,
+                            TRANSACTION_TYPE = "Purchase",
+                            LEDGER_TYPE = "PRICE",
+                            REFERENCE_ORDER_NO = tracker.ORDER_NO
+                        };
+
+                        resultLedger = await masterService.CreateLedgerEntry(ledgerModel);
+
+
+                        // payment adjustment: transaction fee transferred to barrway admin
+
+                        double paidAmount = Convert.ToDouble(PackageData["fees_1"]);
+                        double transactionFee = Convert.ToDouble(currentSubscription.Data["TRANSACTION_FEE"]?.ToString());
+                        double feeAmount = (double)((paidAmount * transactionFee) / 100);
+                        double balanceAmount = paidAmount - feeAmount;
+
+                        ledgerModel = new LedgerModel()
+                        {
+                            CALENDAR_CODE = PackageData["CALENDAR_CODE"].ToString(),
+                            COMPANY_CODE = PackageData["COMPANY_CODE"].ToString(),
+                            CREDIT_COIN = feeAmount,
+                            DEBIT_COIN = 0,
+                            ORDER_NO = tracker.ORDER_NO,
+                            USER_ID = "BarrwayAdmin",
+                            TRANSACTION_TYPE = "Purchase",
+                            LEDGER_TYPE = "PRICE",
+                            REFERENCE_ORDER_NO = tracker.ORDER_NO
+                        };
+
+                        resultLedger = await masterService.CreateLedgerEntry(ledgerModel);
+
+
+                        // payment adjustment: Balance amount transferred to Company Admin
+                        ledgerModel = new LedgerModel()
+                        {
+                            CALENDAR_CODE = PackageData["CALENDAR_CODE"].ToString(),
+                            COMPANY_CODE = PackageData["COMPANY_CODE"].ToString(),
+                            CREDIT_COIN = balanceAmount,
+                            DEBIT_COIN = 0,
+                            ORDER_NO = tracker.ORDER_NO,
+                            USER_ID = companySuperUser.Data["USER_ID"]?.ToString(),
+                            TRANSACTION_TYPE = "Purchase",
+                            LEDGER_TYPE = "PRICE",
+                            REFERENCE_ORDER_NO = tracker.ORDER_NO
+                        };
+
+                        resultLedger = await masterService.CreateLedgerEntry(ledgerModel);
+                    }
+
+                    // Coins entry: Coins credited to user entry
+                    ledgerModel = new LedgerModel()
+                    {
+                        CALENDAR_CODE = PackageData["CALENDAR_CODE"].ToString(),
+                        COMPANY_CODE = PackageData["COMPANY_CODE"].ToString(),
+                        CREDIT_COIN = Convert.ToDouble(PackageData["fees_1"]),
+                        DEBIT_COIN = 0,
+                        ORDER_NO = tracker.ORDER_NO,
+                        USER_ID = User.Identity.Name,
+                        TRANSACTION_TYPE = "Purchase",
+                        LEDGER_TYPE = "COIN",
+                        REFERENCE_ORDER_NO = tracker.ORDER_NO
+                    };
+
+                    resultLedger = await masterService.CreateLedgerEntry(ledgerModel);
+
+                }
+
 
                 if (eventData["OrderType"].ToString() == "SLOT1")
                 {
@@ -612,19 +686,91 @@ namespace Barrway.Controllers
 
                 var resultPaymentHistory = await masterService.CreatePaymentHistory(paymentHistoryModel);
 
-                LedgerModel ledgerModel = new LedgerModel()
+                var currentSubscription = await businessUserService.GetUserActiveSubscriptionDetails(UserIdentity.UserName);
+                var companySuperUser = await businessUserService.GetCompanySuperUserByCompanyCode(PackageData["COMPANY_CODE"].ToString());
+                var barrwayAdminUser = await businessUserService.GetBarrwayAdminAccount();
+
+                // -------- Ledger entries ----------- //
                 {
-                    CALENDAR_CODE = PackageData["CALENDAR_CODE"].ToString(),
-                    COMPANY_CODE = PackageData["COMPANY_CODE"].ToString(),
-                    CREDIT_COIN = Convert.ToDouble(PackageData["PACKAGE_COIN"]),
-                    DEBIT_COIN = 0,
-                    ORDER_NO = tracker.ORDER_NO,
-                    USER_ID = User.Identity.Name,
-                    TRANSACTION_TYPE = "Purchase"
-                };
+                    LedgerModel ledgerModel;
+                    AddUpdateDelete resultLedger;
 
-                var resultLedger = await masterService.CreateLedgerEntry(ledgerModel);
+                    if (currentSubscription.Data != null && companySuperUser.Data != null)
+                    {
+                        // amount deducted from user entry
+                        ledgerModel = new LedgerModel()
+                        {
+                            CALENDAR_CODE = PackageData["CALENDAR_CODE"].ToString(),
+                            COMPANY_CODE = PackageData["COMPANY_CODE"].ToString(),
+                            CREDIT_COIN = 0,
+                            DEBIT_COIN = Convert.ToDouble(PackageData["PACKAGE_PRICE"]),
+                            ORDER_NO = tracker.ORDER_NO,
+                            USER_ID = User.Identity.Name,
+                            TRANSACTION_TYPE = "Purchase",
+                            LEDGER_TYPE = "PRICE",
+                            REFERENCE_ORDER_NO = tracker.ORDER_NO
+                        };
 
+                        resultLedger = await masterService.CreateLedgerEntry(ledgerModel);
+
+
+                        // payment adjustment: transaction fee transferred to barrway admin
+
+                        double paidAmount = Convert.ToDouble(PackageData["PACKAGE_PRICE"]);
+                        double transactionFee = Convert.ToDouble(currentSubscription.Data["TRANSACTION_FEE"]?.ToString());
+                        double feeAmount = (double)((paidAmount * transactionFee)/100);
+                        double balanceAmount = paidAmount - feeAmount;
+
+                        ledgerModel = new LedgerModel()
+                        {
+                            CALENDAR_CODE = PackageData["CALENDAR_CODE"].ToString(),
+                            COMPANY_CODE = PackageData["COMPANY_CODE"].ToString(),
+                            CREDIT_COIN = feeAmount,
+                            DEBIT_COIN = 0,
+                            ORDER_NO = tracker.ORDER_NO,
+                            USER_ID = "BarrwayAdmin",
+                            TRANSACTION_TYPE = "Purchase",
+                            LEDGER_TYPE = "PRICE",
+                            REFERENCE_ORDER_NO = tracker.ORDER_NO
+                        };
+
+                        resultLedger = await masterService.CreateLedgerEntry(ledgerModel);
+
+
+                        // payment adjustment: Balance amount transferred to Company Admin
+                        ledgerModel = new LedgerModel()
+                        {
+                            CALENDAR_CODE = PackageData["CALENDAR_CODE"].ToString(),
+                            COMPANY_CODE = PackageData["COMPANY_CODE"].ToString(),
+                            CREDIT_COIN = balanceAmount,
+                            DEBIT_COIN = 0,
+                            ORDER_NO = tracker.ORDER_NO,
+                            USER_ID = companySuperUser.Data["USER_ID"]?.ToString(),
+                            TRANSACTION_TYPE = "Purchase",
+                            LEDGER_TYPE = "PRICE",
+                            REFERENCE_ORDER_NO = tracker.ORDER_NO
+                        };
+
+                        resultLedger = await masterService.CreateLedgerEntry(ledgerModel);
+                    }
+
+                    // Coins entry: Coins credited to user entry
+                    ledgerModel = new LedgerModel()
+                    {
+                        CALENDAR_CODE = PackageData["CALENDAR_CODE"].ToString(),
+                        COMPANY_CODE = PackageData["COMPANY_CODE"].ToString(),
+                        CREDIT_COIN = Convert.ToDouble(PackageData["PACKAGE_COIN"]),
+                        DEBIT_COIN = 0,
+                        ORDER_NO = tracker.ORDER_NO,
+                        USER_ID = User.Identity.Name,
+                        TRANSACTION_TYPE = "Purchase",
+                        LEDGER_TYPE = "COIN",
+                        REFERENCE_ORDER_NO = tracker.ORDER_NO
+                    };
+
+                    resultLedger = await masterService.CreateLedgerEntry(ledgerModel);
+
+                }
 
                 ViewBag.PaymentId = PackageData["OrderNo"].ToString();
                 return View();

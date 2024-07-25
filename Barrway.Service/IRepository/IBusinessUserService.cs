@@ -14,6 +14,7 @@ namespace Barrway.Service.IRepository
 {
     public interface IBusinessUserService
     {
+        Task<AddUpdateDelete> GetBarrwayAdminAccount();
 
         #region Business Webiste
         Task<AddUpdateDelete> AddBusinessAssignedUser(BusinessAssignedUsersModel model);
@@ -116,6 +117,8 @@ namespace Barrway.Service.IRepository
         //Task<AddUpdateDelete> GetCompanyFreeSubscriptionDetails(string CompanyId);
 
         Task<AddUpdateDelete> GetFreeCompanyPackage();
+
+        Task<AddUpdateDelete> GetCompanySuperUserByCompanyCode(string CompanyCode);
 
         Task<AddUpdateDelete> GetUserActiveSubscriptionDetails(string Username);
 

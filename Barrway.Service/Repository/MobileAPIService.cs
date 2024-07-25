@@ -876,7 +876,7 @@ namespace Barrway.Service.Repository
                 {
                     string orderNoQuery = $@"select *,
                                                     (
-                                                    select case when (sum(CREDIT_COIN) - sum(DEBIT_COIN) <= 0) then 0 else sum(CREDIT_COIN) - sum(DEBIT_COIN) end from LEDGER_MASTER_1957 where ORDER_NO = PAYMENT_ID
+                                                    select case when (sum(CREDIT_COIN) - sum(DEBIT_COIN) <= 0) then 0 else sum(CREDIT_COIN) - sum(DEBIT_COIN) end from LEDGER_MASTER_1957 where LEDGER_TYPE = 'COIN' and REFERENCE_ORDER_NO = PAYMENT_ID
                                                     ) as 'Balance'
                                                     from PAYMENT_HISTORY_MASTER_1956 where COMPANY_CODE = '{model.participant.COMPANY_CODE}' and CALENDAR_CODE = '{model.participant.CALENDAR_CODE.ToString()}' and STATUS = 'complete' and '{DateTimeUtility.Now().ToString("yyyy-MM-dd HH:mm")}' < CREDIT_EXPIRE_DATE and USER_ID = N'{model.USER_ID}'
                                                     order by cast(created_at as datetime)";
@@ -1181,8 +1181,8 @@ namespace Barrway.Service.Repository
 		                                (select sum(B_COIN_PURCHASE) from PAYMENT_HISTORY_MASTER_1956 f join ORDER_MASTER_1969 ord on ord.ORDER_NO = f.PAYMENT_ID where  f.USER_ID = N'{UserId}' and f.CALENDAR_CODE = '{CalendarCode}' and '{DateTimeUtility.Now().ToString("yyyy-MM-dd HH:mm")}' < CREDIT_EXPIRE_DATE and ord.ORDER_TYPE = 'PACKAGE') - SUM(led.DEBIT_COIN)
 	                                end as 'COIN_BALANCE'
                                 FROM LEDGER_MASTER_1957 led 
-                                join ORDER_MASTER_1969 ord on ord.ORDER_NO = led.ORDER_NO
-                                where led.USER_ID = N'{UserId}' and ord.ORDER_TYPE = 'PACKAGE'  and led.COMPANY_CODE = '{CompanyCode}' and led.CALENDAR_CODE = '{CalendarCode}'";
+                                join ORDER_MASTER_1969 ord on ord.ORDER_NO = led.REFERENCE_ORDER_NO
+                                where led.LEDGER_TYPE = 'COIN' and led.USER_ID = N'{UserId}' and ord.ORDER_TYPE = 'PACKAGE'  and led.COMPANY_CODE = '{CompanyCode}' and led.CALENDAR_CODE = '{CalendarCode}'";
 
                 List<IDictionary<string, object>> result = await sqlFunction.ExecuteSqlQuery(query);
 
@@ -1650,15 +1650,15 @@ namespace Barrway.Service.Repository
                         switch (x.FilterFormId)
                         {
                             case 2303:
-                                data.formTableColumnData += $@"  {((i >= 1) ? " and " : "")} ((SERVICE_MASTER_1933.ACTIVITY_NAME like N'{x.FilterValue}))";
+                                data.formTableColumnData += $@"  {((i >= 1) ? " and " : "")} ((SERVICE_MASTER_1933.ACTIVITY_CODE like N'{x.FilterValue}))";
                                 data.formTableColumnName += $@" left join SERVICE_MASTER_1933 on SERVICE_MASTER_1933.formId=f1.referrenceFormId and SERVICE_MASTER_1933.Id=f1.referrenceId    ";
                                 break;
                             case 2304:
-                                data.formTableColumnData += $@"  {((i >= 1) ? " and " : "")} ((SERVICE_PROVIDER_MASTER_1934.FIRST_NAME like N'{x.FilterValue}'))";
+                                data.formTableColumnData += $@"  {((i >= 1) ? " and " : "")} ((SERVICE_PROVIDER_MASTER_1934.RESOURCE_CODE like N'{x.FilterValue}'))";
                                 data.formTableColumnName += $@" left join SERVICE_PROVIDER_MASTER_1934 on SERVICE_PROVIDER_MASTER_1934.formId=f1.referrenceFormId and SERVICE_PROVIDER_MASTER_1934.Id=f1.referrenceId    ";
                                 break;
                             case 2306:
-                                data.formTableColumnData += $@"  {((i >= 1) ? " and " : "")} ((LOCATION_MASTER_1936.LOCATION_ADDRESS like N'{x.FilterValue}'))";
+                                data.formTableColumnData += $@"  {((i >= 1) ? " and " : "")} ((LOCATION_MASTER_1936.LOCATION_CODE like N'{x.FilterValue}'))";
                                 data.formTableColumnName += $@" left join LOCATION_MASTER_1936 on LOCATION_MASTER_1936.formId=f1.referrenceFormId and LOCATION_MASTER_1936.Id=f1.referrenceId   ";
                                 break;
                         }
@@ -2166,8 +2166,8 @@ namespace Barrway.Service.Repository
 		                                                        (select sum(B_COIN_PURCHASE) from PAYMENT_HISTORY_MASTER_1956 pay join ORDER_MASTER_1969 ord on ord.ORDER_NO = pay.PAYMENT_ID where ord.ORDER_TYPE = 'PACKAGE' and pay.USER_ID = N'{userId}' and pay.CALENDAR_CODE = calendarDetails.CALENDAR_CODE and '{DateTimeUtility.Now().ToString("yyyy-MM-dd HH:mm")}' < CREDIT_EXPIRE_DATE)
 	                                                        end
                                                         FROM LEDGER_MASTER_1957 led 
-                                                        join ORDER_MASTER_1969 ord on ord.ORDER_NO = led.ORDER_NO
-                                                        where ord.ORDER_TYPE = 'PACKAGE' and led.USER_ID = N'{userId}' and led.CALENDAR_CODE = calendarDetails.CALENDAR_CODE ) as 'COIN_BALANCE', 'Y' as 'PURCHASED'
+                                                        join ORDER_MASTER_1969 ord on ord.ORDER_NO = led.REFERENCE_ORDER_NO
+                                                        where led.LEDGER_TYPE = 'COIN' and ord.ORDER_TYPE = 'PACKAGE' and led.USER_ID = N'{userId}' and led.CALENDAR_CODE = calendarDetails.CALENDAR_CODE ) as 'COIN_BALANCE', 'Y' as 'PURCHASED'
                                               FROM [dbo].BUSINESS_CALENDAR_MASTER_1925 calendarDetails
                                               join BUSINESS_COMPANY_MASTER_1924 company on company.COMPANY_CODE = calendarDetails.COMPANY_CODE
 								              join CALENDAR_SUB_CATEGORY_MASTER_1930 subCategory ON ',' + calendarDetails.CALENDAR_SUB_CATEGORY_ID + ',' LIKE '%,' + CAST(subCategory.Id AS NVARCHAR(MAX)) + ',%'
@@ -2253,21 +2253,21 @@ namespace Barrway.Service.Repository
                                               select
 									  (select 
 											case when (
-												(select sum(B_COIN_PURCHASE) from PAYMENT_HISTORY_MASTER_1956 pay join ORDER_MASTER_1969 ord on ord.ORDER_NO = pay.PAYMENT_ID where ord.ORDER_TYPE = 'PACKAGE' and pay.USER_ID = @UserId and pay.CALENDAR_CODE = calendarDetails.CALENDAR_CODE and cast(@currentDate as datetime) < cast(substring(CREDIT_EXPIRE_DATE, 1, 16) as datetime)) - SUM(led.DEBIT_COIN) - SUM(led.DEBIT_COIN)
-											) is null or (select sum(B_COIN_PURCHASE) from PAYMENT_HISTORY_MASTER_1956 pay join ORDER_MASTER_1969 ord on ord.ORDER_NO = pay.PAYMENT_ID where ord.ORDER_TYPE = 'PACKAGE' and pay.USER_ID = @UserId and pay.CALENDAR_CODE = calendarDetails.CALENDAR_CODE and cast(@currentDate as datetime) < cast(substring(CREDIT_EXPIRE_DATE, 1, 16) as datetime)) - SUM(led.DEBIT_COIN) - SUM(led.DEBIT_COIN) <= 0
+												(select sum(B_COIN_PURCHASE) from PAYMENT_HISTORY_MASTER_1956 pay join ORDER_MASTER_1969 ord on ord.ORDER_NO = pay.PAYMENT_ID where ord.ORDER_TYPE = 'PACKAGE' and pay.USER_ID = @UserId and pay.CALENDAR_CODE = calendarDetails.CALENDAR_CODE and cast(@currentDate as datetime) < cast(substring(CREDIT_EXPIRE_DATE, 1, 16) as datetime)) - SUM(led.DEBIT_COIN) 
+											) is null or (select sum(B_COIN_PURCHASE) from PAYMENT_HISTORY_MASTER_1956 pay join ORDER_MASTER_1969 ord on ord.ORDER_NO = pay.PAYMENT_ID where ord.ORDER_TYPE = 'PACKAGE' and pay.USER_ID = @UserId and pay.CALENDAR_CODE = calendarDetails.CALENDAR_CODE and cast(@currentDate as datetime) < cast(substring(CREDIT_EXPIRE_DATE, 1, 16) as datetime)) - SUM(led.DEBIT_COIN) <= 0
 											then
 												0
 											else
 												(select sum(B_COIN_PURCHASE) from PAYMENT_HISTORY_MASTER_1956 pay join ORDER_MASTER_1969 ord on ord.ORDER_NO = pay.PAYMENT_ID where ord.ORDER_TYPE = 'PACKAGE' and pay.USER_ID = @UserId and pay.CALENDAR_CODE = calendarDetails.CALENDAR_CODE and cast(@currentDate as datetime) < cast(substring(CREDIT_EXPIRE_DATE, 1, 16) as datetime)) - SUM(led.DEBIT_COIN)
 											end
 										FROM LEDGER_MASTER_1957 led 
-										join ORDER_MASTER_1969 ord on ord.ORDER_NO = led.ORDER_NO
-										where led.USER_ID = @UserId and led.CALENDAR_CODE = calendarDetails.CALENDAR_CODE ) as 'COIN_BALANCE'
+										join ORDER_MASTER_1969 ord on ord.ORDER_NO = led.REFERENCE_ORDER_NO
+										where led.LEDGER_TYPE = 'COIN' and led.USER_ID = @UserId and led.CALENDAR_CODE = calendarDetails.CALENDAR_CODE ) as 'COIN_BALANCE'
 									  
 									  
 									  ,(select CREDIT_EXPIRE_DATE,
 										(
-										select case when (sum(CREDIT_COIN) - sum(DEBIT_COIN) <= 0) then 0 else cast(sum(CREDIT_COIN) - sum(DEBIT_COIN) as varchar) end from LEDGER_MASTER_1957 where ORDER_NO = pay.PAYMENT_ID
+										select case when (sum(CREDIT_COIN) - sum(DEBIT_COIN) <= 0) then 0 else cast(sum(CREDIT_COIN) - sum(DEBIT_COIN) as varchar) end from LEDGER_MASTER_1957 where LEDGER_TYPE = 'COIN' and REFERENCE_ORDER_NO = pay.PAYMENT_ID
 										) as 'Balance'
 										from PAYMENT_HISTORY_MASTER_1956 pay
 										join ORDER_MASTER_1969 ord on ord.ORDER_NO = pay.PAYMENT_ID
