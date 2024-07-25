@@ -21,6 +21,7 @@ using System.Web;
 using System.ComponentModel;
 using NLog.LayoutRenderers.Wrappers;
 using Barrway.DTO.FormAPI;
+using Barrway.DTO.APIModels.Dashboard;
 
 namespace Barrway.Service.Repository
 {
@@ -38,6 +39,24 @@ namespace Barrway.Service.Repository
             this.sqlFunction = sqlFunction;
             this.masterService = masterService;
         }
+
+        public async Task<AddUpdateDelete> GetBarrwayAdminAccount()
+        {
+            string query = $@"select * from USER_MASTER_1915 where USER_ID = 'BarrwayAdmin'";
+
+            List<IDictionary<string, object>> Result = await sqlFunction.ExecuteSqlQuery(query);
+
+            if (Result.Count > 0)
+            {
+                var userResult = Result.FirstOrDefault();
+                return new AddUpdateDelete() { Status = true, Message = AppMessage.Success, Data = userResult };
+            }
+            else
+            {
+                return new AddUpdateDelete() { Status = false, Message = AppMessage.NotFound };
+            }
+        }
+
 
         public async Task<AddUpdateDelete> AddBusinessAssignedUser(BusinessAssignedUsersModel model)
         {
@@ -1949,7 +1968,7 @@ FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
                                 select * into #temptable from cte
 
                             select 
-                        subs.Id as 'SUBS_ID', subs.Id, subs.PACKAGE_ID, subs.ORDER_PRICE,
+                        subs.Id as 'SUBS_ID', subs.Id, subs.PACKAGE_ID, subs.ORDER_PRICE, subs.TRANSACTION_FEE,
                         subs.CALENDAR_AVAILABLE as 'ASSIGNED_CALENDARS',
                         subs.BOOKING_SESSION_COMPANY as 'ASSIGNED_BOOKINGS',
                         subs.SESSION_MONTH_COMPANY as 'ASSIGNED_SESSIONS',
@@ -2013,7 +2032,7 @@ FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
                                 select * into #temptable from cte
 
                             select 
-                        subs.Id as 'SUBS_ID', subs.Id, subs.PACKAGE_ID, subs.ORDER_PRICE,
+                        subs.Id as 'SUBS_ID', subs.Id, subs.PACKAGE_ID, subs.ORDER_PRICE, subs.TRANSACTION_FEE,
                         subs.CALENDAR_AVAILABLE as 'ASSIGNED_CALENDARS',
                         (select isNUll(subs.CALENDAR_AVAILABLE, 0) - cast((select isNull(count(*), 0) from BUSINESS_CALENDAR_MASTER_1925 cal where cal.COMPANY_CODE = @CompanyCode) as integer)) as 'AVAILABLE_CALENDARS',
                         (select isNull(count(*), 0) from BUSINESS_CALENDAR_MASTER_1925 cal where cal.COMPANY_CODE = @CompanyCode) as 'CALENDARS_CREATED',
@@ -2934,6 +2953,8 @@ FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
                     if (Convert.ToInt32(package.Data["ASSIGNED_CALENDARS"]?.ToString()) > 0)
                     {
 
+                        model.IS_VISIBLE_ON_MARKETPLACE_HOME = "Y";
+
                         Form_DataTable data = new Form_DataTable();
                         data.action = (int)FormAction.Save;
                         data.formId = (int)FormSetting.BUSINESS_CALENDAR_MASTER;
@@ -3087,6 +3108,26 @@ FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
             {
                 var freeSubscription = Result.FirstOrDefault();
                 return new AddUpdateDelete() { Status = true, Message = AppMessage.Success, Data = freeSubscription };
+            }
+            else
+            {
+                return new AddUpdateDelete() { Status = false, Message = AppMessage.NotFound };
+            }
+        }
+
+        public async Task<AddUpdateDelete> GetCompanySuperUserByCompanyCode(string CompanyCode)
+        {
+            string query = $@"select um.* from BUSINESS_ASSIGNED_USERS_1964 bau
+                                join BUSINESS_COMPANY_MASTER_1924 company on company.Id = bau.COMPANY_ID
+                                join USER_MASTER_1915 um on um.Id = bau.ASSIGNED_USER
+                                where company.COMPANY_CODE = '{CompanyCode}' and bau.ROLE_TYPE = 'SUPERUSER'";
+
+            List<IDictionary<string, object>> Result = await sqlFunction.ExecuteSqlQuery(query);
+
+            if (Result.Count > 0)
+            {
+                var userResult = Result.FirstOrDefault();
+                return new AddUpdateDelete() { Status = true, Message = AppMessage.Success, Data = userResult };
             }
             else
             {
