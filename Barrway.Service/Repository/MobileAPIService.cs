@@ -1767,10 +1767,10 @@ namespace Barrway.Service.Repository
                                               .Select(g => new EventList
                                               {
                                                   Date = g.Key.ToString("yyyy-MM-dd"),
-                                                  EventTimes = g.GroupBy(x=>x.Start.ToString("hh:mm tt")).Select(e => new EventTiming
+                                                  EventTimes = g.GroupBy(x => x.Start.ToString("hh:mm tt")).Select(e => new EventTiming
                                                   {
                                                       Timeing = e.Key,
-                                                      eventData=e.ToList()
+                                                      eventData = e.ToList()
                                                   }).ToList()
                                               })
                                               .ToList();
@@ -1860,7 +1860,7 @@ namespace Barrway.Service.Repository
 
 
 
-       
+
 
 
 
@@ -2416,7 +2416,152 @@ namespace Barrway.Service.Repository
             }
         }
 
+        public async Task<AddUpdateDelete> MarkPresent(string EventId, string userName)
+        {
+            try
+            {
+                string query = $@"select cf.[start], cf.[end], t.* from TRANSACTION_MASTER_1942 t
+                                  join CALENDAR_FORM_1935 cf on cf.Id = t.SLOT
+								  join PARTICIPANT_MASTER_1940 part on part.Id = t.STUDENT
+                                  where t.SLOT = '{EventId}' and part.STUDENT_ID = N'{userName}'";
 
+                var result = await sqlFunction.ExecuteSqlQuery(query);
+
+                if (result.Count > 0)
+                {
+                    if (result[0]["ATTENDANCE"]?.ToString() == "PRESENT")
+                    {
+                        return new AddUpdateDelete() { Status = false, Message = "Attendance already marked as present!" };
+                    }
+                    else
+                    {
+                        if (DateTimeUtility.Now() <= Convert.ToDateTime(result[0]["end"]?.ToString()) && DateTimeUtility.Now() >= Convert.ToDateTime(result[0]["start"]?.ToString()).AddMinutes(-30))
+                        {
+                            query = $@"update TRANSACTION_MASTER_1942 set ATTENDANCE = 'PRESENT' where Id = '{result[0]["Id"].ToString()}'";
+                            var result2 = await sqlFunction.ExecuteSqlCommandQuery(query);
+
+                            if (result2 > 0)
+                            {
+                                return new AddUpdateDelete() { Status = true, Message = "Attendance marked successfully!" };
+                            }
+                            else
+                            {
+                                return new AddUpdateDelete() { Status = false, Message = "Attendance not marked. Ask the company to mark your attendance." };
+                            }
+
+                        }
+                        else
+                        {
+                            return new AddUpdateDelete() { Status = false, Message = "Can't mark the attendance now." };
+                        }
+                    }
+                }
+                else
+                {
+                    return new AddUpdateDelete() { Status = false, Message = "You are not enrolled in this event!" };
+                }
+
+            }
+            catch (Exception ex)
+            {
+                return new AddUpdateDelete() { Status = false, Message = ex.Message };
+            }
+        }
+
+        public async Task<AddUpdateDelete> GetCurrentPackageDetails(string UserId, string CompanyCode, string CalendarCode, string ServiceId, CommonTimeObject TimeRange)
+        {
+            try
+            {
+                var balance = await GetUserCoinBalance(UserId, CompanyCode, CalendarCode);
+                var service = await sqlFunction.ExecuteSqlQuery("select fees_1, IS_SERVICE_PAID from SERVICE_MASTER_1933 where Id = " + ServiceId);
+                var calendar = await sqlFunction.ExecuteSqlQuery($@"select cmp.COMPANY_NAME_ENGLISH, cal.* from BUSINESS_CALENDAR_MASTER_1925 cal
+                                                                    join BUSINESS_COMPANY_MASTER_1924 cmp on cmp.COMPANY_CODE = cal.COMPANY_CODE where cal.CALENDAR_CODE = '{CalendarCode}'");
+
+                var packages = await sqlFunction.ExecuteSqlQuery($@"select * from CALENDAR_PACKAGE_MASTER_1952 where CALENDAR_CODE = '{CalendarCode}'");
+
+                bool IsServicePaid = false;
+                double ServiceFees = 0;
+                if (service.Count() > 0 && !string.IsNullOrEmpty(service[0]["IS_SERVICE_PAID"]?.ToString()))
+                {
+                    if (service[0]["IS_SERVICE_PAID"]?.ToString() == "Y")
+                    {
+                        if (!string.IsNullOrEmpty(service[0]["fees_1"]?.ToString()))
+                        {
+                            if (Convert.ToInt32(service[0]["fees_1"]) > 0)
+                            {
+                                IsServicePaid = true;
+
+                                if (calendar.FirstOrDefault()["CALENDAR_CATEGORY_ID"]?.ToString() == "4" && calendar.FirstOrDefault()["CALENDAR_TYPE"]?.ToString() == "2")
+                                {
+                                    ServiceFees = Convert.ToDouble(service[0]["fees_1"]);
+
+                                    if (TimeRange != null)
+                                    {
+                                        if (!string.IsNullOrEmpty(TimeRange.start) && !string.IsNullOrEmpty(TimeRange.end))
+                                        {
+                                            TimeSpan timeDifference = Convert.ToDateTime(TimeRange.end) - Convert.ToDateTime(TimeRange.start);
+                                            double hoursDifference = timeDifference.TotalHours;
+
+                                            ServiceFees = ServiceFees * hoursDifference;
+                                        }
+                                    }
+                                }
+                                else
+                                {
+                                    ServiceFees = Convert.ToInt32(service[0]["fees_1"]);
+                                }
+                            }
+                            else
+                            {
+                                IsServicePaid = false;
+                                ServiceFees = 0;
+                            }
+                        }
+                        else
+                        {
+                            IsServicePaid = false;
+                            ServiceFees = 0;
+                        }
+                    }
+                    else
+                    {
+                        IsServicePaid = false;
+                        ServiceFees = 0;
+                    }
+                }
+                else
+                {
+                    IsServicePaid = false;
+                    ServiceFees = 0;
+                }
+
+                if (IsServicePaid)
+                {
+                    if (balance.Data > 0)
+                    {
+                        if (Convert.ToInt32(balance.Data) < ServiceFees)
+                        {
+                            return new AddUpdateDelete() { Status = false, Message = $"You have {balance.Data} credits, not enough to book this slot.", Data = new { fees = ServiceFees.ToString(), company = calendar[0]["COMPANY_NAME_ENGLISH"].ToString(), hasPackages = (packages.Count > 0) ? true : false } };
+                        }
+                    }
+                    else
+                    {
+                        return new AddUpdateDelete() { Status = false, Message = $"You have {balance.Data} credits, not enough to book this slot.", Data = new { fees = ServiceFees.ToString(), company = calendar[0]["COMPANY_NAME_ENGLISH"].ToString(), hasPackages = (packages.Count > 0) ? true : false } };
+                    }
+
+                    return new AddUpdateDelete() { Status = true, Message = "" + ServiceFees.ToString() + " credits will be deducted from your " + calendar[0]["CALENDAR_NAME"].ToString() + " Calendar package.<br />(Balance after purchase " + (Convert.ToInt32(balance.Data) - ServiceFees).ToString() + " credits).", Data = new { fees = ServiceFees.ToString(), company = calendar[0]["COMPANY_NAME_ENGLISH"].ToString(), hasPackages = (packages.Count > 0) ? true : false } };
+                }
+                else
+                {
+                    return new AddUpdateDelete() { Status = true, Message = "Are you sure to book this event?", Data = new { fees = ServiceFees.ToString(), company = calendar[0]["COMPANY_NAME_ENGLISH"].ToString(), hasPackages = (packages.Count > 0) ? true : false } };
+                }
+
+            }
+            catch (Exception ex)
+            {
+                return new AddUpdateDelete() { Status = false, Message = AppMessage.SomeInternalError };
+            }
+        }
 
         public async Task<List<PaymentHistoryApiModel>> PaymentHistory(PaymentHistorySearchApiModel data, string userName)
         {

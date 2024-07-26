@@ -169,5 +169,35 @@ namespace Barrway.Controllers.API.v1
             }
         }
 
+        [HttpPost]
+        [Route("api/user/MarkAttendance")]
+        public async Task<IHttpActionResult> MarkAttendance(string EventId)
+        {
+            try
+            {
+                var result = await mobileAPIService.MarkPresent(EventId, APIUserIdentity.UserName);
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                return InternalServerError();
+            }
+        }
+
+        [HttpPost]
+        [Route("api/user/GetCurrentPackageDetails")]
+        public async Task<IHttpActionResult> GetCurrentPackageDetails(CalendarPackageCheckRequestModel model)
+        {
+            try
+            {
+                var result = await mobileAPIService.GetCurrentPackageDetails(APIUserIdentity.UserName, model.CompanyCode, model.CalendarCode, model.ServiceId, new CommonTimeObject() { start = model.start, end = model.end });
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                return InternalServerError();
+            }
+        }
+
     }
 }
