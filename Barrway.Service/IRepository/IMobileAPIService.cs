@@ -57,6 +57,11 @@ namespace Barrway.Service.IRepository
         Task<List<MyFavouriteCompany>> GetPaymentCompanyList(string userName);
 
         Task<List<object>> GetPaymentYearList(string userName);
+
+        Task<AddUpdateDelete> MarkPresent(string EventId, string UserName);
+
+        Task<AddUpdateDelete> GetCurrentPackageDetails(string UserId, string CompanyCode, string CalendarCode, string ServiceId, CommonTimeObject TimeRange);
+
         Task<AddUpdateDeleteAPI> AddToFavoriteCalendar(FavoriteCalendarViewModel model, string UserId);
 
         Task<AddUpdateDelete> RemoveFavoriteCalendar(FavoriteCalendarViewModel model, string UserId);

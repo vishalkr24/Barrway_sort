@@ -2700,15 +2700,22 @@ where led.LEDGER_TYPE = 'COIN' and ord.ORDER_TYPE = 'PACKAGE' and led.USER_ID = 
                         {
                             TableName = TableNameRaw[0]["FormTableName"]?.ToString();
 
-                            //query = $@"select * from {TableName} where USER_ID = '{UserId}' and COMPANY_CODE = (select COMPANY_CODE from BUSINESS_CALENDAR_MASTER_1925 where CALENDAR_CODE = '{CalendarCode}')";
+                            query = $@"select * from {TableName} where USER_ID = '{UserId}' and COMPANY_CODE = (select COMPANY_CODE from BUSINESS_CALENDAR_MASTER_1925 where CALENDAR_CODE = '{CalendarCode}')";
 
-                            //result = await sqlFunction.ExecuteSqlQuery(query);
+                            result = await sqlFunction.ExecuteSqlQuery(query);
 
-                            return new AddUpdateDelete() { Status = true, Message = AppMessage.Success, Data = TableName };
+                            if (result.Count > 0)
+                            {
+                                return new AddUpdateDelete() { Status = true, Message = AppMessage.Success, Data = TableName };
+                            }
+                            else
+                            {
+                                return new AddUpdateDelete() { Status = false, Message = AppMessage.NotFound, Data = TableName };
+                            }
                         }
                         else
                         {
-                            return new AddUpdateDelete() { Status = true, Message = AppMessage.Success };
+                            return new AddUpdateDelete() { Status = false, Message = AppMessage.NotFound };
                         }
                     }
                     else

@@ -71,6 +71,7 @@
     <Compile Include="APIModels\Account\LoginViewModel.cs" />
     <Compile Include="APIModels\Account\UserClaimViewModel.cs" />
     <Compile Include="APIModels\Account\UserProfile.cs" />
+    <Compile Include="APIModels\Booking\CalendarPackageCheckRequestModel.cs" />
     <Compile Include="APIModels\Booking\CancelBookingModel.cs" />
     <Compile Include="APIModels\Booking\PaymentHistoryApiModel.cs" />
     <Compile Include="APIModels\Booking\SessionReview.cs" />
