@@ -546,9 +546,22 @@ namespace Barrway.Service.Repository
                 }
             }
 
+            var bookingsCheckData = await businessUserService.GetBookingsForThisMonth(model.participant.COMPANY_CODE, model.transaction.SLOT);
+            if (bookingsCheckData.Status)
+            {
+                if (Convert.ToInt32(bookingsCheckData.Data["AVAILABLE_BOOKINGS"]?.ToString()) == 0 && Convert.ToInt32(bookingsCheckData.Data["ASSIGNED_BOOKINGS"]?.ToString()) != -1)
+                {
+                    return new AddUpdateDelete() { Status = false, Message = "Unable to book this event" };
+                }
+            }
+            else
+            {
+                return bookingsCheckData;
+            }
+
+
             var service = await sqlFunction.ExecuteSqlQuery("select fees_1 from SERVICE_MASTER_1933 where Id = " + model.transaction.ACTIVITY);
 
-            
             int ServiceFees = 0;
 
             if (!string.IsNullOrEmpty(service[0]["fees_1"]?.ToString()))
@@ -588,18 +601,7 @@ namespace Barrway.Service.Repository
             }
             else
             {
-                var bookingsCheckData = await businessUserService.GetBookingsForThisMonth(model.participant.COMPANY_CODE, model.transaction.SLOT);
-                if (bookingsCheckData.Status)
-                {
-                    if (Convert.ToInt32(bookingsCheckData.Data["AVAILABLE_BOOKINGS"]?.ToString()) == 0 && Convert.ToInt32(bookingsCheckData.Data["ASSIGNED_BOOKINGS"]?.ToString()) != -1)
-                    {
-                        return new AddUpdateDelete() { Status = false, Message = "Unable to book this event" };
-                    }
-                }
-                else
-                {
-                    return bookingsCheckData;
-                }
+                
 
                 // add entry in participant master table
                 var publicUser = await GetSinglePublicUserAccount(model.USER_ID);
@@ -966,6 +968,19 @@ namespace Barrway.Service.Repository
 
             if (result.Count > 0)
             {
+                var bookingsCheckData = await businessUserService.GetBookingsForThisMonth(model.participant.COMPANY_CODE, result[0]["Id"]?.ToString());
+                if (bookingsCheckData.Status)
+                {
+                    if (Convert.ToInt32(bookingsCheckData.Data["AVAILABLE_BOOKINGS"]?.ToString()) == 0 && Convert.ToInt32(bookingsCheckData.Data["ASSIGNED_BOOKINGS"]?.ToString()) != -1)
+                    {
+                        return new AddUpdateDelete() { Status = false, Message = "Unable to book this event" };
+                    }
+                }
+                else
+                {
+                    return bookingsCheckData;
+                }
+
                 List<IDictionary<string, object>> participantCheckResult = await sqlFunction.ExecuteSqlQuery($@"select * from PARTICIPANT_MASTER_1940 where STUDENT_ID = N'{model.USER_ID}' and COMPANY_CODE = '{model.participant.COMPANY_CODE}' and CALENDAR_CODE = '{model.participant.CALENDAR_CODE}'");
 
                 string StudentId = "";
@@ -983,18 +998,7 @@ namespace Barrway.Service.Repository
                 }
                 else
                 {
-                    var bookingsCheckData = await businessUserService.GetBookingsForThisMonth(model.participant.COMPANY_CODE, result[0]["Id"]?.ToString());
-                    if (bookingsCheckData.Status)
-                    {
-                        if (Convert.ToInt32(bookingsCheckData.Data["AVAILABLE_BOOKINGS"]?.ToString()) == 0 && Convert.ToInt32(bookingsCheckData.Data["ASSIGNED_BOOKINGS"]?.ToString()) != -1)
-                        {
-                            return new AddUpdateDelete() { Status = false, Message = "Unable to book this event" };
-                        }
-                    }
-                    else
-                    {
-                        return bookingsCheckData;
-                    }
+                    
 
                     // add entry in participant master table
                     var publicUser = await GetSinglePublicUserAccount(model.USER_ID);
@@ -2825,43 +2829,59 @@ where led.LEDGER_TYPE = 'COIN' and ord.ORDER_TYPE = 'PACKAGE' and led.USER_ID = 
         {
             try
             {
-                var balance = await GetUserCoinBalance(UserId, CompanyCode, CalendarCode);
-                var service = await sqlFunction.ExecuteSqlQuery("select fees_1, IS_SERVICE_PAID from SERVICE_MASTER_1933 where Id = " + ServiceId);
-                var calendar = await sqlFunction.ExecuteSqlQuery($@"select cmp.COMPANY_NAME_ENGLISH, cal.* from BUSINESS_CALENDAR_MASTER_1925 cal
+                var companySubscription = await businessUserService.GetCompanyActiveSubscriptionDetails(CompanyCode);
+
+                if (companySubscription.Data != null)
+                {
+
+                    if (DateTimeUtility.Now() >= Convert.ToDateTime(companySubscription.Data["BUFFER_EXPIRY_DATE"]?.ToString()))
+                    {
+                        return new AddUpdateDelete() { Status = false, Message = "You can't book this session.", Data = new { fees = 0, company = "", hasPackages = false }, Code = (int)CodeList.ACTION_NOT_ALLOWED };
+                    }
+
+                    var balance = await GetUserCoinBalance(UserId, CompanyCode, CalendarCode);
+                    var service = await sqlFunction.ExecuteSqlQuery("select fees_1, IS_SERVICE_PAID from SERVICE_MASTER_1933 where Id = " + ServiceId);
+                    var calendar = await sqlFunction.ExecuteSqlQuery($@"select cmp.COMPANY_NAME_ENGLISH, cal.* from BUSINESS_CALENDAR_MASTER_1925 cal
                                                                     join BUSINESS_COMPANY_MASTER_1924 cmp on cmp.COMPANY_CODE = cal.COMPANY_CODE where cal.CALENDAR_CODE = '{CalendarCode}'");
 
-                var packages = await sqlFunction.ExecuteSqlQuery($@"select * from CALENDAR_PACKAGE_MASTER_1952 where CALENDAR_CODE = '{CalendarCode}'");
+                    var packages = await sqlFunction.ExecuteSqlQuery($@"select * from CALENDAR_PACKAGE_MASTER_1952 where CALENDAR_CODE = '{CalendarCode}'");
 
-                bool IsServicePaid = false;
-                double ServiceFees = 0;
-                if (service.Count() > 0 && !string.IsNullOrEmpty(service[0]["IS_SERVICE_PAID"]?.ToString()))
-                {
-                    if (service[0]["IS_SERVICE_PAID"]?.ToString() == "Y")
+                    bool IsServicePaid = false;
+                    double ServiceFees = 0;
+                    if (service.Count() > 0 && !string.IsNullOrEmpty(service[0]["IS_SERVICE_PAID"]?.ToString()))
                     {
-                        if (!string.IsNullOrEmpty(service[0]["fees_1"]?.ToString()))
+                        if (service[0]["IS_SERVICE_PAID"]?.ToString() == "Y")
                         {
-                            if (Convert.ToInt32(service[0]["fees_1"]) > 0)
+                            if (!string.IsNullOrEmpty(service[0]["fees_1"]?.ToString()))
                             {
-                                IsServicePaid = true;
-
-                                if (calendar.FirstOrDefault()["CALENDAR_CATEGORY_ID"]?.ToString() == "4" && calendar.FirstOrDefault()["CALENDAR_TYPE"]?.ToString() == "2")
+                                if (Convert.ToInt32(service[0]["fees_1"]) > 0)
                                 {
-                                    ServiceFees = Convert.ToDouble(service[0]["fees_1"]);
+                                    IsServicePaid = true;
 
-                                    if (TimeRange != null)
+                                    if (calendar.FirstOrDefault()["CALENDAR_CATEGORY_ID"]?.ToString() == "4" && calendar.FirstOrDefault()["CALENDAR_TYPE"]?.ToString() == "2")
                                     {
-                                        if (!string.IsNullOrEmpty(TimeRange.start) && !string.IsNullOrEmpty(TimeRange.end))
-                                        {
-                                            TimeSpan timeDifference = Convert.ToDateTime(TimeRange.end) - Convert.ToDateTime(TimeRange.start);
-                                            double hoursDifference = timeDifference.TotalHours;
+                                        ServiceFees = Convert.ToDouble(service[0]["fees_1"]);
 
-                                            ServiceFees = ServiceFees * hoursDifference;
+                                        if (TimeRange != null)
+                                        {
+                                            if (!string.IsNullOrEmpty(TimeRange.start) && !string.IsNullOrEmpty(TimeRange.end))
+                                            {
+                                                TimeSpan timeDifference = Convert.ToDateTime(TimeRange.end) - Convert.ToDateTime(TimeRange.start);
+                                                double hoursDifference = timeDifference.TotalHours;
+
+                                                ServiceFees = ServiceFees * hoursDifference;
+                                            }
                                         }
+                                    }
+                                    else
+                                    {
+                                        ServiceFees = Convert.ToInt32(service[0]["fees_1"]);
                                     }
                                 }
                                 else
                                 {
-                                    ServiceFees = Convert.ToInt32(service[0]["fees_1"]);
+                                    IsServicePaid = false;
+                                    ServiceFees = 0;
                                 }
                             }
                             else
@@ -2881,33 +2901,33 @@ where led.LEDGER_TYPE = 'COIN' and ord.ORDER_TYPE = 'PACKAGE' and led.USER_ID = 
                         IsServicePaid = false;
                         ServiceFees = 0;
                     }
-                }
-                else
-                {
-                    IsServicePaid = false;
-                    ServiceFees = 0;
-                }
 
-                if (IsServicePaid)
-                {
-                    if (balance.Data > 0)
+                    if (IsServicePaid)
                     {
-                        if (Convert.ToInt32(balance.Data) < ServiceFees)
+                        if (balance.Data > 0)
+                        {
+                            if (Convert.ToInt32(balance.Data) < ServiceFees)
+                            {
+                                return new AddUpdateDelete() { Status = false, Message = $"You have {balance.Data} credits, not enough to book this slot.", Data = new { fees = ServiceFees.ToString(), company = calendar[0]["COMPANY_NAME_ENGLISH"].ToString(), hasPackages = (packages.Count > 0) ? true : false } };
+                            }
+                        }
+                        else
                         {
                             return new AddUpdateDelete() { Status = false, Message = $"You have {balance.Data} credits, not enough to book this slot.", Data = new { fees = ServiceFees.ToString(), company = calendar[0]["COMPANY_NAME_ENGLISH"].ToString(), hasPackages = (packages.Count > 0) ? true : false } };
                         }
+
+                        return new AddUpdateDelete() { Status = true, Message = "" + ServiceFees.ToString() + " credits will be deducted from your " + calendar[0]["CALENDAR_NAME"].ToString() + " Calendar package.<br />(Balance after purchase " + (Convert.ToInt32(balance.Data) - ServiceFees).ToString() + " credits).", Data = new { fees = ServiceFees.ToString(), company = calendar[0]["COMPANY_NAME_ENGLISH"].ToString(), hasPackages = (packages.Count > 0) ? true : false } };
                     }
                     else
                     {
-                        return new AddUpdateDelete() { Status = false, Message = $"You have {balance.Data} credits, not enough to book this slot.", Data = new { fees = ServiceFees.ToString(), company = calendar[0]["COMPANY_NAME_ENGLISH"].ToString(), hasPackages = (packages.Count > 0) ? true : false } };
+                        return new AddUpdateDelete() { Status = true, Message = "Are you sure to book this event?", Data = new { fees = ServiceFees.ToString(), company = calendar[0]["COMPANY_NAME_ENGLISH"].ToString(), hasPackages = (packages.Count > 0) ? true : false } };
                     }
-
-                    return new AddUpdateDelete() { Status = true, Message = "" + ServiceFees.ToString() + " credits will be deducted from your " + calendar[0]["CALENDAR_NAME"].ToString() + " Calendar package.<br />(Balance after purchase " + (Convert.ToInt32(balance.Data) - ServiceFees).ToString() + " credits).", Data = new { fees = ServiceFees.ToString(), company = calendar[0]["COMPANY_NAME_ENGLISH"].ToString(), hasPackages = (packages.Count > 0) ? true : false } };
                 }
                 else
                 {
-                    return new AddUpdateDelete() { Status = true, Message = "Are you sure to book this event?", Data = new { fees = ServiceFees.ToString(), company = calendar[0]["COMPANY_NAME_ENGLISH"].ToString(), hasPackages = (packages.Count > 0) ? true : false } };
+                    return new AddUpdateDelete() { Status = false, Message = "You can't book this session.", Data = new { fees = 0, company = "", hasPackages = false }, Code = (int)CodeList.ACTION_NOT_ALLOWED };
                 }
+                
 
             }
             catch (Exception ex)

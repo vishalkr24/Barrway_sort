@@ -2160,85 +2160,6 @@ FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
 
         }
 
-        public async Task<AddUpdateDelete> GetSessionsForCustomMonth(string CompanyCode, string CalendarCode, DateTime CustomDate)
-        {
-            string query = $@"  -- for Session Details
-                                declare @CompanyCode varchar(10) = '{CompanyCode}';
-								declare @CustomDate datetime = '{CustomDate.ToString("yyyy-MM-dd HH:mm")}';
-                                declare @CompanySuperadminUserId nvarchar(50) = (select bau.ASSIGNED_USER from BUSINESS_ASSIGNED_USERS_1964 bau join BUSINESS_COMPANY_MASTER_1924 company_m on company_m.Id = bau.COMPANY_ID where company_m.COMPANY_CODE = @CompanyCode and bau.ROLE_TYPE = 'SUPERUSER')
-                                IF OBJECT_ID(N'tempdb..#temptable') IS NOT NULL  BEGIN DROP TABLE #temptable END;
-                                with cte as (
-                                select top 1 bom.* from BUSINESS_ORDER_MASTER_1970 bom
-                                join USER_MASTER_1915 um on um.USER_ID = bom.USER_ID
-                                where um.Id = @CompanySuperadminUserId and bom.IS_ACTIVE = 'Y'
-                                order by bom.Id desc
-                                )
-                                select * into #temptable from cte
-  
-                                declare @CalendarCode varchar(100) = '{CalendarCode}';
-                                declare @SubscriptionDate varchar(200);
-                                declare @SubscriptionEndDate varchar(200);
-                                set @SubscriptionDate = (select top 1 f.created_at from #temptable f order by Id desc)
-                                set @SubscriptionEndDate = (select top 1 f.VALID_TILL from #temptable f order by Id desc)
-								
-                                if(@SubscriptionDate is not null and @SubscriptionEndDate is not null)
-                                begin
-	                                declare @StartDate datetime;
-	                                declare @EndDate datetime;
-	                                declare @Validity varchar(2) = 'N';
-
-	                                set @StartDate = cast(@SubscriptionDate as datetime);
-	                                set @EndDate = cast(DATEADD(MONTH, 1, @StartDate) as datetime);
-	
-	                                while (cast(@EndDate as datetime) <= cast(@SubscriptionEndDate as datetime)) 
-	                                begin
-		                                if(@StartDate <= cast(@CustomDate as datetime) and cast(@CustomDate as datetime) <= @EndDate)
-		                                begin
-			                                set @Validity = 'Y'
-			                                break;
-		                                end
-		                                else
-		                                begin
-			                                set @StartDate = cast(dateadd(day, 1, @EndDate) as datetime)
-			                                set @EndDate = cast(DATEADD(MONTH, 1, @StartDate) as datetime)
-		                                end
-		
-	                                end
-
-	                                if(@Validity = 'Y')
-		                                with cte2 as (
-		                                    select count(*) as 'CREATED_EVENTS',
-		                                    (select assign_m.SESSION_MONTH_COMPANY from #temptable assign_m) as 'ASSIGNED_SESSIONS',
-                                            (select assign_m.VALID_TILL from #temptable assign_m) as 'VALID_TILL'		                                    
-                                            from CALENDAR_FORM_1935 f
-		                                    where f.COMPANY_CODE = @CompanyCode and f.CALENDAR_CODE = @CalendarCode and f.[start] >= @StartDate and f.[start] <= @EndDate)
-		                                    select *, (ASSIGNED_SESSIONS - CREATED_EVENTS) as 'AVAILABLE_SESSIONS' from cte2
-	                                else 
-		                                select null as 'result'
-                                end
-                                else
-	                                select null as 'result'";
-
-            var result = await sqlFunction.ExecuteSqlQuery(query);
-
-            if (result.Count > 0)
-            {
-                if (result.Any(x => x.ContainsKey("result")))
-                {
-                    return new AddUpdateDelete() { Status = false, Message = "You Don't have any active subscription plan" };
-                }
-                else
-                {
-                    return new AddUpdateDelete() { Status = true, Message = AppMessage.Success, Data = result.FirstOrDefault() };
-                }
-            }
-            else
-            {
-                return new AddUpdateDelete() { Status = false, Message = "You Don't have any active subscription plan" };
-            }
-
-        }
-
         public async Task<AddUpdateDelete> GetSessionsForAllSubscriptionMonth(string CompanyCode, string CalendarCode)
         {
             string query = $@"  -- for Session Details
@@ -2625,6 +2546,11 @@ FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
 		
 	                                end
 	
+									if(Month(@SubscriptionEndDate) = Month(@EndDate))
+									begin
+										set @EndDate = cast(DATEADD(day, 2, @EndDate) as datetime)
+									end
+	
 	                                if(@Validity = 'Y')
 		                                with cte2 as (
 		                                    select f.created_at,
@@ -2682,7 +2608,6 @@ FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
                                 )
                                 select * into #temptable from cte
   
-                                declare @CalendarCode varchar(100) = 'CLR00101';
                                 declare @SubscriptionDate varchar(200);
                                 declare @SubscriptionEndDate varchar(200);
                                 set @SubscriptionDate = (select top 1 f.created_at from #temptable f order by Id desc)
@@ -2697,7 +2622,7 @@ FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
 	                                set @StartDate = cast(@SubscriptionDate as datetime);
 	                                set @EndDate = cast(DATEADD(MONTH, 1, @StartDate) as datetime);
 	
-	                                while (cast(@EndDate as datetime) <= cast(@SubscriptionEndDate as datetime)) 
+	                                while (cast(@EndDate as datetime) <= cast(@SubscriptionEndDate as datetime))
 	                                begin
 		                                if(@StartDate <= cast(getDate() as datetime) and cast(getDate() as datetime) <= @EndDate)
 		                                begin
@@ -2707,15 +2632,19 @@ FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
 		                                else
 		                                begin
 			                                set @StartDate = @EndDate
-			                                set @EndDate = cast(DATEADD(MONTH, 1, @EndDate) as datetime)
+			                                set @EndDate = cast(DATEADD(MONTH, 1, @StartDate) as datetime)
 		                                end
-		
 	                                end
+
+									if(Month(@SubscriptionEndDate) = Month(@EndDate))
+									begin
+										set @EndDate = cast(DATEADD(day, 2, @EndDate) as datetime)
+									end
 	
-	                                if(@Validity = 'Y')
+	                                if (@Validity = 'Y')
 		                                with cte2 as (
 		                                    select count(*) as 'MONTHLY_BOOKINGS',
-		                                    (select assign_m.BOOKING_SESSION_COMPANY from #temptable assign_m) as 'ASSIGNED_BOOKINGS'                        
+		                                    (select assign_m.BOOKING_SESSION_COMPANY from #temptable assign_m) as 'ASSIGNED_BOOKINGS'
                                             from TRANSACTION_MASTER_1942 f
 		                                    join CALENDAR_FORM_1935 clf on clf.Id = f.SLOT
 		                                    where f.SLOT = '{SlotId}' and f.COMPANY_CODE = @CompanyCode and f.created_at >= @StartDate and f.created_at <= @EndDate)

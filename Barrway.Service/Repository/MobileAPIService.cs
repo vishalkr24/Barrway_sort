@@ -2472,43 +2472,59 @@ namespace Barrway.Service.Repository
         {
             try
             {
-                var balance = await GetUserCoinBalance(UserId, CompanyCode, CalendarCode);
-                var service = await sqlFunction.ExecuteSqlQuery("select fees_1, IS_SERVICE_PAID from SERVICE_MASTER_1933 where Id = " + ServiceId);
-                var calendar = await sqlFunction.ExecuteSqlQuery($@"select cmp.COMPANY_NAME_ENGLISH, cal.* from BUSINESS_CALENDAR_MASTER_1925 cal
+                var companySubscription = await GetCompanyActiveSubscriptionDetails(CompanyCode);
+
+                if (companySubscription.Data != null)
+                {
+
+                    if (DateTimeUtility.Now() >= Convert.ToDateTime(companySubscription.Data["BUFFER_EXPIRY_DATE"]?.ToString()))
+                    {
+                        return new AddUpdateDelete() { Status = false, Message = "You can't book this session.", Data = new { fees = 0, company = "", hasPackages = false }, Code = (int)CodeList.ACTION_NOT_ALLOWED };
+                    }
+
+                    var balance = await GetUserCoinBalance(UserId, CompanyCode, CalendarCode);
+                    var service = await sqlFunction.ExecuteSqlQuery("select fees_1, IS_SERVICE_PAID from SERVICE_MASTER_1933 where Id = " + ServiceId);
+                    var calendar = await sqlFunction.ExecuteSqlQuery($@"select cmp.COMPANY_NAME_ENGLISH, cal.* from BUSINESS_CALENDAR_MASTER_1925 cal
                                                                     join BUSINESS_COMPANY_MASTER_1924 cmp on cmp.COMPANY_CODE = cal.COMPANY_CODE where cal.CALENDAR_CODE = '{CalendarCode}'");
 
-                var packages = await sqlFunction.ExecuteSqlQuery($@"select * from CALENDAR_PACKAGE_MASTER_1952 where CALENDAR_CODE = '{CalendarCode}'");
+                    var packages = await sqlFunction.ExecuteSqlQuery($@"select * from CALENDAR_PACKAGE_MASTER_1952 where CALENDAR_CODE = '{CalendarCode}'");
 
-                bool IsServicePaid = false;
-                double ServiceFees = 0;
-                if (service.Count() > 0 && !string.IsNullOrEmpty(service[0]["IS_SERVICE_PAID"]?.ToString()))
-                {
-                    if (service[0]["IS_SERVICE_PAID"]?.ToString() == "Y")
+                    bool IsServicePaid = false;
+                    double ServiceFees = 0;
+                    if (service.Count() > 0 && !string.IsNullOrEmpty(service[0]["IS_SERVICE_PAID"]?.ToString()))
                     {
-                        if (!string.IsNullOrEmpty(service[0]["fees_1"]?.ToString()))
+                        if (service[0]["IS_SERVICE_PAID"]?.ToString() == "Y")
                         {
-                            if (Convert.ToInt32(service[0]["fees_1"]) > 0)
+                            if (!string.IsNullOrEmpty(service[0]["fees_1"]?.ToString()))
                             {
-                                IsServicePaid = true;
-
-                                if (calendar.FirstOrDefault()["CALENDAR_CATEGORY_ID"]?.ToString() == "4" && calendar.FirstOrDefault()["CALENDAR_TYPE"]?.ToString() == "2")
+                                if (Convert.ToInt32(service[0]["fees_1"]) > 0)
                                 {
-                                    ServiceFees = Convert.ToDouble(service[0]["fees_1"]);
+                                    IsServicePaid = true;
 
-                                    if (TimeRange != null)
+                                    if (calendar.FirstOrDefault()["CALENDAR_CATEGORY_ID"]?.ToString() == "4" && calendar.FirstOrDefault()["CALENDAR_TYPE"]?.ToString() == "2")
                                     {
-                                        if (!string.IsNullOrEmpty(TimeRange.start) && !string.IsNullOrEmpty(TimeRange.end))
-                                        {
-                                            TimeSpan timeDifference = Convert.ToDateTime(TimeRange.end) - Convert.ToDateTime(TimeRange.start);
-                                            double hoursDifference = timeDifference.TotalHours;
+                                        ServiceFees = Convert.ToDouble(service[0]["fees_1"]);
 
-                                            ServiceFees = ServiceFees * hoursDifference;
+                                        if (TimeRange != null)
+                                        {
+                                            if (!string.IsNullOrEmpty(TimeRange.start) && !string.IsNullOrEmpty(TimeRange.end))
+                                            {
+                                                TimeSpan timeDifference = Convert.ToDateTime(TimeRange.end) - Convert.ToDateTime(TimeRange.start);
+                                                double hoursDifference = timeDifference.TotalHours;
+
+                                                ServiceFees = ServiceFees * hoursDifference;
+                                            }
                                         }
+                                    }
+                                    else
+                                    {
+                                        ServiceFees = Convert.ToInt32(service[0]["fees_1"]);
                                     }
                                 }
                                 else
                                 {
-                                    ServiceFees = Convert.ToInt32(service[0]["fees_1"]);
+                                    IsServicePaid = false;
+                                    ServiceFees = 0;
                                 }
                             }
                             else
@@ -2528,39 +2544,104 @@ namespace Barrway.Service.Repository
                         IsServicePaid = false;
                         ServiceFees = 0;
                     }
-                }
-                else
-                {
-                    IsServicePaid = false;
-                    ServiceFees = 0;
-                }
 
-                if (IsServicePaid)
-                {
-                    if (balance.Data > 0)
+                    if (IsServicePaid)
                     {
-                        if (Convert.ToInt32(balance.Data) < ServiceFees)
+                        if (balance.Data > 0)
+                        {
+                            if (Convert.ToInt32(balance.Data) < ServiceFees)
+                            {
+                                return new AddUpdateDelete() { Status = false, Message = $"You have {balance.Data} credits, not enough to book this slot.", Data = new { fees = ServiceFees.ToString(), company = calendar[0]["COMPANY_NAME_ENGLISH"].ToString(), hasPackages = (packages.Count > 0) ? true : false } };
+                            }
+                        }
+                        else
                         {
                             return new AddUpdateDelete() { Status = false, Message = $"You have {balance.Data} credits, not enough to book this slot.", Data = new { fees = ServiceFees.ToString(), company = calendar[0]["COMPANY_NAME_ENGLISH"].ToString(), hasPackages = (packages.Count > 0) ? true : false } };
                         }
+
+                        return new AddUpdateDelete() { Status = true, Message = "" + ServiceFees.ToString() + " credits will be deducted from your " + calendar[0]["CALENDAR_NAME"].ToString() + " Calendar package.<br />(Balance after purchase " + (Convert.ToInt32(balance.Data) - ServiceFees).ToString() + " credits).", Data = new { fees = ServiceFees.ToString(), company = calendar[0]["COMPANY_NAME_ENGLISH"].ToString(), hasPackages = (packages.Count > 0) ? true : false } };
                     }
                     else
                     {
-                        return new AddUpdateDelete() { Status = false, Message = $"You have {balance.Data} credits, not enough to book this slot.", Data = new { fees = ServiceFees.ToString(), company = calendar[0]["COMPANY_NAME_ENGLISH"].ToString(), hasPackages = (packages.Count > 0) ? true : false } };
+                        return new AddUpdateDelete() { Status = true, Message = "Are you sure to book this event?", Data = new { fees = ServiceFees.ToString(), company = calendar[0]["COMPANY_NAME_ENGLISH"].ToString(), hasPackages = (packages.Count > 0) ? true : false } };
                     }
-
-                    return new AddUpdateDelete() { Status = true, Message = "" + ServiceFees.ToString() + " credits will be deducted from your " + calendar[0]["CALENDAR_NAME"].ToString() + " Calendar package.<br />(Balance after purchase " + (Convert.ToInt32(balance.Data) - ServiceFees).ToString() + " credits).", Data = new { fees = ServiceFees.ToString(), company = calendar[0]["COMPANY_NAME_ENGLISH"].ToString(), hasPackages = (packages.Count > 0) ? true : false } };
                 }
                 else
                 {
-                    return new AddUpdateDelete() { Status = true, Message = "Are you sure to book this event?", Data = new { fees = ServiceFees.ToString(), company = calendar[0]["COMPANY_NAME_ENGLISH"].ToString(), hasPackages = (packages.Count > 0) ? true : false } };
+                    return new AddUpdateDelete() { Status = false, Message = "You can't book this session.", Data = new { fees = 0, company = "", hasPackages = false }, Code = (int)CodeList.ACTION_NOT_ALLOWED };
                 }
-
             }
             catch (Exception ex)
             {
                 return new AddUpdateDelete() { Status = false, Message = AppMessage.SomeInternalError };
             }
+        }
+
+        public async Task<AddUpdateDelete> GetCompanyActiveSubscriptionDetails(string CompanyCode, bool IsCompanyId = false)
+        {
+
+            string query = $@"-- for company code OR basic details
+                                declare @CompanyCode varchar(10) = {((IsCompanyId) ? $@"(select COMPANY_CODE from BUSINESS_COMPANY_MASTER_1924 where Id = {CompanyCode})" : "'" + CompanyCode + "'")};
+                                declare @CompanySuperadminUserId nvarchar(50) = (select bau.ASSIGNED_USER from BUSINESS_ASSIGNED_USERS_1964 bau join BUSINESS_COMPANY_MASTER_1924 company_m on company_m.Id = bau.COMPANY_ID where company_m.COMPANY_CODE = @CompanyCode and bau.ROLE_TYPE = 'SUPERUSER')
+                                IF OBJECT_ID(N'tempdb..#temptable') IS NOT NULL  BEGIN DROP TABLE #temptable END;
+                                with cte as (
+                                select top 1 bom.*, plans.YEARLY_PRICE as 'ORIGINAL_YEARA_PRICE' from BUSINESS_ORDER_MASTER_1970 bom
+                                join USER_MASTER_1915 um on um.USER_ID = bom.USER_ID
+                                join BUSINESS_PLAN_MASTER_1966 plans on plans.Id = bom.PACKAGE_ID
+                                where um.Id = @CompanySuperadminUserId and bom.IS_ACTIVE = 'Y'
+                                order by bom.Id desc
+                                )
+                                select * into #temptable from cte
+
+                            select 
+                        subs.Id as 'SUBS_ID', subs.Id, subs.PACKAGE_ID, subs.ORDER_PRICE, subs.TRANSACTION_FEE,
+                        subs.CALENDAR_AVAILABLE as 'ASSIGNED_CALENDARS',
+                        (select isNUll(subs.CALENDAR_AVAILABLE, 0) - cast((select isNull(count(*), 0) from BUSINESS_CALENDAR_MASTER_1925 cal where cal.COMPANY_CODE = @CompanyCode) as integer)) as 'AVAILABLE_CALENDARS',
+                        (select isNull(count(*), 0) from BUSINESS_CALENDAR_MASTER_1925 cal where cal.COMPANY_CODE = @CompanyCode) as 'CALENDARS_CREATED',
+                        subs.BOOKING_SESSION_COMPANY as 'ASSIGNED_BOOKINGS',
+                        subs.SESSION_MONTH_COMPANY as 'ASSIGNED_SESSIONS',
+                        subs.ADMIN_AVAILABLE as 'ASSIGNED_ADMIN',
+                        (select isNUll(subs.ADMIN_AVAILABLE, 0) - cast((select isNull(count(*), 0) from BUSINESS_ASSIGNED_USERS_1964 bau where bau.COMPANY_ID = subs.COMPANY_ID and bau.ROLE_TYPE = 'ADMIN') as integer)) as 'AVAILABLE_ADMIN',
+                        subs.COMPANY_AVAILABLE as 'ASSIGNED_COMPANY',
+                        (select isNUll(subs.COMPANY_AVAILABLE, 0) - cast((select isNull(count(*), 0) from BUSINESS_ASSIGNED_USERS_1964 bau join BUSINESS_COMPANY_MASTER_1924 bcm on bcm.Id = bau.COMPANY_ID where bau.ASSIGNED_USER = (select Id from USER_MASTER_1915 um where um.USER_ID = subs.USER_ID) and bau.ROLE_TYPE = 'SUPERUSER') as integer)) as 'AVAILABLE_COMPANY',
+                        (select isNull(count(*), 0) from BUSINESS_ASSIGNED_USERS_1964 bau join BUSINESS_COMPANY_MASTER_1924 bcm on bcm.Id = bau.COMPANY_ID where bau.ASSIGNED_USER = (select Id from USER_MASTER_1915 um where um.USER_ID = subs.USER_ID) and bau.ROLE_TYPE = 'SUPERUSER') as 'COMPANY_CREATED',
+                        subs.PAYMENT_DATE as 'ACTIVATION_DATE',
+                        subs.VALID_TILL as 'EXPIRY_DATE',
+                        subs.VALID_TILL as 'BUFFER_EXPIRY_DATE',
+                        subs.ORIGINAL_YEARA_PRICE,
+                        subs.PLAN_NAME,
+                        subs.PLAN_DESCRIPTION,
+                        subs.USER_ID
+                        from #temptable subs;";
+
+            var result = await sqlFunction.ExecuteSqlQuery(query);
+
+            if (result.Count > 0)
+            {
+                try
+                {
+                    result.FirstOrDefault()["BUFFER_EXPIRY_DATE"] = Convert.ToDateTime(result.FirstOrDefault()["BUFFER_EXPIRY_DATE"]?.ToString()).AddDays(2).ToString("yyyy-MM-dd HH:mm");
+
+                    var validTill = Convert.ToDateTime(result[0]["EXPIRY_DATE"]?.ToString());
+                    if (validTill < DateTimeUtility.Now())
+                    {
+                        return new AddUpdateDelete() { Status = false, Message = "Your Subscription Plan is Expired", Data = result.FirstOrDefault() };
+                    }
+                    else
+                    {
+                        return new AddUpdateDelete() { Status = true, Message = AppMessage.Success, Data = result.FirstOrDefault() };
+                    }
+                }
+                catch (Exception ex)
+                {
+                    return new AddUpdateDelete() { Status = false, Message = "No Active Subscription Plan" };
+                }
+            }
+            else
+            {
+                return new AddUpdateDelete() { Status = false, Message = "No Active Subscription Plan" };
+            }
+
         }
 
         public async Task<List<PaymentHistoryApiModel>> PaymentHistory(PaymentHistorySearchApiModel data, string userName)

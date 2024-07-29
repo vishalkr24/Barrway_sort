@@ -9,7 +9,8 @@ namespace Barrway.Utility.Common
 
     public enum CodeList
     {
-        REDIRECT_TO_SUBSCRIPTION = 1001
+        REDIRECT_TO_SUBSCRIPTION = 1001,
+        ACTION_NOT_ALLOWED = 1002
     }
 
 }
