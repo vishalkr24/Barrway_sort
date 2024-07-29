@@ -3345,19 +3345,25 @@ async function rendarPopupCalendar(assignDate) {
                                     confirm: (response.Status) ? "Use Credits" : "Buy Package"
                                 }
 
-                                if (response.Data.fees == 0 || eventData.NEED_ONLINE_PAYMENT == 'N') {
+                                if (response.Code == 1002) {
                                     buttonsWrap = {
-                                        cancel: "Cancel",
-                                        confirm: "Yes"
+                                        cancel: "Okay"
                                     }
                                 } else {
-                                    if (!response.Data.hasPackages && !response.Status) {
+                                    if (response.Data.fees == 0 || eventData.NEED_ONLINE_PAYMENT == 'N') {
                                         buttonsWrap = {
                                             cancel: "Cancel",
-                                            individualButton: {
-                                                text: "Buy Now",
-                                                value: "other"
-                                            },
+                                            confirm: "Yes"
+                                        }
+                                    } else {
+                                        if (!response.Data.hasPackages && !response.Status) {
+                                            buttonsWrap = {
+                                                cancel: "Cancel",
+                                                individualButton: {
+                                                    text: "Buy Now",
+                                                    value: "other"
+                                                },
+                                            }
                                         }
                                     }
                                 }

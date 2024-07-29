@@ -1398,7 +1398,24 @@ join BUSINESS_COMPANY_MASTER_1924 company on company.COMPANY_CODE = f.COMPANY_CO
             {
 
 
-                string sqlQuery = $@"select f.Id,f.CALENDAR_NAME,f.CALENDAR_CODE,f.CALENDAR_PHOTO_NAME,f.CALENDAR_PHOTO_PATH,f.COMPANY_CODE,f.TAGS,cmp.COMPANY_NAME_ENGLISH from BUSINESS_CALENDAR_MASTER_1925 f join BUSINESS_COMPANY_MASTER_1924 cmp on cmp.COMPANY_CODE = f.COMPANY_CODE where cmp.IS_TEMPLATE = 'N' and f.[STATUS]='PUBLISH' and (f.CALENDAR_NAME like '%{keyword}%' OR f.TAGS like '%{keyword}%') ";
+                string sqlQuery = $@"select *from(SELECT distinct  f.Id,f.CALENDAR_NAME,f.CALENDAR_CODE,f.CALENDAR_PHOTO_NAME,f.CALENDAR_PHOTO_PATH,f.COMPANY_CODE,f.TAGS,company.COMPANY_NAME_ENGLISH
+                              ,f.[PRIORITY],f.[SEQUENCE]
+							  ,(select top 1 VALID_TILL from BUSINESS_ORDER_MASTER_1970 bom1 where bom1.IS_ACTIVE = 'Y' and bom1.USER_ID = um.USER_ID order by Id desc) VALID_TILL
+							  ,(select top 1 IS_FREE_PLAN from BUSINESS_ORDER_MASTER_1970 bom1 where bom1.IS_ACTIVE = 'Y' and bom1.USER_ID = um.USER_ID order by Id desc) IS_FREE_PLAN
+                         FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] f
+                         left join  CALENDAR_SUB_CATEGORY_MASTER_1930  subCategory on EXISTS(SELECT * FROM split_string(f.[CALENDAR_SUB_CATEGORY_ID] , ',') where tuple=subCategory.[Id]) 
+                         join CALENDAR_COMMON_CATEGORY_1978 category on category.Id = f.CALENDAR_COMMON_CATEGORY_ID
+                         join DISTRICT_MASTER_1928 district on district.Id = f.DISTRICT_ID
+                         join BUSINESS_COMPANY_MASTER_1924 company on company.COMPANY_CODE = f.COMPANY_CODE
+                         join BUSINESS_ASSIGNED_USERS_1964 bau on bau.COMPANY_ID = company.Id and bau.ROLE_TYPE = 'SUPERUSER'
+						 join USER_MASTER_1915 um on um.Id = bau.ASSIGNED_USER
+                         where f.STATUS = 'PUBLISH' and company.IS_SEARCHABLE_IN_MARKETPLACE = 'Y' and company.IS_ACTIVE = 'Y' and company.IS_TEMPLATE = 'N' and f.CALENDAR_USE_TYPE = 'PUBLIC' and f.IS_VISIBLE_ON_MARKETPLACE_HOME='Y'
+						 and (f.CALENDAR_NAME like '%{keyword}%' OR f.TAGS like '%{keyword}%')
+                        ) as t where  (
+							((cast(DATEADD(day, 2, VALID_TILL) as datetime) > '{DateTimeUtility.Now().ToString("yyyy-MM-dd HH:mm")}') and IS_FREE_PLAN = 'N')
+							or
+							((cast(DATEADD(month, 3, VALID_TILL) as datetime) > '{DateTimeUtility.Now().ToString("yyyy-MM-dd HH:mm")}') and IS_FREE_PLAN = 'Y')
+						 ) ORDER BY  t.[PRIORITY] DESC , t.[SEQUENCE] asc";
 
                 var result = await sqlFunction.ExecuteSqlQuery(sqlQuery);
 

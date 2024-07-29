@@ -125,8 +125,6 @@ namespace Barrway.Service.IRepository
         Task<AddUpdateDelete> GetCompanyActiveSubscriptionDetails(string CompanyCode, bool IsCompanyId = false);
 
         Task<AddUpdateDelete> GetSessionsForThisMonth(string CompanyCode, string CalendarCode);
-
-        Task<AddUpdateDelete> GetSessionsForCustomMonth(string CompanyCode, string CalendarCode, DateTime CustomDate);
         
         Task<AddUpdateDelete> GetSessionsForAllSubscriptionMonth(string CompanyCode, string CalendarCode);
 
