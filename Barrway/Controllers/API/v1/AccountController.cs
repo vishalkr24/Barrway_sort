@@ -122,7 +122,6 @@ namespace Barrway.Controllers.API.v1
 
         }
 
-
         [Route("api/account/signup")]
         [ApiKeyAuthorizationFilter]
         [HttpPost]

@@ -33,7 +33,7 @@ namespace Barrway.Service.Repository
             return affectedRows;
         }
 
-        public async Task<List<IDictionary<string, object>>> ExecuteSqlQuery(string sqlQuery)
+        public async Task<List<IDictionary<string, object>>> ExecuteSqlQuery(string sqlQuery,bool isPasswordInclude=false)
         {
             List<IDictionary<string, object>> rows = new List<IDictionary<string, object>>();
             using (var db = new SqlConnection(connectionString))
@@ -46,7 +46,7 @@ namespace Barrway.Service.Repository
                         var dict = new Dictionary<string, object>();
                         for (var i = 0; i < reader.FieldCount; i++)
                         {
-                            if (!execludeColumns.Contains(reader.GetName(i).ToLower()) && !reader.GetName(i).ToLower().Contains("password")) {
+                            if (!execludeColumns.Contains(reader.GetName(i).ToLower()) && (!reader.GetName(i).ToLower().Contains("password")|| isPasswordInclude)) {
                                 dict[reader.GetName(i)] = reader.GetValue(i);
                             }
                         }
@@ -56,6 +56,7 @@ namespace Barrway.Service.Repository
             }
             return rows;
         }
+        
 
         public async Task<IEnumerable<T>> ExecuteSqlQuery<T>(string sqlQuery)
         {

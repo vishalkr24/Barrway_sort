@@ -143,6 +143,7 @@
   <ItemGroup>
     <Compile Include="Common\Aes256CbcEncrypter.cs" />
     <Compile Include="Common\AppSettings.cs" />
+    <Compile Include="Common\CodeList.cs" />
     <Compile Include="Common\CustomErrorModel.cs" />
     <Compile Include="Common\CustomMethods.cs" />
     <Compile Include="Common\DateTimeHelper.cs" />
@@ -150,7 +151,6 @@
     <Compile Include="Common\DictionaryToClass.cs" />
     <Compile Include="Common\DictionaryToDataTable.cs" />
     <Compile Include="Common\EmailNotification.cs" />
-    <Compile Include="Common\CodeList.cs" />
     <Compile Include="Common\FormSetting.cs" />
     <Compile Include="Common\ObjectToDictionaryHelper.cs" />
     <Compile Include="Common\SendActivationLink.cs" />
