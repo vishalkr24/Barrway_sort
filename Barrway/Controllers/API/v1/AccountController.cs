@@ -213,7 +213,7 @@ namespace Barrway.Controllers.API.v1
             }
         }
 
-        [Route("api/account/generateguestuse")]
+        [Route("api/account/generateguestuser")]
         [ApiKeyAuthorizationFilter]
         [HttpPost]
         public async Task<LoginResponse> GenerateGuestUser()
@@ -226,7 +226,7 @@ namespace Barrway.Controllers.API.v1
             }
             return new LoginResponse() { Status = false, Message = result.Message };
         }
-
+        [Route("api/account/guestusertoken")]
         [ApiKeyAuthorizationFilter]
         [HttpPost]
         public async Task<LoginResponse> GuestUserToken(GuestUserViewModel model)
