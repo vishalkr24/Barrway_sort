@@ -18317,7 +18317,7 @@
         });
         $("#DATE_OF_BIRTH").datepicker("option", "dateFormat", "dd-mm-yy");
         $("#user-nav-myprofile").addClass("active")
-        adminService.postAsync('/UserAdmin/GetSingleUserByUserId/', { UserId: $("#userIdHidden").val() }).then(function (res) {
+        adminService.postAsync('/UserAdmin/GetSingleUserByCustomUserId/', { UserId: $("#userIdHidden").val() }).then(function (res) {
             if (res.data.data.Status) {
                 var userData = res.data.data.Data;
                 userData.PROFILE_PHOTO_PATH = userData.PROFILE_PHOTO_PATH.replace("~", "..");

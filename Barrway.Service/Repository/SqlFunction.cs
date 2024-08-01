@@ -38,6 +38,7 @@ namespace Barrway.Service.Repository
             List<IDictionary<string, object>> rows = new List<IDictionary<string, object>>();
             using (var db = new SqlConnection(connectionString))
             {
+
                 await db.OpenAsync();
                 using (var reader = await db.ExecuteReaderAsync(sqlQuery))
                 {
@@ -46,9 +47,10 @@ namespace Barrway.Service.Repository
                         var dict = new Dictionary<string, object>();
                         for (var i = 0; i < reader.FieldCount; i++)
                         {
-                            if (!execludeColumns.Contains(reader.GetName(i).ToLower()) && !reader.GetName(i).ToLower().Contains("password")) {
-                                dict[reader.GetName(i)] = reader.GetValue(i);
-                            }
+                            dict[reader.GetName(i)] = reader.GetValue(i);
+                            //if (!execludeColumns.Contains(reader.GetName(i).ToLower()) && !reader.GetName(i).ToLower().Contains("password")) {
+                            //    dict[reader.GetName(i)] = reader.GetValue(i);
+                            //}
                         }
                         rows.Add(dict);
                     }

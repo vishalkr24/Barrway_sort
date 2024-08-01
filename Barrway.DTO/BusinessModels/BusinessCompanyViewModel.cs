@@ -76,6 +76,10 @@ namespace Barrway.DTO.BusinessModels
 
         public List<CompanyPhotoAlbumModel> photoAlbumList { get; set; }
 
+        public string CURRENT_STEP { get; set; }
+        public string COMPANY_PROFILE_STATUS { get; set; }
+        public string COMPANY_CALENDAR_STATUS { get; set; }
+
     }
 
 }

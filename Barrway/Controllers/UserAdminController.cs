@@ -233,7 +233,7 @@ namespace Barrway.Controllers
             }
             catch (Exception ex)
             {
-                return Json(new AddUpdateDelete() { Status = false, Message = "Failed" }, JsonRequestBehavior.AllowGet);
+                return Json(new AddUpdateDelete() { Status = false, Message = "Failed to book this event." }, JsonRequestBehavior.AllowGet);
             }
         }
 
@@ -254,7 +254,7 @@ namespace Barrway.Controllers
             }
             catch (Exception ex)
             {
-                return Json(new AddUpdateDelete() { Status = false, Message = "Failed" }, JsonRequestBehavior.AllowGet);
+                return Json(new AddUpdateDelete() { Status = false, Message = "Failed to book this course." }, JsonRequestBehavior.AllowGet);
             }
         }
 

@@ -699,10 +699,7 @@ namespace Barrway.Controllers
                     USER_EMAIL = model.USER_EMAIL,
                     USER_PASSWORD = encryptedPassword,
                     USER_ID = model.USER_NAME,
-                    ROLE_ID = generalRoleId,
-                    COMPANY_PROFILE_STATUS = "N",
-                    COMPANY_CALENDAR_STATUS = "N",
-                    CURRENT_STEP = "COMPANY PROFILE"
+                    ROLE_ID = generalRoleId
                 };
 
                 AddUpdateDelete result = await signupService.RegisterUser(userMaserModel.ToDictionary());
@@ -859,10 +856,7 @@ namespace Barrway.Controllers
                     USER_PHONE = phone,
                     USER_PASSWORD = encryptedPassword,
                     USER_ID = model.USER_NAME,
-                    ROLE_ID = generalRoleId,
-                    COMPANY_PROFILE_STATUS = "N",
-                    COMPANY_CALENDAR_STATUS = "N",
-                    CURRENT_STEP = "COMPANY PROFILE"
+                    ROLE_ID = generalRoleId
                 };
 
                 AddUpdateDelete result = await signupService.RegisterUser(userMaserModel.ToDictionary());

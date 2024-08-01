@@ -10,7 +10,6 @@ namespace Barrway.DTO.PublicModels
     public class PublicUserProfileModel
     {
         public string Id { get; set; } = String.Empty;
-        public string CURRENT_STEP { get; set; } = String.Empty;
         public string SUBSCRIPTION_PLAN_ID { get; set; } = String.Empty;
         public string USER_ID { get; set; } = String.Empty;
 

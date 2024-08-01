@@ -265,12 +265,13 @@ function showElementById(id) {
     $(document.getElementById(id)).show();
 }
 
-function getCompanyWebsite() {
+function getCompanyWebsite(companyCode) {
     var data;
     $.ajax({
         url: "/BusinessAdmin/GetBusinessAccountWebsite/",
         data: {
-            UserId: $("#userIdHidden").val()
+            UserId: $("#userIdHidden").val(),
+            CompanyCode: companyCode
         },
         async: false,
         type: "GET",

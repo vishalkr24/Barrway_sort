@@ -245,7 +245,7 @@ function renderCategory() {
 }
 
 function checkRegistrationStep() {
-    var data = getCompanyWebsite().Data;
+    var data = getCompanyWebsite(localStorage.getItem("COMPANY_CODE")).Data;
 
     if (data.COMPANY_PROFILE_STATUS == "N") {
         lockCalendarSetup();
