@@ -23,7 +23,12 @@
         };
 
         $scope.init = function () {
-
+            $scope.isCopyOperation = false;
+            if ($stateParams.operation && $stateParams.operation.toString() == "copy") {
+               
+                $scope.isCopyOperation = true;
+                
+            }
             $scope.scheduleList = {
                 "Mon": [],
                 "Tue": [],
@@ -98,9 +103,15 @@
                         $("#SCH_LOCATION").val($scope.ScheduleData.SCH_LOCATION)
                         $("#SCH_ACTIVITY").val($scope.ScheduleData.SCH_ACTIVITY)
                         $("#SCH_RESOURCE").val($scope.ScheduleData.SCH_RESOURCE)
-
-                        $("#SCH_FROM_DATE").val($scope.ScheduleData.SCH_FROM_DATE)
-                        $("#SCH_TO_DATE").val($scope.ScheduleData.SCH_TO_DATE)
+                        if (!$scope.isCopyOperation) {
+                            $("#SCH_FROM_DATE").val($scope.ScheduleData.SCH_FROM_DATE);
+                           
+                            $("#SCH_TO_DATE").val($scope.ScheduleData.SCH_TO_DATE);
+                        } else {
+                            $('#SCH_FROM_DATE').focus();
+                            $scope.validateSchedularForm();
+                        }
+                        
 
                         $("#SCH_SESSION_DURATION").val($scope.ScheduleData.DURATION_FIELD)
                         $("#SCH_REST_PERIOD").val($scope.ScheduleData.REST_PERIOD_BETWEEN_SESSION)
@@ -545,7 +556,7 @@
                 }
             }).then(function (check) {
                 if (check) {
-                    $scope.saveSchedularForm(true);
+                    $state.go("schedular_form_copy", { Id: $stateParams.Id, operation:"copy" });
                 }
             })
 

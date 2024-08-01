@@ -891,15 +891,24 @@ namespace Barrway.Controllers
                 if (!ModelState.IsValid)
                 {
                     ViewBag.IsNew = IsNew;
-                    return View("SetupCompanyProfile");
+                    return View("SetupCompanyProfile",model);
+                }
+                if ((await businessUserService.IsDuplicateCompanyNameEnglish(model.COMPANY_NAME_ENGLISH)))
+                {
+                    ViewBag.IsNew = IsNew;
+                    ModelState.AddModelError("COMPANY_NAME_ENGLISH", "Company name english is already exist!");
+                    return View("SetupCompanyProfile",model);
+                }
+                if ((await businessUserService.IsDuplicateCompanyNameChines(model.COMPANY_NAME_CHINESE)))
+                {
+                    ViewBag.IsNew = IsNew;
+                    ModelState.AddModelError("COMPANY_NAME_CHINESE", "Company name chines is already exist!");
+                    return View("SetupCompanyProfile", model);
                 }
 
-                var _user = await authService.GetUser(UserIdentity.UserName);
 
-                if (_user.Status && _user.Data != null)
-                {
-                    var _checkValidationResult = await businessUserService.GetUserActiveSubscriptionDetails(UserIdentity.UserName);
-
+                var _checkValidationResult = await businessUserService.GetUserActiveSubscriptionDetails(UserIdentity.UserName);
+                   
                     if (!_checkValidationResult.Status)
                     {
                         ViewBag.IsNew = IsNew;
@@ -926,7 +935,7 @@ namespace Barrway.Controllers
                             return View("SetupCompanyProfile");
                         }
                     }
-                }
+                
 
                 BusinessCompanyModel businessCompanyModel = new BusinessCompanyModel()
                 {

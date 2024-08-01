@@ -4327,7 +4327,7 @@
                         persistentLayout: true,
                         persistence: {
                             sort: true, //persist column sorting
-                            filter: true, //persist filter sorting
+                            filter: false, //persist filter sorting
                             columns: false, //persist columns
                         },
                         persistenceWriterFunc: function (id, type, data) {

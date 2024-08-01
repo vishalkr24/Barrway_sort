@@ -168,5 +168,8 @@ namespace Barrway.Service.IRepository
 
         Task<AddUpdateDelete> GetCompanyServiceList(string CompanyCode);
         Task<bool> CheckAddtionalFormUserEntry(int formId, int createdId, string companyCode);
+
+        Task<bool> IsDuplicateCompanyNameEnglish(string companyName);
+        Task<bool> IsDuplicateCompanyNameChines(string companyName);
     }
 }

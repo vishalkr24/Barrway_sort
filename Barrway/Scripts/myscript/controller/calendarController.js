@@ -18448,12 +18448,12 @@
                 $("#USER_ID_ERROR").hide();
             }
 
-            if (data.USER_PASSWORD.length < 6 || data.USER_PASSWORD.length > 12) {
-                check = false;
-                $("#USER_PASSWORD_ERROR").show();
-            } else {
-                $("#USER_PASSWORD_ERROR").hide();
-            }
+            //if (data.USER_PASSWORD.length < 6 || data.USER_PASSWORD.length > 12) {
+            //    check = false;
+            //    $("#USER_PASSWORD_ERROR").show();
+            //} else {
+            //    $("#USER_PASSWORD_ERROR").hide();
+            //}
 
             if (data.NICK_NAME == "") {
                 check = false;

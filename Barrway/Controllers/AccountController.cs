@@ -500,6 +500,7 @@ namespace Barrway.Controllers
                                                     new Claim(ClaimTypes.Sid, user["Id"].ToString()),
                                                     new Claim("FirstName", firstName),
                                                     new Claim("LastName", lastName),
+                                                    new Claim("ProfilePhoto",(user["PROFILE_PHOTO_PATH"]?.ToString())??"")
                                                     //new Claim(ClaimTypes.Role, user["ROLE_NAME"].ToString()),
                                                     }, CookieAuthenticationDefaults.AuthenticationType);
 
