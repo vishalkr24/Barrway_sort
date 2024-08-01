@@ -933,6 +933,9 @@ namespace Barrway.Controllers
                     CREATED_USER_ID = UserIdentity.UserID,
                     COMPANY_NAME_ENGLISH = model.COMPANY_NAME_ENGLISH,
                     COMPANY_NAME_CHINESE = model.COMPANY_NAME_CHINESE,
+                    CURRENT_STEP = "CALENDAR",
+                    COMPANY_PROFILE_STATUS = "N",
+                    COMPANY_CALENDAR_STATUS = "N",
                     Id = model.Id,
                     IS_ACTIVE = "Y",
                     IS_TEMPLATE = (UserIdentity.Role == "SUPERADMIN_USER") ? "Y" : "N"
