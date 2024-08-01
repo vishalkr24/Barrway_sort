@@ -45,7 +45,7 @@ namespace Barrway.Service.Repository
                                      join PUBLIC_USER_ACCOUNT_1943 pua on pua.USER_ID = user_m.USER_ID
                                      where user_m.USER_EMAIL = '{email}'";
 
-                var result = await sqlFunction.ExecuteSqlQuery(sqlQuery);
+                var result = await sqlFunction.ExecuteSqlQuery(sqlQuery, true);
                 if (result.Count() > 0)
                 {
                     var user = result.FirstOrDefault();
@@ -61,7 +61,7 @@ namespace Barrway.Service.Repository
 
                     if (user["IS_ACTIVE"]?.ToString() == "Y")
                     {
-                        user["USER_PASSWORD"] = Aes256CbcEncrypter.Decrypt(user["USER_PASSWORD"]?.ToString());
+                        //user["USER_PASSWORD"] = Aes256CbcEncrypter.Decrypt(user["USER_PASSWORD"]?.ToString());
                         return new AddUpdateDelete<IDictionary<string, object>>() { Status = true, Message = "Success", Data = user };
 
                     }
@@ -93,13 +93,13 @@ namespace Barrway.Service.Repository
                                      join PUBLIC_USER_ACCOUNT_1943 pua on pua.USER_ID = user_m.USER_ID
                                      where user_m.USER_EMAIL = '{email}'";
 
-                var result = await sqlFunction.ExecuteSqlQuery(sqlQuery);
+                var result = await sqlFunction.ExecuteSqlQuery(sqlQuery, true);
                 if (result.Count() > 0)
                 {
                     var user = result.FirstOrDefault();
                     if (string.IsNullOrEmpty(user["USER_PASSWORD"]?.ToString()) || Aes256CbcEncrypter.Decrypt(user["USER_PASSWORD"].ToString()) != password)
                     {
-                        string a = Aes256CbcEncrypter.Decrypt(user["USER_PASSWORD"].ToString());
+                        //string a = Aes256CbcEncrypter.Decrypt(user["USER_PASSWORD"].ToString());
                         return new AddUpdateDelete<IDictionary<string, object>>() { Status = false, Message = "Invalid email or password" };
                     }
 
@@ -113,7 +113,7 @@ namespace Barrway.Service.Repository
 
                         if (isToken)
                         {
-                            user["USER_PASSWORD"] = Aes256CbcEncrypter.Decrypt(user["USER_PASSWORD"]?.ToString());
+                            //user["USER_PASSWORD"] = Aes256CbcEncrypter.Decrypt(user["USER_PASSWORD"]?.ToString());
                             return new AddUpdateDelete<IDictionary<string, object>>() { Status = true, Message = "Success", Data = user };
                         }
 
@@ -176,7 +176,7 @@ namespace Barrway.Service.Repository
                                      left join PUBLIC_USER_ACCOUNT_1943 pua on pua.USER_ID = user_m.USER_ID
                                      where REPLACE(user_m.USER_PHONE,' ','') = REPLACE('{Phone}',' ','') and Country_Code='{countrycode}' ";
 
-                var result = await sqlFunction.ExecuteSqlQuery(sqlQuery);
+                var result = await sqlFunction.ExecuteSqlQuery(sqlQuery,true);
                 if (result.Count() > 0)
                 {
                     var encryptPass = Aes256CbcEncrypter.Encrypt(password);
@@ -197,7 +197,7 @@ namespace Barrway.Service.Repository
 
                         if (isToken)
                         {
-                            user["USER_PASSWORD"] = Aes256CbcEncrypter.Decrypt(user["USER_PASSWORD"]?.ToString());
+                            //user["USER_PASSWORD"] = Aes256CbcEncrypter.Decrypt(user["USER_PASSWORD"]?.ToString());
                             return new AddUpdateDelete<IDictionary<string, object>>() { Status = true, Message = "Success", Data = user };
                         }
 
@@ -260,7 +260,7 @@ namespace Barrway.Service.Repository
                                      join PUBLIC_USER_ACCOUNT_1943 pua on pua.USER_ID = user_m.USER_ID
                                 where user_m.[USER_EMAIL]='{email}'";
 
-                var result = await sqlFunction.ExecuteSqlQuery(sqlQuery);
+                var result = await sqlFunction.ExecuteSqlQuery(sqlQuery,true);
                 if (result.Count() > 0)
                 {
                     var user = result.FirstOrDefault();
@@ -277,7 +277,7 @@ namespace Barrway.Service.Repository
 
                     if (user["IS_ACTIVE"]?.ToString() == "YES")
                     {
-                        user["USER_PASSWORD"] = Aes256CbcEncrypter.Decrypt(user["USER_PASSWORD"]?.ToString());
+                        //user["USER_PASSWORD"] = Aes256CbcEncrypter.Decrypt(user["USER_PASSWORD"]?.ToString());
                         return new AddUpdateDelete() { Status = true, Message = "Success", Data = user };
                     }
                     else
@@ -309,7 +309,7 @@ namespace Barrway.Service.Repository
                                      join PUBLIC_USER_ACCOUNT_1943 pua on pua.USER_ID = user_m.USER_ID
                                 where user_m.[USER_PHONE]='{phone}'";
 
-                var result = await sqlFunction.ExecuteSqlQuery(sqlQuery);
+                var result = await sqlFunction.ExecuteSqlQuery(sqlQuery, true);
                 if (result.Count() > 0)
                 {
                     var user = result.FirstOrDefault();
@@ -326,7 +326,7 @@ namespace Barrway.Service.Repository
 
                     if (user["IS_ACTIVE"]?.ToString() == "YES")
                     {
-                        user["USER_PASSWORD"] = Aes256CbcEncrypter.Decrypt(user["USER_PASSWORD"]?.ToString());
+                        //user["USER_PASSWORD"] = Aes256CbcEncrypter.Decrypt(user["USER_PASSWORD"]?.ToString());
                         return new AddUpdateDelete() { Status = true, Message = "Success", Data = user };
                     }
                     else
@@ -400,7 +400,7 @@ namespace Barrway.Service.Repository
                 if (result.Count() > 0)
                 {
                     var user = result.FirstOrDefault();
-                    user["USER_PASSWORD"] = Aes256CbcEncrypter.Decrypt(user["USER_PASSWORD"]?.ToString());
+                    //user["USER_PASSWORD"] = Aes256CbcEncrypter.Decrypt(user["USER_PASSWORD"]?.ToString());
                     return new AddUpdateDelete() { Status = true, Message = "Success", Data = user };
                 }
                 else
@@ -482,7 +482,7 @@ namespace Barrway.Service.Repository
                 if (result.Count() > 0)
                 {   
                     var user = result.FirstOrDefault(); 
-                    user["USER_PASSWORD"] = Aes256CbcEncrypter.Decrypt(user["USER_PASSWORD"]?.ToString());
+                    //user["USER_PASSWORD"] = Aes256CbcEncrypter.Decrypt(user["USER_PASSWORD"]?.ToString());
                     return new AddUpdateDelete() { Status = true, Message = "Success", Data = user };
                 }
                 else
@@ -510,7 +510,7 @@ namespace Barrway.Service.Repository
                 if (result.Count() > 0)
                 {
                     var user = result.FirstOrDefault();
-                    user["USER_PASSWORD"] = Aes256CbcEncrypter.Decrypt(user["USER_PASSWORD"]?.ToString());
+                    //user["USER_PASSWORD"] = Aes256CbcEncrypter.Decrypt(user["USER_PASSWORD"]?.ToString());
                     return new AddUpdateDelete() { Status = true, Message = "Success", Data = user };
                 }
                 else
@@ -558,7 +558,7 @@ namespace Barrway.Service.Repository
                 if (result.Count() > 0)
                 {
                     var user = result.FirstOrDefault();
-                    user["USER_PASSWORD"] = Aes256CbcEncrypter.Decrypt(user["USER_PASSWORD"]?.ToString());
+                    //user["USER_PASSWORD"] = Aes256CbcEncrypter.Decrypt(user["USER_PASSWORD"]?.ToString());
                     return new AddUpdateDelete() { Status = true, Message = "Success", Data = user };
                 }
                 else
@@ -604,7 +604,7 @@ namespace Barrway.Service.Repository
                 if (result.Count() > 0)
                 {
                     var user = result.FirstOrDefault();
-                    user["USER_PASSWORD"] = Aes256CbcEncrypter.Decrypt(user["USER_PASSWORD"]?.ToString());
+                    //user["USER_PASSWORD"] = Aes256CbcEncrypter.Decrypt(user["USER_PASSWORD"]?.ToString());
                     return new AddUpdateDelete() { Status = true, Message = "Success", Data = user };
                 }
                 else
@@ -632,7 +632,7 @@ namespace Barrway.Service.Repository
                 if (result.Count() > 0)
                 {
                     var user = result.FirstOrDefault();
-                    user["USER_PASSWORD"] = Aes256CbcEncrypter.Decrypt(user["USER_PASSWORD"]?.ToString());
+                    //user["USER_PASSWORD"] = Aes256CbcEncrypter.Decrypt(user["USER_PASSWORD"]?.ToString());
                     return new AddUpdateDelete() { Status = true, Message = "Success", Data = user };
 
 

@@ -56,7 +56,7 @@ namespace Barrway.Controllers.API.v1
             }
         }
 
-        [Route("api/calendar/getFilters")]
+        [Route("api/calendar/getfilters")]
         [HttpPost]
         public async Task<IHttpActionResult> GetCalendarFilters(string CompanyCode, string CalendarCode = null)
         {
@@ -70,7 +70,7 @@ namespace Barrway.Controllers.API.v1
             }
         }
 
-        [Route("api/calendar/getCalendarList")]
+        [Route("api/calendar/getcalendarlist")]
         [HttpPost]
         public async Task<IHttpActionResult> getCalendarList(string CompanyCode)
         {
@@ -101,7 +101,7 @@ namespace Barrway.Controllers.API.v1
 
 
 
-        [Route("api/calendar/myfavorite/AddtoFavoriteCalanders")]
+        [Route("api/calendar/myfavorite/addtofavoritecalanders")]
         [HttpPost]
         [ResponseType(typeof(AddUpdateDeleteAPI))]
         public async Task<IHttpActionResult> AddtoFavoriteCalanders(FavoriteCalendarViewModel data)
@@ -118,7 +118,7 @@ namespace Barrway.Controllers.API.v1
         }
 
 
-        [Route("api/calendar/myfavorite/RemoveFavoriteCalendar")]
+        [Route("api/calendar/myfavorite/removefavoritecalendar")]
         [HttpPost]
         [ResponseType(typeof(AddUpdateDeleteAPI))]
         public async Task<IHttpActionResult> RemoveFavoriteCalendar(FavoriteCalendarViewModel data)
@@ -136,7 +136,7 @@ namespace Barrway.Controllers.API.v1
 
 
 
-        [Route("api/calendar/GetCalendarDetails")]
+        [Route("api/calendar/getcalendardetails")]
         [HttpPost]
         [ResponseType(typeof(FavouriteCalendarDetails))]
         public async Task<IHttpActionResult> GetCalendarDetails(FavoriteCalendarViewModel data)
@@ -194,22 +194,6 @@ namespace Barrway.Controllers.API.v1
             try
             {
                 return Ok(await mobileAPIService.GetMyWalletCalendars(data, APIUserIdentity.UserName));
-            }
-            catch (Exception ex)
-            {
-                return InternalServerError();
-            }
-        }
-
-
-        [Route("api/Event/GetEventDetails")]
-        [HttpPost]
-        [ResponseType(typeof(EventDetails))]
-        public async Task<IHttpActionResult> GetEventDetails(string EventId)
-        {
-            try
-            {
-                return Ok(await mobileAPIService.GetSingleEventDetails(EventId));
             }
             catch (Exception ex)
             {
