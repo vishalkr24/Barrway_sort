@@ -123,6 +123,7 @@ namespace Barrway.Controllers
                     var result = await publicUserService.UpdatePublicUserProfilePic(model);
 
                     file.SaveAs(Server.MapPath("~/UploadPublicUser/ProfilePhoto/" + userId + "/" + file.FileName.ToString()));
+                    UserIdentity.UpdateClaim("ProfilePhoto", path);
                     return Json(new AddUpdateDelete() { Status = true, Message = "Success", Data = path }, JsonRequestBehavior.AllowGet);
 
                 }
@@ -149,17 +150,17 @@ namespace Barrway.Controllers
 
                 List<CustomErrorModel> errorList = new List<CustomErrorModel>();
 
-                if (model.USER_PASSWORD.Length < 8 || model.USER_PASSWORD.Length > 12)
-                {
-                    errorList.Add(new CustomErrorModel() { key = "USER_PASSWORD", message = "Password length should be between 8 and 12" });
-                }
-                else
-                {
-                    //if (userData.Data["USER_PASSWORD"].ToString() != model.USER_PASSWORD)
-                    //{
-                    //    UpdatePassword = true;
-                    //}
-                }
+                //if (model.USER_PASSWORD.Length < 8 || model.USER_PASSWORD.Length > 12)
+                //{
+                //    errorList.Add(new CustomErrorModel() { key = "USER_PASSWORD", message = "Password length should be between 8 and 12" });
+                //}
+                //else
+                //{
+                //    //if (userData.Data["USER_PASSWORD"].ToString() != model.USER_PASSWORD)
+                //    //{
+                //    //    UpdatePassword = true;
+                //    //}
+                //}
 
                 model.USER_ID = User.Identity.Name.ToString();
 

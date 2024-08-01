@@ -207,6 +207,14 @@
         .tagify {
             padding: 0px !important
         }
+
+        .lblabbr {
+            background-color: #ed4c78;
+            color: white;
+            font-size: 18px;
+            font-weight: 600;
+            text-align: center;
+        }
     </style>
 
     @*<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/tom-select/2.2.2/css/tom-select.bootstrap5.min.css" integrity="sha512-mNN7o87hQqtNCCGWxFVdlVdaKF6d4S1wVMi3+ftJYnW572YIo0KPjK1Cns5SPlyCtKGp1Nu+z26MJUNXmpbjKA==" crossorigin="anonymous" referrerpolicy="no-referrer" />*@
@@ -515,11 +523,40 @@
                             </li>
                             <!-- grid end-->
                             <li class="nav-item">
+                                @{
+                                    string userabbr = "";
+                                    if (!string.IsNullOrEmpty(UserIdentity.UserFirstName))
+                                    {
+                                        userabbr = UserIdentity.UserFirstName[0].ToString();
+                                        if (!string.IsNullOrEmpty(UserIdentity.UserLastName))
+                                        {
+                                            userabbr += UserIdentity.UserLastName[0];
+                                        }
+                                    }
+                                    else
+                                    {
+                                        userabbr = UserIdentity.UserName[0].ToString();
+                                    }
+
+
+}
                                 <!-- Account -->
                                 <div class="dropdown">
                                     <a class="navbar-dropdown-account-wrapper" href="javascript:;" id="accountNavbarDropdown" data-bs-toggle="dropdown" aria-expanded="false" data-bs-auto-close="outside" data-bs-dropdown-animation>
-                                        <div class="avatar avatar-sm avatar-circle">
-                                            <img class="avatar-img company-image" src="" style="min-width: 2.40625rem; max-width: 2.40625rem" onerror="this.src='../assets/img/160x160/img6.jpg'" alt="Image Description">
+                                        <div class="avatar avatar-sm avatar-circle" style="background-color: #ed4c78; color: white; font-size: 18px; font-weight: 600; text-align: center;">
+                                            @*<img class="avatar-img layout-user-image" src="" style="min-width: 2.40625rem; max-width: 2.40625rem" onerror="this.src='../assets/img/160x160/img6.jpg'" alt="Image Description">*@
+
+
+                                            @if (string.IsNullOrEmpty(UserIdentity.UserProfilePic))
+                                            {
+                                                <label style="margin-top: 6px;" class="lblabbr" id="lblAbbrName1">@userabbr</label>
+                                            }
+                                            else
+                                            {
+                                                string profile = UserIdentity.UserProfilePic.Replace("~/", "");
+                                                <label style="margin-top: 6px;display:none" class="lblabbr" id="lblAbbrName1">@userabbr</label>
+                                                <img class="avatar-img" style="min-width:40px;" src="@profile" onerror="$('#lblAbbrName1').show(); $(this).hide();" alt="B">
+                                            }
                                             <span class="avatar-status avatar-sm-status avatar-status-success"></span>
                                         </div>
                                     </a>
@@ -527,8 +564,18 @@
                                     <div class="dropdown-menu dropdown-menu-end navbar-dropdown-menu navbar-dropdown-menu-borderless navbar-dropdown-account" aria-labelledby="accountNavbarDropdown" style="width:auto;">
                                         <div class="dropdown-item-text hide-for-superadmin">
                                             <div class="d-flex align-items-center">
-                                                <div class="avatar avatar-sm avatar-circle">
-                                                    <img class="avatar-img company-image" style="min-width: 2.40625rem; max-width: 2.40625rem" onerror="this.src='../assets/img/160x160/img6.jpg'" alt="Image Description">
+                                                <div class="avatar avatar-sm avatar-circle" style="background-color: #ed4c78; color: white; font-size: 18px; font-weight: 600; text-align: center;">
+                                                    @*<img class="avatar-img layout-user-image" style="min-width: 2.40625rem; max-width: 2.40625rem" onerror="this.src='../assets/img/160x160/img6.jpg'" alt="Image Description">*@
+                                                    @if (string.IsNullOrEmpty(UserIdentity.UserProfilePic))
+                                                    {
+                                                        <label style="margin-top: 6px;" class="lblabbr" id="lblAbbrName2">@userabbr</label>
+                                                    }
+                                                    else
+                                                    {
+                                                        string profile = UserIdentity.UserProfilePic.Replace("~/", "");
+                                                        <label style="margin-top: 6px;display:none" class="lblabbr" id="lblAbbrName2">@userabbr</label>
+                                                        <img class="avatar-img" style="min-width:40px;" src="@profile" onerror="$('#lblAbbrName2').show(); $(this).hide();" alt="B">
+                                                    }
                                                 </div>
                                                 <div class="flex-grow-1 ms-2" style="overflow:hidden">
                                                     <h5 class="mb-0 user-name">Mark Williams</h5>
@@ -539,9 +586,9 @@
 
                                         <div class="dropdown-divider hide-for-superadmin"></div>
 
-                                        <a class="dropdown-item hide-for-superadmin" href="/Calendar/Index#/calendar/business-user-master/2287">@Resource.Profile &amp; @Resource.Account</a>
-                                        <a class="dropdown-item hide-for-superadmin" href="javascript:void(0)" onclick="showComapanyWebsiteDetails(1)">@Resource.Settings</a>
-
+                                        <a class="dropdown-item hide-for-superadmin" href="/UserAdmin#/myprofile">@Resource.Profile &amp; @Resource.Account</a>
+                                        @*<a class="dropdown-item hide-for-superadmin" href="javascript:void(0)" onclick="showComapanyWebsiteDetails(1)">@Resource.Settings</a>*@
+                                        <a class="dropdown-item" href="UserAdmin#/changePassword" >Change password</a>
                                         <div class="dropdown-divider hide-for-superadmin"></div>
 
                                         <a class="dropdown-item hide-for-superadmin" href="javascript:void(0)">
@@ -560,22 +607,22 @@
 
                                         <!-- Dropdown -->
                                         @*<div class="dropdown">
-                                                <a class="navbar-dropdown-submenu-item dropdown-item dropdown-toggle" href="javascript:;" id="navSubmenuPagesAccountDropdown2" data-bs-toggle="dropdown" aria-expanded="false">Customization</a>
+            <a class="navbar-dropdown-submenu-item dropdown-item dropdown-toggle" href="javascript:;" id="navSubmenuPagesAccountDropdown2" data-bs-toggle="dropdown" aria-expanded="false">Customization</a>
 
-                                                <div class="dropdown-menu dropdown-menu-end navbar-dropdown-menu navbar-dropdown-menu-borderless navbar-dropdown-sub-menu" aria-labelledby="navSubmenuPagesAccountDropdown2">
-                                                    <a class="dropdown-item" href="javascript:void(0)">
-                                                        Invite people
-                                                    </a>
-                                                    <a class="dropdown-item" href="javascript:void(0)">
-                                                        Analytics
-                                                        <i class="bi-box-arrow-in-up-right"></i>
-                                                    </a>
-                                                    <a class="dropdown-item" href="javascript:void(0)">
-                                                        Customize Front
-                                                        <i class="bi-box-arrow-in-up-right"></i>
-                                                    </a>
-                                                </div>
-                                            </div>*@
+            <div class="dropdown-menu dropdown-menu-end navbar-dropdown-menu navbar-dropdown-menu-borderless navbar-dropdown-sub-menu" aria-labelledby="navSubmenuPagesAccountDropdown2">
+                <a class="dropdown-item" href="javascript:void(0)">
+                    Invite people
+                </a>
+                <a class="dropdown-item" href="javascript:void(0)">
+                    Analytics
+                    <i class="bi-box-arrow-in-up-right"></i>
+                </a>
+                <a class="dropdown-item" href="javascript:void(0)">
+                    Customize Front
+                    <i class="bi-box-arrow-in-up-right"></i>
+                </a>
+            </div>
+        </div>*@
                                         <!-- End Dropdown -->
                                         @*<a class="dropdown-item" href="javascript:void(0)">Manage team</a>*@
 

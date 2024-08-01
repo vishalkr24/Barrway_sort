@@ -493,10 +493,10 @@ namespace Barrway.Service.Repository
 
 
 
-                if (updatePassword)
-                {
-                    subQuery = "USER_PASSWORD = '" + model.USER_PASSWORD + "'";
-                }
+                //if (updatePassword)
+                //{
+                //    subQuery = "USER_PASSWORD = '" + model.USER_PASSWORD + "'";
+                //}
                 string dateofbirth = "NULL";
                 if (model.DATE_OF_BIRTH.HasValue)
                 {

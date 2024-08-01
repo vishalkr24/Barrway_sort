@@ -2015,6 +2015,9 @@ FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
 
         }
 
+
+        
+
         public async Task<AddUpdateDelete> GetCompanyActiveSubscriptionDetails(string CompanyCode, bool IsCompanyId = false)
         {
 
@@ -4144,5 +4147,24 @@ FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
             }
         }
 
+        public Task<AddUpdateDelete> GetSessionsForCustomMonth(string CompanyCode, string CalendarCode, DateTime CustomDate)
+        {
+            throw new NotImplementedException();
+        }
+
+        #region Check Company Name Duplicate validation
+        public async Task<bool> IsDuplicateCompanyNameEnglish(string companyName)
+        {
+            string sqlQuery = $@"select *from BUSINESS_COMPANY_MASTER_1924 where Trim(COMPANY_NAME_ENGLISH)=N'{companyName}'";
+            var result = await sqlFunction.ExecuteSqlQuery(sqlQuery);
+            return result.Count() > 0;
+        }
+        public async Task<bool> IsDuplicateCompanyNameChines(string companyName)
+        {
+            string sqlQuery = $@"select *from BUSINESS_COMPANY_MASTER_1924 where Trim(COMPANY_NAME_CHINESE)=N'{companyName}'";
+            var result = await sqlFunction.ExecuteSqlQuery(sqlQuery);
+            return result.Count() > 0;
+        }
+        #endregion
     }
 }
