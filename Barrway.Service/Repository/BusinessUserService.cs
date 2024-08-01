@@ -112,8 +112,7 @@ namespace Barrway.Service.Repository
                 string sqlQuery = $@"declare @UserId varchar(50)
                                     set @UserId = (select ASSIGNED_USER from BUSINESS_ASSIGNED_USERS_1964 where Id = '{model.ASSIGN_ID}')
                                     update BUSINESS_ASSIGNED_USERS_1964 set ROLE_TYPE = 'ADMIN' where ASSIGNED_USER = '{UserId}' and COMPANY_ID = '{model.COMPANY_ID}' and ROLE_TYPE = 'SUPERUSER';
-                                    update BUSINESS_ASSIGNED_USERS_1964 set ROLE_TYPE = 'SUPERUSER' where Id = '{model.ASSIGN_ID}';
-                                    update USER_MASTER_1915 set COMPANY_CALENDAR_STATUS = 'Y', COMPANY_PROFILE_STATUS = 'Y', CURRENT_STEP = 'COMPLETED' where Id = @UserId";
+                                    update BUSINESS_ASSIGNED_USERS_1964 set ROLE_TYPE = 'SUPERUSER' where Id = '{model.ASSIGN_ID}';";
                 var result = await sqlFunction.ExecuteSqlCommandQuery(sqlQuery);
 
                 if (result > 0)
@@ -173,9 +172,14 @@ namespace Barrway.Service.Repository
             }
         }
 
-        public async Task<AddUpdateDelete> GetSingleBusinessWebsite(string UserId)
+        public async Task<AddUpdateDelete> GetSingleBusinessWebsite(string UserId, string CompanyCode, bool IsCompanyId = false)
         {
-            string query = "SELECT * FROM USER_MASTER_1915 where USER_ID = N'" + UserId + "'";
+            string query = $@"SELECT company.* FROM BUSINESS_COMPANY_MASTER_1924 company
+                                join BUSINESS_ASSIGNED_USERS_1964 bau on bau.COMPANY_ID = company.Id
+                                join USER_MASTER_1915 um on um.Id = bau.ASSIGNED_USER
+                                where 1=1 
+                                and USER_ID = N'{UserId}' 
+                                and {((IsCompanyId) ? $@"company.Id = {CompanyCode}": $@"company.COMPANY_CODE = '{CompanyCode}'")}";
 
             List<IDictionary<string, object>> businessWebsiteResult = await sqlFunction.ExecuteSqlQuery(query);
 
@@ -352,10 +356,6 @@ namespace Barrway.Service.Repository
 
         public async Task<AddUpdateDelete> UpdateInvitationStatus(string Token, string Status, string UserId)
         {
-            string query = $@"update USER_MASTER_1915 set COMPANY_PROFILE_STATUS = 'Y', COMPANY_CALENDAR_STATUS = 'Y', CURRENT_STEP = 'COMPLETED' where USER_ID = N'{UserId}'";
-
-            var updateResult = await sqlFunction.ExecuteSqlCommandQuery(query);
-
             string sqlQuery = $@"update BUSINESS_USER_INVITATION_MANAGER_1965 set STATUS = '{Status}'
                                  where REQUEST_TOKEN = '{Token}' and STATUS in ('Pending', 'OPENED')";
             var validationResult = await sqlFunction.ExecuteSqlCommandQuery(sqlQuery);
@@ -1706,13 +1706,13 @@ FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
                               WHERE Id = {formResult.Id}";
                     int saveResult = await sqlFunction.ExecuteSqlCommandQuery(query);
 
-                    var website = await GetSingleBusinessWebsite(UserName);
+                    var website = await GetSingleBusinessWebsite(UserName, CompanyCode);
 
                     if (website.Status)
                     {
                         if (website.Data["COMPANY_PROFILE_STATUS"].ToString() == "N")
                         {
-                            query = "update USER_MASTER_1915 set COMPANY_PROFILE_STATUS = 'Y', updated_at = '" + DateTimeUtility.Now().ToString("yyyy-MM-dd") + "' where USER_ID = N'" + UserName + "'";
+                            query = "update BUSINESS_COMPANY_MASTER_1924 set COMPANY_PROFILE_STATUS = 'Y', updated_at = '" + DateTimeUtility.Now().ToString("yyyy-MM-dd") + "' where COMPANY_CODE = N'" + CompanyCode + "'";
                             saveResult = await sqlFunction.ExecuteSqlCommandQuery(query);
                         }
 
@@ -1720,12 +1720,12 @@ FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
                         {
                             if (website.Data["CURRENT_STEP"].ToString() == "COMPANY PROFILE")
                             {
-                                query = "update USER_MASTER_1915 set CURRENT_STEP = 'CALENDAR', updated_at = '" + DateTimeUtility.Now().ToString("yyyy-MM-dd") + "'  where USER_ID = N'" + UserName + "'";
+                                query = "update BUSINESS_COMPANY_MASTER_1924 set CURRENT_STEP = 'CALENDAR', updated_at = '" + DateTimeUtility.Now().ToString("yyyy-MM-dd") + "'  where USER_ID = N'" + CompanyCode + "'";
                                 saveResult = await sqlFunction.ExecuteSqlCommandQuery(query);
                             }
                             else if (website.Data["CURRENT_STEP"].ToString() == "COMPANY WEBSITE")
                             {
-                                query = "update USER_MASTER_1915 set CURRENT_STEP = 'COMPLETED', updated_at = '" + DateTimeUtility.Now().ToString("yyyy-MM-dd") + "'  where USER_ID = N'" + UserName + "'";
+                                query = "update BUSINESS_COMPANY_MASTER_1924 set CURRENT_STEP = 'COMPLETED', updated_at = '" + DateTimeUtility.Now().ToString("yyyy-MM-dd") + "'  where USER_ID = N'" + CompanyCode + "'";
                                 saveResult = await sqlFunction.ExecuteSqlCommandQuery(query);
 
                             }
@@ -1801,13 +1801,13 @@ FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
 
                 if (saveResult > 0)
                 {
-                    var website = await GetSingleBusinessWebsite(UserName);
+                    var website = await GetSingleBusinessWebsite(UserName, model.COMPANY_CODE);
 
                     if (website.Status)
                     {
                         if (website.Data["COMPANY_PROFILE_STATUS"].ToString() == "N")
                         {
-                            query = "update USER_MASTER_1915 set COMPANY_PROFILE_STATUS = 'Y', updated_at = getdate() where USER_ID = N'" + UserName + "'";
+                            query = "update BUSINESS_COMPANY_MASTER_1924 set COMPANY_PROFILE_STATUS = 'Y', updated_at = getdate() where COMPANY_CODE = N'" + model.COMPANY_CODE + "'";
                             saveResult = await sqlFunction.ExecuteSqlCommandQuery(query);
                         }
 
@@ -1815,12 +1815,12 @@ FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
                         {
                             if (website.Data["CURRENT_STEP"].ToString() == "COMPANY PROFILE")
                             {
-                                query = "update USER_MASTER_1915 set CURRENT_STEP = 'CALENDAR', updated_at = getdate()  where USER_ID = N'" + UserName + "'";
+                                query = "update BUSINESS_COMPANY_MASTER_1924 set CURRENT_STEP = 'CALENDAR', updated_at = getdate()  where COMPANY_CODE = N'" + model.COMPANY_CODE + "'";
                                 saveResult = await sqlFunction.ExecuteSqlCommandQuery(query);
                             }
                             else if (website.Data["CURRENT_STEP"].ToString() == "COMPANY WEBSITE")
                             {
-                                query = "update USER_MASTER_1915 set CURRENT_STEP = 'COMPLETED', updated_at = getdate()  where USER_ID = N'" + UserName + "'";
+                                query = "update BUSINESS_COMPANY_MASTER_1924 set CURRENT_STEP = 'COMPLETED', updated_at = getdate()  where COMPANY_CODE = N'" + model.COMPANY_CODE + "'";
                                 saveResult = await sqlFunction.ExecuteSqlCommandQuery(query);
                             }
 
@@ -2904,19 +2904,19 @@ FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
 
                             int saveResult = await sqlFunction.ExecuteSqlCommandQuery(query);
 
-                            var website = await GetSingleBusinessWebsite(UserId);
+                            var website = await GetSingleBusinessWebsite(UserId, model.COMPANY_CODE);
 
                             if (website.Status)
                             {
                                 if (website.Data["COMPANY_CALENDAR_STATUS"].ToString() == "N")
                                 {
-                                    query = "update USER_MASTER_1915 set COMPANY_CALENDAR_STATUS = 'Y', updated_at = getdate() where USER_ID = N'" + UserId + "'";
+                                    query = "update BUSINESS_COMPANY_MASTER_1924 set COMPANY_CALENDAR_STATUS = 'Y', updated_at = getdate() where COMPANY_CODE = N'" + model.COMPANY_CODE + "'";
                                     saveResult = await sqlFunction.ExecuteSqlCommandQuery(query);
                                 }
 
                                 if (website.Data["CURRENT_STEP"].ToString() == "CALENDAR")
                                 {
-                                    query = "update USER_MASTER_1915 set CURRENT_STEP = 'SCHEDULE', updated_at = getdate()  where USER_ID = N'" + UserId + "'";
+                                    query = "update BUSINESS_COMPANY_MASTER_1924 set CURRENT_STEP = 'SCHEDULE', updated_at = getdate()  where COMPANY_CODE = N'" + model.COMPANY_CODE + "'";
                                     saveResult = await sqlFunction.ExecuteSqlCommandQuery(query);
                                 }
                             }
@@ -2981,19 +2981,19 @@ FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
 
                 if (saveResult > 0)
                 {
-                    var website = await GetSingleBusinessWebsite(UserId);
+                    var website = await GetSingleBusinessWebsite(UserId, model.COMPANY_CODE);
 
                     if (website.Status)
                     {
                         if (website.Data["COMPANY_CALENDAR_STATUS"].ToString() == "N")
                         {
-                            query = "update USER_MASTER_1915 set COMPANY_CALENDAR_STATUS = 'Y', updated_at = getdate() where USER_ID = '" + UserId + "'";
+                            query = "update BUSINESS_COMPANY_MASTER_1924 set COMPANY_CALENDAR_STATUS = 'Y', updated_at = getdate() where COMPANY_CODE = '" + model.COMPANY_CODE + "'";
                             saveResult = await sqlFunction.ExecuteSqlCommandQuery(query);
                         }
 
                         if (website.Data["CURRENT_STEP"].ToString() == "CALENDAR")
                         {
-                            query = "update USER_MASTER_1915 set CURRENT_STEP = 'COMPANY WEBSITE', updated_at = getdate()  where USER_ID = N'" + UserId + "'";
+                            query = "update BUSINESS_COMPANY_MASTER_1924 set CURRENT_STEP = 'COMPANY WEBSITE', updated_at = getdate()  where COMPANY_CODE = N'" + model.COMPANY_CODE + "'";
                             saveResult = await sqlFunction.ExecuteSqlCommandQuery(query);
                         }
                     }
@@ -3194,12 +3194,12 @@ FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
                         formGroupKey = data.formGroupKey
                     };
 
-                    var website = await GetSingleBusinessWebsite(UserId);
+                    var website = await GetSingleBusinessWebsite(UserId, model.COMPANY_CODE);
                     if (website.Status)
                     {
                         if (website.Data["CURRENT_STEP"].ToString() == "SCHEDULE")
                         {
-                            string query = "update USER_MASTER_1915 set CURRENT_STEP = 'COMPANY WEBSITE', updated_at = getdate()  where USER_ID = N'" + UserId + "'";
+                            string query = "update BUSINESS_COMPANY_MASTER_1924 set CURRENT_STEP = 'COMPANY WEBSITE', updated_at = getdate()  where COMPANY_CODE = N'" + model.COMPANY_CODE + "'";
                             var saveResult = await sqlFunction.ExecuteSqlCommandQuery(query);
                         }
                     }

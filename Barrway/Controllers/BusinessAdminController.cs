@@ -65,7 +65,7 @@ namespace Barrway.Controllers
         //    return true;
         //}
 
-        public async Task<ActionResult> Dashboard()
+        public async Task<ActionResult> Dashboard(string id)
         {
             try
             {
@@ -76,45 +76,45 @@ namespace Barrway.Controllers
                     ViewBag.ErrorMessage = TempData["ErrorMessage"]?.ToString();
                 }
 
-                AddUpdateDelete userWebsite = await businessUserService.GetSingleBusinessWebsite(User.Identity.Name);
+                //AddUpdateDelete userWebsite = await businessUserService.GetSingleBusinessWebsite(User.Identity.Name, id, true);
 
-                if (userWebsite.Status)
-                {
-                    string currentStep = userWebsite.Data["CURRENT_STEP"]?.ToString();
+                //if (userWebsite.Status)
+                //{
+                //    string currentStep = userWebsite.Data["CURRENT_STEP"]?.ToString();
 
-                    if (currentStep == "REGISTRATION")
-                    {
-                        TempData["VERIFICATION"] = "Pending";
-                        TempData["VERIFICATION_EMAIL"] = User.Identity.Name.ToString();
-                        return RedirectToAction("EmailVerification", "Account");
-                    }
-                    else
-                    {
-                        return View();
-                    }
-                }
-                else
-                {
-                    // Business Website Entry not found
+                //    if (currentStep == "REGISTRATION")
+                //    {
+                //        TempData["VERIFICATION"] = "Pending";
+                //        TempData["VERIFICATION_EMAIL"] = User.Identity.Name.ToString();
+                //        return RedirectToAction("EmailVerification", "Account");
+                //    }
+                //    else
+                //    {
+                //        return View();
+                //    }
+                //}
+                //else
+                //{
+                //    // Business Website Entry not found
 
-                    if (UserIdentity.Role == "SUPERADMIN_USER")
-                    {
-                        return View();
-                    }
+                //    if (UserIdentity.Role == "SUPERADMIN_USER")
+                //    {
+                //        return View();
+                //    }
 
-                    Session.Clear();
-                    Session.RemoveAll();
-                    Session.Abandon();
-                    TempData.Clear();
+                //    Session.Clear();
+                //    Session.RemoveAll();
+                //    Session.Abandon();
+                //    TempData.Clear();
 
-                    if (HttpContext != null)
-                    {
-                        HttpContext.Request.Cookies.Clear();
-                    }
+                //    if (HttpContext != null)
+                //    {
+                //        HttpContext.Request.Cookies.Clear();
+                //    }
 
-                    HttpContext.GetOwinContext().Authentication.SignOut();
-                    return RedirectToAction("BusinessLogin", "Account");
-                }
+                //    HttpContext.GetOwinContext().Authentication.SignOut();
+                //    return RedirectToAction("BusinessLogin", "Account");
+                //}
 
             }
             catch (Exception ex)
@@ -332,7 +332,7 @@ namespace Barrway.Controllers
 
         public async Task<ActionResult> ManageCompanyWebsite(string CompanyId, int PId = 1) // PID is page id 1 for company details, 2 for service, 3 for calendar package, 4 for photo album
         {
-            AddUpdateDelete userWebsite = await businessUserService.GetSingleBusinessWebsite(User.Identity.Name);
+            AddUpdateDelete userWebsite = await businessUserService.GetSingleBusinessWebsite(User.Identity.Name, CompanyId, true);
 
             if (userWebsite.Status)
             {
@@ -557,11 +557,11 @@ namespace Barrway.Controllers
 
         #region Data Methods
 
-        public async Task<ActionResult> GetBusinessAccountWebsite(string UserId)
+        public async Task<ActionResult> GetBusinessAccountWebsite(string UserId, string CompanyCode)
         {
             try
             {
-                var userWebsite = await businessUserService.GetSingleBusinessWebsite(UserId);
+                var userWebsite = await businessUserService.GetSingleBusinessWebsite(UserId, CompanyCode);
 
                 if (userWebsite.Status)
                 {
@@ -594,34 +594,38 @@ namespace Barrway.Controllers
             }
         }
 
+        public async Task<ActionResult> GetSingleUserByCustomUserId(string UserId)
+        {
+            try
+            {
+                var user = await authService.GetUser(UserId);
+
+                return Json(new AddUpdateDelete() { Status = true, Data = user.Data, Message = AppMessage.Success }, JsonRequestBehavior.AllowGet);
+
+            }
+            catch (Exception ex)
+            {
+                return Json(new AddUpdateDelete() { Status = false, Message = ex.ToString() }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
         public async Task<ActionResult> GetDefaultCompany()
         {
             try
             {
-                var website = await businessUserService.GetSingleBusinessWebsite(User.Identity.Name.ToString());
+                var company = await businessUserService.GetDefaultCompanyByUserId(UserIdentity.UserID.ToString());
 
-                if (website.Data["COMPANY_PROFILE_STATUS"].ToString() == "Y")
+                if (company.Status)
                 {
-                    var company = await businessUserService.GetDefaultCompanyByUserId(UserIdentity.UserID.ToString());
-
-                    if (company.Status)
-                    {
-                        return Json(new AddUpdateDelete() { Status = true, Data = company.Data, Message = AppMessage.Success }, JsonRequestBehavior.AllowGet);
-                    }
-                    else
-                    {
-                        // change the flag to 'N' (in case entry is deleted and flag is still yes)
-                        var result = businessUserService.UpdateBusinessCompanyProfileStatusByUserId(User.Identity.Name.ToString(), false);
-
-                        return Json(new AddUpdateDelete() { Status = false, Message = "Company Not Found" }, JsonRequestBehavior.AllowGet);
-                    }
+                    return Json(new AddUpdateDelete() { Status = true, Data = company.Data, Message = AppMessage.Success }, JsonRequestBehavior.AllowGet);
                 }
                 else
                 {
+                    // change the flag to 'N' (in case entry is deleted and flag is still yes)
+                    var result = businessUserService.UpdateBusinessCompanyProfileStatusByUserId(User.Identity.Name.ToString(), false);
+
                     return Json(new AddUpdateDelete() { Status = false, Message = "Company Not Found" }, JsonRequestBehavior.AllowGet);
                 }
-
-
             }
             catch (Exception ex)
             {
@@ -931,8 +935,6 @@ namespace Barrway.Controllers
                     COMPANY_NAME_CHINESE = model.COMPANY_NAME_CHINESE,
                     Id = model.Id,
                     IS_ACTIVE = "Y",
-                    //COMPANY_CATEGORY_ID = model.COMPANY_CATEGORY_ID,
-                    //COMPANY_SUB_CATEGORY_ID = model.COMPANY_SUB_CATEGORY_ID,
                     IS_TEMPLATE = (UserIdentity.Role == "SUPERADMIN_USER") ? "Y" : "N"
                 };
 
@@ -961,7 +963,7 @@ namespace Barrway.Controllers
                         return RedirectToAction("CompanyMaster");
                     }
 
-                    var website = await businessUserService.GetSingleBusinessWebsite(User.Identity.Name.ToString());
+                    var website = await businessUserService.GetSingleBusinessWebsite(User.Identity.Name.ToString(), businessCompanyModel.COMPANY_CODE);
 
                     if (website.Data["COMPANY_PROFILE_STATUS"].ToString() == "Y")
                     {
@@ -1732,13 +1734,14 @@ namespace Barrway.Controllers
             {
                 try
                 {
-                    // for business id
-                    var business = await businessUserService.GetSingleBusinessWebsite(User.Identity.Name.ToString());
-
+                    
                     HttpFileCollectionBase files = Request.Files;
                     string CompanyCode = Request.Form["CompanyCode"].ToString();
                     string CompanyId = Request.Form["CompanyId"].ToString();
                     string fname;
+
+                    // for business id
+                    var business = await businessUserService.GetSingleBusinessWebsite(User.Identity.Name.ToString(), CompanyCode);
 
                     for (int i = 0; i < files.Count; i++)
                     {
@@ -1755,7 +1758,7 @@ namespace Barrway.Controllers
                             fname = file.FileName;
                         }
 
-                        string folderPath = Server.MapPath("~/UploadCompanyPhotoAlbum/" + business.Data["Id"].ToString() + "/" + CompanyCode);
+                        string folderPath = Server.MapPath("~/UploadCompanyPhotoAlbum/" + CompanyCode);
 
                         if (!Directory.Exists(folderPath))
                         {
@@ -1764,7 +1767,7 @@ namespace Barrway.Controllers
                         else
                         {
                             var fileName = Path.GetFileName(fname);
-                            var fullpath = System.Web.HttpContext.Current.Server.MapPath("~/UploadCompanyPhotoAlbum/" + business.Data["Id"].ToString() + "/" + CompanyCode);
+                            var fullpath = System.Web.HttpContext.Current.Server.MapPath("~/UploadCompanyPhotoAlbum/" + CompanyCode);
 
                             //deleting code starts here
                             string[] checkfiles = System.IO.Directory.GetFiles(fullpath, $"{fname}.*");
@@ -1774,7 +1777,7 @@ namespace Barrway.Controllers
                             }
                         }
 
-                        string path = "~/UploadCompanyPhotoAlbum/" + business.Data["Id"].ToString() + "/" + CompanyCode + "/" + fname;
+                        string path = "~/UploadCompanyPhotoAlbum/" + CompanyCode + "/" + fname;
                         CompanyPhotoAlbumModel albumModel = new CompanyPhotoAlbumModel()
                         {
                             ALBUM_PHOTO_NAME = fname,
@@ -1788,7 +1791,7 @@ namespace Barrway.Controllers
                         if (result.Status)
                         {
                             // Save image in folder
-                            file.SaveAs(Server.MapPath("~/UploadCompanyPhotoAlbum/" + business.Data["Id"].ToString() + "/" + CompanyCode + "/" + fname));
+                            file.SaveAs(Server.MapPath("~/UploadCompanyPhotoAlbum/" + CompanyCode + "/" + fname));
                         }
 
                     }

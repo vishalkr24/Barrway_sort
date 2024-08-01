@@ -21,7 +21,7 @@ namespace Barrway.Service.IRepository
         Task<AddUpdateDelete> UpdateAdmin(string NewSuperUserId, string oldSuperUserId, string BusinessAccountId);
         Task<AddUpdateDelete> UpdateAssignedCompany(UserAssignedCompanyModel data, string UserId);
         Task<AddUpdateDelete> DeleteAdmin(string Id);
-        Task<AddUpdateDelete> GetSingleBusinessWebsite(string UserId);
+        Task<AddUpdateDelete> GetSingleBusinessWebsite(string UserId, string CompanyCode, bool IsCompanyId = false);
         Task<AddUpdateDelete> GetAllAssignedBusinessList(string UserId);
         Task<AddUpdateDelete> GetSuperAssignedBusinessList(string UserId);
         Task<AddUpdateDelete> SendEmailInvite(BusinessUserInvitationModel inviteModel, IDictionary<string, object> userDetails);

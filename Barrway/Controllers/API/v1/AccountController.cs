@@ -155,10 +155,7 @@ namespace Barrway.Controllers.API.v1
                     USER_PHONE = model.USER_PHONE,
                     USER_PASSWORD = Aes256CbcEncrypter.Encrypt(model.USER_PASSWORD),
                     USER_ID = model.USER_NAME,
-                    ROLE_ID = generalRoleId,
-                    COMPANY_PROFILE_STATUS = "N",
-                    COMPANY_CALENDAR_STATUS = "N",
-                    CURRENT_STEP = "COMPANY PROFILE"
+                    ROLE_ID = generalRoleId
                 };
 
                 AddUpdateDelete result = await signupService.RegisterUser(userMaserModel.ToDictionary());
