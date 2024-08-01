@@ -84,9 +84,7 @@
         visibility: visible;
     }
 .business-logo {
-    width: 100%;
-    /*min-width: 3rem;
-    max-width: 3rem;*/
+    width: 100%;    
 }
 
 /*new drop*/
@@ -162,9 +160,15 @@
         color: #72328a;
     }
 
-div#navbarContainerNavDropdown .nav-link.active {
+div#navbarContainerNavDropdown .nav-link.active, div#navbarContainerNavDropdown .nav-link:hover {
     background-color: #72328a;
     width: 100%;
+}
+div#navbarContainerNavDropdown .nav-link.active, div#navbarContainerNavDropdown .nav-link:hover {
+    padding: 0px;
+}
+div#navbarContainerNavDropdown .nav-link{
+    border-radius: 41px;
 }
 
     div#navbarContainerNavDropdown .nav-link.active button.cus-button img.hns, button.cus-button:hover img.hns {
