@@ -33,7 +33,6 @@ namespace Barrway.Controllers.API.v1
             this.messageRepository = messageRepository;
         }
 
-
         [HttpGet]
         [Route("api/User/userdetails")]
         [ResponseType(typeof(UserProfile))]
@@ -48,9 +47,6 @@ namespace Barrway.Controllers.API.v1
                 return InternalServerError();
             }
         }
-
-
-
 
         [HttpPost]
         [Route("api/user/UpdateuserProfile")]
