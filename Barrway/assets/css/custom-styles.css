@@ -214,9 +214,9 @@ span.notification-num {
 div#navbarDoubleLineContainerNavDropdown button.cus-button:hover {
     background-color: #f38592;
 }
-div#navbarContainerNavDropdown ul li .nav-link, div#navbarDoubleLineContainerNavDropdown ul li a {
+/*div#navbarContainerNavDropdown ul li .nav-link, div#navbarDoubleLineContainerNavDropdown ul li a {
     padding-right: 0px;
-}
+}*/
 /*div#navbarDoubleLineContainerNavDropdown ul.navbar-nav li.nav-item a.active {
     background-color: #f38592;
 }*/
@@ -568,8 +568,12 @@ div#navbarContainerNavDropdown ul.navbar-nav li.nav-item {
     padding: 10px 0px;
 }
 
-div#navbarDoubleLineContainerNavDropdown ul.navbar-nav li.nav-item {
+/*div#navbarDoubleLineContainerNavDropdown ul.navbar-nav li.nav-item {
     padding: 10px 0px;
+}*/
+.sec-head {
+    padding-top: 10px;
+    padding-bottom: 10px;
 }
 
 @media screen and (max-width:767px) {
