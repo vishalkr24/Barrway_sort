@@ -391,7 +391,7 @@ namespace Barrway.Service.Repository
         {
             try
             {
-                string sqlQuery = $@"select user_m.*, role_m.ROLE_NAME, pua.FIRST_NAME, pua.LAST_NAME from USER_MASTER_1915 user_m
+                string sqlQuery = $@"select user_m.*, role_m.ROLE_NAME, pua.FIRST_NAME, pua.LAST_NAME,pua.PROFILE_PHOTO_PATH,pua.GENDER,pua.DATE_OF_BIRTH from USER_MASTER_1915 user_m
                                      join ROLE_MASTER_1917 role_m on role_m.Id = user_m.ROLE_ID
                                      join PUBLIC_USER_ACCOUNT_1943 pua on pua.USER_ID = user_m.USER_ID
                                     where user_m.[USER_ID]='{userID}'";

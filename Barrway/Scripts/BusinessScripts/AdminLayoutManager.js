@@ -593,7 +593,7 @@ function setCompanyDetails() {
     }
 
     $("#disp-navbar-company-selector").append(`<div class="add-company">
-                                            <a href="/BusinessAdmin/CompanyMaster"><button>+ Add new company</button></a>
+                                            <a href="/BusinessAdmin/SetupCompanyProfile?&IsNew=true"><button>+ Add new company</button></a>
                                         </div>`);
 }
 

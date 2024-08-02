@@ -1,7 +1,7 @@
 ﻿function getSingleUserDetailsByUserId() {
     var data;
     $.ajax({
-        url: "/UserAdmin/GetSingleUserByCustomUserId/",
+        url: "/BusinessAdmin/GetSingleUserByCustomUserId/",
         data: {
             UserId: $("#userIdHidden").val()
         },
