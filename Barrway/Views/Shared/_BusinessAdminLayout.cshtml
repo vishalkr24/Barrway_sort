@@ -690,6 +690,135 @@
                             .selectable-calendar-item.selected {
                                 color: crimson !important;
                             }
+
+                             /*=============================*/
+                            .tooltip_cust {
+                                position: relative;
+                                display: inline-block;
+                                padding: 8px 9px 2px 8px;
+                            }
+
+                                .tooltip_cust .tooltiptext {
+                                    visibility: hidden;
+                                    position: absolute;
+                                    width: 136px;
+                                    background-color: #72328a;
+                                    color: #fff;
+                                    text-align: center;
+                                    padding: 5px 3px;
+                                    border-radius: 6px;
+                                    z-index: 99;
+                                    opacity: 0;
+                                    transition: opacity 0.3s;
+                                }
+                        .tooltip-bottom {
+                            top: 145%;
+                            left: 28%;
+                            margin-left: -60px;
+                        }
+                        .tooltip_cust img {
+                            width: 20px;
+                            height: 20px;
+                        }
+
+                            .tooltip_cust .tooltip-bottom::after {
+                                content: "";
+                                position: absolute;
+                                bottom: 100%;
+                                left: 50%;
+                                margin-left: -5px;
+                                border-width: 5px;
+                                border-style: solid;
+                                border-color: transparent transparent #555 transparent;
+                            }
+
+                        li.nav-item:hover .nav-link .tooltip_cust .tooltiptext {
+                            visibility: visible;
+                            opacity: 1;
+                        }
+                            div#navbarContainerNavDropdown li.nav-item .nav-link.active .tooltip_cust img.hns,
+                            div#navbarContainerNavDropdown li.nav-item:hover .nav-link .tooltip_cust img.hns {
+                                display: none;
+                            }
+
+                                div#navbarContainerNavDropdown li.nav-item:hover .nav-link .tooltip_cust img.hs,
+                                div#navbarContainerNavDropdown li.nav-item .nav-link.active .tooltip_cust img.hs {
+                                    display: block;
+                                }
+                        div#navbarContainerNavDropdown li.nav-item:hover .nav-link {
+                            background-color: #72328a;
+                            width: 100%;
+                        }
+
+                            .tooltip_cust img.hs {
+                                display: none;
+                            }
+                        /*div#navbarContainerNavDropdown li.nav-item:hover .nav-link .tooltip_cust img.hs {
+                            display: block;
+                        }
+
+                        div#navbarContainerNavDropdown li.nav-item:hover .nav-link  {
+                                background-color: #72328a;
+                               width: 100%;
+                        }*/
+                        div#navbarDoubleLineContainerNavDropdown .tooltip_cust .tooltiptext {
+                            background-color: #e2476c;
+                        }
+                        div#navbarDoubleLineContainerNavDropdown .tooltip_cust .tooltip-bottom::after {
+                            border-color: transparent transparent #e2476c transparent;
+                        }
+                        div#navbarDoubleLineContainerNavDropdown li.nav-item:hover a {
+                            background-color: #e2476c;
+                            padding: 4px 4px;
+                            border-radius: 40px;
+                        }
+                        div#navbarDoubleLineContainerNavDropdown li.nav-item:hover a .tooltip_cust img.hns {
+                            display: none;
+                        }
+
+                        div#navbarDoubleLineContainerNavDropdown li.nav-item:hover a .tooltip_cust img.hs {
+                            display: block;
+                        }
+                        div#navbarDoubleLineContainerNavDropdown {
+                            margin-left: 5px;
+                        }
+                        @@media screen and (max-width:767px) {
+                            .tooltip_cust {
+                                display: flex;
+                            }
+                            li.nav-item .tooltip_cust .tooltiptext {
+                                color: #72328a;
+                            }
+                            li.nav-item.active .tooltip_cust .tooltiptext {
+                                color: #fff;
+                            }
+                            .tooltip_cust .tooltiptext {
+                                visibility: visible;
+                                position: relative;
+                                width: auto;
+                                background-color: transparent;
+                                text-align: center;
+                                padding: 0;
+                                border-radius: 6px;
+                                z-index: 99;
+                                opacity: 1;
+                                transition: opacity 0.3s;
+                                padding-left: 10px;
+                            }
+                            .tooltip-bottom {
+                                top: inherit;
+                                left: inherit;
+                                margin-left: 0;
+                            }
+                            .tooltip_cust .tooltip-bottom::after {
+                               display:none;
+                            }
+                            div#navbarDoubleLineContainerNavDropdown .tooltip_cust .tooltiptext {
+                                color: #e2476c;
+                                background-color: transparent;
+                            }
+                        } 
+
                     </style>
                     <div class="collapse navbar-collapse" id="navbarContainerNavDropdown">
                         <ul class="navbar-nav">
@@ -703,93 +832,186 @@
                                     <div class="dropdown-men" id="disp-navbar-company-selector"></div>
                                 </div>
                             </li>
-                            <li class="hs-has-sub-menu nav-item">
+                            <li class="nav-item">
                                 <a id="dashboardMegaMenu" class="hs-mega-menu-invoker nav-link" href="/BusinessAdmin/Dashboard" role="button">
 
-                                    <div class="button-body-wrap">
-                                        <div class="button-body">
-                                            <button class="cus-button">
-                                                <img src="/assets/marketplace/image/graph.png" alt="" class="hns" />
-                                                <img src="/assets/marketplace/image/graph1.png" alt="" class="hs" />
-                                                <span class="button_title"> @Resource.Dashboard </span>
-                                            </button>
-                                        </div>
+                                    <div class="tooltip_cust">
+                                        <img src="/assets/marketplace/image/graph.png" alt="" class="hns" />
+                                        <img src="/assets/marketplace/image/graph1.png" alt="" class="hs" />
+                                        <span class="tooltiptext tooltip-bottom">Company Dashboard</span>
                                     </div>
                                 </a>
                             </li>
-                            <li class="hs-has-sub-menu nav-item">
+                            <li class="nav-item">
                                 <a id="manage-website" class="hs-mega-menu-invoker nav-link" onclick="showComapanyWebsiteDetails(1)" href="javascript:void(0)" role="button">
-
-                                    <div class="button-body-wrap">
-                                        <div class="button-body">
-                                            <button class="cus-button">
-                                                <img src="/assets/marketplace/image/web.png" alt="" class="hns" />
-                                                <img src="/assets/marketplace/image/web1.png" alt="" class="hs" />
-                                                <span class="button_title"> @Resource.Website </span>
-                                            </button>
-                                        </div>
+                                    <div class="tooltip_cust">
+                                        <img src="/assets/marketplace/image/web.png" alt="" class="hns" />
+                                        <img src="/assets/marketplace/image/web1.png" alt="" class="hs" />
+                                        <span class="tooltiptext tooltip-bottom">Company </span>
                                     </div>
                                 </a>
                             </li>
-                            <li class="hs-has-sub-menu nav-item">
+                            <li class="nav-item">
                                 <a id="nav-location-master" class="hs-mega-menu-invoker nav-link" href="/calendar/index#/calendar/location-master/2306" role="button">
-
-                                    <div class="button-body-wrap">
-                                        <div class="button-body">
-                                            <button class="cus-button">
-                                                <img src="/assets/marketplace/image/Real_State_Icons.png" alt="" class="hns" />
-                                                <img src="/assets/marketplace/image/location1.png" alt="" class="hs" />
-                                                <span class="button_title">@Resource.Location_Master</span>
-                                            </button>
-                                        </div>
+                                    <div class="tooltip_cust">
+                                        <img src="/assets/marketplace/image/Real_State_Icons.png" alt="" class="hns" />
+                                        <img src="/assets/marketplace/image/location1.png" alt="" class="hs" />
+                                        <span class="tooltiptext tooltip-bottom">@Resource.Location_Master</span>
                                     </div>
                                 </a>
                             </li>
-                            <li class="hs-has-sub-menu nav-item">
+                            <li class="nav-item">
                                 <a id="nav-service-master" class="hs-mega-menu-invoker nav-link" href="/calendar/index#/calendar/service-master/2303" role="button">
-
-                                    <div class="button-body-wrap">
-                                        <div class="button-body">
-                                            <button class="cus-button">
-                                                <img src="/assets/marketplace/image/Group 811540.png" alt="" class="hns" />
-                                                <img src="/assets/marketplace/image/serv1.png" alt="" class="hs" />
-                                                <span class="button_title">@Resource.Service_Master</span>
-                                            </button>
-                                        </div>
+                                    <div class="tooltip_cust">
+                                        <img src="/assets/marketplace/image/Group 811540.png" alt="" class="hns" />
+                                        <img src="/assets/marketplace/image/serv1.png" alt="" class="hs" />
+                                        <span class="tooltiptext tooltip-bottom">@Resource.Service_Master</span>
                                     </div>
                                 </a>
                             </li>
-                            <li class="hs-has-sub-menu nav-item">
+                            <li class="nav-item">
                                 <a id="nav-service-provider-master" class="hs-mega-menu-invoker nav-link" href="/calendar/index#/calendar/service-provider-master/2304" " role="button">
-
-                                    <div class="button-body-wrap">
-                                        <div class="button-body">
-                                            <button class="cus-button">
-                                                <img src="/assets/marketplace/image/Group 811536.png" alt="" class="hns" />
-                                                <img src="/assets/marketplace/image/servpro1.png" alt="" class="hs" />
-                                                <span class="button_title">@Resource.Service_Provider_Master</span>
-                                            </button>
-                                        </div>
+                                    <div class="tooltip_cust">
+                                        <img src="/assets/marketplace/image/Group 811536.png" alt="" class="hns" />
+                                        <img src="/assets/marketplace/image/servpro1.png" alt="" class="hs" />
+                                        <span class="tooltiptext tooltip-bottom">@Resource.Service_Provider_Master</span>
                                     </div>
                                 </a>
                             </li>
-                            <li class="nav-item hide-for-superadmin">
+                            <li class="nav-item">
                                 <a class="nav-link " id="nav-package-master" href="calendar/index#/calendar/calendar-package/2322" data-placement="left">
-                                    <div class="button-body-wrap">
-                                        <div class="button-body">
-                                            <button class="cus-button">
-                                                <img src="/assets/marketplace/image/sp.png" alt="" class="hns" />
-                                                <img src="/assets/marketplace/image/sp1.png" alt="" class="hs" />
-                                                <span class="button_title"> @Resource.Service_package_master </span>
-                                            </button>
-                                        </div>
+                                    <div class="tooltip_cust">
+                                        <img src="/assets/marketplace/image/sp.png" alt="" class="hns" />
+                                        <img src="/assets/marketplace/image/sp1.png" alt="" class="hs" />
+                                        <span class="tooltiptext tooltip-bottom">@Resource.Service_package_master </span>
                                     </div>
-
                                 </a>
                             </li>
-                            <!-- End Dashboards -->
-                            <!-- Pages -->
-                            <li class="hs-has-sub-menu nav-item hide-for-superadmin" id="subscription-master-nav">
+                            <li class="nav-item">
+                                <a id="subscriptionsMegaMenu" class="hs-mega-menu-invoker nav-link " href="/BusinessAdmin/SubscriptionPlan" role="button">
+                                    <div class="tooltip_cust">
+                                        <img src="/assets/marketplace/image/subs.png" alt="" class="hns" />
+                                        <img src="/assets/marketplace/image/subs1.png" alt="" class="hs" />
+                                        <span class="tooltiptext tooltip-bottom">@Resource.Subscription  </span>
+                                    </div>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a id="companyUsersMegaMenu" class="hs-mega-menu-invoker nav-link" onclick="goToCompanyAdminMaster()" href="javascript:void(0)" role="button">
+                                    <div class="tooltip_cust">
+                                        <img src="/assets/marketplace/image/user.png" alt="" class="hns" />
+                                        <img src="/assets/marketplace/image/user1.png" alt="" class="hs" />
+                                        <span class="tooltiptext tooltip-bottom">@Resource.User   </span>
+                                    </div>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a id="reportsMegaMenu" class="hs-mega-menu-invoker nav-link" href="/BusinessAdmin/Reports" role="button">
+                                    <div class="tooltip_cust">
+                                        <img src="~/assets/marketplace/image/Business_Icons_2.png" alt="" class="hns" />
+                                        <img src="~/assets/marketplace/image/Business_Icons_white.png" alt="" class="hs" />
+                                        <span class="tooltiptext tooltip-bottom">@Resource.Reports   </span>
+                                    </div>
+                                </a>
+                            </li>
+                            <li class="nav-item hide-for-superadmin" id="subscription-master-nav">
+                                <a id="subscriptionsMegaMenu" class="hs-mega-menu-invoker nav-link " href="/BusinessAdmin/SubscriptionPlan" role="button">
+                                    <div class="tooltip_cust">
+                                            <img src="/assets/marketplace/image/subs.png" alt="" class="hns" />
+                                            <img src="/assets/marketplace/image/subs1.png" alt="" class="hs" />
+                                            <span class="tooltiptext tooltip-bottom">@Resource.Subscription </span>
+                                    </div>
+                                </a>
+                            </li>
+                            <div>
+                                @*<li class="hs-has-sub-menu nav-item">
+                <a id="dashboardMegaMenu" class="hs-mega-menu-invoker nav-link" href="/BusinessAdmin/Dashboard" role="button">
+
+                    <div class="button-body-wrap">
+                        <div class="button-body">
+                            <button class="cus-button tooltip_cust">
+                                <img src="/assets/marketplace/image/graph.png" alt="" class="hns" />
+                                <img src="/assets/marketplace/image/graph1.png" alt="" class="hs" />
+                                <span class="button_title tooltiptext"> @Resource.Dashboard </span>
+                            </button>
+                        </div>
+                    </div>
+                </a>
+            </li>
+            <li class="hs-has-sub-menu nav-item">
+                <a id="manage-website" class="hs-mega-menu-invoker nav-link" onclick="showComapanyWebsiteDetails(1)" href="javascript:void(0)" role="button">
+
+                    <div class="button-body-wrap">
+                        <div class="button-body">
+                            <button class="cus-button">
+                                <img src="/assets/marketplace/image/web.png" alt="" class="hns" />
+                                <img src="/assets/marketplace/image/web1.png" alt="" class="hs" />
+                                <span class="button_title"> @Resource.Website </span>
+                            </button>
+                        </div>
+                    </div>
+                </a>
+            </li>
+            <li class="hs-has-sub-menu nav-item">
+                <a id="nav-location-master" class="hs-mega-menu-invoker nav-link" href="/calendar/index#/calendar/location-master/2306" role="button">
+
+                    <div class="button-body-wrap">
+                        <div class="button-body">
+                            <button class="cus-button">
+                                <img src="/assets/marketplace/image/Real_State_Icons.png" alt="" class="hns" />
+                                <img src="/assets/marketplace/image/location1.png" alt="" class="hs" />
+                                <span class="button_title">@Resource.Location_Master</span>
+                            </button>
+                        </div>
+                    </div>
+                </a>
+            </li>
+            <li class="hs-has-sub-menu nav-item">
+                <a id="nav-service-master" class="hs-mega-menu-invoker nav-link" href="/calendar/index#/calendar/service-master/2303" role="button">
+
+                    <div class="button-body-wrap">
+                        <div class="button-body">
+                            <button class="cus-button">
+                                <img src="/assets/marketplace/image/Group 811540.png" alt="" class="hns" />
+                                <img src="/assets/marketplace/image/serv1.png" alt="" class="hs" />
+                                <span class="button_title">@Resource.Service_Master</span>
+                            </button>
+                        </div>
+                    </div>
+                </a>
+            </li>
+                                <li class="hs-has-sub-menu nav-item">
+                                    <a id="nav-service-provider-master" class="hs-mega-menu-invoker nav-link" href="/calendar/index#/calendar/service-provider-master/2304" " role="button">
+
+                                        <div class="button-body-wrap">
+                                            <div class="button-body">
+                                                <button class="cus-button">
+                                                    <img src="/assets/marketplace/image/Group 811536.png" alt="" class="hns" />
+                                                    <img src="/assets/marketplace/image/servpro1.png" alt="" class="hs" />
+                                                    <span class="button_title">@Resource.Service_Provider_Master</span>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </a>
+                                </li>
+                                <li class="nav-item hide-for-superadmin">
+                                    <a class="nav-link " id="nav-package-master" href="calendar/index#/calendar/calendar-package/2322" data-placement="left">
+                                        <div class="button-body-wrap">
+                                            <div class="button-body">
+                                                <button class="cus-button">
+                                                    <img src="/assets/marketplace/image/sp.png" alt="" class="hns" />
+                                                    <img src="/assets/marketplace/image/sp1.png" alt="" class="hs" />
+                                                    <span class="button_title"> @Resource.Service_package_master </span>
+                                                </button>
+                                            </div>
+                                        </div>
+
+                                    </a>
+                                </li> *@
+                                <!-- End Dashboards -->
+                                <!-- Pages -->
+                            </div>
+                           @* <li class="hs-has-sub-menu nav-item hide-for-superadmin" id="subscription-master-nav">
                                 <a id="subscriptionsMegaMenu" class="hs-mega-menu-invoker nav-link " href="/BusinessAdmin/SubscriptionPlan" role="button">
                                     <div class="button-body-wrap">
                                         <div class="button-body">
@@ -801,79 +1023,78 @@
                                         </div>
                                     </div>
                                 </a>
-                            </li>
+                            </li>*@
                             <!-- End Pages -->
                             <!-- Apps -->
-
-                            <li class="hs-has-sub-menu nav-item" id="admin-master-nav">
-                                <a id="companyUsersMegaMenu" class="hs-mega-menu-invoker nav-link" onclick="goToCompanyAdminMaster()" href="javascript:void(0)" role="button">
-                                    <div class="button-body-wrap">
-                                        <div class="button-body">
-                                            <button class="cus-button">
-                                                <img src="/assets/marketplace/image/user.png" alt="" class="hns" />
-                                                <img src="/assets/marketplace/image/user1.png" alt="" class="hs" />
-                                                <span class="button_title"> @Resource.User </span>
-                                            </button>
-                                        </div>
-                                    </div>
-                                </a>
-                            </li>
-                            <li class="hs-has-sub-menu nav-item">
-                                <a id="reportsMegaMenu" class="hs-mega-menu-invoker nav-link" href="/BusinessAdmin/Reports" role="button">
-                                    <div class="button-body-wrap">
-                                        <div class="button-body">
-                                            <button class="cus-button">
-                                                <img src="~/assets/marketplace/image/Business_Icons_2.png" alt="" class="hns" />
-                                                <img src="~/assets/marketplace/image/Business_Icons_white.png" alt="" class="hs" />
-                                                <span class="button_title"> @Resource.Reports </span>
-                                            </button>
-                                        </div>
-                                    </div>
-                                </a>
-                            </li>
-                            <li class="hs-has-sub-menu nav-item">
-                                <a id="notificationsMegaMenu" class="hs-mega-menu-invoker nav-link" onclick="" href="javascript:void(0)" role="button">
-                                    <div class="button-body-wrap">
-                                        <div class="button-body">
-                                            <button class="cus-button">
-                                                <img src="~/assets/marketplace/image/Business_Icons.png" alt="" class="hns" />
-                                                <img src="~/assets/marketplace/image/siren_white.png" alt="" class="hs" />
-                                                <span class="button_title"> @Resource.Notifications </span>
-                                            </button>
-                                        </div>
-                                    </div>
-                                </a>
-                            </li>
+                            @*<li class="hs-has-sub-menu nav-item" id="admin-master-nav">
+            <a id="companyUsersMegaMenu" class="hs-mega-menu-invoker nav-link" onclick="goToCompanyAdminMaster()" href="javascript:void(0)" role="button">
+                <div class="button-body-wrap">
+                    <div class="button-body">
+                        <button class="cus-button">
+                            <img src="/assets/marketplace/image/user.png" alt="" class="hns" />
+                            <img src="/assets/marketplace/image/user1.png" alt="" class="hs" />
+                            <span class="button_title"> @Resource.User </span>
+                        </button>
+                    </div>
+                </div>
+            </a>
+        </li>
+        <li class="hs-has-sub-menu nav-item">
+            <a id="reportsMegaMenu" class="hs-mega-menu-invoker nav-link" href="/BusinessAdmin/Reports" role="button">
+                <div class="button-body-wrap">
+                    <div class="button-body">
+                        <button class="cus-button">
+                            <img src="~/assets/marketplace/image/Business_Icons_2.png" alt="" class="hns" />
+                            <img src="~/assets/marketplace/image/Business_Icons_white.png" alt="" class="hs" />
+                            <span class="button_title"> @Resource.Reports </span>
+                        </button>
+                    </div>
+                </div>
+            </a>
+        </li>
+        <li class="hs-has-sub-menu nav-item">
+            <a id="notificationsMegaMenu" class="hs-mega-menu-invoker nav-link" onclick="" href="javascript:void(0)" role="button">
+                <div class="button-body-wrap">
+                    <div class="button-body">
+                        <button class="cus-button">
+                            <img src="~/assets/marketplace/image/Business_Icons.png" alt="" class="hns" />
+                            <img src="~/assets/marketplace/image/siren_white.png" alt="" class="hs" />
+                            <span class="button_title"> @Resource.Notifications </span>
+                        </button>
+                    </div>
+                </div>
+            </a>
+        </li>*@
                             <!-- End Apps -->
                             @*<li class="nav-item hide-for-superadmin">
-                                    <a class="nav-link " href="javascript:void(0)">
-                                        <div class="button-body-wrap">
-                                            <div class="button-body">
-                                                <button class="cus-button">
-                                                    <img src="/assets/marketplace/image/spwr.png" alt="" class="hns" />
-                                                    <img src="/assets/marketplace/image/spwr1.png" alt="" class="hs" />
-                                                    <span class="button_title">@Resource.Service_provider_work_record </span>
-                                                </button>
-                                            </div>
-                                        </div>
+            <a class="nav-link " href="javascript:void(0)">
+                <div class="button-body-wrap">
+                    <div class="button-body">
+                        <button class="cus-button">
+                            <img src="/assets/marketplace/image/spwr.png" alt="" class="hns" />
+                            <img src="/assets/marketplace/image/spwr1.png" alt="" class="hs" />
+                            <span class="button_title">@Resource.Service_provider_work_record </span>
+                        </button>
+                    </div>
+                </div>
 
-                                    </a>
-                                </li>
+            </a>
+        </li>
 
-                                <li class="nav-item hide-for-superadmin">
-                                    <a class="nav-link " id="nav-client-payment-history" href="/calendar/index#/calendar/client-payment-history/" data-placement="left">
-                                        <div class="button-body-wrap">
-                                            <div class="button-body">
-                                                <button class="cus-button">
-                                                    <img src="/assets/marketplace/image/cph.png" alt="" class="hns" />
-                                                    <img src="/assets/marketplace/image/cph1.png" alt="" class="hs" />
-                                                    <span class="button_title"> @Resource.Client_payment_history </span>
-                                                </button>
-                                            </div>
-                                        </div>
+        <li class="nav-item hide-for-superadmin">
+            <a class="nav-link " id="nav-client-payment-history" href="/calendar/index#/calendar/client-payment-history/" data-placement="left">
+                <div class="button-body-wrap">
+                    <div class="button-body">
+                        <button class="cus-button">
+                            <img src="/assets/marketplace/image/cph.png" alt="" class="hns" />
+                            <img src="/assets/marketplace/image/cph1.png" alt="" class="hs" />
+                            <span class="button_title"> @Resource.Client_payment_history </span>
+                        </button>
+                    </div>
+                </div>
 
-                                    </a>
-                                </li>*@
+            </a>
+        </li>*@
 
                         </ul>
 
@@ -919,25 +1140,34 @@
                     <ul class="navbar-nav">
                         <!-- Dashboards -->
                         @*<li class="nav-item overflow_v dropdown-me m-none">
-                                <select class="calendar-name dropdown-toggle" style="text-overflow:ellipsis; display:none;" ng-model="selectedCalendarCode" ng-change="ChangeCalendarDropDown()" id="ddlMasterCalendar">
-                                    <option value=""></option>
-                                    <option value="{{calendar.CALENDAR_CODE}}" ng-repeat="calendar in calendarList">{{calendar.CALENDAR_NAME}} [{{calendar.CALENDAR_CODE}}]</option>
-                                </select>
-                                <div class="dropdown-me dropdown-me-2" onclick="toggleDropdown2()">
-                                    <div class="dropdown-toggle">
-                                        <i class="fa fa-calendar" aria-hidden="true" style="padding-right:8px; font-size: 16px;"></i> <span class="lbl-calendar-name">Select Calendar</span>
-                                    </div>
-                                    <div class="dropdown-men" id="disp-navbar-calendar-selector">
-                                        <a ng-repeat="calendar in calendarList" href="javascript:void(0)" style="padding-right: 8px;" data-id="CLR_SEL_{{calendar.CALENDAR_CODE}}" class="selectable-calendar-item" onclick="selectItem2(this)">{{calendar.CALENDAR_NAME}} [{{calendar.CALENDAR_CODE}}]</a>
-                                        <div class="add-company">
-                                            <a href="/BusinessAdmin/CalendarMaster">
-                                                <button>+ Add new calendar</button>
-                                            </a>
-                                        </div>
+                            <select class="calendar-name dropdown-toggle" style="text-overflow:ellipsis; display:none;" ng-model="selectedCalendarCode" ng-change="ChangeCalendarDropDown()" id="ddlMasterCalendar">
+                                <option value=""></option>
+                                <option value="{{calendar.CALENDAR_CODE}}" ng-repeat="calendar in calendarList">{{calendar.CALENDAR_NAME}} [{{calendar.CALENDAR_CODE}}]</option>
+                            </select>
+                            <div class="dropdown-me dropdown-me-2" onclick="toggleDropdown2()">
+                                <div class="dropdown-toggle">
+                                    <i class="fa fa-calendar" aria-hidden="true" style="padding-right:8px; font-size: 16px;"></i> <span class="lbl-calendar-name">Select Calendar</span>
+                                </div>
+                                <div class="dropdown-men" id="disp-navbar-calendar-selector">
+                                    <a ng-repeat="calendar in calendarList" href="javascript:void(0)" style="padding-right: 8px;" data-id="CLR_SEL_{{calendar.CALENDAR_CODE}}" class="selectable-calendar-item" onclick="selectItem2(this)">{{calendar.CALENDAR_NAME}} [{{calendar.CALENDAR_CODE}}]</a>
+                                    <div class="add-company">
+                                        <a href="/BusinessAdmin/CalendarMaster">
+                                            <button>+ Add new calendar</button>
+                                        </a>
                                     </div>
                                 </div>
-                            </li>*@
+                            </div>
+                        </li>*@
                         <li class="nav-item">
+                            <a id="nav-calendar-dashboard" href="/calendar/index#/home" class="nav-link" role="button">
+                                <div class="tooltip_cust">
+                                    <img src="/assets/marketplace/image/cal.png" alt="" class="hns" />
+                                    <img src="/assets/marketplace/image/cal1.png" alt="" class="hs" />
+                                    <span class="tooltiptext tooltip-bottom">Calendar Summary </span>
+                                </div>
+                            </a>
+                        </li>
+                       @* <li class="nav-item">
                             <a id="nav-calendar-dashboard" href="/calendar/index#/home" class="nav-link" role="button">
                                 <div class="button-body-wrap">
                                     <div class="button-body">
@@ -949,10 +1179,15 @@
                                     </div>
                                 </div>
                             </a>
-                        </li>
+                        </li>*@
                         <li class="nav-item">
                             <a id="nav-calendar-master" href="javascript:void(0)" class="nav-link" role="button">
-                                <div class="button-body-wrap">
+                                <div class="tooltip_cust">
+                                    <img src="/assets/marketplace/image/oncal.png" alt="" class="hns" />
+                                    <img src="/assets/marketplace/image/oncal1.png" alt="" class="hs" />
+                                    <span class="tooltiptext tooltip-bottom">@Resource.Calendar / Kanban</span>
+                                </div>
+                                @*<div class="button-body-wrap">
                                     <div class="button-body">
                                         <button class="cus-button">
                                             <img src="/assets/marketplace/image/oncal.png" alt="" class="hns" />
@@ -960,14 +1195,18 @@
                                             <span class="button_title">@Resource.Calendar / Kanban</span>
                                         </button>
                                     </div>
-                                </div>
+                                </div>*@
                             </a>
                         </li>
 
                         <li class="nav-item">
                             <a id="calendarsMegaMenu" class="nav-link" href="javascript:void(0)" onclick="openCalendarSetting()">
-
-                                <div class="button-body-wrap">
+                                <div class="tooltip_cust">
+                                    <img src="/assets/marketplace/image/calse.png" alt="" class="hns" />
+                                    <img src="/assets/marketplace/image/calse1.png" alt="" class="hs" />
+                                    <span class="tooltiptext tooltip-bottom">Calendar Setting</span>
+                                </div>
+                                @*<div class="button-body-wrap">
                                     <div class="button-body">
                                         <button class="cus-button">
                                             <img src="/assets/marketplace/image/calse.png" alt="" class="hns" />
@@ -975,52 +1214,67 @@
                                             <span class="button_title">Calendar Setting</span>
                                         </button>
                                     </div>
-                                </div>
+                                </div>*@
                             </a>
 
                         </li>
 
                         <li class="nav-item hide-for-superadmin" id="nav-schedular-form-parent" style="display:none;">
                             <a class="nav-link " id="nav-schedular-form" href="/calendar/index#/calendar/schedular-form-table/2311">
-                                <div class="button-body">
+                                <div class="tooltip_cust">
+                                    <img src="/assets/marketplace/image/sch.png" alt="" class="hns" />
+                                    <img src="/assets/marketplace/image/sch1.png" alt="" class="hs" />
+                                    <span class="tooltiptext tooltip-bottom" >@Resource.Schedule</span>
+                                </div>
+                                @*<div class="button-body">
                                     <button class="cus-button">
                                         <img src="/assets/marketplace/image/sch.png" alt="" class="hns" />
                                         <img src="/assets/marketplace/image/sch1.png" alt="" class="hs" />
                                         <span class="button_title">@Resource.Schedule</span>
                                     </button>
-                                </div>
+                                </div>*@
 
                             </a>
                         </li>
                         <li class="nav-item hide-for-superadmin">
                             <a class="nav-link " id="nav-transaction-master" href="/calendar/index#/calendar/transaction-master/2312">
-                                <div class="button-body">
+                                <div class="tooltip_cust">
+                                    <img src="/assets/marketplace/image/trans.png" alt="" class="hns" />
+                                    <img src="/assets/marketplace/image/trans1.png" alt="" class="hs" />
+                                    <span class="tooltiptext tooltip-bottom">Attendance</span>
+                                </div>
+                                @*<div class="button-body">
                                     <button class="cus-button">
                                         <img src="/assets/marketplace/image/trans.png" alt="" class="hns" />
                                         <img src="/assets/marketplace/image/trans1.png" alt="" class="hs" />
                                         <span class="button_title">@Resource.Transactions</span>
                                     </button>
-                                </div>
+                                </div>*@
 
                             </a>
                         </li>
                         <li class="nav-item hide-for-superadmin" id="nav-register-form-master-parent" style="display:none;">
                             <a class="nav-link " id="nav-register-form-master" href="/calendar/index#/student-register-form-master/">
-                                <div class="button-body">
+                                <div class="tooltip_cust">
+                                    <img src="/assets/marketplace/image/trans.png" alt="" class="hns" />
+                                    <img src="/assets/marketplace/image/trans1.png" alt="" class="hs" />
+                                    <span class="tooltiptext tooltip-bottom">Event Registration Form</span>
+                                </div>
+                                @*<div class="button-body">
                                     <button class="cus-button">
                                         <img src="/assets/marketplace/image/trans.png" alt="" class="hns" />
                                         <img src="/assets/marketplace/image/trans1.png" alt="" class="hs" />
                                         <span class="button_title">Event Registration Form</span>
                                     </button>
-                                </div>
+                                </div>*@
 
                             </a>
                         </li>
                         @*<li class="nav-item hide-for-superadmin">
-                                <a class="nav-link " href="javascript:void(0)" data-placement="left">
-                                    @Resource.Notifications
-                                </a>
-                            </li>*@
+            <a class="nav-link " href="javascript:void(0)" data-placement="left">
+                @Resource.Notifications
+            </a>
+        </li>*@
                     </ul>
 
                 </div>
