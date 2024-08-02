@@ -1705,6 +1705,14 @@ FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
                               ,[COMPANY_CODE] = '{CompanyCode}'
                               WHERE Id = {formResult.Id}";
                     int saveResult = await sqlFunction.ExecuteSqlCommandQuery(query);
+                    model.COMPANY_CODE = CompanyCode;
+                    BusinessAssignedUsersModel businessAssignedUsersModel = new BusinessAssignedUsersModel()
+                    {
+                        ASSIGNED_USER = UserId,
+                        COMPANY_ID = formResult.Id.ToString(),
+                        ROLE_TYPE = "SUPERUSER"
+                    };
+                    var result = await AddBusinessAssignedUser(businessAssignedUsersModel);
 
                     var website = await GetSingleBusinessWebsite(UserName, CompanyCode);
 
@@ -1731,14 +1739,7 @@ FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
                             }
                         }
 
-                        BusinessAssignedUsersModel businessAssignedUsersModel = new BusinessAssignedUsersModel()
-                        {
-                            ASSIGNED_USER = UserId,
-                            COMPANY_ID = formResult.Id.ToString(),
-                            ROLE_TYPE = "SUPERUSER"
-                        };
-
-                        var result = await AddBusinessAssignedUser(businessAssignedUsersModel);
+                       
 
                     }
 
