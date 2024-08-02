@@ -24440,7 +24440,7 @@ label.form-control {
     display: none;
 }
 
-.nav-link.active:after {
+/*.nav-link.active:after {
     width: 87%;
     height: 3px;
     bottom: 0;
@@ -24448,7 +24448,7 @@ label.form-control {
     position: absolute;
     background-color: #482271;
     content: "";
-}
+}*/
 
 
 .navbar-vertical-content .nav-compact div#navbarVerticalMenu .nav-link.active::after, .no-underline .nav-link.active::after {
@@ -25188,9 +25188,9 @@ div#navbarVerticalMenu .nav-item:hover > .nav-link {
     margin-right: -0.625rem;
 }
 
-.navbar:not(.splitted-content-navbar) .navbar-nav .nav-link {
+/*.navbar:not(.splitted-content-navbar) .navbar-nav .nav-link {
     padding: 1rem 0.75rem;
-}
+}*/
 
 .navbar .navbar-collapse .nav-link:first-child {
     padding-left: 0;
