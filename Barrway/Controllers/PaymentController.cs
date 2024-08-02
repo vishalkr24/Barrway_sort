@@ -3,19 +3,18 @@ using Barrway.DTO.Common;
 using Barrway.Security;
 using Barrway.Service.IRepository;
 using Barrway.Utility.Common;
+using DocumentFormat.OpenXml.Wordprocessing;
 using Newtonsoft.Json;
 using PayPal.Api;
 using Stripe;
 using Stripe.Checkout;
-using Stripe.Infrastructure;
 using System;
 using System.Collections.Generic;
 using System.Configuration;
-using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
-using System.Web;
 using System.Web.Mvc;
+using System.Web.Script.Serialization;
 
 namespace Barrway.Controllers
 {
@@ -176,15 +175,21 @@ namespace Barrway.Controllers
 
             try
             {
-                var temp = JsonConvert.SerializeObject(EventDataFinal);
 
-                Dictionary<string, string> metaData = new Dictionary<string, string>();
-
-                metaData.Add("Data", temp.ToString());
-
-                var options = new SessionCreateOptions
+                if (data.Order.PAYMENT_TYPE == "STRIPE")
                 {
-                    LineItems = new List<SessionLineItemOptions>
+
+
+
+                    var temp = JsonConvert.SerializeObject(EventDataFinal);
+
+                    Dictionary<string, string> metaData = new Dictionary<string, string>();
+
+                    metaData.Add("Data", temp.ToString());
+
+                    var options = new SessionCreateOptions
+                    {
+                        LineItems = new List<SessionLineItemOptions>
                     {
                       new SessionLineItemOptions
                       {
@@ -202,26 +207,63 @@ namespace Barrway.Controllers
                             Quantity = 1
                       }
                     },
-                    Mode = "payment",
-                    Metadata = metaData,
-                    SuccessUrl = ConfigurationManager.AppSettings["baseurl"] + "Payment/EventSuccess?SessionId={CHECKOUT_SESSION_ID}",
-                    CancelUrl = ConfigurationManager.AppSettings["baseurl"] + "Payment/EventCancel?SessionId={CHECKOUT_SESSION_ID}"
-                };
+                        Mode = "payment",
+                        Metadata = metaData,
+                        SuccessUrl = ConfigurationManager.AppSettings["baseurl"] + "Payment/EventSuccess?SessionId={CHECKOUT_SESSION_ID}",
+                        CancelUrl = ConfigurationManager.AppSettings["baseurl"] + "Payment/EventCancel?SessionId={CHECKOUT_SESSION_ID}"
+                    };
 
-                var service = new SessionService();
-                Session session = service.Create(options);
+                    var service = new SessionService();
+                    Session session = service.Create(options);
 
-                PaymentTrackerModel tracker = new PaymentTrackerModel()
+                    PaymentTrackerModel tracker = new PaymentTrackerModel()
+                    {
+                        ORDER_NO = OrderNo,
+                        PAYMENT_REQUEST_JSON = JsonConvert.SerializeObject(options),
+                        REQUEST_TIME = DateTimeUtility.Now(),
+                        PAYMENT_RESPONSE_JSON = ""
+                    };
+
+                    var resultTracker = await masterService.CreatePaymentTracker(tracker);
+
+                    Response.Headers.Add("Location", session.Url);
+                }
+
+                if (data.Order.PAYMENT_TYPE == "PAYPAL")
                 {
-                    ORDER_NO = OrderNo,
-                    PAYMENT_REQUEST_JSON = JsonConvert.SerializeObject(options),
-                    REQUEST_TIME = DateTimeUtility.Now(),
-                    PAYMENT_RESPONSE_JSON = ""
-                };
+                    var temp = JsonConvert.SerializeObject(EventDataFinal);
 
-                var resultTracker = await masterService.CreatePaymentTracker(tracker);
+                    Dictionary<string, string> metaData = new Dictionary<string, string>();
 
-                Response.Headers.Add("Location", session.Url);
+                    metaData.Add("Data", temp.ToString());
+
+                    var PaypalSession = new EventCheckout()
+                    {
+                        Metadata = metaData,
+                        Name = (data.Order.ORDER_TYPE == "COURSE") ? "Course Purchase" : "Event Purchase",
+                        Description= (data.Order.ORDER_TYPE == "COURSE") ? "Single Course Purchase" : "Single Event Purchase",
+                        UnitAmount = Convert.ToInt32(EventData.Data["fees_1"]) * 100,
+                        Currency= "hkd",
+                        Quantity = "1",
+                        ORDER_NO = OrderNo,
+
+                    };
+
+
+                    PaymentTrackerModel tracker = new PaymentTrackerModel()
+                    {
+                        ORDER_NO = OrderNo,
+                        PAYMENT_REQUEST_JSON = "",
+                        REQUEST_TIME = DateTimeUtility.Now(),
+                        PAYMENT_RESPONSE_JSON = ""
+                    };
+
+                    var resultTracker = await masterService.CreatePaymentTracker(tracker);
+
+                    Session["EventCheckoutSession"] = PaypalSession;
+                    return RedirectToAction("EventCheckoutPaypal");
+
+                }
 
             }
             catch (Exception ex)
@@ -231,6 +273,461 @@ namespace Barrway.Controllers
 
             return new HttpStatusCodeResult(303);
         }
+
+
+        public ActionResult EventCheckoutPaypal(string Cancel = null)
+        {
+
+            //getting the apiContext
+            APIContext apiContext = PaypalConfiguration.GetAPIContext();
+            var plan = Session["EventCheckoutSession"] as EventCheckout;
+
+            try
+            {
+                var PackageData = JsonConvert.DeserializeObject<IDictionary<string, object>>(plan.Metadata["Data"]);
+                //A resource representing a Payer that funds a payment Payment Method as paypal
+                //Payer Id will be returned when payment proceeds or click to pay
+                string payerId = Request.Params["PayerID"];
+                if (string.IsNullOrEmpty(payerId) && string.IsNullOrEmpty(Cancel))
+                {
+
+                    string baseURI = ConfigurationManager.AppSettings["baseurl"] + "/Payment/EventCheckoutPaypal?";
+
+                    var guid = Convert.ToString((new Random()).Next(100000));
+                    var createdPayment = this.CreateEventPayment(apiContext, baseURI + "guid=" + guid);
+                    //get links returned from paypal in response to Create function call
+                    var links = createdPayment.links.GetEnumerator();
+                    string paypalRedirectUrl = null;
+                    while (links.MoveNext())
+                    {
+                        Links lnk = links.Current;
+                        if (lnk.rel.ToLower().Trim().Equals("approval_url"))
+                        {
+                            //saving the payapalredirect URL to which user will be redirected for payment
+                            paypalRedirectUrl = lnk.href;
+                        }
+                    }
+                    // saving the paymentID in the key guid
+                    Session.Add(guid, createdPayment.id);
+
+                    JavaScriptSerializer js = new JavaScriptSerializer();
+                    var requestJson = js.Serialize(createdPayment);
+
+                    var paymentTracker = new { ORDER_NO = PackageData["OrderNo"], PAYMENT_REQUESTDATA = requestJson, PAYMENT_REQUEST_DATETIME = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") };
+                    //await AddPaymentTracker(paymentTracker);
+                    return Redirect(paypalRedirectUrl);
+                }
+
+                else if (!string.IsNullOrEmpty(Cancel) && Cancel == "true")
+                {
+
+                    //await customServiceRepository.UpdatePaymentStatus(requestPayment.orderno, "cancel");
+
+                    return Redirect("/Payment/PayPalEventCancel");
+                }
+                else
+                {
+                    // This function exectues after receving all parameters for the payment
+                    var guid = Request.Params["guid"];
+                    var executedPayment = ExecutePayment(apiContext, payerId, Session[guid] as string);
+                    //If executed payment failed then we will show payment failure message to user
+                    if (executedPayment.state.ToLower() != "approved")
+                    {
+                         return View("paymentfailed");
+                        //return Redirect("/Payment/PayPalEventCancel");
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                return View("paymentfailed");
+            }
+            //on successful payment, show success page to user.
+            return View("SuccessView");
+        }
+
+
+        private Payment CreateEventPayment(APIContext apiContext, string redirectUrl)
+        {
+
+           
+            var plan = Session["EventCheckoutSession"] as EventCheckout;
+            var PackageData = JsonConvert.DeserializeObject<IDictionary<string, object>>(plan.Metadata["Data"]);
+
+
+            var itemName = plan.Name;
+            string price = plan.UnitAmount.ToString();
+            //string price = "1";
+            string quantity = "1";
+            string description = plan.Description.ToString();
+            string tolPrice = (decimal.Parse(price) * int.Parse(quantity)).ToString();
+            var payer = new Payer()
+            {
+                payment_method = "paypal"
+            };
+            var itemList = new ItemList()
+            {
+                items = new List<Item>()
+            };
+
+            for (int i1 = 0; i1 < int.Parse(quantity); i1++)
+            {
+                itemList.items.Add(new Item()
+                {
+                    name = itemName,
+                    currency = "HKD",
+                    price = price,
+                    //price = i.ToString(),
+                    //quantity = quantity
+                    quantity = "1"
+                });
+            }
+            var amount = new Amount()
+            {
+                currency = "HKD",
+                total = price
+                //total = tolPrice
+            };
+            var transactionList = new List<Transaction>();
+
+            transactionList.Add(new Transaction()
+            {
+                description = description,
+                amount = amount,
+                item_list = itemList
+            });
+            var redirUrls = new RedirectUrls()
+            {
+                cancel_url = redirectUrl + "&Cancel=true",
+                return_url = ConfigurationManager.AppSettings["baseurl"] + "Payment/PayPalEventSuccess"
+            };
+            this.payment = new Payment()
+            {
+                intent = "sale",
+                payer = payer,
+                transactions = transactionList,
+                redirect_urls = redirUrls
+            };
+            return this.payment.Create(apiContext);
+
+        }
+
+        public async Task<ActionResult> PayPalEventSuccess()
+        {
+           var EnentSessionData = Session["EventCheckoutSession"] as EventCheckout;
+
+            if (EnentSessionData != null)
+            {
+                IDictionary<string, object> EventData;
+                EventData = JsonConvert.DeserializeObject<IDictionary<string, object>>(EnentSessionData.Metadata["Data"]);
+                
+
+                dynamic PackageData;
+                if (EventData["OrderType"].ToString() == "COURSE")
+                {
+                    PackageData = (await publicUserService.GetSingleServiceDetails(EventData["Id"]?.ToString())).Data;
+                }
+                else
+                {
+                    PackageData = (await publicUserService.GetSingleEventDetails(EventData["Id"]?.ToString())).Data;
+                }
+
+
+                var calendarDetails = await businessUserService.GetCalendarDetails(PackageData["CALENDAR_CODE"].ToString());
+
+                //string query = $@"update ORDER_MASTER_1969 set PAYMENT_STATUS = 'Complete', PAYMENT_ID = '{session.PaymentIntentId}' where ORDER_NO = '{eventData["OrderNo"].ToString()}' ";
+                string query = $@"update ORDER_MASTER_1969 set PAYMENT_STATUS = 'complete' where ORDER_NO = '{EventData["OrderNo"].ToString()}' ";
+                var updateResult = await sqlFunction.ExecuteSqlCommandQuery(query);
+
+                PaymentTrackerModel tracker = new PaymentTrackerModel()
+                {
+                    ORDER_NO = EventData["OrderNo"].ToString(),
+                    PAYMENT_REQUEST_JSON = "",
+                    RESPONSE_TIME = DateTimeUtility.Now(),
+                    PAYMENT_RESPONSE_JSON = ""
+                };
+
+                var result = await masterService.CreatePaymentTracker(tracker);
+
+                PaymentHistoryModel paymentHistoryModel = new PaymentHistoryModel()
+                {
+                    B_COIN_PURCHASE = Convert.ToDouble(PackageData["fees_1"]),
+                    CALENDAR_CODE = PackageData["CALENDAR_CODE"].ToString(),
+                    COMPANY_CODE = PackageData["COMPANY_CODE"].ToString(),
+                    CLIENT_PAID_HKD = Convert.ToDouble(PackageData["fees_1"]),
+                    PAID_DATE = DateTimeUtility.Now(),
+                    METHOD = "Card",
+                    PAYMENT_ID = EventData["OrderNo"].ToString(),
+                    PLAN_ID = "0",
+                    STATUS = "complete",
+                    CREDIT_EXPIRE_DATE = (EventData["OrderType"].ToString() == "COURSE") ? DateTimeUtility.Now().ToString("yyyy-MM-dd HH:mm") : Convert.ToDateTime(EventData["end"].ToString()).ToString("yyyy-MM-dd HH:mm"),
+                    USER_ID = User.Identity.Name
+                };
+
+                var resultPaymentHistory = await masterService.CreatePaymentHistory(paymentHistoryModel);
+
+                var currentSubscription = await businessUserService.GetUserActiveSubscriptionDetails(UserIdentity.UserName);
+                var companySuperUser = await businessUserService.GetCompanySuperUserByCompanyCode(PackageData["COMPANY_CODE"].ToString());
+                var barrwayAdminUser = await businessUserService.GetBarrwayAdminAccount();
+
+                // -------- Ledger entries ----------- //
+                {
+                    LedgerModel ledgerModel;
+                    AddUpdateDelete resultLedger;
+
+                    if (currentSubscription.Data != null && companySuperUser.Data != null)
+                    {
+                        // amount deducted from user entry
+                        ledgerModel = new LedgerModel()
+                        {
+                            CALENDAR_CODE = PackageData["CALENDAR_CODE"].ToString(),
+                            COMPANY_CODE = PackageData["COMPANY_CODE"].ToString(),
+                            CREDIT_COIN = 0,
+                            DEBIT_COIN = Convert.ToDouble(PackageData["fees_1"]),
+                            ORDER_NO = tracker.ORDER_NO,
+                            USER_ID = User.Identity.Name,
+                            TRANSACTION_TYPE = "Purchase",
+                            LEDGER_TYPE = "PRICE",
+                            REFERENCE_ORDER_NO = tracker.ORDER_NO
+                        };
+
+                        resultLedger = await masterService.CreateLedgerEntry(ledgerModel);
+
+
+                        // payment adjustment: transaction fee transferred to barrway admin
+                        double transactionFee = 0;
+                        if (currentSubscription.Data["TRANSACTION_FEE"]?.ToString() != "")
+                        {
+                             transactionFee = Convert.ToDouble(currentSubscription.Data["TRANSACTION_FEE"]?.ToString());
+                        }
+
+
+                        double paidAmount = Convert.ToDouble(PackageData["fees_1"]);
+                        
+                        double feeAmount = (double)((paidAmount * transactionFee) / 100);
+                        double balanceAmount = paidAmount - feeAmount;
+
+                        ledgerModel = new LedgerModel()
+                        {
+                            CALENDAR_CODE = PackageData["CALENDAR_CODE"].ToString(),
+                            COMPANY_CODE = PackageData["COMPANY_CODE"].ToString(),
+                            CREDIT_COIN = feeAmount,
+                            DEBIT_COIN = 0,
+                            ORDER_NO = tracker.ORDER_NO,
+                            USER_ID = "BarrwayAdmin",
+                            TRANSACTION_TYPE = "Purchase",
+                            LEDGER_TYPE = "PRICE",
+                            REFERENCE_ORDER_NO = tracker.ORDER_NO
+                        };
+
+                        resultLedger = await masterService.CreateLedgerEntry(ledgerModel);
+
+
+                        // payment adjustment: Balance amount transferred to Company Admin
+                        ledgerModel = new LedgerModel()
+                        {
+                            CALENDAR_CODE = PackageData["CALENDAR_CODE"].ToString(),
+                            COMPANY_CODE = PackageData["COMPANY_CODE"].ToString(),
+                            CREDIT_COIN = balanceAmount,
+                            DEBIT_COIN = 0,
+                            ORDER_NO = tracker.ORDER_NO,
+                            USER_ID = companySuperUser.Data["USER_ID"]?.ToString(),
+                            TRANSACTION_TYPE = "Purchase",
+                            LEDGER_TYPE = "PRICE",
+                            REFERENCE_ORDER_NO = tracker.ORDER_NO
+                        };
+
+                        resultLedger = await masterService.CreateLedgerEntry(ledgerModel);
+                    }
+
+                    // Coins entry: Coins credited to user entry
+                    ledgerModel = new LedgerModel()
+                    {
+                        CALENDAR_CODE = PackageData["CALENDAR_CODE"].ToString(),
+                        COMPANY_CODE = PackageData["COMPANY_CODE"].ToString(),
+                        CREDIT_COIN = Convert.ToDouble(PackageData["fees_1"]),
+                        DEBIT_COIN = 0,
+                        ORDER_NO = tracker.ORDER_NO,
+                        USER_ID = User.Identity.Name,
+                        TRANSACTION_TYPE = "Purchase",
+                        LEDGER_TYPE = "COIN",
+                        REFERENCE_ORDER_NO = tracker.ORDER_NO
+                    };
+
+                    resultLedger = await masterService.CreateLedgerEntry(ledgerModel);
+
+                }
+
+
+                if (EventData["OrderType"].ToString() == "SLOT1")
+                {
+                    var EnrollResult = await publicUserService.EnrollPublicUserForCalendar(new DTO.UserAdminModels.CalendarEnrollModel()
+                    {
+                        ACTIVITY_NAME = "",
+                        RESOURCE_NAME = "",
+                        USER_EMAIL = UserIdentity.UserEmail,
+                        FormGroupKey = PackageData["formGroupKey"].ToString(),
+                        USER_ID = UserIdentity.UserName,
+                        participant = new DTO.PublicModels.CalendarParticipantModel()
+                        {
+                            COMPANY_CODE = paymentHistoryModel.COMPANY_CODE,
+                            CALENDAR_CODE = paymentHistoryModel.CALENDAR_CODE,
+                            DESCRIPTION = ""
+                        },
+                        transaction = new DTO.PublicModels.TransactionMasterModel()
+                        {
+                            TRAN_USER_ID = UserIdentity.UserName,
+                            SLOT = PackageData["Id"].ToString(),
+                            RESOURCE = PackageData["resources"].ToString(),
+                            ACTIVITY = PackageData["activities"].ToString(),
+                            STUDENT = "",
+                            REMARKS = "",
+                            FEES = "",
+                            ATTENDANCE = "NOT-MARKED",
+                            COMPANY_CODE = PackageData["COMPANY_CODE"].ToString(),
+                            CALENDAR_CODE = PackageData["CALENDAR_CODE"].ToString()
+                        }
+                    }, false, tracker.ORDER_NO);
+                }
+                else if (EventData["OrderType"].ToString() == "SLOT2")
+                {
+                    var customFormSplit = PackageData["customForms"].ToString().Split(',');
+                    var customTitleSplit = PackageData["customTitle"].ToString().Split(',');
+                    var customFormIdSplit = PackageData["customFormIds"].ToString().Split(',');
+
+                    List<int> indexes = new List<int>() { 0, 1, 2 };
+
+                    int resourceIndex = Array.IndexOf(customFormIdSplit, PackageData["resources"].ToString());
+                    int activityIndex = Array.IndexOf(customFormIdSplit, PackageData["activities"].ToString());
+                    int otherFormIndex = indexes.FirstOrDefault(x => x != resourceIndex && x != activityIndex);
+
+                    var EnrollResult = await publicUserService.BookingServiceEvent(new DTO.MarketplaceModels.RequestEventViewModel()
+                    {
+                        start = Convert.ToDateTime(EventData["start"].ToString()).ToString("yyyy-MM-dd HH:mm"),
+                        end = Convert.ToDateTime(EventData["end"].ToString()).ToString("yyyy-MM-dd HH:mm"),
+
+                        resourceId = Convert.ToInt32(PackageData["resources"].ToString()),
+                        resourceFormId = Convert.ToInt32(customFormSplit[resourceIndex]),
+                        resourceTitle = customTitleSplit[resourceIndex].ToString(),
+
+                        activityTitle = customTitleSplit[activityIndex].ToString(),
+                        activityId = Convert.ToInt32(PackageData["activities"].ToString()),
+                        activityFormId = Convert.ToInt32(customFormSplit[activityIndex]),
+
+                        otherActivityformId = Convert.ToInt32(customFormSplit[otherFormIndex]),
+                        otherActivityId = Convert.ToInt32(customFormIdSplit[otherFormIndex]),
+
+                        calendarCode = PackageData["CALENDAR_CODE"].ToString(),
+                        companyCode = PackageData["COMPANY_CODE"].ToString(),
+                        eventId = Convert.ToInt32(PackageData["Id"].ToString()),
+                        isSlotBooking = (calendarDetails.Data["CALENDAR_TYPE"]?.ToString() == "1") ? true : false
+                    }, User.Identity.Name, tracker.ORDER_NO);
+                }
+                else if (EventData["OrderType"].ToString() == "COURSE")
+                {
+                    var EnrollResult = await publicUserService.EnrollCourse(new DTO.UserAdminModels.CalendarEnrollModel()
+                    {
+                        ACTIVITY_NAME = "",
+                        RESOURCE_NAME = "",
+                        USER_EMAIL = UserIdentity.UserEmail,
+                        FormGroupKey = Guid.NewGuid().ToString(),
+                        USER_ID = UserIdentity.UserName,
+                        participant = new DTO.PublicModels.CalendarParticipantModel()
+                        {
+                            COMPANY_CODE = paymentHistoryModel.COMPANY_CODE,
+                            CALENDAR_CODE = paymentHistoryModel.CALENDAR_CODE,
+                            DESCRIPTION = ""
+                        },
+                        transaction = new DTO.PublicModels.TransactionMasterModel()
+                        {
+                            TRAN_USER_ID = UserIdentity.UserName,
+                            SLOT = "",
+                            RESOURCE = "",
+                            ACTIVITY = PackageData["Id"].ToString(),
+                            STUDENT = "",
+                            REMARKS = "",
+                            FEES = "",
+                            ATTENDANCE = "NOT-MARKED",
+                            COMPANY_CODE = PackageData["COMPANY_CODE"].ToString(),
+                            CALENDAR_CODE = PackageData["CALENDAR_CODE"].ToString()
+                        }
+                    }, false, tracker.ORDER_NO);
+                }
+
+                ViewBag.PaymentId = EventData["OrderNo"].ToString();
+                return View("success");
+            }
+            else
+            {
+                return RedirectToAction("Index", "Marketplace");
+            }
+
+
+        }
+
+        public async Task<ActionResult> PayPalEventCancel()
+        {
+            var EnentSessionData = Session["EventCheckoutSession"] as EventCheckout;           
+            if (EnentSessionData != null)
+            {
+                
+                var PackageData = JsonConvert.DeserializeObject<IDictionary<string, object>>(EnentSessionData.Metadata["Data"]);
+
+                //string query = $@"update ORDER_MASTER_1969 set PAYMENT_STATUS = 'open',PAYMENT_ID = '{session.PaymentIntentId}' where ORDER_NO = '{PackageData["OrderNo"].ToString()}' ";
+                string query = $@"update ORDER_MASTER_1969 set PAYMENT_STATUS = 'open' where ORDER_NO = '{PackageData["OrderNo"].ToString()}' ";
+                var updateResult = await sqlFunction.ExecuteSqlCommandQuery(query);
+
+                PaymentTrackerModel tracker = new PaymentTrackerModel()
+                {
+                    ORDER_NO = PackageData["OrderNo"].ToString(),
+                    PAYMENT_REQUEST_JSON = "",
+                    RESPONSE_TIME = DateTimeUtility.Now(),
+                    PAYMENT_RESPONSE_JSON = ""
+                };
+
+                var data = await masterService.CreatePaymentTracker(tracker);
+
+                PaymentHistoryModel paymentHistoryModel = new PaymentHistoryModel()
+                {
+                    B_COIN_PURCHASE = Convert.ToDouble(PackageData["fees_1"]),
+                    CALENDAR_CODE = PackageData["CALENDAR_CODE"].ToString(),
+                    COMPANY_CODE = PackageData["COMPANY_CODE"].ToString(),
+                    CLIENT_PAID_HKD = Convert.ToDouble(PackageData["fees_1"]),
+                    PAID_DATE = DateTimeUtility.Now(),
+                    METHOD = "Card",
+                    PAYMENT_ID = PackageData["OrderNo"].ToString(),
+                    PLAN_ID = "0",
+                    STATUS = "Open",
+                    CREDIT_EXPIRE_DATE = DateTimeUtility.Now().ToString("yyyy-MM-dd HH:mm"),
+                    USER_ID = User.Identity.Name
+                };
+
+                var resultPaymentHistory = await masterService.CreatePaymentHistory(paymentHistoryModel);
+                ViewBag.PaymentId = PackageData["OrderNo"].ToString();
+
+                Session["EventCheckoutSession"] = null;  
+                return View("PayPalEventCancel");
+            }
+            else
+            {
+                return RedirectToAction("Index", "Marketplace");
+            }
+        }
+
+
+        public class EventCheckout
+        {
+            [JsonProperty("metadata")]
+            public Dictionary<string, string> Metadata { get; set; }
+            public int UnitAmount { get; set; }
+            public string Currency { get; set; }
+            public string Name { get; set; }
+            public string Description { get; set; }
+            public string Quantity { get; set; }
+            public string ORDER_NO { get; set; }
+
+        }
+
 
         public async Task<ActionResult> EventSuccess(string SessionId)
         {
@@ -594,9 +1091,14 @@ namespace Barrway.Controllers
 
                 metaData.Add("Data", temp.ToString());
 
-                var options = new SessionCreateOptions
+                if (model.PAYMENT_TYPE == "STRIPE")
                 {
-                    LineItems = new List<SessionLineItemOptions>
+
+
+
+                    var options = new SessionCreateOptions
+                    {
+                        LineItems = new List<SessionLineItemOptions>
                     {
                       new SessionLineItemOptions
                       {
@@ -614,26 +1116,91 @@ namespace Barrway.Controllers
                             Quantity = 1
                       }
                     },
-                    Mode = "payment",
-                    Metadata = metaData,
-                    SuccessUrl = ConfigurationManager.AppSettings["baseurl"] + "Payment/success?SessionId={CHECKOUT_SESSION_ID}",
-                    CancelUrl = ConfigurationManager.AppSettings["baseurl"] + "Payment/cancel?SessionId={CHECKOUT_SESSION_ID}"
-                };
+                        Mode = "payment",
+                        Metadata = metaData,
+                        SuccessUrl = ConfigurationManager.AppSettings["baseurl"] + "Payment/success?SessionId={CHECKOUT_SESSION_ID}",
+                        CancelUrl = ConfigurationManager.AppSettings["baseurl"] + "Payment/cancel?SessionId={CHECKOUT_SESSION_ID}"
+                    };
 
-                var service = new SessionService();
-                Session session = service.Create(options);
+                    var service = new SessionService();
+                    Session session = service.Create(options);
 
-                PaymentTrackerModel tracker = new PaymentTrackerModel()
+                    PaymentTrackerModel tracker = new PaymentTrackerModel()
+                    {
+                        ORDER_NO = OrderNo,
+                        PAYMENT_REQUEST_JSON = JsonConvert.SerializeObject(options),
+                        REQUEST_TIME = DateTimeUtility.Now(),
+                        PAYMENT_RESPONSE_JSON = ""
+                    };
+
+                    var resultTracker = await masterService.CreatePaymentTracker(tracker);
+
+                    Response.Headers.Add("Location", session.Url);
+                }
+
+                if (model.PAYMENT_TYPE == "PAYPAL")
                 {
-                    ORDER_NO = OrderNo,
-                    PAYMENT_REQUEST_JSON = JsonConvert.SerializeObject(options),
-                    REQUEST_TIME = DateTimeUtility.Now(),
-                    PAYMENT_RESPONSE_JSON = ""
-                };
 
-                var resultTracker = await masterService.CreatePaymentTracker(tracker);
 
-                Response.Headers.Add("Location", session.Url);
+                    var options = new SessionCreateOptions
+                    {
+                        LineItems = new List<SessionLineItemOptions>
+                    {
+                      new SessionLineItemOptions
+                      {
+                            PriceData = new SessionLineItemPriceDataOptions
+                            {
+                               UnitAmount = Convert.ToInt32(PackageData.Data["PACKAGE_PRICE"])*100,
+                               Currency = "hkd",
+                               ProductData = new SessionLineItemPriceDataProductDataOptions
+                               {
+                                   Name = PackageData.Data["PACKAGE_NAME"]?.ToString(),
+                                   Description = PackageData.Data["PACKAGE_DESCRIPTION"]?.ToString()
+                               }
+
+                            },
+                            Quantity = 1
+                      }
+                    },
+                        Mode = "payment",
+                        Metadata = metaData,
+                        SuccessUrl = ConfigurationManager.AppSettings["baseurl"] + "Payment/success?SessionId={CHECKOUT_SESSION_ID}",
+                        CancelUrl = ConfigurationManager.AppSettings["baseurl"] + "Payment/cancel?SessionId={CHECKOUT_SESSION_ID}"
+                    };
+                   
+                    var data = new CheckoutSession
+                    {
+                         Metadata= metaData,
+                        UnitAmount= Convert.ToInt32(PackageData.Data["PACKAGE_PRICE"]) * 100,
+                        Currency= "hkd",
+                        Name= PackageData.Data["PACKAGE_NAME"]?.ToString(),
+                        Description= PackageData.Data["PACKAGE_DESCRIPTION"]?.ToString(),
+                        Quantity="1",
+                        ORDER_NO= OrderNo
+
+
+                    };
+
+                  
+
+                    PaymentTrackerModel tracker = new PaymentTrackerModel()
+                    {
+                        ORDER_NO = OrderNo,
+                        PAYMENT_REQUEST_JSON = JsonConvert.SerializeObject(options),
+                        REQUEST_TIME = DateTimeUtility.Now(),
+                        PAYMENT_RESPONSE_JSON = ""
+                    };
+
+                    var resultTracker = await masterService.CreatePaymentTracker(tracker);
+
+                    Session["CheckoutSession"] = data;
+                    return RedirectToAction("SessionPaypal");
+
+
+
+                }
+
+
 
             }
             catch (Exception ex)
@@ -643,6 +1210,364 @@ namespace Barrway.Controllers
 
             return new HttpStatusCodeResult(303);
         }
+
+        public class CheckoutSession
+        {
+            [JsonProperty("metadata")]
+            public Dictionary<string, string> Metadata { get; set; }
+            public int UnitAmount { get; set; }
+            public string Currency { get; set; }
+            public string Name { get; set; }
+            public string Description { get; set; }
+            public string Quantity { get; set; }
+            public string ORDER_NO { get; set; }
+
+        }
+
+        public ActionResult SessionPaypal(string Cancel = null)
+        {
+
+            //getting the apiContext
+            APIContext apiContext = PaypalConfiguration.GetAPIContext();
+
+            var plan = Session["CheckoutSession"] as CheckoutSession;
+
+
+
+            try
+            {
+                var PackageData = JsonConvert.DeserializeObject<IDictionary<string, object>>(plan.Metadata["Data"]);
+                //A resource representing a Payer that funds a payment Payment Method as paypal
+                //Payer Id will be returned when payment proceeds or click to pay
+                string payerId = Request.Params["PayerID"];
+                if (string.IsNullOrEmpty(payerId) && string.IsNullOrEmpty(Cancel))
+                {
+
+                    string baseURI = ConfigurationManager.AppSettings["baseurl"] + "/Payment/SessionPaypal?";
+
+                    var guid = Convert.ToString((new Random()).Next(100000));
+                    var createdPayment = this.CreateSessionPaypalPayment(apiContext, baseURI + "guid=" + guid);
+                    //get links returned from paypal in response to Create function call
+                    var links = createdPayment.links.GetEnumerator();
+                    string paypalRedirectUrl = null;
+                    while (links.MoveNext())
+                    {
+                        Links lnk = links.Current;
+                        if (lnk.rel.ToLower().Trim().Equals("approval_url"))
+                        {
+                            //saving the payapalredirect URL to which user will be redirected for payment
+                            paypalRedirectUrl = lnk.href;
+                        }
+                    }
+                    // saving the paymentID in the key guid
+                    Session.Add(guid, createdPayment.id);
+
+                    JavaScriptSerializer js = new JavaScriptSerializer();
+                    var requestJson = js.Serialize(createdPayment);
+
+                    var paymentTracker = new { ORDER_NO = PackageData["OrderNo"], PAYMENT_REQUESTDATA = requestJson, PAYMENT_REQUEST_DATETIME = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") };
+                    //await AddPaymentTracker(paymentTracker);
+                    return Redirect(paypalRedirectUrl);
+                }
+
+                else if (!string.IsNullOrEmpty(Cancel) && Cancel == "true")
+                {
+
+                    //await customServiceRepository.UpdatePaymentStatus(requestPayment.orderno, "cancel");
+
+                    return Redirect("/Payment/SessionPaypalcancel");
+                }
+                else
+                {
+                    // This function exectues after receving all parameters for the payment
+                    var guid = Request.Params["guid"];
+                    var executedPayment = ExecutePayment(apiContext, payerId, Session[guid] as string);
+                    //If executed payment failed then we will show payment failure message to user
+                    if (executedPayment.state.ToLower() != "approved")
+                    {
+                        return View("paymentfailed");
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                return View("paymentfailed");
+            }
+            //on successful payment, show success page to user.
+            return View("SuccessView");
+        }
+
+
+        private Payment CreateSessionPaypalPayment(APIContext apiContext, string redirectUrl)
+        {
+
+            var plan = Session["CheckoutSession"] as CheckoutSession;            
+
+            var PackageData = JsonConvert.DeserializeObject<IDictionary<string, object>>(plan.Metadata["Data"]);
+
+
+            var itemName = plan.Name;
+            string price = plan.UnitAmount.ToString();
+            //string price = "1";
+            string quantity = "1";
+            string description = plan.Description.ToString();
+            string tolPrice = (decimal.Parse(price) * int.Parse(quantity)).ToString();
+            var payer = new Payer()
+            {
+                payment_method = "paypal"
+            };
+            var itemList = new ItemList()
+            {
+                items = new List<Item>()
+            };
+
+            for (int i1 = 0; i1 < int.Parse(quantity); i1++)
+            {
+                itemList.items.Add(new Item()
+                {
+                    name = itemName,
+                    currency = "HKD",
+                    price = price,
+                    //price = i.ToString(),
+                    //quantity = quantity
+                    quantity = "1"
+                });
+            }
+            var amount = new Amount()
+            {
+                currency = "HKD",
+                total = price
+                //total = tolPrice
+            };
+            var transactionList = new List<Transaction>();
+
+            transactionList.Add(new Transaction()
+            {
+                description = description,
+                amount = amount,
+                item_list = itemList
+            });
+            var redirUrls = new RedirectUrls()
+            {
+                cancel_url = redirectUrl + "&Cancel=true",
+                return_url = ConfigurationManager.AppSettings["baseurl"] + "Payment/SessionPaypalsuccess"
+            };
+            this.payment = new Payment()
+            {
+                intent = "sale",
+                payer = payer,
+                transactions = transactionList,
+                redirect_urls = redirUrls
+            };
+            return this.payment.Create(apiContext);
+
+        }
+
+
+
+        public async Task<ActionResult> SessionPaypalsuccess()
+        {
+
+            try
+            {
+
+
+                var plan = Session["CheckoutSession"] as CheckoutSession;
+
+                if (plan != null)
+                {
+
+                    var PackageData = JsonConvert.DeserializeObject<IDictionary<string, object>>(plan.Metadata["Data"]);
+
+
+                    //string query = $@"update ORDER_MASTER_1969 set PAYMENT_STATUS = 'Complete',PAYMENT_ID = '{session.PaymentIntentId}' where ORDER_NO = '{PackageData["OrderNo"].ToString()}' ";
+                    string query = $@"update ORDER_MASTER_1969 set PAYMENT_STATUS = 'complete' where ORDER_NO = '{PackageData["OrderNo"].ToString()}' ";
+                    var updateResult = await sqlFunction.ExecuteSqlCommandQuery(query);
+
+                    PaymentTrackerModel tracker = new PaymentTrackerModel()
+                    {
+                        ORDER_NO = PackageData["OrderNo"].ToString(),
+                        PAYMENT_REQUEST_JSON = "",
+                        RESPONSE_TIME = DateTimeUtility.Now(),
+                        PAYMENT_RESPONSE_JSON = ""
+                    };
+
+                    var result = await masterService.CreatePaymentTracker(tracker);
+
+                    PaymentHistoryModel paymentHistoryModel = new PaymentHistoryModel()
+                    {
+                        B_COIN_PURCHASE = Convert.ToDouble(PackageData["PACKAGE_COIN"]),
+                        CALENDAR_CODE = PackageData["CALENDAR_CODE"].ToString(),
+                        COMPANY_CODE = PackageData["COMPANY_CODE"].ToString(),
+                        CLIENT_PAID_HKD = Convert.ToDouble(PackageData["PACKAGE_PRICE"]),
+                        PAID_DATE = DateTimeUtility.Now(),
+                        METHOD = "Card",
+                        PAYMENT_ID = PackageData["OrderNo"].ToString(),
+                        PLAN_ID = (PackageData["Id"]).ToString(),
+                        STATUS = "complete",
+                        CREDIT_EXPIRE_DATE = DateTimeUtility.Now().AddMonths(Convert.ToInt32(PackageData["VALIDITY_IN_MONTHS"])).ToString("yyyy-MM-dd HH:mm"),
+                        USER_ID = User.Identity.Name
+                    };
+
+                    var resultPaymentHistory = await masterService.CreatePaymentHistory(paymentHistoryModel);
+
+                    var currentSubscription = await businessUserService.GetUserActiveSubscriptionDetails(UserIdentity.UserName);
+                    var companySuperUser = await businessUserService.GetCompanySuperUserByCompanyCode(PackageData["COMPANY_CODE"].ToString());
+                    var barrwayAdminUser = await businessUserService.GetBarrwayAdminAccount();
+
+                    // -------- Ledger entries ----------- //
+                    {
+                        LedgerModel ledgerModel;
+                        AddUpdateDelete resultLedger;
+
+                        if (currentSubscription.Data != null && companySuperUser.Data != null)
+                        {
+                            // amount deducted from user entry
+                            ledgerModel = new LedgerModel()
+                            {
+                                CALENDAR_CODE = PackageData["CALENDAR_CODE"].ToString(),
+                                COMPANY_CODE = PackageData["COMPANY_CODE"].ToString(),
+                                CREDIT_COIN = 0,
+                                DEBIT_COIN = Convert.ToDouble(PackageData["PACKAGE_PRICE"]),
+                                ORDER_NO = tracker.ORDER_NO,
+                                USER_ID = User.Identity.Name,
+                                TRANSACTION_TYPE = "Purchase",
+                                LEDGER_TYPE = "PRICE",
+                                REFERENCE_ORDER_NO = tracker.ORDER_NO
+                            };
+
+                            resultLedger = await masterService.CreateLedgerEntry(ledgerModel);
+
+
+                            // payment adjustment: transaction fee transferred to barrway admin
+                            double transactionFee = 0;
+                            if (currentSubscription.Data["TRANSACTION_FEE"]?.ToString() != "")
+                            {
+                                 transactionFee = Convert.ToDouble(currentSubscription.Data["TRANSACTION_FEE"]?.ToString());
+                            }
+
+                            double paidAmount = Convert.ToDouble(PackageData["PACKAGE_PRICE"]);
+                           
+                            double feeAmount = (double)((paidAmount * transactionFee) / 100);
+                            double balanceAmount = paidAmount - feeAmount;
+
+                            ledgerModel = new LedgerModel()
+                            {
+                                CALENDAR_CODE = PackageData["CALENDAR_CODE"].ToString(),
+                                COMPANY_CODE = PackageData["COMPANY_CODE"].ToString(),
+                                CREDIT_COIN = feeAmount,
+                                DEBIT_COIN = 0,
+                                ORDER_NO = tracker.ORDER_NO,
+                                USER_ID = "BarrwayAdmin",
+                                TRANSACTION_TYPE = "Purchase",
+                                LEDGER_TYPE = "PRICE",
+                                REFERENCE_ORDER_NO = tracker.ORDER_NO
+                            };
+
+                            resultLedger = await masterService.CreateLedgerEntry(ledgerModel);
+
+
+                            // payment adjustment: Balance amount transferred to Company Admin
+                            ledgerModel = new LedgerModel()
+                            {
+                                CALENDAR_CODE = PackageData["CALENDAR_CODE"].ToString(),
+                                COMPANY_CODE = PackageData["COMPANY_CODE"].ToString(),
+                                CREDIT_COIN = balanceAmount,
+                                DEBIT_COIN = 0,
+                                ORDER_NO = tracker.ORDER_NO,
+                                USER_ID = companySuperUser.Data["USER_ID"]?.ToString(),
+                                TRANSACTION_TYPE = "Purchase",
+                                LEDGER_TYPE = "PRICE",
+                                REFERENCE_ORDER_NO = tracker.ORDER_NO
+                            };
+
+                            resultLedger = await masterService.CreateLedgerEntry(ledgerModel);
+                        }
+
+                        // Coins entry: Coins credited to user entry
+                        ledgerModel = new LedgerModel()
+                        {
+                            CALENDAR_CODE = PackageData["CALENDAR_CODE"].ToString(),
+                            COMPANY_CODE = PackageData["COMPANY_CODE"].ToString(),
+                            CREDIT_COIN = Convert.ToDouble(PackageData["PACKAGE_COIN"]),
+                            DEBIT_COIN = 0,
+                            ORDER_NO = tracker.ORDER_NO,
+                            USER_ID = User.Identity.Name,
+                            TRANSACTION_TYPE = "Purchase",
+                            LEDGER_TYPE = "COIN",
+                            REFERENCE_ORDER_NO = tracker.ORDER_NO
+                        };
+
+                        resultLedger = await masterService.CreateLedgerEntry(ledgerModel);
+
+                    }
+
+                    ViewBag.PaymentId = PackageData["OrderNo"].ToString();
+                    Session["CheckoutSession"] = null;
+                    return View();
+                }
+                else
+                {
+                    return RedirectToAction("Index", "Marketplace");
+                }
+            }
+            catch (Exception ex)
+            {
+                return RedirectToAction("Index", "Marketplace");
+            }
+
+
+        }
+
+        public async Task<ActionResult> SessionPaypalcancel(string SessionId)
+        {
+            var plan = Session["CheckoutSession"] as CheckoutSession;
+
+            if (plan != null)
+            {
+                
+                var PackageData = JsonConvert.DeserializeObject<IDictionary<string, object>>(plan.Metadata["Data"]);
+
+                //string query = $@"update ORDER_MASTER_1969 set PAYMENT_STATUS = 'Open',PAYMENT_ID = '{session.PaymentIntentId}' where ORDER_NO = '{PackageData["OrderNo"].ToString()}' ";
+                string query = $@"update ORDER_MASTER_1969 set PAYMENT_STATUS = 'Open' where ORDER_NO = '{PackageData["OrderNo"].ToString()}' ";
+                var updateResult = await sqlFunction.ExecuteSqlCommandQuery(query);
+
+                PaymentTrackerModel tracker = new PaymentTrackerModel()
+                {
+                    ORDER_NO = PackageData["OrderNo"].ToString(),
+                    PAYMENT_REQUEST_JSON = "",
+                    RESPONSE_TIME = DateTimeUtility.Now(),
+                    PAYMENT_RESPONSE_JSON = ""
+                };
+
+                var data = await masterService.CreatePaymentTracker(tracker);
+
+                PaymentHistoryModel paymentHistoryModel = new PaymentHistoryModel()
+                {
+                    B_COIN_PURCHASE = Convert.ToDouble(PackageData["PACKAGE_COIN"]),
+                    CALENDAR_CODE = PackageData["CALENDAR_CODE"].ToString(),
+                    COMPANY_CODE = PackageData["COMPANY_CODE"].ToString(),
+                    CLIENT_PAID_HKD = Convert.ToDouble(PackageData["PACKAGE_PRICE"]),
+                    PAID_DATE = DateTimeUtility.Now(),
+                    METHOD = "Card",
+                    PAYMENT_ID = "",
+                    PLAN_ID = (PackageData["Id"]).ToString(),
+                    CREDIT_EXPIRE_DATE = DateTimeUtility.Now().ToString("yyyy-MM-dd HH:mm"),
+                    STATUS = "Open"
+                };
+
+                var resultPaymentHistory = await masterService.CreatePaymentHistory(paymentHistoryModel);
+                ViewBag.PaymentId = PackageData["OrderNo"].ToString();
+                return View();
+            }
+            else
+            {
+                return RedirectToAction("Index", "Marketplace");
+            }
+        }
+
+
+
 
         public async Task<ActionResult> OrderFailed()
         {
@@ -719,7 +1644,7 @@ namespace Barrway.Controllers
 
                         double paidAmount = Convert.ToDouble(PackageData["PACKAGE_PRICE"]);
                         double transactionFee = Convert.ToDouble(currentSubscription.Data["TRANSACTION_FEE"]?.ToString());
-                        double feeAmount = (double)((paidAmount * transactionFee)/100);
+                        double feeAmount = (double)((paidAmount * transactionFee) / 100);
                         double balanceAmount = paidAmount - feeAmount;
 
                         ledgerModel = new LedgerModel()
@@ -830,6 +1755,8 @@ namespace Barrway.Controllers
         }
         #endregion
 
+      
+
 
         #region Business User Payment
         [HttpPost]
@@ -912,6 +1839,12 @@ namespace Barrway.Controllers
         {
             string UserId = User.Identity.Name;
             string OrderNo = model.ORDER_NO;
+
+            if (model.PAYMENT_TYPE == null || model.PAYMENT_TYPE == "")
+            {
+                TempData["WarningMessage"] = "please select Pyment type !";
+                return RedirectToAction("BusinessOrderDetails", "Payment");
+            }
 
             var orderData = await businessUserService.GetSingleBusinessOrder(OrderNo);
 
@@ -1014,10 +1947,28 @@ namespace Barrway.Controllers
 
                     if (model.PAYMENT_TYPE == "PAYPAL")
                     {
+                        var service = new SessionService();
 
+                        PaymentTrackerModel tracker = new PaymentTrackerModel()
+                        {
+                            ORDER_NO = OrderNo,
+                            PAYMENT_REQUEST_JSON = JsonConvert.SerializeObject(metaData),
+                            REQUEST_TIME = DateTimeUtility.Now(),
+                            PAYMENT_RESPONSE_JSON = ""
+                        };
+                        var resultTracker = await masterService.CreatePaymentTracker(tracker);
 
+                        // Store the plan object in session
+                        var data = new paypalpaymentsessionClass
+                        {
+                            Metadata = metaData,
+                            Name = PackageData.Data["PLAN_NAME"]?.ToString(),
+                            Description = PackageData.Data["PLAN_DESC"]?.ToString(),
+                            UnitAmount = decimal.Parse(price.ToString())
+                        };
+                        Session["PLAN"] = data;
+                        return RedirectToAction("PaymentWithPaypal");
 
-                        
                     }
                 }
 
@@ -1030,6 +1981,16 @@ namespace Barrway.Controllers
             }
 
             return new HttpStatusCodeResult(303);
+        }
+
+
+        public class paypalpaymentsessionClass
+        {
+            [JsonProperty("metadata")]
+            public Dictionary<string, string> Metadata { get; set; }
+            public string Name { get; set; }
+            public string Description { get; set; }
+            public decimal UnitAmount { get; set; }
         }
 
         public async Task<ActionResult> BusinessOrderFailed()
@@ -1189,28 +2150,28 @@ namespace Barrway.Controllers
         }
 
 
+
         public ActionResult PaymentWithPaypal(string Cancel = null)
         {
+
             //getting the apiContext
             APIContext apiContext = PaypalConfiguration.GetAPIContext();
+
+            var plan = Session["PLAN"] as paypalpaymentsessionClass;
+            var PackageData = JsonConvert.DeserializeObject<IDictionary<string, object>>(plan.Metadata["Data"]);
+            
+
             try
             {
                 //A resource representing a Payer that funds a payment Payment Method as paypal
                 //Payer Id will be returned when payment proceeds or click to pay
                 string payerId = Request.Params["PayerID"];
-                if (string.IsNullOrEmpty(payerId))
+                if (string.IsNullOrEmpty(payerId) && string.IsNullOrEmpty(Cancel))
                 {
-                    //this section will be executed first because PayerID doesn't exist
-                    //it is returned by the create function call of the payment class
-                    // Creating a payment
-                    // baseURL is the url on which paypal sendsback the data.
-                    //string baseURI = Request.Url.Scheme + "://" + Request.Url.Authority + "/Payment/PaymentWithPayPal?";
+                   
                     string baseURI = ConfigurationManager.AppSettings["baseurl"] + "/Payment/PaymentWithPayPal?";
-                    //here we are generating guid for storing the paymentID received in session
-                    //which will be used in the payment execution
-                    var guid = Convert.ToString((new Random()).Next(100000));
-                    //CreatePayment function gives us the payment approval url
-                    //on which payer is redirected for paypal account payment
+                    
+                    var guid = Convert.ToString((new Random()).Next(100000));                   
                     var createdPayment = this.CreatePayment(apiContext, baseURI + "guid=" + guid);
                     //get links returned from paypal in response to Create function call
                     var links = createdPayment.links.GetEnumerator();
@@ -1226,7 +2187,21 @@ namespace Barrway.Controllers
                     }
                     // saving the paymentID in the key guid
                     Session.Add(guid, createdPayment.id);
+
+                    JavaScriptSerializer js = new JavaScriptSerializer();
+                    var requestJson = js.Serialize(createdPayment);
+
+                    var paymentTracker = new { ORDER_NO = PackageData["OrderNo"], PAYMENT_REQUESTDATA = requestJson, PAYMENT_REQUEST_DATETIME = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") };
+                    //await AddPaymentTracker(paymentTracker);
                     return Redirect(paypalRedirectUrl);
+                }
+
+                else if (!string.IsNullOrEmpty(Cancel) && Cancel == "true")
+                {
+                    
+                    //await customServiceRepository.UpdatePaymentStatus(requestPayment.orderno, "cancel");
+
+                    return Redirect("/Payment/PayPalcancel/" + PackageData["OrderNo"]);
                 }
                 else
                 {
@@ -1236,13 +2211,13 @@ namespace Barrway.Controllers
                     //If executed payment failed then we will show payment failure message to user
                     if (executedPayment.state.ToLower() != "approved")
                     {
-                        return View("FailureView");
+                        return View("paymentfailed");
                     }
                 }
             }
             catch (Exception ex)
             {
-                return View("FailureView");
+                return View("paymentfailed");
             }
             //on successful payment, show success page to user.
             return View("SuccessView");
@@ -1254,49 +2229,61 @@ namespace Barrway.Controllers
             this.payment = new Payment() { id = paymentId };
             return this.payment.Execute(apiContext, paymentExecution);
         }
+      
+
         private Payment CreatePayment(APIContext apiContext, string redirectUrl)
         {
-            //create itemlist and add item objects to it
-            var itemList = new ItemList() { items = new List<Item>() };
-            //Adding Item Details like name, currency, price etc
-            itemList.items.Add(new Item()
+
+            var plan = Session["PLAN"] as paypalpaymentsessionClass;
+            var PackageData = JsonConvert.DeserializeObject<IDictionary<string, object>>(plan.Metadata["Data"]);
+
+           
+            var itemName = plan.Name;
+            string price = plan.UnitAmount.ToString();
+            //string price = "1";
+            string quantity = "1";
+            string description = plan.Description.ToString();
+            string tolPrice = (decimal.Parse(price) * int.Parse(quantity)).ToString();
+            var payer = new Payer()
             {
-                name = "Item Name comes here",
-                currency = "hkd",
-                price = "1",
-                quantity = "1",
-                sku = "sku"
-            });
-            var payer = new Payer() { payment_method = "paypal" };
-            // Configure Redirect Urls here with RedirectUrls object
-            var redirUrls = new RedirectUrls()
-            {
-                cancel_url = redirectUrl + "&Cancel=true",
-                return_url = redirectUrl
+                payment_method = "paypal"
             };
-            // Adding Tax, shipping and Subtotal details
-            var details = new Details()
+            var itemList = new ItemList()
             {
-                tax = "1",
-                shipping = "1",
-                subtotal = "1"
+                items = new List<Item>()
             };
-            //Final amount with details
+
+            for (int i1 = 0; i1 < int.Parse(quantity); i1++)
+            {
+                itemList.items.Add(new Item()
+                {
+                    name = itemName,
+                    currency = "HKD",
+                    price = price,
+                    //price = i.ToString(),
+                    //quantity = quantity
+                    quantity = "1"
+                });
+            }
             var amount = new Amount()
             {
-                currency = "USD",
-                total = "3", // Total must be equal to sum of tax, shipping and subtotal.
-                details = details
+                currency = "HKD",
+                total = price
+                //total = tolPrice
             };
             var transactionList = new List<Transaction>();
-            // Adding description about the transaction
+
             transactionList.Add(new Transaction()
             {
-                description = "Transaction description",
-                invoice_number = "your generated invoice number", //Generate an Invoice No
+                description = description,
                 amount = amount,
                 item_list = itemList
             });
+            var redirUrls = new RedirectUrls()
+            {
+                cancel_url = redirectUrl + "&Cancel=true",  
+                return_url = ConfigurationManager.AppSettings["baseurl"] + "Payment/PayPalsuccess"
+            };
             this.payment = new Payment()
             {
                 intent = "sale",
@@ -1304,9 +2291,144 @@ namespace Barrway.Controllers
                 transactions = transactionList,
                 redirect_urls = redirUrls
             };
-            // Create a payment using a APIContext
             return this.payment.Create(apiContext);
+
         }
+
+
+        public ActionResult paymentfailed()
+        {
+            ViewBag.MessageText = "Patment failsed";
+            return View();
+        }
+
+       
+        [Route("Payment/PayPalcancel/{OrderNo}")]
+        public async Task<ActionResult> PayPalcancel(string OrderNo)
+        {
+            if (OrderNo != "")
+            {
+                var plan = Session["PLAN"] as paypalpaymentsessionClass;
+                var PackageData = JsonConvert.DeserializeObject<IDictionary<string, object>>(plan.Metadata["Data"]);
+
+                string query = $@"update ORDER_MASTER_1953 set PAYMENT_STATUS = 'Open' where ORDER_NO = '{PackageData["OrderNo"].ToString()}' ";
+                //string query = $@"update ORDER_MASTER_1953 set PAYMENT_STATUS = 'Open',PAYMENT_ID = '{session.PaymentIntentId}' where ORDER_NO = '{PackageData["OrderNo"].ToString()}' ";
+                var updateResult = await sqlFunction.ExecuteSqlCommandQuery(query);
+
+                PaymentTrackerModel tracker = new PaymentTrackerModel()
+                {
+                    ORDER_NO = PackageData["OrderNo"].ToString(),
+                    PAYMENT_REQUEST_JSON = "",
+                    RESPONSE_TIME = DateTimeUtility.Now(),
+                    PAYMENT_RESPONSE_JSON = ""
+                };
+
+                var data = await masterService.CreatePaymentTracker(tracker);
+
+                CompanyPaymentHistoryModel paymentHistoryModel = new CompanyPaymentHistoryModel()
+                {
+                    PAYMENT_ID = "",
+                    PLAN_ID = (PackageData["Id"]).ToString(),
+                    COMPANY_ID = PackageData["CompanyId"]?.ToString(),
+                    // HKD = (long)session.AmountTotal / 100,
+                    HKD = 0,
+                    PAYMENT_STATUS = "Open",
+                    PAYMENT_METHOD = "PayPal",
+                    PAYMENT_DESCRIPTION = PackageData["PLAN_NAME"]?.ToString() + "/" + PackageData["PLAN_DESC"]?.ToString(),
+                    PAYMENT_DATE = DateTimeUtility.Now(),
+                    ORDER_ID = PackageData["OrderNo"].ToString()
+                };
+
+                var resultPaymentHistory = await masterService.CreateCompanyPaymentHistory(paymentHistoryModel);
+
+                ViewBag.PaymentId = PackageData["OrderNo"].ToString();
+                Session["PLAN"] = null;
+                return View();
+            }
+            else
+            {
+                return RedirectToAction("Index", "Marketplace");
+            }
+        }
+
+
+        
+        public async Task<ActionResult> PayPalsuccess()
+        {
+            var plan = Session["PLAN"] as paypalpaymentsessionClass;
+            
+
+            if (plan != null)
+            {
+                try
+                {
+                    var PackageData = JsonConvert.DeserializeObject<IDictionary<string, object>>(plan.Metadata["Data"]);
+                    
+
+                    string query = $@"update BUSINESS_ORDER_MASTER_1970 set PAYMENT_STATUS = 'complete', PAYMENT_DATE = '{DateTimeUtility.Now().ToString("yyyy-MM-dd HH:mm")}', IS_ACTIVE = 'Y' where ORDER_NO = '{PackageData["OrderNo"].ToString()}';
+                                        update BUSINESS_ORDER_MASTER_1970 set IS_ACTIVE = 'N' where ORDER_NO != '{PackageData["OrderNo"].ToString()}' and USER_ID = '{UserIdentity.UserName}'";
+                    var updateResult = await sqlFunction.ExecuteSqlCommandQuery(query);
+
+                    PaymentTrackerModel tracker = new PaymentTrackerModel()
+                    {
+                        ORDER_NO = PackageData["OrderNo"].ToString(),
+                        PAYMENT_REQUEST_JSON = "",
+                        RESPONSE_TIME = DateTimeUtility.Now(),
+                        PAYMENT_RESPONSE_JSON = ""
+                    };
+
+                    var result = await masterService.CreatePaymentTracker(tracker);
+
+                    CompanyPaymentHistoryModel paymentHistoryModel = new CompanyPaymentHistoryModel()
+                    {
+                        //PAYMENT_ID = session.PaymentIntentId,
+                        PAYMENT_ID = "",
+                        PLAN_ID = (PackageData["Id"]).ToString(),
+                        COMPANY_ID = PackageData["CompanyId"]?.ToString(),
+                        HKD = long.Parse(plan.UnitAmount.ToString()),
+                        PAYMENT_STATUS = "complete",
+                        PAYMENT_METHOD = "Card",
+                        PAYMENT_DESCRIPTION = PackageData["PLAN_NAME"]?.ToString() + "/" + PackageData["PLAN_DESC"]?.ToString(),
+                        PAYMENT_DATE = DateTimeUtility.Now(),
+                        ORDER_ID = PackageData["OrderNo"].ToString()
+                    };
+
+                    var resultPaymentHistory = await masterService.CreateCompanyPaymentHistory(paymentHistoryModel);
+
+                    //CompanySubscriptionDetailsModel details = new CompanySubscriptionDetailsModel()
+                    //{
+                    //    ASSIGNED_BOOKINGS = Convert.ToDouble(PackageData["VALID_BOOKING_SESSION"]?.ToString()),
+                    //    ASSIGNED_CALENDARS = Convert.ToDouble(PackageData["NUM_OF_AVAIL_CLR"]?.ToString()),
+                    //    ASSIGNED_SESSIONS = Convert.ToDouble(PackageData["VALID_SESSIONS"]?.ToString()),
+                    //    COMPANY_ID = PackageData["CompanyId"]?.ToString(),
+                    //    IS_ACTIVE = "Y",
+                    //    IS_FREE_PLAN = "N",
+                    //    PLAN_ID = PackageData["Id"]?.ToString(),
+                    //    ORDER_ID = PackageData["OrderNo"]?.ToString(),
+                    //};
+
+                    //var result2 = await businessUserService.AddCompanySubscriptionDetails(details);
+
+                    ViewBag.PaymentId = PackageData["OrderNo"].ToString();
+                    Session["PLAN"] = null;
+                }
+                catch (Exception ex)
+                {
+
+                }
+
+                return View();
+            }
+            else
+            {
+                return RedirectToAction("Index", "Marketplace");
+            }
+
+
+        }
+
+
+
 
     }
 }

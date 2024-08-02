@@ -15,4 +15,12 @@ namespace Barrway.DTO.BusinessModels
         public string PAYMENT_RESPONSE_JSON { get; set; }
         public Nullable<DateTime> RESPONSE_TIME { get; set; }
     }
+
+
+    public class RequestPayment
+    {
+        public string orderno { get; set; }
+        public IDictionary<string, object> OrderMaster { get; set; }
+        public string PaymentStatus { get; set; }
+    }
 }

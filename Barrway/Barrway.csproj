@@ -3614,6 +3614,15 @@
     <Content Include="Views\PublicCalendar\Index.cshtml" />
     <Content Include="Views\PublicCalendar\SchortCodetoembade.cshtml" />
     <Content Include="Views\Account\sessionerror.cshtml" />
+    <Content Include="Views\Payment\paymentfailed.cshtml" />
+    <Content Include="Views\Payment\PayPalcancel.cshtml" />
+    <Content Include="Views\Payment\PayPalsuccess.cshtml" />
+    <Content Include="Views\Payment\SessionPaypalsuccess.cshtml" />
+    <Content Include="Views\Payment\SessionPaypalcancel.cshtml" />
+    <Content Include="Views\Payment\EventSuccess.cshtml" />
+    <Content Include="Views\Payment\EventCancel.cshtml" />
+    <Content Include="Views\Payment\PayPalEventSuccess.cshtml" />
+    <Content Include="Views\Payment\PayPalEventCancel.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\TempFileUploads\" />
