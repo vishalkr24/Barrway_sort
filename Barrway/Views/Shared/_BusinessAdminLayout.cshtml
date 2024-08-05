@@ -437,9 +437,9 @@
             }
 
             .choose-calander {
-                width: calc(88% - 40px);
+                width: calc(75% - 40px);
                 float: left;
-                margin-right: 15px;
+                margin-right: 0px;
                 display: block;
             }
 
@@ -977,7 +977,8 @@
             </div>
         </div>
 
-        <div class="pl-3 pr-3 cp-10 sec-head" style="margin-right:auto;">
+        <div class="pl-3 pr-3 cp-10 sec-head" style="width: 100%;">
+
             <nav class="js-mega-menu navbar-nav-wrap flex-grow-1">
                 <!-- Toggler -->
                 <button class="navbar-toggler businessadmin-toggler-s" type="button" data-bs-toggle="collapse" data-bs-target="#navbarDoubleLineContainerNavDropdown" aria-controls="navbarDoubleLineContainerNavDropdown" aria-expanded="false" aria-label="Toggle navigation">
@@ -1008,29 +1009,44 @@
                         </div>
                     </div>
                 </div>
+
+                <!-- Secondary Content -->
+                <div class="navbar-nav-wrap-secondary-content">
+                    <!-- Navbar -->
+                    <ul class="navbar-nav">
+                        <!-- grid-->
+                        <li class="nav-item">
+                            <a class="qucik_tour" href="#">
+                                <img src="/assets/marketplace/image/quick_g.png" alt="" class="qg"  style="width: 20px;" /> <span>Quick start guide</span>
+                            </a>
+                        </li>
+                    </ul>
+                    <!-- End Navbar -->
+                </div>
+                <!-- End Secondary Content -->
                 <!-- Collapse -->
                 <div class="collapse navbar-collapse" id="navbarDoubleLineContainerNavDropdown">
                     <ul class="navbar-nav">
                         <!-- Dashboards -->
                         @*<li class="nav-item overflow_v dropdown-me m-none">
-                            <select class="calendar-name dropdown-toggle" style="text-overflow:ellipsis; display:none;" ng-model="selectedCalendarCode" ng-change="ChangeCalendarDropDown()" id="ddlMasterCalendar">
-                                <option value=""></option>
-                                <option value="{{calendar.CALENDAR_CODE}}" ng-repeat="calendar in calendarList">{{calendar.CALENDAR_NAME}} [{{calendar.CALENDAR_CODE}}]</option>
-                            </select>
-                            <div class="dropdown-me dropdown-me-2" onclick="toggleDropdown2()">
-                                <div class="dropdown-toggle">
-                                    <i class="fa fa-calendar" aria-hidden="true" style="padding-right:8px; font-size: 16px;"></i> <span class="lbl-calendar-name">Select Calendar</span>
-                                </div>
-                                <div class="dropdown-men" id="disp-navbar-calendar-selector">
-                                    <a ng-repeat="calendar in calendarList" href="javascript:void(0)" style="padding-right: 8px;" data-id="CLR_SEL_{{calendar.CALENDAR_CODE}}" class="selectable-calendar-item" onclick="selectItem2(this)">{{calendar.CALENDAR_NAME}} [{{calendar.CALENDAR_CODE}}]</a>
-                                    <div class="add-company">
-                                        <a href="/BusinessAdmin/CalendarMaster">
-                                            <button>+ Add new calendar</button>
-                                        </a>
-                                    </div>
-                                </div>
+                    <select class="calendar-name dropdown-toggle" style="text-overflow:ellipsis; display:none;" ng-model="selectedCalendarCode" ng-change="ChangeCalendarDropDown()" id="ddlMasterCalendar">
+                        <option value=""></option>
+                        <option value="{{calendar.CALENDAR_CODE}}" ng-repeat="calendar in calendarList">{{calendar.CALENDAR_NAME}} [{{calendar.CALENDAR_CODE}}]</option>
+                    </select>
+                    <div class="dropdown-me dropdown-me-2" onclick="toggleDropdown2()">
+                        <div class="dropdown-toggle">
+                            <i class="fa fa-calendar" aria-hidden="true" style="padding-right:8px; font-size: 16px;"></i> <span class="lbl-calendar-name">Select Calendar</span>
+                        </div>
+                        <div class="dropdown-men" id="disp-navbar-calendar-selector">
+                            <a ng-repeat="calendar in calendarList" href="javascript:void(0)" style="padding-right: 8px;" data-id="CLR_SEL_{{calendar.CALENDAR_CODE}}" class="selectable-calendar-item" onclick="selectItem2(this)">{{calendar.CALENDAR_NAME}} [{{calendar.CALENDAR_CODE}}]</a>
+                            <div class="add-company">
+                                <a href="/BusinessAdmin/CalendarMaster">
+                                    <button>+ Add new calendar</button>
+                                </a>
                             </div>
-                        </li>*@
+                        </div>
+                    </div>
+                </li>*@
                         <li class="nav-item">
                             <a id="nav-calendar-dashboard" href="/calendar/index#/home" class="nav-link" role="button">
                                 <div class="tooltip_cust">
@@ -1040,19 +1056,19 @@
                                 </div>
                             </a>
                         </li>
-                       @* <li class="nav-item">
-                            <a id="nav-calendar-dashboard" href="/calendar/index#/home" class="nav-link" role="button">
-                                <div class="button-body-wrap">
-                                    <div class="button-body">
-                                        <button class="cus-button">
-                                            <img src="/assets/marketplace/image/cal.png" alt="" class="hns" />
-                                            <img src="/assets/marketplace/image/cal1.png" alt="" class="hs" />
-                                            <span class="button_title">Calendar Summary</span>
-                                        </button>
-                                    </div>
-                                </div>
-                            </a>
-                        </li>*@
+                        @* <li class="nav-item">
+                    <a id="nav-calendar-dashboard" href="/calendar/index#/home" class="nav-link" role="button">
+                        <div class="button-body-wrap">
+                            <div class="button-body">
+                                <button class="cus-button">
+                                    <img src="/assets/marketplace/image/cal.png" alt="" class="hns" />
+                                    <img src="/assets/marketplace/image/cal1.png" alt="" class="hs" />
+                                    <span class="button_title">Calendar Summary</span>
+                                </button>
+                            </div>
+                        </div>
+                    </a>
+                </li>*@
                         <li class="nav-item">
                             <a id="nav-calendar-master" href="javascript:void(0)" class="nav-link" role="button">
                                 <div class="tooltip_cust">
@@ -1061,14 +1077,14 @@
                                     <span class="tooltiptext tooltip-bottom">@Resource.Calendar / Kanban</span>
                                 </div>
                                 @*<div class="button-body-wrap">
-                                    <div class="button-body">
-                                        <button class="cus-button">
-                                            <img src="/assets/marketplace/image/oncal.png" alt="" class="hns" />
-                                            <img src="/assets/marketplace/image/oncal1.png" alt="" class="hs" />
-                                            <span class="button_title">@Resource.Calendar / Kanban</span>
-                                        </button>
-                                    </div>
-                                </div>*@
+                            <div class="button-body">
+                                <button class="cus-button">
+                                    <img src="/assets/marketplace/image/oncal.png" alt="" class="hns" />
+                                    <img src="/assets/marketplace/image/oncal1.png" alt="" class="hs" />
+                                    <span class="button_title">@Resource.Calendar / Kanban</span>
+                                </button>
+                            </div>
+                        </div>*@
                             </a>
                         </li>
 
@@ -1080,14 +1096,14 @@
                                     <span class="tooltiptext tooltip-bottom">Calendar Setting</span>
                                 </div>
                                 @*<div class="button-body-wrap">
-                                    <div class="button-body">
-                                        <button class="cus-button">
-                                            <img src="/assets/marketplace/image/calse.png" alt="" class="hns" />
-                                            <img src="/assets/marketplace/image/calse1.png" alt="" class="hs" />
-                                            <span class="button_title">Calendar Setting</span>
-                                        </button>
-                                    </div>
-                                </div>*@
+                            <div class="button-body">
+                                <button class="cus-button">
+                                    <img src="/assets/marketplace/image/calse.png" alt="" class="hns" />
+                                    <img src="/assets/marketplace/image/calse1.png" alt="" class="hs" />
+                                    <span class="button_title">Calendar Setting</span>
+                                </button>
+                            </div>
+                        </div>*@
                             </a>
 
                         </li>
@@ -1097,15 +1113,15 @@
                                 <div class="tooltip_cust">
                                     <img src="/assets/marketplace/image/sch.png" alt="" class="hns" />
                                     <img src="/assets/marketplace/image/sch1.png" alt="" class="hs" />
-                                    <span class="tooltiptext tooltip-bottom" >@Resource.Schedule</span>
+                                    <span class="tooltiptext tooltip-bottom">@Resource.Schedule</span>
                                 </div>
                                 @*<div class="button-body">
-                                    <button class="cus-button">
-                                        <img src="/assets/marketplace/image/sch.png" alt="" class="hns" />
-                                        <img src="/assets/marketplace/image/sch1.png" alt="" class="hs" />
-                                        <span class="button_title">@Resource.Schedule</span>
-                                    </button>
-                                </div>*@
+                            <button class="cus-button">
+                                <img src="/assets/marketplace/image/sch.png" alt="" class="hns" />
+                                <img src="/assets/marketplace/image/sch1.png" alt="" class="hs" />
+                                <span class="button_title">@Resource.Schedule</span>
+                            </button>
+                        </div>*@
 
                             </a>
                         </li>
@@ -1117,12 +1133,12 @@
                                     <span class="tooltiptext tooltip-bottom">Attendance</span>
                                 </div>
                                 @*<div class="button-body">
-                                    <button class="cus-button">
-                                        <img src="/assets/marketplace/image/trans.png" alt="" class="hns" />
-                                        <img src="/assets/marketplace/image/trans1.png" alt="" class="hs" />
-                                        <span class="button_title">@Resource.Transactions</span>
-                                    </button>
-                                </div>*@
+                            <button class="cus-button">
+                                <img src="/assets/marketplace/image/trans.png" alt="" class="hns" />
+                                <img src="/assets/marketplace/image/trans1.png" alt="" class="hs" />
+                                <span class="button_title">@Resource.Transactions</span>
+                            </button>
+                        </div>*@
 
                             </a>
                         </li>
@@ -1134,25 +1150,26 @@
                                     <span class="tooltiptext tooltip-bottom">Event Registration Form</span>
                                 </div>
                                 @*<div class="button-body">
-                                    <button class="cus-button">
-                                        <img src="/assets/marketplace/image/trans.png" alt="" class="hns" />
-                                        <img src="/assets/marketplace/image/trans1.png" alt="" class="hs" />
-                                        <span class="button_title">Event Registration Form</span>
-                                    </button>
-                                </div>*@
+                            <button class="cus-button">
+                                <img src="/assets/marketplace/image/trans.png" alt="" class="hns" />
+                                <img src="/assets/marketplace/image/trans1.png" alt="" class="hs" />
+                                <span class="button_title">Event Registration Form</span>
+                            </button>
+                        </div>*@
 
                             </a>
                         </li>
                         @*<li class="nav-item hide-for-superadmin">
-            <a class="nav-link " href="javascript:void(0)" data-placement="left">
-                @Resource.Notifications
-            </a>
-        </li>*@
+                    <a class="nav-link " href="javascript:void(0)" data-placement="left">
+                        @Resource.Notifications
+                    </a>
+                </li>*@
                     </ul>
 
                 </div>
                 <!-- End Collapse -->
             </nav>
+            
         </div>
     </header>
 
