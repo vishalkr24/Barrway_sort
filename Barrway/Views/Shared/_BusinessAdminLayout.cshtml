@@ -1446,7 +1446,7 @@
     <script src="Content/angular-resource/angular-resource.min.js"></script>
     <script src="Content/angular-filter/angular-filter.min.js"></script>
     <script src="Scripts/ngBootbox.min.js"></script>
-    <script src="Content/angular-ui-router/angular-ui-router.min.js"></script>
+    <script src="Content/angular-ui-router/angular-ui-router.min.js"></script> 
     <script src="Scripts/ui-bootstrap-tpls.min.js"></script>
     <script src="Content/angular-breadcrumb/angular-breadcrumb.min.js"></script>
     <script src="Content/angular-cookies/angular-cookies.min.js"></script>
@@ -1598,8 +1598,8 @@
         $(document).ready(function () {
             if ((`@ViewBag.SuccessMessage` != null && `@ViewBag.SuccessMessage` != `` && `@ViewBag.SuccessMessage` != `null`) || (`@ViewBag.ErrorMessage` != null && `@ViewBag.ErrorMessage` != `` && `@ViewBag.ErrorMessage` != `null`)) {
                 swal({
-                    icon: (`@ViewBag.SuccessMessage` != `` && `@ViewBag.SuccessMessage` != null) ? `success` : `error`,
-                    title: (`@ViewBag.SuccessMessage` != `` && `@ViewBag.SuccessMessage` != null) ? `Success` : `Error`,
+                    icon: (`@ViewBag.SuccessMessage` != `` && `@ViewBag.SuccessMessage` != null) ? `success` : `info`,
+                    title: (`@ViewBag.SuccessMessage` != `` && `@ViewBag.SuccessMessage` != null) ? `Success` : `Info`,
                     text: (`@ViewBag.SuccessMessage` != `` && `@ViewBag.SuccessMessage` != null) ? `@ViewBag.SuccessMessage` : `@ViewBag.ErrorMessage`,
                 }).then(function (check) {
                     if (`@ViewBag.ReturnUrl` != `` && `@ViewBag.ReturnUrl` != null) {

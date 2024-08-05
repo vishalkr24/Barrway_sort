@@ -1784,8 +1784,8 @@
         $(document).ready(function () {
             if ((`@ViewBag.SuccessMessage` != null && `@ViewBag.SuccessMessage` != ``) || (`@ViewBag.ErrorMessage` != null && `@ViewBag.ErrorMessage` != ``)) {
                 swal({
-                    icon: (`@ViewBag.SuccessMessage` != null) ? `success` : `error`,
-                    title: (`@ViewBag.SuccessMessage` != null) ? `Success` : `Error`,
+                    icon: (`@ViewBag.SuccessMessage` != null) ? `success` : `info`,
+                    title: (`@ViewBag.SuccessMessage` != null) ? `Success` : `Info`,
                     text: (`@ViewBag.SuccessMessage` != null) ? `@ViewBag.SuccessMessage` : `@ViewBag.ErrorMessage`,
                 })
             }
