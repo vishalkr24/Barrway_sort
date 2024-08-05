@@ -3623,6 +3623,7 @@
     <Content Include="Views\Payment\EventCancel.cshtml" />
     <Content Include="Views\Payment\PayPalEventSuccess.cshtml" />
     <Content Include="Views\Payment\PayPalEventCancel.cshtml" />
+    <Content Include="Views\BusinessAdmin\QuickStartGuide.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\TempFileUploads\" />
