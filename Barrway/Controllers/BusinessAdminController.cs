@@ -65,6 +65,8 @@ namespace Barrway.Controllers
         //    return true;
         //}
 
+        
+
         public async Task<ActionResult> Dashboard(string id)
         {
             try
@@ -133,6 +135,32 @@ namespace Barrway.Controllers
             return View();
         }
 
+        public async Task<ActionResult> QuickStartGuide(string id)
+        {
+            try
+            {
+                //var claimResult = await CheckRoleTypeClaim();
+
+                if (!string.IsNullOrEmpty(TempData["ErrorMessage"]?.ToString()))
+                {
+                    ViewBag.ErrorMessage = TempData["ErrorMessage"]?.ToString();
+                }
+
+
+                if (!string.IsNullOrEmpty(TempData["SuccessMessage"]?.ToString()))
+                {
+                    ViewBag.SuccessMessage = TempData["SuccessMessage"]?.ToString();
+                }
+
+            }
+            catch (Exception ex)
+            {
+
+            }
+
+
+            return View();
+        }
 
 
         public async Task<ActionResult> SetupCompanyProfile(bool IsNew = false)
@@ -1443,6 +1471,7 @@ namespace Barrway.Controllers
                     TAGS = model.TAGS,
                     Latitude = model.Latitude,
                     Longitude = model.Longitude,
+                    COMPANY_CODE = model.COMPANY_CODE,
                     TWITTER_URL = model.TWITTER_URL,
                     WECHAT_URL = model.WECHAT_URL
                 };
