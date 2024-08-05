@@ -95,8 +95,16 @@ function capitalizeFirstLetter(string) {
 }
 
 function setPageStatus() {
+    
+
     var response = getCompanyWebsite(localStorage.getItem("COMPANY_CODE"));
-    debugger;
+
+    if (response.Data == null) {
+        $("#content-2").hide();
+        $("#content").show();
+        return;
+    }
+
     if (response.Data.CURRENT_STEP == "COMPLETED") {
         $("#content-2").show();
         $("#content").hide();

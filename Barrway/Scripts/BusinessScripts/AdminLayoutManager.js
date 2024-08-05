@@ -21,6 +21,10 @@
     });
 });
 
+function checkCalendarStatus() {
+
+}
+
 function ajaxStart() {
     $(".favicon-loader-overlay").removeClass("ng-hide");
 }
