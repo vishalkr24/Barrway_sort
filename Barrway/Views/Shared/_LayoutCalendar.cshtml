@@ -363,9 +363,9 @@
             }
 
             .choose-calander {
-                width: calc(88% - 40px);
+                width: calc(75% - 40px);
                 float: left;
-                margin-right: 15px;
+                margin-right: 0px;
                 display: block;
             }
 
@@ -974,11 +974,28 @@
                         </div>
                     </div>
                 </div>
+
+
                 <!-- Collapse -->
+                <!-- Secondary Content -->
+                <div class="navbar-nav-wrap-secondary-content">
+                    <!-- Navbar -->
+                    <ul class="navbar-nav">
+                        <!-- grid-->
+                        <li class="nav-item">
+                            <a class="qucik_tour" href="#">
+                                <img src="/assets/marketplace/image/quick_g.png" alt="" class="qg" style="width: 20px;" /> <span>Quick start guide</span>
+                            </a>
+                        </li>
+                    </ul>
+                    <!-- End Navbar -->
+                </div>
+                <!-- End Secondary Content -->
+
                 <div class="collapse navbar-collapse" id="navbarDoubleLineContainerNavDropdown">
                     <ul class="navbar-nav">
                         <!-- Dashboards -->
-                       <li class="nav-item">
+                        <li class="nav-item">
                             <a id="nav-calendar-dashboard" href="/calendar/index#/home" class="nav-link" role="button">
                                 <div class="tooltip_cust">
                                     <img src="/assets/marketplace/image/cal.png" alt="" class="hns" />
@@ -1038,90 +1055,90 @@
                         </li>
 
                         @*<li class="nav-item">
-                            <a id="nav-calendar-dashboard" href="/calendar/index#/home" class="nav-link" role="button">
-                                <div class="button-body-wrap">
-                                    <div class="button-body">
-                                        <button class="cus-button">
-                                            <img src="/assets/marketplace/image/cal.png" alt="" class="hns" />
-                                            <img src="/assets/marketplace/image/cal1.png" alt="" class="hs" />
-                                            <span class="button_title">Calendar Summary</span>
-                                        </button>
-                                    </div>
-                                </div>
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a id="nav-calendar-master" href="/calendar/index#/calender/2305" class="nav-link" role="button">
-                                <div class="button-body-wrap">
-                                    <div class="button-body">
-                                        <button class="cus-button">
-                                            <img src="/assets/marketplace/image/oncal.png" alt="" class="hns" />
-                                            <img src="/assets/marketplace/image/oncal1.png" alt="" class="hs" />
-                                            <span class="button_title">@Resource.Calendar / Kanban</span>
-                                        </button>
-                                    </div>
-                                </div>
-                            </a>
-                        </li>
+                    <a id="nav-calendar-dashboard" href="/calendar/index#/home" class="nav-link" role="button">
+                        <div class="button-body-wrap">
+                            <div class="button-body">
+                                <button class="cus-button">
+                                    <img src="/assets/marketplace/image/cal.png" alt="" class="hns" />
+                                    <img src="/assets/marketplace/image/cal1.png" alt="" class="hs" />
+                                    <span class="button_title">Calendar Summary</span>
+                                </button>
+                            </div>
+                        </div>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a id="nav-calendar-master" href="/calendar/index#/calender/2305" class="nav-link" role="button">
+                        <div class="button-body-wrap">
+                            <div class="button-body">
+                                <button class="cus-button">
+                                    <img src="/assets/marketplace/image/oncal.png" alt="" class="hns" />
+                                    <img src="/assets/marketplace/image/oncal1.png" alt="" class="hs" />
+                                    <span class="button_title">@Resource.Calendar / Kanban</span>
+                                </button>
+                            </div>
+                        </div>
+                    </a>
+                </li>
 
-                        <li class="nav-item">
-                            <a id="calendarsMegaMenu" class="nav-link" href="javascript:void(0)" onclick="openCalendarSetting()">
+                <li class="nav-item">
+                    <a id="calendarsMegaMenu" class="nav-link" href="javascript:void(0)" onclick="openCalendarSetting()">
 
-                                <div class="button-body-wrap">
-                                    <div class="button-body">
-                                        <button class="cus-button">
-                                            <img src="/assets/marketplace/image/calse.png" alt="" class="hns" />
-                                            <img src="/assets/marketplace/image/calse1.png" alt="" class="hs" />
-                                            <span class="button_title">Calendar Setting</span>
-                                        </button>
-                                    </div>
-                                </div>
-                            </a>
+                        <div class="button-body-wrap">
+                            <div class="button-body">
+                                <button class="cus-button">
+                                    <img src="/assets/marketplace/image/calse.png" alt="" class="hns" />
+                                    <img src="/assets/marketplace/image/calse1.png" alt="" class="hs" />
+                                    <span class="button_title">Calendar Setting</span>
+                                </button>
+                            </div>
+                        </div>
+                    </a>
 
-                        </li>
+                </li>
 
-                        <li class="nav-item hide-for-superadmin" id="nav-schedular-form-parent" style="display:none;">
-                            <a class="nav-link " id="nav-schedular-form" href="/calendar/index#/calendar/schedular-form-table/2311">
-                                <div class="button-body">
-                                    <button class="cus-button">
-                                        <img src="/assets/marketplace/image/sch.png" alt="" class="hns" />
-                                        <img src="/assets/marketplace/image/sch1.png" alt="" class="hs" />
-                                        <span class="button_title">@Resource.Schedule</span>
-                                    </button>
-                                </div>
+                <li class="nav-item hide-for-superadmin" id="nav-schedular-form-parent" style="display:none;">
+                    <a class="nav-link " id="nav-schedular-form" href="/calendar/index#/calendar/schedular-form-table/2311">
+                        <div class="button-body">
+                            <button class="cus-button">
+                                <img src="/assets/marketplace/image/sch.png" alt="" class="hns" />
+                                <img src="/assets/marketplace/image/sch1.png" alt="" class="hs" />
+                                <span class="button_title">@Resource.Schedule</span>
+                            </button>
+                        </div>
 
-                            </a>
-                        </li>
-                        <li class="nav-item hide-for-superadmin">
-                            <a class="nav-link " id="nav-transaction-master" href="/calendar/index#/calendar/transaction-master/2312">
-                                <div class="button-body">
-                                    <button class="cus-button">
-                                        <img src="/assets/marketplace/image/trans.png" alt="" class="hns" />
-                                        <img src="/assets/marketplace/image/trans1.png" alt="" class="hs" />
-                                        <span class="button_title">@Resource.Transactions</span>
-                                    </button>
-                                </div>
+                    </a>
+                </li>
+                <li class="nav-item hide-for-superadmin">
+                    <a class="nav-link " id="nav-transaction-master" href="/calendar/index#/calendar/transaction-master/2312">
+                        <div class="button-body">
+                            <button class="cus-button">
+                                <img src="/assets/marketplace/image/trans.png" alt="" class="hns" />
+                                <img src="/assets/marketplace/image/trans1.png" alt="" class="hs" />
+                                <span class="button_title">@Resource.Transactions</span>
+                            </button>
+                        </div>
 
-                            </a>
-                        </li>
-                        <li class="nav-item hide-for-superadmin" id="nav-register-form-master-parent" style="display:none;">
-                            <a class="nav-link " id="nav-register-form-master" href="/calendar/index#/student-register-form-master/">
-                                <div class="button-body">
-                                    <button class="cus-button">
-                                        <img src="/assets/marketplace/image/trans.png" alt="" class="hns" />
-                                        <img src="/assets/marketplace/image/trans1.png" alt="" class="hs" />
-                                        <span class="button_title">Event Registration Form</span>
-                                    </button>
-                                </div>
+                    </a>
+                </li>
+                <li class="nav-item hide-for-superadmin" id="nav-register-form-master-parent" style="display:none;">
+                    <a class="nav-link " id="nav-register-form-master" href="/calendar/index#/student-register-form-master/">
+                        <div class="button-body">
+                            <button class="cus-button">
+                                <img src="/assets/marketplace/image/trans.png" alt="" class="hns" />
+                                <img src="/assets/marketplace/image/trans1.png" alt="" class="hs" />
+                                <span class="button_title">Event Registration Form</span>
+                            </button>
+                        </div>
 
-                            </a>
-                        </li>*@
+                    </a>
+                </li>*@
 
                         @*<li class="nav-item hide-for-superadmin">
-            <a class="nav-link " href="javascript:void(0)" data-placement="left">
-                @Resource.Notifications
-            </a>
-        </li>*@
+                    <a class="nav-link " href="javascript:void(0)" data-placement="left">
+                        @Resource.Notifications
+                    </a>
+                </li>*@
                     </ul>
 
                 </div>
