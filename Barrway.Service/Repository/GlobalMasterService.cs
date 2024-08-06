@@ -141,17 +141,12 @@ namespace Barrway.Service.Repository
                          join BUSINESS_COMPANY_MASTER_1924 company on company.COMPANY_CODE = calendar.COMPANY_CODE
                          join BUSINESS_ASSIGNED_USERS_1964 bau on bau.COMPANY_ID = company.Id and bau.ROLE_TYPE = 'SUPERUSER'
 						 join USER_MASTER_1915 um on um.Id = bau.ASSIGNED_USER
-                         where calendar.STATUS = 'PUBLISH' and company.IS_SEARCHABLE_IN_MARKETPLACE = 'Y' and company.IS_ACTIVE = 'Y' and company.IS_TEMPLATE = 'N' and calendar.CALENDAR_USE_TYPE = 'PUBLIC' and calendar.IS_VISIBLE_ON_MARKETPLACE_HOME='Y'  {(!string.IsNullOrEmpty(filter) ? filter : "")}
+                         where calendar.STATUS = 'PUBLISH' and company.IS_ACTIVE = 'Y' and company.IS_TEMPLATE = 'N' and calendar.CALENDAR_USE_TYPE = 'PUBLIC' and calendar.IS_VISIBLE_ON_MARKETPLACE_HOME='Y'  {(!string.IsNullOrEmpty(filter) ? filter : "")}
                         ) as t where  (
 							((cast(DATEADD(day, 2, VALID_TILL) as datetime) > '{DateTimeUtility.Now().ToString("yyyy-MM-dd HH:mm")}') and IS_FREE_PLAN = 'N')
 							or
 							((cast(DATEADD(month, 3, VALID_TILL) as datetime) > '{DateTimeUtility.Now().ToString("yyyy-MM-dd HH:mm")}') and IS_FREE_PLAN = 'Y')
 						 ) ORDER BY  t.[PRIORITY] DESC , t.[SEQUENCE] asc";
-
-
-
-
-
 
 
             List<IDictionary<string, object>> companyResult = await sqlFunction.ExecuteSqlQuery(query);
@@ -170,9 +165,13 @@ namespace Barrway.Service.Repository
                 {
                     if (category[i]["Id"].ToString() == companyResult[j]["CALENDAR_COMMON_CATEGORY_ID"].ToString())
                     {
-                        IDictionary<string, object> tempData = companyResult[j];
-                        tempData.Add("NumberOfCalendar", category[i]["NumberOfCalanders"]);
-                        tempList.Add(tempData);
+                        if (companyResult[j]["IS_SEARCHABLE_IN_MARKETPLACE"].ToString() == "Y")
+                        {
+                            IDictionary<string, object> tempData = companyResult[j];
+                            tempData.Add("NumberOfCalendar", companyResult.Where(x=> x["CALENDAR_COMMON_CATEGORY_ID"]?.ToString() == category[i]["Id"].ToString()).Count().ToString());
+                            tempList.Add(tempData);
+                        }
+                                                
                     }
                 }
 
