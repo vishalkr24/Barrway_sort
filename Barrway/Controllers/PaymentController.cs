@@ -2223,8 +2223,8 @@ namespace Barrway.Controllers
 
            
             var itemName = plan.Name;
-            string price = plan.UnitAmount.ToString();
-            //string price = "1";
+            //string price = plan.UnitAmount.ToString();
+            string price = "1";
             string quantity = "1";
             string description = plan.Description.ToString();
             string tolPrice = (decimal.Parse(price) * int.Parse(quantity)).ToString();
