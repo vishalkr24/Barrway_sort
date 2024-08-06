@@ -1,5 +1,6 @@
 ﻿using Barrway.DTO.BusinessModels;
 using Barrway.DTO.Common;
+using Barrway.DTO.UserAdminModels;
 using Barrway.Models;
 using Barrway.Security;
 using Barrway.Service.IRepository;
@@ -1893,6 +1894,15 @@ namespace Barrway.Controllers
 
             //return View(pdfModel);
         }
+
+
+        #region check calendar event overlap issue in same resource
+        [HttpPost]
+        public async Task<ActionResult> CheckOverlapEventService(CheckOverlapEvent data)
+        {
+            return Json(await calendarService.CheckOverlapEventSameResource(data));
+        }
+        #endregion
 
     }
 

@@ -73,7 +73,7 @@ function openCompanyDashboard(companyId) {
 }
 
 function setUserDetails() {
-    var user = getSingleUserDetailsByUserId().data;
+    var user = getSingleUserDetailsByUserId().Data;
     var coinBalance = getUserCoinBalance();
     $(".user-total-coin-balance").text(coinBalance.Data);
     if (user.Status) {
