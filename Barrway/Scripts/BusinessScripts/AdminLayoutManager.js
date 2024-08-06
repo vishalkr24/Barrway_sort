@@ -501,7 +501,7 @@ function setCompanyDetails() {
     
     var allCompanies = getAllCompanies();
     var user = getSingleUser();
-    debugger;
+    //debugger;
     if (allCompanies.Status) {
         var data = allCompanies.Data;
         $("#navbar-company-selector").empty();

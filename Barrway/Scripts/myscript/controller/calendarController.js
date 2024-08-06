@@ -9860,7 +9860,22 @@
             $scope.isYSelectionSelected = false;
             $scope.createEventDetails = {};
         };
-
+        function CheckOverlap(data) {
+            var data;
+            $.ajax({
+                url: "/Calendar/CheckOverlapEventService/",
+                data: data,
+                async: false,
+                type: "POST",
+                success: function (response) {
+                    data = response;
+                },
+                error: function (errorResponse) {
+                    data = null;
+                }
+            })
+            return data;
+        }
         $scope.changeRefrenceForm = function (formid) {
             var service = $scope.createEventDetails.dropdownList.find(x => x.formId == formid);
             var current_tab = $('#tabs .ui-tabs-panel:eq(' + $("#tabs").tabs("option", "active") + ')').attr('id');
@@ -9871,14 +9886,22 @@
                         var data = service.dropdownListData.formDataList.find(x => x.id == value);
                         
                         if (data['DURATION_FIELD'] && data["REST_PERIOD_BETWEEN_SESSION"] && isNumber(data['DURATION_FIELD']) && isNumber(data['REST_PERIOD_BETWEEN_SESSION'])) {
+                            debugger;
+                            var rest_period =data['REST_PERIOD_BETWEEN_SESSION'];
+                            let startTime = moment($scope.createEventDetails.start, "YYYY/MM/DD HH:mm").add(parseInt("-" + rest_period), 'minutes').format("YYYY-MM-DD HH:mm");
+                            let endTime = moment($scope.createEventDetails.end, "YYYY/MM/DD HH:mm").format("YYYY-MM-DD HH:mm");
+                            let overlapCheck = { CALENDAR_CODE: localStorage.getItem("CALENDAR_CODE"), START_TIME: startTime, TO_TIME: endTime, RESOURCE_ID: $scope.createEventDetails.resourceId.id, RESOURCE_FORMID: $scope.createEventDetails.resourceFormId };
+
+                            let overlapCheckResponse = CheckOverlap(overlapCheck);
+
                             $scope.sduration = data['DURATION_FIELD'];
-                            $scope.rest_period = data['REST_PERIOD_BETWEEN_SESSION'];
                             var duration = data['DURATION_FIELD'];
-                            var rest_period = data['REST_PERIOD_BETWEEN_SESSION'];
-                            //duration = (parseInt(duration) + parseInt(rest_period)).toString();
-
-
-                            $scope.createEventDetails.start = moment($scope.createEventDetails.start, "YYYY/MM/DD HH:mm").add(rest_period, 'minutes').format("YYYY/MM/DD HH:mm");
+                            if (overlapCheckResponse.Status) {
+                                $scope.rest_period = data['REST_PERIOD_BETWEEN_SESSION'];
+                                $scope.createEventDetails.start = moment($scope.createEventDetails.start, "YYYY/MM/DD HH:mm").add(rest_period, 'minutes').format("YYYY/MM/DD HH:mm");
+                            } else {
+                                $scope.rest_period = "";
+                            }
                             $scope.createEventDetails.startTime = moment($scope.createEventDetails.start).format("HH:mm");
                             $scope.createEventDetails.startTimeFormat = moment($scope.createEventDetails.start).format("hh:mm A");
                             $('#createEventDetails_startTime').val(moment($scope.createEventDetails.start).format("HH:mm"));

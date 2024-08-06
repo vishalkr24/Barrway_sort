@@ -1,10 +1,12 @@
-﻿(function () {
+﻿
+(function () {
     'use strict';
 
     FormGeneratorApp.controller('NewSchedularFormController', function ($scope, $rootScope, $filter, $http, $location, $window, mainService, adminService, $state, $stateParams, DataService, $timeout, notifierService, CookiesPersistenceService, $ngBootbox, translationService) {
         checkLogin();
         //alert("hh");
         var queueList = [];
+        var dataList = [];
         var sessionList = [];
         var createdCalendarCode = localStorage.getItem("CALENDAR_CODE");
         var createdCompanyCode = localStorage.getItem("COMPANY_CODE");
@@ -43,30 +45,12 @@
 
             $scope.serviceDetails = null;
 
-            adminService.postAsync('/Calendar/GetLocationMasterList/', { companyCode: localStorage.getItem("COMPANY_CODE"), filters: [{ field: "CALENDAR_CODE", type: "=", value: localStorage.getItem("CALENDAR_CODE") }] }).then(function (res) {
-
-                $scope.locationList = res.data.data;
-
-            }, function (err) {
-
-            });
-
-            adminService.postAsync('/Calendar/GetServiceMasterList/', { companyCode: localStorage.getItem("COMPANY_CODE"), filters: [{ field: "CALENDAR_CODE", type: "=", value: localStorage.getItem("CALENDAR_CODE") }] }).then(function (res) {
-
-                $scope.serviceList = res.data.data;
-
-            }, function (err) {
-
-            });
-
-            adminService.postAsync('/Calendar/GetServiceProviderMasterList/', { companyCode: localStorage.getItem("COMPANY_CODE"), filters: [{ field: "CALENDAR_CODE", type: "=", value: localStorage.getItem("CALENDAR_CODE") }] }).then(function (res) {
-
-                $scope.serviceProviderList = res.data.data;
-
-            }, function (err) {
-
-            });
-
+            $scope.mastersData = [{ formid: 2306, id: 'SCH_LOCATION', name: 'Location', url: '/Calendar/GetLocationMasterList/', key: 'locationList', save:'/Calendar/AddLocationMaster/' },
+                { formid: 2303, id: 'SCH_ACTIVITY', name: 'Service', url: '/Calendar/GetServiceMasterList/', key: 'serviceList' },
+                { formid: 2304, id: 'SCH_RESOURCE', name: 'ServiceProvider', url: '/Calendar/GetServiceProviderMasterList/', key: 'serviceProviderList', save:'/Calendar/AddServiceProviderMaster/' }];
+            $scope.bindMasterData(2306);
+            $scope.bindMasterData(2303);
+            $scope.bindMasterData(2304);
             setTimeout(function () {
                 $scope.CalendarData = getSingleCalendar(localStorage.getItem("CALENDAR_CODE"));
                 $scope.ConfigData = JSON.parse(getScheduleTypeJson());
@@ -81,7 +65,7 @@
                 }
 
                 $scope.isEdit = false;
-                debugger;
+                //debugger;
                 if ($stateParams.Id != null && $stateParams.Id != "" && $stateParams.Id != 0) {
                     try {
                         $scope.SchedularId = parseInt($stateParams.Id);
@@ -117,7 +101,7 @@
                         $("#SCH_REST_PERIOD").val($scope.ScheduleData.REST_PERIOD_BETWEEN_SESSION)
 
                         $("input[name='alternate-week'][value='" + $scope.ScheduleData.SCH_ALTERNATIVE_WEEK + "']").attr("checked", true)
-                        debugger;
+                        //debugger;
                         if ($scope.ScheduleData.IS_UPLOAD_REQUIRED == "Y" || $scope.ScheduleData.IS_UPLOAD_REQUIRED == "N") {
                             $("input[name='IS_UPLOAD_REQUIRED'][value='" + $scope.ScheduleData.IS_UPLOAD_REQUIRED + "']").prop("checked", true)
                             $("input[name='IS_UPLOAD_REQUIRED']").trigger("change");
@@ -147,6 +131,18 @@
 
         };
 
+        $scope.bindMasterData = function (formid,id=0) {
+            var masterCall = $scope.mastersData.find(x => x.formid == formid);
+            adminService.postAsync(masterCall.url, { companyCode: localStorage.getItem("COMPANY_CODE"), filters: [{ field: "CALENDAR_CODE", type: "=", value: localStorage.getItem("CALENDAR_CODE") }] }).then(function (res) {
+                $scope[masterCall.key] = res.data.data;
+                if (id > 0) {
+                    $('#' + masterCall.id).val(id.toString());
+                }
+            }, function (err) {
+                $scope[masterCall.key] = [];
+            });
+        }
+
         $scope.AddScheduleEvent = function () {
 
             let Id = getMaxIdScheduleEventsList();
@@ -174,7 +170,7 @@
         }
 
         $scope.BindView = function () {
-            debugger;
+            //debugger;
             $scope.ViewName = "";
 
             if ($scope.ConfigData["Type" + $scope.CalendarData.Data.CALENDAR_CATEGORY_ID].Is_Category_Based == true) {
@@ -235,7 +231,6 @@
         }
 
         $scope.addFormElement = function (abbr, startTime = "", endTime = "") {
-            debugger;
             let id = getMaxId(abbr);
             console.log($scope.scheduleList[abbr]);
 
@@ -454,7 +449,7 @@
                             title: "Error",
                             text: res.data.Message
                         }).then(function () {
-                            debugger;
+                            //debugger;
 
                             if (res.data.Code == 1001) {
                                 window.location.href = '/BusinessAdmin/SubscriptionPlan';
@@ -604,7 +599,7 @@
                 var response = data.Data;
 
                 let queue = response.queue
-                debugger;
+                //debugger;
                 let session = response.session
 
                 if (queue.length > 0) {
@@ -636,7 +631,7 @@
 
 
         $scope.AddQueueSession = function () {
-            debugger;
+            //debugger;
             // add validations
             if (true) {
                 $.ajax({
@@ -715,7 +710,7 @@
                                                 </tr>`;
             } else {
                 let rowCount = parseInt($("#exampleFormControlSelect1 option:selected").val());
-                debugger;
+                //debugger;
                 if (isNaN(rowCount)) {
                     $("#exampleFormControlSelect1").val("1")
                     rowCount = 1;
@@ -731,7 +726,7 @@
                         confirm: "Ok"
                     }).then(function (check) {
                         if (check) {
-                            debugger;
+                            //debugger;
                             let elementsToDelete = queueList.length - rowCount;
                             for (var i = 0; i < elementsToDelete; i++) {
                                 if (queueList[queueList.length - 1].Id == undefined || queueList[queueList.length - 1].Id == null) {
@@ -918,7 +913,7 @@
 
         $scope.createSessions = function (day = null) {
 
-            debugger;
+            //debugger;
             if ($scope.serviceDetails != null && !(localStorage.getItem("CALENDAR_CATEGORY_ID") == "2" && localStorage.getItem("CALENDAR_TYPE") == "3") && !(localStorage.getItem("CALENDAR_CATEGORY_ID") == "2" && localStorage.getItem("CALENDAR_TYPE") == "1")) {
                 let tempList = $scope.scheduleList[day];
 
@@ -947,7 +942,7 @@
 
         $scope.copyslots = function () {
             if ($('#copy_slots_cheb').is(":checked")) {
-                debugger;
+                //debugger;
                 let start = [];
                 let end = [];
                 $('[data-input-day="Mon"][data-input-type="start"][data-input-id]').each(function (index, el) {
@@ -1147,11 +1142,525 @@
             }
         }
 
+        $scope.openPopupForm = function (formid) {
+            $scope.renderAdditionalDetailsForm(formid);
+        }
+
+        //var myModal = new bootstrap.Modal(document.getElementById('staticBackdrop'), {
+        //    keyboard: false
+        //});
+        $scope.oldFormId = "customFormNew";
+        $scope.customFormNew = "customFormNew";
+        function newformIdgenerate() {
+            //let newId = "customFormNew" + create_UUID();
+            //$('#' + $scope.oldFormId).attr('id', newId);
+            //$scope.oldFormId = newId;
+            //$scope.customFormNew = newId;
+        }
+        $scope.openFormPopup = function (formid) {
+            $scope.showPopupForm = false; 
+            dataList = [];
+            setTimeout(function () {
+                $scope.htmlContentData = "";
+                $rootScope.safeApply();
+            }, 500);
+            
+            
+           
+            setTimeout(function () {
+                newformIdgenerate();
+                $scope.renderAdditionalDetailsForm(formid);
+            }, 500);
+
+            $timeout(function () {
+                var dialog = $ngBootbox.customDialog({
+                    templateUrl: 'myform.html',
+                    scope: $scope,
+                    title: 'Payment',
+                    size: "large"
+                    //  buttons: $scope.customDialogButtons
+                });
+                debugger;
+            }, 200);
+
+           // myModal.show();
+        }
+        $scope.renderAdditionalDetailsForm = function (formid) {
+
+            $scope.entryFormId = formid;
+            $.ajax({
+                url: "/FormAPI/ManageForm",
+                method: "POST",
+                async: false,
+                data: {
+                    data: {
+                        action: 7,
+                        formId: formid
+                    }
+                },
+                success: function (response) {
+                    if (response.length > 0) {
+
+                        var data = JSON.parse(JSON.parse(response[0].fields)["Page 1"]);
+                        $scope.importFormSettings = response[0];
+
+                        let dataModel = {
+                            CALENDAR_CODE: localStorage.getItem('CALENDAR_CODE'),
+                            COMPANY_CODE: localStorage.getItem('COMPANY_CODE')
+                        };
+                        
+                        $scope.htmlContentData = $scope.importFormSettings.formContentHTMLTemp;
+                        $rootScope.safeApply();
+
+                        setTimeout(function () {
+                            customEntryElementsValidation();
+                            var dataModelList = $('#' + $scope.customFormNew).serializeArray().map(x => x.name);
+                            dataModelList.forEach(x => {
+                                if (!data.find(y => y.name == x && y.required == true)) {
+                                    $(`#${$scope.customFormNew} .border-${x}`).hide();
+                                } else {
+                                    //if ($(`#customFormNew .border-${x}`).hasClass("col-sm-4") || $(`#customFormNew .border-${x}`).hasClass("col-sm-6")) {
+
+                                    //}
+                                    $(`#${$scope.customFormNew} .border-${x}`).addClass("col-sm-12");
+                                }
+                                if (dataModel[x]) {
+                                    $(`#${$scope.customFormNew} input[name=${x}]`).val(dataModel[x]);
+                                }
+                            });
+                            $scope.showPopupForm = true;
+                            $rootScope.safeApply();
+                        }, 500);
+
+                    }
+
+
+                },
+                error: function (error) {
+
+                }
+            })
+        }
+
+        $scope.existButtonFunc = function () {
+            $('button.bootbox-close-button').click();
+            //myModal.toggle();
+        }
+
+        function customEntryElementsValidation() {
+            // imageless captcha varification
+            var $submit = $('#' + $scope.customFormNew).find('button.btn[type="submit"]');
+            // $submit.attr('disabled', 'disabled'); $submit.addClass('disabled');
+            $(document).on('keyup', 'input.cp_text',
+                function () {
+                    imagelessCaptchaVerification($(this), $submit);
+                });
+            var newWindow = null, validationCount = 0, validattfrm = '';
+            $(document).on('click', '.btn-edit', function (e) {
+                //$('.btn-edit').click(function (e){
+                e.preventDefault();
+                $('#FormBody .form-group select,input[type=text],input[type=number],textarea').removeAttr('readonly');
+                $('#FormBody .form-group select,input[type=text],input[type=number],textarea,.date').removeClass('editable-area')
+                $('#FormBody .form-group select').removeAttr(('disabled'));
+                $('#FormBody .form-group .date input[type=text]').removeClass('disabled');
+                $('#FormBody .form-group  input[type=email]').removeAttr('disabled');
+                $('#FormBody .form-group  input[type=password]').removeAttr('disabled');
+                $('#btn_save').attr('value', '@Resources.Resource.Submit');
+                $('#btn_save').removeClass('btn-edit').addClass('btn-success');
+            });
+            $(document).on('click', '#btn_exit', function (e) {
+                var IsPopUp = $("#hfIsPopUp").val();
+                if (IsPopUp == 1) {
+                    window.close();
+                }
+                else {
+                    //var FormId = $("#hfFormId").val();
+                    var url = '@Url.Action("FormMasterTabulator", "FormMaster", new {FormId = "__FormId__"})';
+                    window.location.href = url.replace('__FormId__', 4040).replace("&amp;", "&");
+                }
+            });
+            var uploadPath = "", popupTabulator, tabulators;
+            $(document).on('click', '.btn-success', function (e) {
+                //$('#btn_save').click(function (e) {
+                if (getParameterByName('optid') != null) {
+                    e.preventDefault();
+                    if ($(this).attr('value') == 'Edit')
+                        return false;
+                    updateFormData();
+                }
+                else {
+
+                    var arrCtrl = [];
+                    var arrRelationCtrl = [];
+                    var objCtrl = {};
+                    //Push FormName To Array
+                    objCtrl["Name"] = "TableName";
+                    objCtrl["Value"] = $("#lblFormName").val();
+                    arrCtrl.push(objCtrl);
+                    //For main Form Controls
+                    $("#customForm :input").each(function () {
+                        var objCtrl = {};
+
+                        if ($(this).attr('type') == 'text' || $(this).is("textarea") || $(this).attr('type') == 'email' || $(this).attr('type') == 'password') {
+                            objCtrl["Name"] = $(this).attr('name');
+                            if ($(this).parent().hasClass('date')) {
+                                objCtrl["DataType"] = "Date";
+                                objCtrl["Value"] = (jQuery.isEmptyObject($(this).val()) != true ? $(this).val() : '');
+                            }
+                            else {
+                                objCtrl["DataType"] = "Text";
+                                objCtrl["Value"] = (jQuery.isEmptyObject($(this).val()) != true ? $(this).val() : '');
+                            }
+                            arrCtrl.push(objCtrl);
+                        }
+                        else if ($(this).attr('type') == 'number') {
+                            objCtrl["Name"] = $(this).attr('name');
+                            objCtrl["Value"] = (jQuery.isEmptyObject($(this).val()) != true ? $(this).val() : '0');
+                            objCtrl["DataType"] = "Number";
+                            arrCtrl.push(objCtrl);
+                        }
+                        else if ($(this).attr('type') == 'date') {
+                            objCtrl["Name"] = $(this).attr('name');
+                            objCtrl["Value"] = (jQuery.isEmptyObject($(this).val()) != true ? Date.parse($(this).val(), "yyyy-MM-dd HH:mm:ss") : '');
+                            objCtrl["DataType"] = "Date";
+                            arrCtrl.push(objCtrl);
+                            // alert(objCtrl["Value"]);
+                        }
+                        else if ($(this).attr('type') == 'checkbox' || $(this).attr('type') == 'radio') {
+                            objCtrl["Name"] = $(this).attr('name');
+                            objCtrl["Value"] = $(this).prop("checked");
+                            objCtrl["DataType"] = "Bool";
+                            arrCtrl.push(objCtrl);
+                        }
+                    });
+                    $("#customForm").find('select').not('#ddlLanguage').each(function () {
+                        var objCtrl = {};
+                        objCtrl["Name"] = $(this).attr('name');
+                        objCtrl["Value"] = (jQuery.isEmptyObject($(this).val()) != true ? $(this).val() : '0');
+                        objCtrl["DataType"] = "Text";
+                        arrCtrl.push(objCtrl);
+                    });
+                    //For Tabulator
+
+                    $('.tab-content .tab-pane .tabulator').each(function () {
+                        var tableIds = [];
+                        //console.log($(this).find('.tabulator-tableHolder .tabulator-row [tabulator-field="tableid"]').length)
+                        $(this).find('.tabulator-tableHolder .tabulator-row [tabulator-field="tableid"]').each(function () {
+                            tableIds.push({ "Name": 'TableId', "Value": $.trim($(this).text()), "DataType": 'Number' });
+                        })
+                        //var id = $(this).attr('id');
+                        //console.log(id)
+                        //var lbl = $('label[for="' + id + '"]').clone(true);
+                        //lbl.find('a').remove();
+                        //var tabulatorName = lbl.text().split(' ');
+                        //var TabulatorId = $.trim(tabulatorName[0]);
+                        //tabulators[TabulatorId] = tableIds;
+                        ////For Persistent Column Layout
+                        //var columnLayout = localStorage.getItem('tabulator-' + TabulatorId.toLowerCase());// +$.toString(TabulatorId).toLocaleLowerCase()// $("#" + TabulatorId).tabulator("getColumnLayout");
+                        //var columnSort = localStorage.getItem('tabulator-' + TabulatorId.toLowerCase() + "-sort");
+                        //$.cookie(TabulatorId.toLowerCase() + "_ColumnLayout", columnLayout);
+                        //$.cookie(TabulatorId.toLowerCase() + "_ColumnSort", columnSort);
+                    })
+                    if (tabulators != undefined)
+                        arrRelationCtrl.push(tabulators);
+                    $("#hfJsonContent").val(JSON.stringify(arrCtrl));
+                    $("#hfJsonRelationContent").val(JSON.stringify(arrRelationCtrl));
+                }
+            });
+            var checkValue = setInterval(function () {
+                if (newWindow != null) {
+                    if (newWindow.closed) {
+                        newWindow = null;
+                        location.reload(true);
+                        reloadTabulator();
+
+
+                    }
+                }
+            }, 1000);
+            $('button[type="submit"], button[type="submitexcel"]').unbind("click");
+            $('button[type="submit"], button[type="submitexcel"]').on('click', function (elementButton) {
+
+
+                let $this = $(this),
+                    currentType = $this.attr('type');
+                localStorage.setItem("submitType", currentType);
+                
+                if (validationCount == 0) {
+                    validattfrm = $('#' + $scope.customFormNew).formValidation({
+                        framework: 'bootstrap',
+                        excluded: [':disabled'],
+                        icon: {
+                            valid: '',
+                            invalid: '',
+                            validating: 'fa fa-sync fa-pulse'
+                        }
+                    })
+                        .on('success.form.fv', function (e, data) {
+                            e.preventDefault();
+
+                            var invalid = 0;
+                            if ($("input.cp_text").length) {
+                                var $submit = $('#' + $scope.customFormNew).find('button.btn[type="submit"]');
+                                $("input.cp_text").each(function () {
+                                    let status = imagelessCaptchaVerification($(this), $submit);
+                                    invalid = invalid + status;
+                                });
+
+                                if (invalid > 0) {
+                                    return false;
+                                } else {
+                                    angular.element(this).scope().onEntryFormSubmit();
+                                }
+                            }
+                            else {
+
+                                if (localStorage.getItem("submitType") != null) {
+                                    currentType = localStorage.getItem("submitType")
+                                }
+                                if (currentType == "submitexcel") {
+
+                                    textBoxLoader(true);
+                                    if ($scope.formFieldExcelParam.listOfInput.length > 0) {
+                                        angular.forEach($scope.formFieldExcelParam.listOfOutput, function (item) {
+                                            $("#" + item.id).val(item.value);
+                                            $("#" + item.id).addClass("loader");
+                                        })
+                                        updateExcel(false);
+                                    }
+                                    $this.closest('form').find('button[type="submit"]').removeAttr('disabled');
+                                    $this.closest('form').find('button[type="submit"]').removeClass('disabled');
+
+                                }
+                                else {
+                                    $scope.onEntryFormSubmit();
+                                }
+                                localStorage.removeItem("submitType")
+                            }
+                        });
+
+                    validationCount = 1;
+                }
+            });
+        };
+
+
+        $scope.onEntryFormSubmit = function (formFields) {
+            modifyFormData();
+        }
+
+
+        function modifyFormData() {
+            var isCapchaVerified = window["capcha"];
+            if (!DataService.isEmpty(isCapchaVerified))
+                if (!isCapchaVerified) {
+                    notifierService.notifySweetAlertMessage('error', '', 'capcha is not verified');
+                    $rootScope.$emit("HideLoading");
+                    return;
+                }
+            if ($scope.myForm.$invalid) return false;
+            var temp = $("#" + $scope.customFormNew).serializeArray();
+            var names = {};
+            names = (function () {
+                var n = [],
+                    l = temp.length - 1;
+                for (; l >= 0; l--) {
+                    n.push(temp[l].name);
+                }
+                return n;
+            })();
+            var isDropdownCalenderControl = "";
+            var referrrenceFormGroupKey = "";
+            var listOfHidden = $("input[type='hidden']");
+            _.each(listOfHidden, function (item) {
+                if (item.id.contains('isDropdownCalender')) {
+                    isDropdownCalenderControl = item.value;
+                }
+            });
+            if (isDropdownCalenderControl != "") {
+                var exists = _.findWhere(temp, { name: isDropdownCalenderControl });
+                if (!DataService.isEmpty(exists)) {
+                    referrrenceFormGroupKey = $("#" + exists.name + " option[value='" + exists.value + "']").data("formgroupkey");
+                    if (referrrenceFormGroupKey == undefined)
+                        referrrenceFormGroupKey = "";
+                }
+            }
+            var chkListTemp = [];
+            $('#' + $scope.customFormNew).find($('input[type="checkbox"]:not(:checked)')).each(function () {
+                if ($.inArray(this.name, names) === -1) {
+                    //temp.push({ name: this.name, value: '' });
+                    chkListTemp.push({ name: this.name, value: '' });
+                }
+            });
+            if (chkListTemp.length > 0) {
+                chkListTemp = _.uniq(chkListTemp, "name");
+                _.each(chkListTemp, function (itcheck, keyck) {
+                    temp.push({ name: itcheck.name, value: '' });
+                });
+            }
+            var frm = $('#' + $scope.customFormNew).find(":input:not(:hidden)").serialize();
+            // console.log(temp);
+            var param = {};
+            if (!$scope.isEdit) {
+                param.action = 1;
+                param.formGroupKey = uuidv4();
+                if (referrrenceFormGroupKey != "") {
+                    param.formGroupKey = referrrenceFormGroupKey;
+                }
+                temp.push({ "formGroupKey": $scope.freshEntryformGroupKey, "name": "formGroupKey", "value": $scope.freshEntryformGroupKey });
+            }
+            else {
+                param.action = 2;
+                param.formGroupKey = $scope.formGroupKey;
+                param.Id = $scope.rowId;
+                if (referrrenceFormGroupKey != "") {
+                    param.formGroupKey = referrrenceFormGroupKey;
+                }
+                temp.push({ "formGroupKey": $scope.formGroupKey, "name": "formGroupKey", "value": $scope.formGroupKey });
+            }
+
+            var listAllFields = [];
+            angular.forEach($scope.formFields, function (pageData, pageKey) {
+                angular.forEach(pageData, function (item, key) {
+                    listAllFields.push(item);
+                });
+            });
+
+
+            var compareableControls = _.filter(listAllFields, function (item) {
+                return !DataService.isEmpty(item.compare_value_with_control)
+                    && !DataService.isEmpty(item.compare_operation)
+            });
+            if (compareableControls.length > 0) {
+                var temp1 = angular.copy(temp);
+                var compareResult = compareValues(compareableControls, temp1, listAllFields);
+                if (compareResult.length > 2) {
+                    notifierService.notifySweetAlertMessage('error', 'Compare Field', compareResult);
+                    return false;
+                }
+
+            }
+
+            $timeout(function () {
+
+                $rootScope.$emit("ShowLoading");
+                var checkboxGroup = [];
+                var namecheckbox = "";
+                var removeIndexGroup = [];
+                var groupByData = _.groupBy(temp, "name");
+                var newList = [];
+                angular.forEach(groupByData, function (item, key) {
+                    //console.log(item)
+                    //console.log(key)
+                    if (item.length == 1) {
+                        if (key.contains("[]") && item[0].value == "") {
+                        } else {
+                            newList.push({ "name": key, "value": item[0].value });
+                        }
+                        var exists = _.findWhere(listAllFields, { name: key });
+                        if (!DataService.isEmpty(exists)) {
+                            if (!DataService.isEmpty(exists.Referral_Form_Fields)) {
+                                var exists1 = {};
+                                exists1 = _.findWhere(temp, {
+                                    name: exists.Referral_Form_Fields + "_hidden"
+                                });
+                                var exists2 = {}
+                                exists2 = _.findIndex(newList, {
+                                    name: key
+                                });
+                                if (!DataService.isEmpty(exists1))
+                                    if (!DataService.isEmpty(exists2)) {
+                                        newList[exists2].value = exists1.value;
+                                        $scope.strReferenceForm = exists.Referral_Forms;
+                                    }
+                            }
+                        }
+                    }
+                    else if (item.length > 1) {
+                        var tmp = _.map(item, function (t) { return t.value }).join(',');
+                        newList.push({ "name": key, "value": tmp });
+                    }
+                });
+
+                //param.formfieldDataListTemp = JSON.stringify(newList);
+                dataList = newList;
+                $scope.createDynamicFormEntry();
+            }, 180);
+        }
+        function create_UUID() {
+            var dt = new Date().getTime();
+            var uuid = 'xxxxxxxxyxxx'.replace(/[xy]/g, function (c) {
+                var r = (dt + Math.random() * 12) % 12 | 0;
+                dt = Math.floor(dt / 12);
+                return (c == 'x' ? r : (r & 0x3 | 0x8)).toString(12);
+            });
+            return uuid;
+        }
+        $scope.createDynamicFormEntry = function () {
+
+
+            var obj = {};
+            dataList.forEach(x => {
+                obj[x.name] = x.value;
+            });
+
+            let dataCollection = [];
+
+            $.each(obj, function (k,v) {
+                dataCollection.push({ name: k, value: v });
+            });
+
+            let postData = {
+                "action": 1,
+                "formGroupKey": create_UUID(),
+                "formfieldDataListTemp": JSON.stringify(dataCollection),
+                "formId": $scope.entryFormId,
+                "currentFormType": 0
+            };
+            let saveUrl = $scope.mastersData.find(x => x.formid == $scope.entryFormId).save;
+            //console.log(postData);
+            $.ajax({
+                url: saveUrl,
+                method: "POST",
+                data: postData,
+                success: function (response) {
+                    $rootScope.$emit("HideLoading");
+
+                    // after success response
+                    //debugger;
+                    $('button.bootbox-close-button').click();
+                    if (response.res == 1) {
+                        
+                        $scope.bindMasterData($scope.entryFormId, response.Id);
+                        notifierService.notifyMessage('success', 'FormEntry', response.Message);
+
+                        //alert('success');
+                    } else {
+                        notifierService.notifyMessage('error', 'FormEntry', response.Message);
+                    }
+
+                    $rootScope.safeApply();
+
+                },
+                error: function (er) {
+                    $('button.bootbox-close-button').click();
+                    swal({
+                        icon: "error",
+                        title: "Error",
+                        text: "Some internal error"
+                    });
+                    //debugger;
+                    $rootScope.$emit("HideLoading");
+                }
+            });
+
+        }
+
         $scope.init();
 
     });
 
-    FormGeneratorApp.controller('NewIndividualSchedularFormController', function ($scope, $rootScope, $filter, $http, $location, $window, mainService, adminService, $state, $stateParams, DataService, $timeout, notifierService, CookiesPersistenceService, $ngBootbox, translationService) {
+    FormGeneratorApp.controller('NewIndividualSchedularFormController', function ($scope, $sce, $rootScope, $filter, $http, $location, $window, mainService, adminService, $state, $stateParams, DataService, $timeout, notifierService, CookiesPersistenceService, $ngBootbox, translationService) {
         checkLogin();
 
         var queueList = [];
@@ -1210,7 +1719,7 @@
                 $scope.BindView();
 
                 $scope.isEdit = false;
-                debugger;
+                //debugger;
                 if ($stateParams.Id != null && $stateParams.Id != "" && $stateParams.Id != 0) {
                     try {
                         $scope.SchedularId = parseInt($stateParams.Id);
@@ -1240,7 +1749,7 @@
                         $("#SCH_REST_PERIOD").val($scope.ScheduleData.REST_PERIOD_BETWEEN_SESSION)
 
                         $("input[name='alternate-week'][value='" + $scope.ScheduleData.SCH_ALTERNATIVE_WEEK + "']").attr("checked", true)
-                        debugger;
+                        //debugger;
                         if ($scope.ScheduleData.IS_UPLOAD_REQUIRED == "Y" || $scope.ScheduleData.IS_UPLOAD_REQUIRED == "N") {
                             $("input[name='IS_UPLOAD_REQUIRED'][value='" + $scope.ScheduleData.IS_UPLOAD_REQUIRED + "']").prop("checked", true)
                             $("input[name='IS_UPLOAD_REQUIRED']").trigger("change");
@@ -1265,7 +1774,7 @@
         };
 
         $scope.AddScheduleEvent = function () {
-            debugger;
+            //debugger;
             let Id = getMaxIdScheduleEventsList();
 
             let dataModel = angular.copy($scope.scheduleEventModel);
@@ -1310,7 +1819,7 @@
         }
 
         $scope.BindView = function () {
-            debugger;
+            //debugger;
             $scope.ViewName = "";
 
             if ($scope.ConfigData["Type" + $scope.CalendarData.Data.CALENDAR_CATEGORY_ID].Is_Category_Based == true) {
@@ -1448,7 +1957,7 @@
                 CREATION_TYPE: "AUTOMATIC"
             };
             console.log(data);
-            debugger;
+            //debugger;
             if ($scope.validateSchedularForm()) {
                 //data = JSON.stringify(data);
 
@@ -1465,7 +1974,7 @@
                             title: "Error",
                             text: res.data.Message
                         }).then(function () {
-                            debugger;
+                            //debugger;
                             if (res.data.Message == "Slots Overlaping!") {
                                 let arr = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
