@@ -1679,11 +1679,11 @@ FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
                     model.IS_DEFAULT = "N";
                 }
 
-                if (string.IsNullOrEmpty(model.IS_SEARCHABLE_IN_MARKETPLACE))
-                {
-                    model.IS_SEARCHABLE_IN_MARKETPLACE = "Y";
-                }
-
+                //if (string.IsNullOrEmpty(model.IS_SEARCHABLE_IN_MARKETPLACE))
+                //{
+                //    model.IS_SEARCHABLE_IN_MARKETPLACE = "Y";
+                //}
+                model.IS_SEARCHABLE_IN_MARKETPLACE = "N";
                 model.COUNTRY_ID = "1";
                 model.CITY_ID = "1";
                 model.DISTRICT_ID = "1";
@@ -1915,7 +1915,7 @@ FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
         {
             try
             {
-                string query = $@"UPDATE BUSINESS_COMPANY_MASTER_1924 SET TEMPLATE_ID = '{model.TEMPLATE_ID}',PALETTE_ID = '{model.PALETTE_ID}' WHERE Id = '{model.Id}'";
+                string query = $@"UPDATE BUSINESS_COMPANY_MASTER_1924 SET TEMPLATE_ID = '{model.TEMPLATE_ID}',PALETTE_ID = '{model.PALETTE_ID}',IS_SEARCHABLE_IN_MARKETPLACE='Y' WHERE Id = '{model.Id}'";
 
                 int result = await sqlFunction.ExecuteSqlCommandQuery(query);
 
