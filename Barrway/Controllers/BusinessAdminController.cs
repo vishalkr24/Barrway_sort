@@ -954,16 +954,13 @@ namespace Barrway.Controllers
                     ViewBag.IsNew = IsNew;
                     ViewBag.ErrorMessage = _checkValidationResult.Message;
 
-                    if (_checkValidationResult.Data == null)
+                    if (_checkValidationResult.Data != null)
                     {
-                        TempData["ErrorMessage"] = _checkValidationResult.Message;
-                        TempData["ReturnUrl"] = "/BusinessAdmin/SubscriptionPlan";
-                        return RedirectToAction("SubscriptionPlan");
+                        TempData["ReturnUrl"] = "/BusinessAdmin/SubscriptionPlan";   
                     }
-                    else
-                    {
-                        return View("SetupCompanyProfile");
-                    }
+
+                    TempData["ErrorMessage"] = _checkValidationResult.Message;
+                    return RedirectToAction("SubscriptionPlan");
                 }
                 else
                 {
