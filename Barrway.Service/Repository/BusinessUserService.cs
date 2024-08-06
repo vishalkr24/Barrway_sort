@@ -2271,6 +2271,9 @@ FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
                             };
                         }
 
+                        data.DURATION_FIELD = ((int)Convert.ToDouble(data.DURATION_FIELD)).ToString();
+                        data.REST_PERIOD_BETWEEN_SESSION = ((int)Convert.ToDouble(data.REST_PERIOD_BETWEEN_SESSION)).ToString();
+
                         while (dateTracker <= end)
                         {
                             DateTime SlotStartTime = DateTimeUtility.Now();

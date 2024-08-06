@@ -318,7 +318,68 @@
         }
     }
 </style>
+<style>
 
+    .choose {
+        width: 100%;
+        float: left;
+    }
+
+        .choose .chose-inner {
+            width: 100%;
+            float: left;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            display: flex;
+            margin-bottom: 15px;
+        }
+
+            .choose .chose-inner .one {
+                width: 20%;
+                float: left;
+                text-align: center;
+            }
+
+                .choose .chose-inner .one img {
+                    width: 100%;
+                }
+
+            .choose .chose-inner .two {
+                width: 80%;
+                float: left;
+            }
+
+            .choose .chose-inner .three {
+                width: 10%;
+                float: left;
+            }
+
+            .choose .chose-inner .two p {
+                color: rgba(114, 50, 138, 1) !important;
+                font-size: 18px !important;
+                font-weight: 600 !important;
+                margin-bottom: 0px;
+                display: flex;
+                align-items: center;
+                height: 100%;
+                padding-left: 12px;
+            }
+
+            .choose .chose-inner .three p {
+                display: flex;
+                vertical-align: baseline;
+                align-items: center;
+                height: 100%;
+                justify-content: center;
+            }
+
+                .choose .chose-inner .three p img {
+                    width: 10px;
+                }
+
+
+</style>
 <div class="modal" id="SchedularModal" role="dialog">
     <div class="modal-dialog" role="document">
         <div class="modal-content">
@@ -375,7 +436,110 @@
                         </div>
                     }*@
 
-                <div class="col-md-5 m-auto">
+                <div class="col-md-3 d-none selected-category-display" data-category-display-id="1">
+                    <div class="rectangle">
+                        <div class="rac-img">
+                            <img src="../assets/img/one1.png">
+                        </div>
+                        <div class="rac-text">
+                            <h2>@Resource.Class_and_workshop</h2>
+                            <p>@Resource.eg__Yoga_class__Piano_class__Baking_workshop</p>
+                        </div>
+                    </div>
+                    <div class="f_of_f-wrap-o">
+                        <div class="choose">
+
+                        </div>
+
+                    </div>
+                </div>
+                <div class="col-md-3 d-none selected-category-display" data-category-display-id="2">
+                    <div class="rectangle">
+                        <div class="rac-img">
+                            <img src="../assets/img/two.png">
+                        </div>
+                        <div class="rac-text">
+                            <h2>@Resource.Service_appointment</h2>
+                            <p>@Resource.eg__doctor__massage__hair_cut__nail_treatment</p>
+                        </div>
+                    </div>
+                    <div class="f_of_f-wrap-o">
+                        <div class="choose">
+
+                        </div>
+
+                    </div>
+                </div>
+                <div class="col-md-3 d-none selected-category-display" data-category-display-id="3">
+                    <div class="rectangle">
+                        <div class="rac-img">
+                            <img src="../assets/img/Restaurant.png">
+                        </div>
+                        <div class="rac-text">
+                            <h2>Restaurant</h2>
+                            <p>Ticketing system and room booking for restuarant</p>
+                        </div>
+                    </div>
+                    <div class="f_of_f-wrap-o">
+                        <div class="choose">
+
+                        </div>
+
+                    </div>
+                </div>
+                <div class="col-md-3 d-none selected-category-display" data-category-display-id="4">
+                    <div class="rectangle">
+                        <div class="rac-img">
+                            <img src="../assets/img/three.png">
+                        </div>
+                        <div class="rac-text">
+                            <h2>Room booking</h2>
+                            <p>@Resource.eg__Party_room__co_working_space__dance_studio</p>
+                        </div>
+                    </div>
+                    <div class="f_of_f-wrap-o">
+                        <div class="choose">
+
+                        </div>
+
+                    </div>
+                </div>
+                <div class="col-md-3 d-none selected-category-display" data-category-display-id="5">
+                    <div class="rectangle">
+                        <div class="rac-img">
+                            <img src="../assets/img/five.png">
+                        </div>
+                        <div class="rac-text">
+                            <h2>@Resource.Event_registration</h2>
+                            <p>@Resource.eg__Volunteering_event__Dinner_event</p>
+                        </div>
+                    </div>
+                    <div class="f_of_f-wrap-o">
+                        <div class="choose">
+
+                        </div>
+
+                    </div>
+                </div>
+                <div class="col-md-3 d-none selected-category-display" data-category-display-id="6">
+                    <div class="rectangle">
+                        <div class="rac-img">
+                            <img src="../assets/marketplace/image/counter-service-logo.png" />
+                        </div>
+                        <div class="rac-text">
+                            <h2>Counter Service</h2>
+                            <p>Ticketing system to any kind of services</p>
+                        </div>
+                    </div>
+                    <div class="f_of_f-wrap-o">
+                        <div class="choose">
+
+                        </div>
+
+                    </div>
+                </div>
+
+                <div class="col-md-6">
                     <div class="form-inner" style="max-width:100%;">
                         <div class="steps">
                             <p>Step 1 of 5</p>
@@ -422,7 +586,7 @@
                                                     <div class="form-group">
                                                         <label for="city">@Resource.City *</label>
 
-                                                        @Html.DropDownListFor(model => model.CITY_ID, new SelectList(Enum.GetValues(typeof(DropdownDefault))) ,new { @class = "form-control", @placeholder = "Select City", @required = "true" })
+                                                        @Html.DropDownListFor(model => model.CITY_ID, new SelectList(Enum.GetValues(typeof(DropdownDefault))), new { @class = "form-control", @placeholder = "Select City", @required = "true" })
                                                         @Html.ValidationMessageFor(model => model.CITY_ID, "", new { @class = "invalid-feedback-2" })
 
                                                     </div>
@@ -557,7 +721,7 @@
                                                 <div class="form-group">
                                                     <label for="BOOKING_DEADLINE">Booking Deadline (In days)</label>
                                                     <div class="tom-select-custom">
-                                                        @Html.TextBoxFor(model => model.BOOKING_DEADLINE, new { @class = "form-control", @placeholder = "deadline in days", @type="number", @value="0" })
+                                                        @Html.TextBoxFor(model => model.BOOKING_DEADLINE, new { @class = "form-control", @placeholder = "deadline in days", @type = "number", @value = "0" })
                                                     </div>
                                                 </div>
 
