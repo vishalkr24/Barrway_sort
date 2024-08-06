@@ -1872,7 +1872,7 @@ join BUSINESS_COMPANY_MASTER_1924 company on company.COMPANY_CODE = f.COMPANY_CO
                                 join BUSINESS_COMPANY_MASTER_1924 company on company.COMPANY_CODE = calendar.COMPANY_CODE
                                 join BUSINESS_ASSIGNED_USERS_1964 bau on bau.COMPANY_ID = company.Id and bau.ROLE_TYPE = 'SUPERUSER'
 								join USER_MASTER_1915 um on um.Id = bau.ASSIGNED_USER
-                                where company.IS_SEARCHABLE_IN_MARKETPLACE = 'Y' and company.IS_ACTIVE = 'Y' and company.IS_TEMPLATE = 'N' and calendar.CALENDAR_USE_TYPE = 'PUBLIC' and [STATUS]='PUBLISH' {(!string.IsNullOrEmpty(filter) ? filter : "")}  
+                                where company.IS_ACTIVE = 'Y' and company.IS_TEMPLATE = 'N' and calendar.CALENDAR_USE_TYPE = 'PUBLIC' and [STATUS]='PUBLISH' {(!string.IsNullOrEmpty(filter) ? filter : "")}  
                                        )Select COUNT(*) OVER() total_records,@PageSize size, @PageNumber as 'page',* 
 						from formdata 
 						where  RowNum = 1  

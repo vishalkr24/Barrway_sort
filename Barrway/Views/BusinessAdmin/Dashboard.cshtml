@@ -60,7 +60,7 @@
                                 <br />
                                 <h3>@Resource.Set_up_calendar</h3>
 
-                                <span id="CalendarSetupBtn" onclick="location.href = '/BusinessAdmin/SetupCompanyCalendar?IsPartial=true'">
+                                <span id="CalendarSetupBtn" onclick="location.href = `/BusinessAdmin/SetupCompanyCalendar?IsPartial=true&CompanyId=${localStorage.getItem('COMPANY_ID')}`">
                                     <a href="javascript:void(0)" class="purple">@Resource.Go</a>
                                 </span>
                             </div>
