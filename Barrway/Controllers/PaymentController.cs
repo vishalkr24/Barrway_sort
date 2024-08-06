@@ -242,7 +242,8 @@ namespace Barrway.Controllers
                         Metadata = metaData,
                         Name = (data.Order.ORDER_TYPE == "COURSE") ? "Course Purchase" : "Event Purchase",
                         Description= (data.Order.ORDER_TYPE == "COURSE") ? "Single Course Purchase" : "Single Event Purchase",
-                        UnitAmount = Convert.ToInt32(EventData.Data["fees_1"]) * 100,
+                        //UnitAmount = Convert.ToInt32(EventData.Data["fees_1"]) * 100,
+                        UnitAmount = Convert.ToInt32(EventData.Data["fees_1"]),
                         Currency= "hkd",
                         Quantity = "1",
                         ORDER_NO = OrderNo,
@@ -1147,7 +1148,7 @@ namespace Barrway.Controllers
                     var data = new CheckoutSession
                     {
                          Metadata= metaData,
-                        UnitAmount= Convert.ToInt32(PackageData.Data["PACKAGE_PRICE"]) * 100,
+                        UnitAmount= Convert.ToInt32(PackageData.Data["PACKAGE_PRICE"]),
                         Currency= "hkd",
                         Name= PackageData.Data["PACKAGE_NAME"]?.ToString(),
                         Description= PackageData.Data["PACKAGE_DESCRIPTION"]?.ToString(),
@@ -1940,7 +1941,8 @@ namespace Barrway.Controllers
                             Metadata = metaData,
                             Name = PackageData.Data["PLAN_NAME"]?.ToString(),
                             Description = PackageData.Data["PLAN_DESC"]?.ToString(),
-                            UnitAmount = decimal.Parse((price * 100).ToString())   //(long)price*100
+                            //UnitAmount = decimal.Parse((price * 100).ToString())   //(long)price*100
+                            UnitAmount = decimal.Parse((price).ToString())   //(long)price*100
                         };
                         Session["PLAN"] = data;
                         return RedirectToAction("PaymentWithPaypal");
