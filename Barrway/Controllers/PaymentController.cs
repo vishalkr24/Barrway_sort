@@ -1846,7 +1846,7 @@ namespace Barrway.Controllers
                 }
                 else
                 {
-                    price = (Convert.ToDouble(orderData.Data["ORDER_PRICE"]?.ToString()) * 12) - Convert.ToDouble(orderData.Data["UPGRADE_PACKAGE_ADJUSTMENT"]?.ToString());
+                    price = (Convert.ToDouble(orderData.Data["ORDER_PRICE"]?.ToString())) - Convert.ToDouble(orderData.Data["UPGRADE_PACKAGE_ADJUSTMENT"]?.ToString());
                 }
 
                 if (price <= 0)
