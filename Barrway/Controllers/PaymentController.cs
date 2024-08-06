@@ -1810,6 +1810,8 @@ namespace Barrway.Controllers
                 if (order.IS_FREE_PLAN == "Y")
                 {
                     TempData["SuccessMessage"] = "Your free plan has been activated successfully!";
+                    TempData["ReturnUrl"] = "/BusinessAdmin/Dashboard";
+
                     return RedirectToAction("SubscriptionPlan", "BusinessAdmin");
                 }
 
@@ -1881,11 +1883,15 @@ namespace Barrway.Controllers
                     if (updateOrderResult > 0)
                     {
                         TempData["SuccessMessage"] = "Your package has been upgraded successfully!";
+                        TempData["ReturnUrl"] = "/BusinessAdmin/Dashboard";
+
                         return RedirectToAction("SubscriptionPlan", "BusinessAdmin");
                     }
                     else
                     {
                         TempData["SuccessMessage"] = "Failed to upgrade your package. Please try after some time!";
+                        TempData["ReturnUrl"] = "/BusinessAdmin/Dashboard";
+
                         return RedirectToAction("SubscriptionPlan", "BusinessAdmin");
                     }
 

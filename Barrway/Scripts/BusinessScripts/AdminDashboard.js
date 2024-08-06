@@ -124,7 +124,12 @@ function setPageStatus() {
         if (response.Data.COMPANY_CALENDAR_STATUS == "Y") {
             /*$("#CalendarSetupBtn a").text("Done");*/
             $("#CalendarSetupBtn").empty();
-            $("#CalendarSetupBtn").append(`<a href="/BusinessAdmin/CalendarMaster" class="activated">View > </a>`);
+            if (response.Data.CALENDAR_TYPE == null || response.Data.CALENDAR_TYPE == "") {
+                $("#CalendarSetupBtn").append(`<a href="/BusinessAdmin/SetupCalendarEvent?CompanyId=${localStorage.getItem("COMPANY_ID")}&CalendarCode=${localStorage.getItem("CALENDAR_CODE")}&Step=2" class="purple">Finish setup > </a>`);
+            } else {
+                $("#CalendarSetupBtn").append(`<a href="/BusinessAdmin/CalendarMaster" class="activated">View > </a>`);
+            }
+            
 
         }
 
