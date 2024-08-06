@@ -2223,8 +2223,8 @@ namespace Barrway.Controllers
 
            
             var itemName = plan.Name;
-            //string price = plan.UnitAmount.ToString();
-            string price = "1";
+            string price = plan.UnitAmount.ToString();
+           // string price = "1";
             string quantity = "1";
             string description = plan.Description.ToString();
             string tolPrice = (decimal.Parse(price) * int.Parse(quantity)).ToString();
@@ -2315,7 +2315,8 @@ namespace Barrway.Controllers
                     PLAN_ID = (PackageData["Id"]).ToString(),
                     COMPANY_ID = PackageData["CompanyId"]?.ToString(),
                     // HKD = (long)session.AmountTotal / 100,
-                    HKD = 0,
+                    //HKD = 0,
+                    HKD = (long)plan.UnitAmount,
                     PAYMENT_STATUS = "open",
                     PAYMENT_METHOD = "PayPal",
                     PAYMENT_DESCRIPTION = PackageData["PLAN_NAME"]?.ToString() + "/" + PackageData["PLAN_DESC"]?.ToString(),
