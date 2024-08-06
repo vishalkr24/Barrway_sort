@@ -84,7 +84,11 @@ namespace Barrway.Controllers
                     ViewBag.SuccessMessage = TempData["SuccessMessage"]?.ToString();
                 }
 
-
+                if (!string.IsNullOrEmpty(TempData["CompanyId"]?.ToString()))
+                {
+                    ViewBag.CompanyId = TempData["CompanyId"]?.ToString();
+                }
+                
                 //AddUpdateDelete userWebsite = await businessUserService.GetSingleBusinessWebsite(User.Identity.Name, id, true);
 
                 //if (userWebsite.Status)
@@ -1016,6 +1020,7 @@ namespace Barrway.Controllers
                     if (website.Data["COMPANY_PROFILE_STATUS"].ToString() == "Y")
                     {
                         TempData["SuccessMessage"] = "Company Created Successfully";
+                        TempData["CompanyId"] = saveDataResult.Data;
                         return RedirectToAction("Dashboard");
                     }
                     else
