@@ -914,7 +914,8 @@
         $scope.createSessions = function (day = null) {
 
             //debugger;
-            if ($scope.serviceDetails != null && !(localStorage.getItem("CALENDAR_CATEGORY_ID") == "2" && localStorage.getItem("CALENDAR_TYPE") == "3") && !(localStorage.getItem("CALENDAR_CATEGORY_ID") == "2" && localStorage.getItem("CALENDAR_TYPE") == "1")) {
+            //if ($scope.serviceDetails != null && !(localStorage.getItem("CALENDAR_CATEGORY_ID") == "2" && localStorage.getItem("CALENDAR_TYPE") == "3") && !(localStorage.getItem("CALENDAR_CATEGORY_ID") == "2" && localStorage.getItem("CALENDAR_TYPE") == "1")) {
+            if ($scope.serviceDetails != null) {
                 let tempList = $scope.scheduleList[day];
 
                 if (tempList[tempList.length - 1].start != "" && tempList[tempList.length - 1].end != "") {
@@ -1176,7 +1177,7 @@
                 var dialog = $ngBootbox.customDialog({
                     templateUrl: 'myform.html',
                     scope: $scope,
-                    title: 'Payment',
+                    title: '',
                     size: "large"
                     //  buttons: $scope.customDialogButtons
                 });

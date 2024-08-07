@@ -63,7 +63,7 @@ namespace Barrway.Controllers
                 PAYMENT_TYPE = "STRIPE",
                 ORDER_PRICE = Convert.ToDouble(EventData.Data["fees_1"]),
                 ORDER_QTY = 1,
-                SLOT_ID = (EventType == 1 || (EventType == 1)) ? Id : null,
+                SLOT_ID = (EventType == 1 || (EventType == 2)) ? Id : null,
                 SERVICE_ID = (EventType == 3) ? Id : null,
                 ORDER_TYPE = (EventType == 1) ? "SLOT1" : (EventType == 2) ? "SLOT2" : "COURSE",
                 USER_ID = User.Identity.Name,
@@ -814,7 +814,13 @@ namespace Barrway.Controllers
                         // payment adjustment: transaction fee transferred to barrway admin
 
                         double paidAmount = Convert.ToDouble(PackageData["fees_1"]);
-                        double transactionFee = Convert.ToDouble(currentSubscription.Data["TRANSACTION_FEE"]?.ToString());
+
+                        double transactionFee=0;
+                        // Convert.ToDouble(currentSubscription.Data["TRANSACTION_FEE"]?.ToString())
+                        if(double.TryParse(currentSubscription.Data["TRANSACTION_FEE"]?.ToString(),out transactionFee))
+                        {
+
+                        }
                         double feeAmount = (double)((paidAmount * transactionFee) / 100);
                         double balanceAmount = paidAmount - feeAmount;
 

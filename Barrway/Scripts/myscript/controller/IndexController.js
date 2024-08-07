@@ -381,7 +381,7 @@
                     showElementById("nav-register-form-master-parent");
                 }
 
-
+                debugger;
                 $(".lbl-company-name").text(localStorage.getItem("COMPANY_NAME_ENGLISH"));
                 $(".lbl-calendar-name").text($("#ddlMasterCalendar option:selected").text());
 
