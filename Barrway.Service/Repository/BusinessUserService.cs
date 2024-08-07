@@ -1777,6 +1777,7 @@ FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
                                [updated_at] = getdate()
                               ,[COMPANY_NAME_ENGLISH] = N'{SQLUtility.TreatSingleQuoteForQuery(model.COMPANY_NAME_ENGLISH)}'
                               ,[COMPANY_NAME_CHINESE] = N'{SQLUtility.TreatSingleQuoteForQuery(model.COMPANY_NAME_CHINESE)}'
+                              ,[COMPANY_EMAIL] = N'{SQLUtility.TreatSingleQuoteForQuery(model.COMPANY_EMAIL)}'
                               {LogoUpdateQuery}
                               {BannerUpdateQuery}
                               ,[COMPANY_PHONE] = '{SQLUtility.TreatSingleQuoteForQuery(model.COMPANY_PHONE)}'

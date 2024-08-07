@@ -498,7 +498,6 @@ function showNavbarNavigation(divId) {
 }
 
 function setCompanyDetails() {
-    
     var allCompanies = getAllCompanies();
     var user = getSingleUser();
     //debugger;
@@ -542,18 +541,16 @@ function setCompanyDetails() {
 
                 $("#navbar-company-selector").val(localStorage.getItem("COMPANY_ID"));
                 localStorage.setItem("COMPANY_ROLE", data[i].ROLE_TYPE);
-
                 $(".company-name").text(data[i].COMPANY_NAME_ENGLISH);
                 $(".company-image").attr("src", data[i].COMPANY_LOGO_PATH.replace("~", ".."));
                 
                 let logopath = (data[i].COMPANY_LOGO_PATH != null && data[i].COMPANY_LOGO_PATH != "") ? data[i].COMPANY_LOGO_PATH?.replace("~", "..") : "../assets/svg/logos/favicon.png";
                 $(".company-image-brand").attr("src", logopath);
-
                 $(".company-email").text(data[i].COMPANY_EMAIL);
 
                 $(".user-name").text(user.Data.USER_ID);
                 $(".user-email").text(user.Data.USER_EMAIL);
-                $(".company-email").text(user.Data.USER_EMAIL);
+                //$(".company-email").text(user.Data.USER_EMAIL);
 
                 var splitData = data[i].COMPANY_NAME_ENGLISH.split(' ');
                 if (splitData.length >= 2) {

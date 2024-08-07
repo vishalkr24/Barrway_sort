@@ -7,7 +7,7 @@
 function setCompanyDetails() {
     
     var allCompanies = getAllCompanies();
-    var user = getSingleUserDetailsByUserId().data;
+    var user = getSingleUserDetailsByUserId().Data;
     debugger;
     if (allCompanies.Status) {
         var data = allCompanies.Data;
