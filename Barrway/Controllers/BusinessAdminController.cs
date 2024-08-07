@@ -414,7 +414,8 @@ namespace Barrway.Controllers
                             Longitude = company.Data["Longitude"].ToString(),
                             Id = company.Data["Id"].ToString(),
                             TWITTER_URL = company.Data["TWITTER_URL"].ToString(),
-                            photoAlbumList = new List<CompanyPhotoAlbumModel>()
+                            photoAlbumList = new List<CompanyPhotoAlbumModel>(),
+                            COMPANY_EMAIL= company.Data["COMPANY_EMAIL"]?.ToString()??""
 
                         };
 

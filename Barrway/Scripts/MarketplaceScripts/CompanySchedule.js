@@ -1612,6 +1612,7 @@ function marcketplaceCalendar(calenderType, calenderData, resourceData, resColum
         selectable: true,
         selectHelper: true,
         select: function (start, end) {
+            debugger;
             //agenda view click open list view day
             var current_tab = $('#tabs .ui-tabs-panel:eq(' + $("#tabs").tabs("option", "active") + ')').attr('id');
             if (current_tab == "agenda-view") {
@@ -1866,6 +1867,7 @@ function marcketplaceCalendar(calenderType, calenderData, resourceData, resColum
         },
         selectable: (calendarDetails.CALENDAR_TYPE == "3" && calendarDetails.CALENDAR_CATEGORY_ID == "4") ? true : false,
         select: function (startDate, endDate, jsEvent, view, resource) {
+            debugger;
             var selectedStartDate = startDate;
             var selectedEndDate = endDate || startDate; // If end date is not provided (e.g., single day selection), use start date
 
@@ -3243,6 +3245,7 @@ async function rendarPopupCalendar(assignDate) {
         },
         selectable: true,
         select: function (start, end, cell) {
+            debugger;
             var $scope = angular.element($("#calendar")).scope();
             $scope.BookingService = {};
             $scope.BookingService.start = start;
@@ -3275,7 +3278,7 @@ async function rendarPopupCalendar(assignDate) {
                 start = moment(start).format("YYYY-MM-DD HH:mm");
             } else if (checkFixedSessionCalendar()) {
                 end = moment(bgevent.end).format("YYYY-MM-DD HH:mm");
-                start = moment(start).format("YYYY-MM-DD HH:mm");
+                start = moment(bgevent.start).format("YYYY-MM-DD HH:mm");
             } else {
                 end = moment(start).add("60", 'minutes').format("YYYY-MM-DD HH:mm");
                 start = moment(start).format("YYYY-MM-DD HH:mm");
