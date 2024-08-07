@@ -451,8 +451,6 @@ namespace Barrway.Controllers.API.v1
                     USER_ID = UserIdentity.UserName,
                     participant = new DTO.PublicModels.CalendarParticipantModel()
                     {
-                        COMPANY_CODE = paymentHistoryModel.COMPANY_CODE,
-                        CALENDAR_CODE = paymentHistoryModel.CALENDAR_CODE,
                         DESCRIPTION = ""
                     },
                     transaction = new DTO.PublicModels.TransactionMasterModel()

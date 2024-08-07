@@ -528,7 +528,7 @@ namespace Barrway.Service.Repository
             var user = await authService.GetUser(model.USER_ID, FormRole.GENERAL_USER);
             string MasterQuery = "";
 
-            MasterQuery = $@"select dbo.CheckOneToManyBookingValidations('{model.participant.CALENDAR_CODE}','{model.transaction.SLOT}','{DateTimeUtility.Now().ToString("yyyy-MM-dd HH:mm")}','{PaymentId}','{model.USER_ID}','{model.USER_EMAIL}','{model.participant.COMPANY_CODE}','{model.transaction.ACTIVITY}','{model.transaction.RESOURCE}') as 'check'";
+            MasterQuery = $@"select dbo.CheckOneToManyBookingValidations('{model.transaction.CALENDAR_CODE}','{model.transaction.SLOT}','{DateTimeUtility.Now().ToString("yyyy-MM-dd HH:mm")}','{PaymentId}','{model.USER_ID}','{model.USER_EMAIL}','{model.transaction.COMPANY_CODE}','{model.transaction.ACTIVITY}','{model.transaction.RESOURCE}') as 'check'";
 
             // check the validations
             var dataCheck = await sqlFunction.ExecuteSqlQuery(MasterQuery);
@@ -546,7 +546,7 @@ namespace Barrway.Service.Repository
                 }
             }
 
-            var bookingsCheckData = await businessUserService.GetBookingsForThisMonth(model.participant.COMPANY_CODE, model.transaction.SLOT);
+            var bookingsCheckData = await businessUserService.GetBookingsForThisMonth(model.transaction.COMPANY_CODE, model.transaction.SLOT);
             if (bookingsCheckData.Status)
             {
                 if (Convert.ToInt32(bookingsCheckData.Data["AVAILABLE_BOOKINGS"]?.ToString()) == 0 && Convert.ToInt32(bookingsCheckData.Data["ASSIGNED_BOOKINGS"]?.ToString()) != -1)
@@ -583,14 +583,14 @@ namespace Barrway.Service.Repository
             model.transaction.transaction_fees = ServiceFees.ToString();
 
 
-            List<IDictionary<string, object>> participantCheckResult = await sqlFunction.ExecuteSqlQuery($@"select * from PARTICIPANT_MASTER_1940 where STUDENT_ID = N'{model.USER_ID}' and COMPANY_CODE = '{model.participant.COMPANY_CODE}' and CALENDAR_CODE = '{model.participant.CALENDAR_CODE}'");
+            List<IDictionary<string, object>> participantCheckResult = await sqlFunction.ExecuteSqlQuery($@"select * from PARTICIPANT_MASTER_1940 where STUDENT_ID = N'{model.USER_ID}'");
 
             string StudentId = "";
             if (participantCheckResult.Count > 0)
             {
                 // Participant already exist so no need to check if it is enrolled with the selected activity and resource
                 StudentId = participantCheckResult.FirstOrDefault()["Id"].ToString();
-                List<IDictionary<string, object>> transactionCheckResult = await sqlFunction.ExecuteSqlQuery($@"select * from TRANSACTION_MASTER_1942 where COMPANY_CODE = '{model.participant.COMPANY_CODE}' and CALENDAR_CODE = '{model.participant.CALENDAR_CODE}' and RESOURCE = '{model.transaction.RESOURCE}' and ACTIVITY = '{model.transaction.ACTIVITY}' and SLOT='{model.transaction.SLOT}' and student='{StudentId}'");
+                List<IDictionary<string, object>> transactionCheckResult = await sqlFunction.ExecuteSqlQuery($@"select * from TRANSACTION_MASTER_1942 where COMPANY_CODE = '{model.transaction.COMPANY_CODE}' and CALENDAR_CODE = '{model.transaction.CALENDAR_CODE}' and RESOURCE = '{model.transaction.RESOURCE}' and ACTIVITY = '{model.transaction.ACTIVITY}' and SLOT='{model.transaction.SLOT}' and student='{StudentId}'");
 
                 if (transactionCheckResult.Count > 0)
                 {
@@ -738,7 +738,7 @@ namespace Barrway.Service.Repository
                                             select case when (sum(CREDIT_COIN) - sum(DEBIT_COIN) <= 0) then 0 else sum(CREDIT_COIN) - sum(DEBIT_COIN) end from LEDGER_MASTER_1957 where LEDGER_TYPE = 'COIN' and REFERENCE_ORDER_NO = pay.PAYMENT_ID
                                             ) as 'Balance',* from PAYMENT_HISTORY_MASTER_1956 pay
                                             join ORDER_MASTER_1969 ord on ord.ORDER_NO = pay.PAYMENT_ID
-                                            where COMPANY_CODE = '{model.participant.COMPANY_CODE}' and pay.CALENDAR_CODE = '{model.participant.CALENDAR_CODE.ToString()}' and STATUS = 'complete' and '{DateTimeUtility.Now().ToString("yyyy-MM-dd HH:mm")}' < CREDIT_EXPIRE_DATE and pay.USER_ID = N'{model.USER_ID}' and ord.ORDER_TYPE = 'PACKAGE'
+                                            where COMPANY_CODE = '{model.transaction.COMPANY_CODE}' and pay.CALENDAR_CODE = '{model.transaction.CALENDAR_CODE.ToString()}' and STATUS = 'complete' and '{DateTimeUtility.Now().ToString("yyyy-MM-dd HH:mm")}' < CREDIT_EXPIRE_DATE and pay.USER_ID = N'{model.USER_ID}' and ord.ORDER_TYPE = 'PACKAGE'
                                             order by cast(pay.created_at as datetime)";
 
                     var orderNoResult = await sqlFunction.ExecuteSqlQuery(orderNoQuery);
@@ -762,7 +762,7 @@ namespace Barrway.Service.Repository
                         OrderModel order = new OrderModel()
                         {
                             ORDER_COIN = 0,
-                            CALENDAR_CODE = model.participant.CALENDAR_CODE,
+                            CALENDAR_CODE = model.transaction.CALENDAR_CODE,
                             PAYMENT_TYPE = "OTHER",
                             ORDER_PRICE = 0,
                             ORDER_QTY = 1,
@@ -799,7 +799,7 @@ namespace Barrway.Service.Repository
                     OrderModel order = new OrderModel()
                     {
                         ORDER_COIN = 0,
-                        CALENDAR_CODE = model.participant.CALENDAR_CODE,
+                        CALENDAR_CODE = model.transaction.CALENDAR_CODE,
                         PAYMENT_TYPE = "OTHER",
                         ORDER_PRICE = 0,
                         ORDER_QTY = 1,
@@ -858,7 +858,7 @@ namespace Barrway.Service.Repository
             var user = await authService.GetUser(model.USER_ID, FormRole.GENERAL_USER);
 
             // check for sufficient B$ Balance
-            var balance = await GetUserCoinBalance(model.USER_ID, model.participant.COMPANY_CODE, model.participant.CALENDAR_CODE);
+            var balance = await GetUserCoinBalance(model.USER_ID, model.transaction.COMPANY_CODE, model.transaction.CALENDAR_CODE);
             var service = await sqlFunction.ExecuteSqlQuery("select fees_1 from SERVICE_MASTER_1933 where Id = " + model.transaction.ACTIVITY);
 
             var latestEvent = await GetLatestEventByServiceId(model.transaction.ACTIVITY);
@@ -968,7 +968,7 @@ namespace Barrway.Service.Repository
 
             if (result.Count > 0)
             {
-                var bookingsCheckData = await businessUserService.GetBookingsForThisMonth(model.participant.COMPANY_CODE, result[0]["Id"]?.ToString());
+                var bookingsCheckData = await businessUserService.GetBookingsForThisMonth(model.transaction.COMPANY_CODE, result[0]["Id"]?.ToString());
                 if (bookingsCheckData.Status)
                 {
                     if (Convert.ToInt32(bookingsCheckData.Data["AVAILABLE_BOOKINGS"]?.ToString()) == 0 && Convert.ToInt32(bookingsCheckData.Data["ASSIGNED_BOOKINGS"]?.ToString()) != -1)
@@ -981,14 +981,14 @@ namespace Barrway.Service.Repository
                     return bookingsCheckData;
                 }
 
-                List<IDictionary<string, object>> participantCheckResult = await sqlFunction.ExecuteSqlQuery($@"select * from PARTICIPANT_MASTER_1940 where STUDENT_ID = N'{model.USER_ID}' and COMPANY_CODE = '{model.participant.COMPANY_CODE}' and CALENDAR_CODE = '{model.participant.CALENDAR_CODE}'");
+                List<IDictionary<string, object>> participantCheckResult = await sqlFunction.ExecuteSqlQuery($@"select * from PARTICIPANT_MASTER_1940 where STUDENT_ID = N'{model.USER_ID}'");
 
                 string StudentId = "";
                 if (participantCheckResult.Count > 0)
                 {
                     // Participant already exist so no need to check if it is enrolled with the selected activity and resource
                     StudentId = participantCheckResult.FirstOrDefault()["Id"].ToString();
-                    List<IDictionary<string, object>> transactionCheckResult = await sqlFunction.ExecuteSqlQuery($@"select * from TRANSACTION_MASTER_1942 where COMPANY_CODE = '{model.participant.COMPANY_CODE}' and CALENDAR_CODE = '{model.participant.CALENDAR_CODE}' and RESOURCE = '{result[0]["resources"].ToString()}' and ACTIVITY = '{model.transaction.ACTIVITY}' and student='{StudentId}'");
+                    List<IDictionary<string, object>> transactionCheckResult = await sqlFunction.ExecuteSqlQuery($@"select * from TRANSACTION_MASTER_1942 where COMPANY_CODE = '{model.transaction.COMPANY_CODE}' and CALENDAR_CODE = '{model.transaction.CALENDAR_CODE}' and RESOURCE = '{result[0]["resources"].ToString()}' and ACTIVITY = '{model.transaction.ACTIVITY}' and student='{StudentId}'");
 
                     if (transactionCheckResult.Count > 0)
                     {
@@ -1128,7 +1128,7 @@ namespace Barrway.Service.Repository
                                             select case when (sum(CREDIT_COIN) - sum(DEBIT_COIN) <= 0) then 0 else sum(CREDIT_COIN) - sum(DEBIT_COIN) end from LEDGER_MASTER_1957 where LEDGER_TYPE = 'COIN' and REFERENCE_ORDER_NO = pay.PAYMENT_ID
                                             ) as 'Balance',* from PAYMENT_HISTORY_MASTER_1956 pay
                                             join ORDER_MASTER_1969 ord on ord.ORDER_NO = pay.PAYMENT_ID
-                                            where COMPANY_CODE = '{model.participant.COMPANY_CODE}' and pay.CALENDAR_CODE = '{model.participant.CALENDAR_CODE.ToString()}' and STATUS = 'complete' and '{DateTimeUtility.Now().ToString("yyyy-MM-dd HH:mm")}' < CREDIT_EXPIRE_DATE and pay.USER_ID = N'{model.USER_ID}' and ord.ORDER_TYPE = 'PACKAGE'
+                                            where COMPANY_CODE = '{model.transaction.COMPANY_CODE}' and pay.CALENDAR_CODE = '{model.transaction.CALENDAR_CODE.ToString()}' and STATUS = 'complete' and '{DateTimeUtility.Now().ToString("yyyy-MM-dd HH:mm")}' < CREDIT_EXPIRE_DATE and pay.USER_ID = N'{model.USER_ID}' and ord.ORDER_TYPE = 'PACKAGE'
                                             order by cast(pay.created_at as datetime)";
 
                         var orderNoResult = await sqlFunction.ExecuteSqlQuery(orderNoQuery);
@@ -1152,7 +1152,7 @@ namespace Barrway.Service.Repository
                             OrderModel order = new OrderModel()
                             {
                                 ORDER_COIN = 0,
-                                CALENDAR_CODE = model.participant.CALENDAR_CODE,
+                                CALENDAR_CODE = model.transaction.CALENDAR_CODE,
                                 PAYMENT_TYPE = "OTHER",
                                 ORDER_PRICE = 0,
                                 ORDER_QTY = 1,
@@ -1189,7 +1189,7 @@ namespace Barrway.Service.Repository
                         OrderModel order = new OrderModel()
                         {
                             ORDER_COIN = 0,
-                            CALENDAR_CODE = model.participant.CALENDAR_CODE,
+                            CALENDAR_CODE = model.transaction.CALENDAR_CODE,
                             PAYMENT_TYPE = "OTHER",
                             ORDER_PRICE = 0,
                             ORDER_QTY = 1,
@@ -1358,7 +1358,7 @@ namespace Barrway.Service.Repository
         {
             // Check if the user already exist in the participant master
 
-            List<IDictionary<string, object>> participantCheckResult = await sqlFunction.ExecuteSqlQuery($@"select * from PARTICIPANT_MASTER_1940 where STUDENT_ID = N'{UserId}' and COMPANY_CODE = '{model.COMPANY_CODE}' and CALENDAR_CODE = '{model.CALENDAR_CODE}'");
+            List<IDictionary<string, object>> participantCheckResult = await sqlFunction.ExecuteSqlQuery($@"select * from PARTICIPANT_MASTER_1940 where STUDENT_ID = N'{UserId}'");
 
             string StudentId = "";
             if (participantCheckResult.Count > 0)
@@ -1376,8 +1376,6 @@ namespace Barrway.Service.Repository
 
                 participant.NICKNAME = publicUser.Data["NICK_NAME"].ToString();
                 participant.EMAIL = userEmail;
-                participant.CALENDAR_CODE = model.CALENDAR_CODE;
-                participant.COMPANY_CODE = model.COMPANY_CODE;
                 participant.ADDRESS = "";
                 participant.GENDER = publicUser.Data["GENDER"].ToString();
                 participant.IS_ACTIVE = "Y";
@@ -1488,7 +1486,7 @@ namespace Barrway.Service.Repository
                     {
                         var userData = userResult.Data as IDictionary<string, object>;
                         string user_email = userData["USER_EMAIL"]?.ToString() ?? "";
-                        List<IDictionary<string, object>> participantCheckResult = await sqlFunction.ExecuteSqlQuery($@"select * from PARTICIPANT_MASTER_1940 where STUDENT_ID = N'{userName}' and COMPANY_CODE = '{eventModal.companyCode}' and CALENDAR_CODE = '{eventModal.calendarCode}'");
+                        List<IDictionary<string, object>> participantCheckResult = await sqlFunction.ExecuteSqlQuery($@"select * from PARTICIPANT_MASTER_1940 where STUDENT_ID = N'{userName}'");
 
 
                         string StudentId = "";
@@ -1504,8 +1502,6 @@ namespace Barrway.Service.Repository
                             IDictionary<string, object> participant = new Dictionary<string, object>();
                             participant["NICKNAME"] = publicUserData["NICK_NAME"]?.ToString() ?? "";
                             participant["EMAIL"] = user_email;
-                            participant["CALENDAR_CODE"] = eventModal.calendarCode;
-                            participant["COMPANY_CODE"] = eventModal.companyCode;
                             participant["ADDRESS"] = "";
                             participant["GENDER"] = publicUserData["GENDER"]?.ToString() ?? "";
                             participant["IS_ACTIVE"] = "Y";
@@ -1597,7 +1593,7 @@ namespace Barrway.Service.Repository
                             var start = Convert.ToDateTime(eventModal.start);
                             var end = Convert.ToDateTime(eventModal.end);
 
-                            var eventData = new { start = start, end = end, allDay = false, EVENT_TYPE = "BOOKING", description = "", resources = eventModal.resourceId, activities = eventModal.activityId, formGroupKey = formGroupKey, COMPANY_CODE = eventModal.companyCode, CALENDAR_CODE = eventModal.calendarCode }.ToDictionary();
+                            var eventData = new { start = start, end = end, allDay = false, EVENT_TYPE = "BOOKING", description = "", resources = eventModal.resourceId, activities = eventModal.activityId, formGroupKey = formGroupKey }.ToDictionary();
                             eventData["resources_" + eventModal.resourceFormId] = eventModal.resourceId;
                             eventData["activities_" + eventModal.activityFormId] = eventModal.activityId;
                             eventData["activities_" + eventModal.otherActivityformId] = eventModal.otherActivityId;
@@ -1942,15 +1938,13 @@ namespace Barrway.Service.Repository
                         USER_ID = userId
                     });
 
-                    List<IDictionary<string, object>> participantCheckResult = await sqlFunction.ExecuteSqlQuery($@"select * from PARTICIPANT_MASTER_1940 where STUDENT_ID = N'{userId}' and COMPANY_CODE = '{companyCode}' and CALENDAR_CODE = '{calendarCode}'");
+                    List<IDictionary<string, object>> participantCheckResult = await sqlFunction.ExecuteSqlQuery($@"select * from PARTICIPANT_MASTER_1940 where STUDENT_ID = N'{userId}'");
                     if (participantCheckResult.Count() == 0)
                     {
                         var publicUser = await GetSinglePublicUserAccount(userId);
                         CalendarParticipantModel participant = new CalendarParticipantModel();
 
                         participant.STUDENT_ID = userId;
-                        participant.CALENDAR_CODE = calendarCode;
-                        participant.COMPANY_CODE = companyCode;
                         participant.NICKNAME = publicUser.Data["NICK_NAME"]?.ToString();
                         participant.EMAIL = user["USER_EMAIL"].ToString();
                         participant.ADDRESS = "";

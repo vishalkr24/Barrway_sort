@@ -3513,7 +3513,7 @@ function buyEventDynamic(EventId, start, end) {
         url: "/Account/CheckPublicUserLogin",
         type: "POST",
         success: function (response) {
-
+            debugger;
             if (!response.Status) {
 
                 swal({

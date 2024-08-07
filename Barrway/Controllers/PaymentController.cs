@@ -63,7 +63,7 @@ namespace Barrway.Controllers
                 PAYMENT_TYPE = "STRIPE",
                 ORDER_PRICE = Convert.ToDouble(EventData.Data["fees_1"]),
                 ORDER_QTY = 1,
-                SLOT_ID = (EventType == 1 || (EventType == 1)) ? Id : null,
+                SLOT_ID = (EventType == 1 || (EventType == 2)) ? Id : null,
                 SERVICE_ID = (EventType == 3) ? Id : null,
                 ORDER_TYPE = (EventType == 1) ? "SLOT1" : (EventType == 2) ? "SLOT2" : "COURSE",
                 USER_ID = User.Identity.Name,
@@ -571,8 +571,6 @@ namespace Barrway.Controllers
                         USER_ID = UserIdentity.UserName,
                         participant = new DTO.PublicModels.CalendarParticipantModel()
                         {
-                            COMPANY_CODE = paymentHistoryModel.COMPANY_CODE,
-                            CALENDAR_CODE = paymentHistoryModel.CALENDAR_CODE,
                             DESCRIPTION = ""
                         },
                         transaction = new DTO.PublicModels.TransactionMasterModel()
@@ -635,8 +633,6 @@ namespace Barrway.Controllers
                         USER_ID = UserIdentity.UserName,
                         participant = new DTO.PublicModels.CalendarParticipantModel()
                         {
-                            COMPANY_CODE = paymentHistoryModel.COMPANY_CODE,
-                            CALENDAR_CODE = paymentHistoryModel.CALENDAR_CODE,
                             DESCRIPTION = ""
                         },
                         transaction = new DTO.PublicModels.TransactionMasterModel()
@@ -881,8 +877,6 @@ namespace Barrway.Controllers
                         USER_ID = UserIdentity.UserName,
                         participant = new DTO.PublicModels.CalendarParticipantModel()
                         {
-                            COMPANY_CODE = paymentHistoryModel.COMPANY_CODE,
-                            CALENDAR_CODE = paymentHistoryModel.CALENDAR_CODE,
                             DESCRIPTION = ""
                         },
                         transaction = new DTO.PublicModels.TransactionMasterModel()
@@ -945,8 +939,6 @@ namespace Barrway.Controllers
                         USER_ID = UserIdentity.UserName,
                         participant = new DTO.PublicModels.CalendarParticipantModel()
                         {
-                            COMPANY_CODE = paymentHistoryModel.COMPANY_CODE,
-                            CALENDAR_CODE = paymentHistoryModel.CALENDAR_CODE,
                             DESCRIPTION = ""
                         },
                         transaction = new DTO.PublicModels.TransactionMasterModel()
@@ -1732,9 +1724,6 @@ namespace Barrway.Controllers
         }
         #endregion
 
-      
-
-
         #region Business User Payment
         [HttpPost]
         public async Task<ActionResult> BusinessOrderDetails(string Id, bool isMonthly, string companyId)
@@ -1770,6 +1759,7 @@ namespace Barrway.Controllers
                 ORDER_PRICE = (isMonthly) ? Convert.ToDouble(PackageData.Data["PLAN_PRICE"]?.ToString()) : Convert.ToDouble(PackageData.Data["YEARA_PRICE"]?.ToString()) * 12,
                 UPGRADE_PACKAGE_ADJUSTMENT = ((Convert.ToDouble(checkResult.Data) < 0) ? Convert.ToDouble(checkResult.Data) * -1 : Convert.ToDouble(checkResult.Data)),
                 ORDER_QTY = 1,
+                TRANSACTION_FEE = PackageData.Data["PAYMENT_TRAN_FEE"]?.ToString(),
                 USER_ID = User.Identity.Name,
                 PAYMENT_ID = "",
                 PAYMENT_STATUS = "",

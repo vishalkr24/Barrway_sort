@@ -344,10 +344,12 @@ join BUSINESS_COMPANY_MASTER_1924 company on company.COMPANY_CODE = f.COMPANY_CO
                 int PageNumber = data.page > 0 ? data.page : 1;
 
                 string strSql = $@"declare @PageSize int={PageSize} ,  @PageNumber int={PageNumber} ; with formdata as (
-select calendar.CALENDAR_NAME, company.COMPANY_NAME_ENGLISH, f.* from [dbo].[PARTICIPANT_MASTER_1940] f
-join BUSINESS_CALENDAR_MASTER_1925 calendar on calendar.CALENDAR_CODE = f.CALENDAR_CODE
-join BUSINESS_COMPANY_MASTER_1924 company on company.COMPANY_CODE = f.COMPANY_CODE
-                                    where f.COMPANY_CODE='{companyCode}' and f.CALENDAR_CODE='{calendarCode}' {(!string.IsNullOrEmpty(applyFilterQuery) ? " and " + applyFilterQuery : "")}
+
+									select distinct p.*, calendar.CALENDAR_NAME, company.COMPANY_NAME_ENGLISH from TRANSACTION_MASTER_1942 t
+									join BUSINESS_CALENDAR_MASTER_1925 calendar on calendar.CALENDAR_CODE = t.CALENDAR_CODE
+									join BUSINESS_COMPANY_MASTER_1924 company on company.COMPANY_CODE = t.COMPANY_CODE
+									join PARTICIPANT_MASTER_1940 p on p.Id = t.STUDENT
+									where t.COMPANY_CODE='{companyCode}' and t.CALENDAR_CODE='{calendarCode}' {(!string.IsNullOrEmpty(applyFilterQuery) ? " and " + applyFilterQuery : "")}
                                     )
                                     Select COUNT(*) OVER() total_records,@PageSize size, @PageNumber as 'page',* from formdata  ORDER BY {column} {dir} OFFSET @PageSize * (@PageNumber - 1) ROWS   FETCH NEXT @PageSize ROWS ONLY OPTION(RECOMPILE);";
 

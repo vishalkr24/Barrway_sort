@@ -369,8 +369,6 @@ var COMPANY_CODE = "";
                             FormGroupKey: $scope.selectEventDetails.formGroupKey,
                             participant: {
                                 DESCRIPTION: String(eventData.description),
-                                COMPANY_CODE: eventData.COMPANY_CODE,
-                                CALENDAR_CODE: eventData.CALENDAR_CODE
                             },
                             transaction: {
                                 SLOT: eventData.Id,
@@ -530,9 +528,7 @@ var COMPANY_CODE = "";
                                                             ACTIVITY_NAME: eventData.customTitleSplit[1],
                                                             FormGroupKey: $scope.selectEventDetails.formGroupKey,
                                                             participant: {
-                                                                DESCRIPTION: String(eventData.description),
-                                                                COMPANY_CODE: eventData.COMPANY_CODE,
-                                                                CALENDAR_CODE: eventData.CALENDAR_CODE
+                                                                DESCRIPTION: String(eventData.description)
                                                             },
                                                             transaction: {
                                                                 SLOT: eventData.Id,
@@ -909,8 +905,6 @@ var COMPANY_CODE = "";
                                     FormGroupKey: $scope.selectEventDetails.formGroupKey,
                                     participant: {
                                         DESCRIPTION: String(eventData.description),
-                                        COMPANY_CODE: eventData.COMPANY_CODE,
-                                        CALENDAR_CODE: eventData.CALENDAR_CODE
                                     },
                                     transaction: {
                                         SLOT: eventData.Id,
