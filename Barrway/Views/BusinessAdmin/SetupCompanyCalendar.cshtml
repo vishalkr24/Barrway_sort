@@ -439,7 +439,7 @@
                 <div class="col-md-3 d-none selected-category-display" data-category-display-id="1">
                     <div class="rectangle">
                         <div class="rac-img">
-                            <img src="../assets/img/one1.png">
+                            <img src="/assets/img/one1.png">
                         </div>
                         <div class="rac-text">
                             <h2>@Resource.Class_and_workshop</h2>
@@ -456,7 +456,7 @@
                 <div class="col-md-3 d-none selected-category-display" data-category-display-id="2">
                     <div class="rectangle">
                         <div class="rac-img">
-                            <img src="../assets/img/two.png">
+                            <img src="/assets/img/two.png">
                         </div>
                         <div class="rac-text">
                             <h2>@Resource.Service_appointment</h2>
@@ -473,7 +473,7 @@
                 <div class="col-md-3 d-none selected-category-display" data-category-display-id="3">
                     <div class="rectangle">
                         <div class="rac-img">
-                            <img src="../assets/img/Restaurant.png">
+                            <img src="/assets/img/Restaurant.png">
                         </div>
                         <div class="rac-text">
                             <h2>Restaurant</h2>
@@ -490,7 +490,7 @@
                 <div class="col-md-3 d-none selected-category-display" data-category-display-id="4">
                     <div class="rectangle">
                         <div class="rac-img">
-                            <img src="../assets/img/three.png">
+                            <img src="/assets/img/three.png">
                         </div>
                         <div class="rac-text">
                             <h2>Room booking</h2>
@@ -507,7 +507,7 @@
                 <div class="col-md-3 d-none selected-category-display" data-category-display-id="5">
                     <div class="rectangle">
                         <div class="rac-img">
-                            <img src="../assets/img/five.png">
+                            <img src="/assets/img/five.png">
                         </div>
                         <div class="rac-text">
                             <h2>@Resource.Event_registration</h2>
@@ -524,7 +524,7 @@
                 <div class="col-md-3 d-none selected-category-display" data-category-display-id="6">
                     <div class="rectangle">
                         <div class="rac-img">
-                            <img src="../assets/marketplace/image/counter-service-logo.png" />
+                            <img src="/assets/marketplace/image/counter-service-logo.png" />
                         </div>
                         <div class="rac-text">
                             <h2>Counter Service</h2>
@@ -565,76 +565,76 @@
                                             @Html.TextBoxFor(model => model.SCHEDULAR_ID, new { @style = "display:none" })
                                             @Html.TextBoxFor(model => model.CALENDAR_CATEGORY_ID, new { @style = "display:none" })
                                             <div class="form-group">
-                                                <label for="calendarname">@Resource.Calendar_Name *</label>
+                                                <label for="calendarname">@Resource.Calendar_Name <snap class="Required">*</snap> </label>
 
-                                                @Html.TextBoxFor(model => model.CALENDAR_NAME, new { @class = "form-control", @placeholder = "Calendar name", @required = "true" })
-                                                @Html.ValidationMessageFor(model => model.CALENDAR_NAME, "", new { @class = "invalid-feedback-2" })
+                                                @Html.TextBoxFor(model => model.CALENDAR_NAME, new { @class = "form-control", @placeholder = "Calendar name"})
+                                                @Html.ValidationMessageFor(model => model.CALENDAR_NAME, "", new { @class = "invalid-feedback-2 CALENDAR_NAME" })
 
                                                 @*<input type="text" class="form-control" id="calendarname" placeholder="" name="calendarname">*@
                                             </div>
                                             <div class="row">
                                                 <div class="col-md-6">
                                                     <div class="form-group">
-                                                        <label for="country">@Resource.Country *</label>
+                                                        <label for="country">@Resource.Country <snap class="Required">*</snap></label>
 
-                                                        @Html.DropDownListFor(model => model.COUNTRY_ID, new SelectList(Enum.GetValues(typeof(DropdownDefault))), new { @class = "form-control", @placeholder = "Select Country", @required = "true" })
-                                                        @Html.ValidationMessageFor(model => model.COUNTRY_ID, "", new { @class = "invalid-feedback-2" })
+                                                        @Html.DropDownListFor(model => model.COUNTRY_ID, new SelectList(Enum.GetValues(typeof(DropdownDefault))), new { @class = "form-control", @placeholder = "Select Country" })
+                                                        @Html.ValidationMessageFor(model => model.COUNTRY_ID, "", new { @class = "invalid-feedback-2 COUNTRY_ID" })
 
                                                     </div>
                                                 </div>
                                                 <div class="col-md-6">
                                                     <div class="form-group">
-                                                        <label for="city">@Resource.City *</label>
+                                                        <label for="city">@Resource.City <snap class="Required">*</snap></label>
 
-                                                        @Html.DropDownListFor(model => model.CITY_ID, new SelectList(Enum.GetValues(typeof(DropdownDefault))), new { @class = "form-control", @placeholder = "Select City", @required = "true" })
-                                                        @Html.ValidationMessageFor(model => model.CITY_ID, "", new { @class = "invalid-feedback-2" })
+                                                        @Html.DropDownListFor(model => model.CITY_ID, new SelectList(Enum.GetValues(typeof(DropdownDefault))), new { @class = "form-control", @placeholder = "Select City"  })
+                                                        @Html.ValidationMessageFor(model => model.CITY_ID, "", new { @class = "invalid-feedback-2 CITY_ID" })
 
                                                     </div>
                                                 </div>
                                             </div>
                                             <div class="form-group">
-                                                <label for="district">@Resource.District *</label>
+                                                <label for="district">@Resource.District <snap class="Required">*</snap></label>
 
-                                                @Html.DropDownListFor(model => model.DISTRICT_ID, new SelectList(Enum.GetValues(typeof(DropdownDefault))), new { @class = "form-control", @placeholder = "Select District", @required = "true" })
-                                                @Html.ValidationMessageFor(model => model.DISTRICT_ID, "", new { @class = "invalid-feedback-2" })
+                                                @Html.DropDownListFor(model => model.DISTRICT_ID, new SelectList(Enum.GetValues(typeof(DropdownDefault))), new { @class = "form-control", @placeholder = "Select District" })
+                                                @Html.ValidationMessageFor(model => model.DISTRICT_ID, "", new { @class = "invalid-feedback-2 DISTRICT_ID" })
 
 
                                             </div>
 
                                             <div class="form-group">
-                                                <label for="TAGS">@Resource.Privacy</label>
+                                                <label for="TAGS">@Resource.Privacy </label>
                                                 <div class="tom-select-custom">
                                                     @Html.DropDownListFor(model => model.CALENDAR_USE_TYPE, new SelectList(Enum.GetValues(typeof(PublicPrivateOptions))), new { @class = "js-select form-select" })
                                                 </div>
                                             </div>
 
                                             <div class="form-group">
-                                                <label for="cala">Calendar category *</label>
+                                                <label for="cala">Calendar category  <snap class="Required">*</snap></label>
                                                 @*class="js-select form-select" multiple="true"*@
-                                                @Html.DropDownListFor(model => model.CALENDAR_COMMON_CATEGORY_ID, new SelectList(Enum.GetValues(typeof(DropdownDefault))), new { @class = "form-select", @placeholder = "Select Calendar Category", @required = "true" })
-                                                @Html.ValidationMessageFor(model => model.CALENDAR_COMMON_CATEGORY_ID, "", new { @class = "invalid-feedback-2" })
+                                                @Html.DropDownListFor(model => model.CALENDAR_COMMON_CATEGORY_ID, new SelectList(Enum.GetValues(typeof(DropdownDefault))), new { @class = "form-select", @placeholder = "Select Calendar Category" })
+                                                @Html.ValidationMessageFor(model => model.CALENDAR_COMMON_CATEGORY_ID, "", new { @class = "invalid-feedback-2 CALENDAR_COMMON_CATEGORY_ID" })
                                             </div>
 
                                             <div class="form-group">
-                                                <label for="sub">@Resource.Subcategory *</label>
+                                                <label for="sub">@Resource.Subcategory  <snap class="Required">*</snap></label>
                                                 <div id="Su_category">
-                                                    @Html.DropDownListFor(model => model.CALENDAR_SUB_CATEGORY, new SelectList(Enum.GetValues(typeof(DropdownDefault))), new { @class = "js-select form-select", @placeholder = "Select Calendar Sub Category", @required = "true", @multiple = "true" })
+                                                    @Html.DropDownListFor(model => model.CALENDAR_SUB_CATEGORY, new SelectList(Enum.GetValues(typeof(DropdownDefault))), new { @class = "js-select form-select", @placeholder = "Select Calendar Sub Category",  @multiple = "true" })
                                                 </div>
 
-                                                @Html.ValidationMessageFor(model => model.CALENDAR_SUB_CATEGORY, "", new { @class = "invalid-feedback-2" })
+                                                @Html.ValidationMessageFor(model => model.CALENDAR_SUB_CATEGORY, "", new { @class = "invalid-feedback-2 CALENDAR_SUB_CATEGORY" })
                                             </div>
 
                                             <div class="form-group" style="display:none;">
-                                                <label for="calendarname">@Resource.Slot_Duration_in_Mins*</label>
+                                                <label for="calendarname">@Resource.Slot_Duration_in_Mins <snap class="Required">*</snap></label>
 
                                                 @Html.TextBoxFor(model => model.SLOT_DURATION_IN_MINS, new { @type = "number", @class = "form-control", @placeholder = "eg.: 15", @value = "0" })
-                                                @Html.ValidationMessageFor(model => model.SLOT_DURATION_IN_MINS, "", new { @class = "invalid-feedback-2" })
+                                                @Html.ValidationMessageFor(model => model.SLOT_DURATION_IN_MINS, "", new { @class = "invalid-feedback-2 SLOT_DURATION_IN_MINS" })
 
                                                 @*<input type="text" class="form-control" id="calendarname" placeholder="" name="calendarname">*@
                                             </div>
 
                                             <div class="form-group">
-                                                <p style="margin-bottom: 0px;"><label for="file">@Resource.Calendar_photo</label></p>
+                                                <p style="margin-bottom: 0px;"><label for="file">@Resource.Calendar_photo <snap class="Required">*</snap></label></p>
                                                 <div class="custome-uploade">
 
                                                     <label for="CALENDAR_PHOTO_PATH" id="CALENDAR_PHOTO_NAME" class="hide-for-superadmin" style="width:80%; max-width:300px; padding-left:16px;">This photo will be seen in market place</label>
@@ -646,7 +646,7 @@
                                                     </div>
                                                 </div>
 
-                                                @Html.ValidationMessageFor(model => model.CALENDAR_PHOTO_NAME, "", new { @class = "invalid-feedback-2" })
+                                                @Html.ValidationMessageFor(model => model.CALENDAR_PHOTO_NAME, "", new { @class = "invalid-feedback-2 CALENDAR_PHOTO_PATH"})
 
                                             </div>
 
@@ -656,7 +656,7 @@
                                                     @Html.DropDownListFor(model => model.TAGS, new SelectList(Enum.GetValues(typeof(DropdownDefault))), new { @class = "js-select form-select", @multiple = "true", @autocomplete = "off" })
                                                 </div>
 
-                                                @Html.ValidationMessageFor(model => model.TAGS, "", new { @class = "invalid-feedback-2" })
+                                                @Html.ValidationMessageFor(model => model.TAGS, "", new { @class = "invalid-feedback-2 TAGS" })
                                             </div>
 
                                             <style>
@@ -675,17 +675,20 @@
                                                 <div class="row">
                                                     <div class="col-md-6">
                                                         <div class="form-group">
-                                                            <label for="TAGS">Min. Time</label>
+                                                            <label for="TAGS">Min. Time <snap class="Required">*</snap></label>
                                                             <div class="tom-select-custom">
-                                                                @Html.TextBoxFor(model => model.DISPLAY_MIN_TIME, new { @class = "form-control", @placeholder = "Calendar min time", @required = "true" })
+                                                                @Html.TextBoxFor(model => model.DISPLAY_MIN_TIME, new { @class = "form-control", @placeholder = "Calendar min time" }) 
+
+                                                                @Html.ValidationMessageFor(model => model.DISPLAY_MIN_TIME, "", new { @class = "invalid-feedback-2 DISPLAY_MIN_TIME" })
                                                             </div>
                                                         </div>
                                                     </div>
                                                     <div class="col-md-6">
                                                         <div class="form-group">
-                                                            <label for="TAGS">Max. Time</label>
+                                                            <label for="TAGS">Max. Time <snap class="Required">*</snap></label>
                                                             <div class="tom-select-custom">
-                                                                @Html.TextBoxFor(model => model.DISPLAY_MAX_TIME, new { @class = "form-control", @placeholder = "Calendar max time", @required = "true" })
+                                                                @Html.TextBoxFor(model => model.DISPLAY_MAX_TIME, new { @class = "form-control", @placeholder = "Calendar max time" }) 
+                                                                @Html.ValidationMessageFor(model => model.DISPLAY_MIN_TIME, "", new { @class = "invalid-feedback-2 DISPLAY_MAX_TIME" })
                                                             </div>
                                                         </div>
                                                     </div>
@@ -811,7 +814,7 @@
 
                                             <button type="button" onclick="renderCategory()" class="back">@Resource.Back</button>
 
-                                            <button type="submit" class="btn btn-primary" id="createCalendarButton">@Resource.Save</button>
+                                            <button type="submit" class="btn btn-primary" id="createCalendarButton" >@Resource.Save</button>
 
                                         </div>
                                     </div>
@@ -835,5 +838,76 @@
 
 @section scripts{
     <script src="~/Scripts/BusinessScripts/SetupCompanyCalendar.js"></script>
+    <script>
+        $(document).ready(function () {
+            $('#basic-calendar-form').on('submit', function (e) {
+                e.preventDefault();
+
+                var isValid = true;
+
+                var calendarName = $('#CALENDAR_NAME').val();
+                if (calendarName.trim() === '') {
+                    $('.CALENDAR_NAME').text('Calendar name is required.');
+                    isValid = false;
+                }
+
+               
+                var countryId = $('#COUNTRY_ID').val();
+                if (countryId === '-1') {                   
+                    $('.COUNTRY_ID').text('Please select your country.');
+                    isValid = false;
+                }
+
+                var CITY_ID = $('#CITY_ID').val();
+                if (CITY_ID === '-1') {
+                    $('.CITY_ID').text('Please select city.');
+                    isValid = false;
+                }
+
+                var DISTRICT_ID = $('#DISTRICT_ID').val();
+                if (DISTRICT_ID == '-1') {
+                    $('.DISTRICT_ID').text('Please select District.');
+                    isValid = false;
+                }
+
+                var CALENDAR_COMMON_CATEGORY_ID = $('#CALENDAR_COMMON_CATEGORY_ID').val();
+                if (CALENDAR_COMMON_CATEGORY_ID === '-1' || CALENDAR_COMMON_CATEGORY_ID == null) {
+                    $('.CALENDAR_COMMON_CATEGORY_ID').text('Please select category.');
+                    isValid = false;
+                }
+               
+                var CALENDAR_SUB_CATEGORY = $('#CALENDAR_SUB_CATEGORY').val();
+                if (CALENDAR_SUB_CATEGORY.length ==0 || CALENDAR_SUB_CATEGORY == null) {
+                    $('.CALENDAR_SUB_CATEGORY').text('Please select Subcategory.');
+                    isValid = false;
+                }
+
+                var CALENDAR_PHOTO_PATH = $('#CALENDAR_PHOTO_PATH').val();
+                if (CALENDAR_PHOTO_PATH == "" || CALENDAR_PHOTO_PATH == null) {
+                    $('.CALENDAR_SUB_CATEGORY').text('Please upload calander picture.');
+                    isValid = false;
+                }
+
+                var DISPLAY_MIN_TIME = $('#DISPLAY_MIN_TIME').val();
+                if (DISPLAY_MIN_TIME == "" || DISPLAY_MIN_TIME == null) {
+                    $('.DISPLAY_MIN_TIME').text('Please enter Min. Time.');
+                    isValid = false;
+                }
+
+                var DISPLAY_MAX_TIME = $('#DISPLAY_MAX_TIME').val();
+                if (DISPLAY_MAX_TIME == "" || DISPLAY_MAX_TIME == null) {
+                    $('.DISPLAY_MAX_TIME').text('Please enter Max. Time.');
+                    isValid = false;
+                }
+                
+                if (isValid) {                   
+                    this.submit();
+                }
+                $("#createCalendarButton").removeAttr('disabled');
+            });
+        });
+    </script>
+    
+
 }
 

@@ -3,8 +3,7 @@
     'use strict';
 
     FormGeneratorApp.controller('NewSchedularFormController', function ($scope, $rootScope, $filter, $http, $location, $window, mainService, adminService, $state, $stateParams, DataService, $timeout, notifierService, CookiesPersistenceService, $ngBootbox, translationService) {
-        checkLogin();
-        //alert("hh");
+        checkLogin();       
         var queueList = [];
         var dataList = [];
         var sessionList = [];
@@ -42,8 +41,7 @@
             };
 
             $scope.scheduleEventsList = [];
-
-            $scope.serviceDetails = null;
+            $scope.serviceDetails = null;            
 
             $scope.mastersData = [{ formid: 2306, id: 'SCH_LOCATION', name: 'Location', url: '/Calendar/GetLocationMasterList/', key: 'locationList', save:'/Calendar/AddLocationMaster/' },
                 { formid: 2303, id: 'SCH_ACTIVITY', name: 'Service', url: '/Calendar/GetServiceMasterList/', key: 'serviceList' },
@@ -78,8 +76,11 @@
 
 
                 if ($scope.isEdit) {
-                    adminService.postAsync('/Calendar/GetSchedule/', { ScheduleId: $scope.SchedularId }).then(function (response) {
 
+                    
+
+                    adminService.postAsync('/Calendar/GetSchedule/', { ScheduleId: $scope.SchedularId }).then(function (response) {
+                        debugger;
                         $scope.ScheduleData = response.data.data[0];
                         $scope.scheduleList = JSON.parse($scope.ScheduleData.SCH_SCHEDULE_TABLE);
                         $scope.executeScheduleList();
@@ -94,8 +95,10 @@
                         } else {
                             $('#SCH_FROM_DATE').focus();
                             $scope.validateSchedularForm();
-                        }
-                        
+                        }                      
+                        $scope.serviceDetails = $scope.serviceList.find(x => x.Id == $scope.ScheduleData.SCH_ACTIVITY);
+
+                        //$scope.BindServiceById($scope.ScheduleData.SCH_ACTIVITY);
 
                         $("#SCH_SESSION_DURATION").val($scope.ScheduleData.DURATION_FIELD)
                         $("#SCH_REST_PERIOD").val($scope.ScheduleData.REST_PERIOD_BETWEEN_SESSION)
@@ -133,14 +136,34 @@
 
         $scope.bindMasterData = function (formid,id=0) {
             var masterCall = $scope.mastersData.find(x => x.formid == formid);
-            adminService.postAsync(masterCall.url, { companyCode: localStorage.getItem("COMPANY_CODE"), filters: [{ field: "CALENDAR_CODE", type: "=", value: localStorage.getItem("CALENDAR_CODE") }] }).then(function (res) {
-                $scope[masterCall.key] = res.data.data;
-                if (id > 0) {
-                    $('#' + masterCall.id).val(id.toString());
-                }
-            }, function (err) {
-                $scope[masterCall.key] = [];
-            });
+
+            if (formid == 2303) {
+                $.ajax({
+                    url: masterCall.url,
+                    type: "POST",
+                    async: false,
+                    data: { companyCode: localStorage.getItem("COMPANY_CODE"), filters: [{ field: "CALENDAR_CODE", type: "=", value: localStorage.getItem("CALENDAR_CODE") }] },
+                    success: function (res) {
+                       
+                        $scope.serviceList = res.data;
+                        $scope[masterCall.key] = res.data;
+                    },
+                    error: function () {
+
+                    }
+                })
+            } else {
+                adminService.postAsync(masterCall.url, { companyCode: localStorage.getItem("COMPANY_CODE"), filters: [{ field: "CALENDAR_CODE", type: "=", value: localStorage.getItem("CALENDAR_CODE") }] }).then(function (res) {
+                    $scope[masterCall.key] = res.data.data;
+                    if (id > 0) {
+                        $('#' + masterCall.id).val(id.toString());
+                    }
+                }, function (err) {
+                    $scope[masterCall.key] = [];
+                });
+            }
+
+            
         }
 
         $scope.AddScheduleEvent = function () {
@@ -912,7 +935,7 @@
         }
 
         $scope.createSessions = function (day = null) {
-
+           
             //debugger;
             //if ($scope.serviceDetails != null && !(localStorage.getItem("CALENDAR_CATEGORY_ID") == "2" && localStorage.getItem("CALENDAR_TYPE") == "3") && !(localStorage.getItem("CALENDAR_CATEGORY_ID") == "2" && localStorage.getItem("CALENDAR_TYPE") == "1")) {
             if ($scope.serviceDetails != null) {
@@ -932,8 +955,11 @@
                     return false;
                 }
             } else {
-                $scope.addFormElement(day);
+                alert("Please select Course / Service !");
+               // $scope.addFormElement(day);
             }
+
+
 
 
 

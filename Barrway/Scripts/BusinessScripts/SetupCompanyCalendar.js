@@ -81,8 +81,7 @@ function readyPage() {
         $("#content").hide();
         $("#content-2").show();
         $("#CALENDAR_SUB_CATEGORY_ID").attr("disabled", false);
-        setCurrentCalendarData();
-
+        setCurrentCalendarData();       
         $("#btn2").attr("onclick", "renderPage(2)");
 
         var obj = { 'create': true, 'placeholder': 'Add tags...', maxItems: 15 };

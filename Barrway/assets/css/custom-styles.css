@@ -3,6 +3,11 @@
     margin-bottom: 11px;
     display: block !important;
 }
+.Required {
+    color: red;
+    font-weight: bold;
+    padding: 5px;
+}
 
 .photo-album{
     height:150px;
