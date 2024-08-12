@@ -46,6 +46,7 @@ namespace Barrway.DTO.Common
         public string Message { get; set; }
         public bool Status { get; set; }
         public T Data { get; set; }
+        public int Code { get; set; }
     }
 
 

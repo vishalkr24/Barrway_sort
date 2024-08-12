@@ -19,7 +19,11 @@ using Microsoft.AspNet.SignalR;
 using Barrway.WebSocket;
 using Microsoft.IdentityModel.Tokens;
 using DocumentFormat.OpenXml.Office2010.Excel;
+
 using Barrway.DTO.MarketplaceModels;
+
+using DocumentFormat.OpenXml.EMMA;
+
 
 namespace Barrway.Controllers
 {
@@ -84,12 +88,30 @@ namespace Barrway.Controllers
                 {
                     ViewBag.SuccessMessage = TempData["SuccessMessage"]?.ToString();
                 }
-
-                if (!string.IsNullOrEmpty(TempData["CompanyId"]?.ToString()))
-                {
-                    ViewBag.CompanyId = TempData["CompanyId"]?.ToString();
-                }
                 
+                if (Session["FIRST_COMP_CREATE"]?.ToString() == "Y")
+                {
+                    var result = await ExecuteCompanyProfileDetails(new CompanyProfileViewModel()
+                    {
+                        COMPANY_NAME_ENGLISH = Session["COMPANY_NAME_ENGLISH"]?.ToString(),
+                        COMPANY_NAME_CHINESE = Session["COMPANY_NAME_CHINESE"]?.ToString(),
+                    }, true);
+
+                    if (result.Status)
+                    {
+                        ViewBag.SuccessMessage = result.Message;
+                        ViewBag.CompanyId = result.Data;
+                    }
+                    else
+                    {
+                        ViewBag.ErrorMessage = result.Message;
+                    }
+
+                    Session.Remove("FIRST_COMP_CREATE");
+                    Session.Remove("COMPANY_NAME_ENGLISH");
+                    Session.Remove("COMPANY_NAME_CHINESE");
+                }
+                                
                 //AddUpdateDelete userWebsite = await businessUserService.GetSingleBusinessWebsite(User.Identity.Name, id, true);
 
                 //if (userWebsite.Status)
@@ -1044,24 +1066,36 @@ namespace Barrway.Controllers
         [HttpPost]
         public async Task<ActionResult> SaveCompanyProfileDetails(CompanyProfileViewModel model, bool IsNew = false)
         {
+            return Json(await ExecuteCompanyProfileDetails(model, IsNew), JsonRequestBehavior.AllowGet);
+        }
+
+
+        private async Task<AddUpdateDelete> ExecuteCompanyProfileDetails(CompanyProfileViewModel model, bool IsNew = false)
+        {
             try
             {
+                // 1 series error stay on same page
+                // 2 series error redirect to subscription
+                // 3 
                 if (!ModelState.IsValid)
                 {
-                    ViewBag.IsNew = IsNew;
-                    return View("SetupCompanyProfile", model);
+                    //ViewBag.IsNew = IsNew;
+                    return new AddUpdateDelete() { Status = false, Message = "Please complete the form.", Code = 1000 };
+                    //return View("SetupCompanyProfile", model);
                 }
                 if ((await businessUserService.IsDuplicateCompanyNameEnglish(model.COMPANY_NAME_ENGLISH)))
                 {
-                    ViewBag.IsNew = IsNew;
-                    ModelState.AddModelError("COMPANY_NAME_ENGLISH", "Company name english is already exist!");
-                    return View("SetupCompanyProfile", model);
+                    //ViewBag.IsNew = IsNew;
+                    //ModelState.AddModelError("COMPANY_NAME_ENGLISH", "Company name english is already exist!");
+                    //return View("SetupCompanyProfile", model);
+                    return new AddUpdateDelete() { Status = false, Message = "Company name english is already exist!", Code = 1001 };
                 }
                 if ((await businessUserService.IsDuplicateCompanyNameChines(model.COMPANY_NAME_CHINESE)))
                 {
-                    ViewBag.IsNew = IsNew;
-                    ModelState.AddModelError("COMPANY_NAME_CHINESE", "Company name chines is already exist!");
-                    return View("SetupCompanyProfile", model);
+                    //ViewBag.IsNew = IsNew;
+                    //ModelState.AddModelError("COMPANY_NAME_CHINESE", "Company name chines is already exist!");
+                    //return View("SetupCompanyProfile", model);
+                    return new AddUpdateDelete() { Status = false, Message = "Company name chinese is already exist!", Code = 1002 };
                 }
                 
 
@@ -1069,28 +1103,51 @@ namespace Barrway.Controllers
 
                 if (!_checkValidationResult.Status)
                 {
-                    ViewBag.IsNew = IsNew;
-                    ViewBag.ErrorMessage = _checkValidationResult.Message;
+                    _checkValidationResult.Code = 2001;
 
-                    if (_checkValidationResult.Data != null)
+                    if (_checkValidationResult.Data == null)
                     {
-                        TempData["ReturnUrl"] = "/BusinessAdmin/SubscriptionPlan";   
+                        Session["FIRST_COMP_CREATE"] = "Y";
+                        Session["COMPANY_NAME_ENGLISH"] = model.COMPANY_NAME_ENGLISH;
+                        Session["COMPANY_NAME_CHINESE"] = model.COMPANY_NAME_CHINESE;
                     }
 
-                    TempData["ErrorMessage"] = _checkValidationResult.Message;
-                    return RedirectToAction("SubscriptionPlan");
+                    return _checkValidationResult;
+
+                    //ViewBag.IsNew = IsNew;
+                    //ViewBag.ErrorMessage = _checkValidationResult.Message;
+
+                    //if (_checkValidationResult.Data != null)
+                    //{
+                    //    TempData["ReturnUrl"] = "/BusinessAdmin/SubscriptionPlan";
+                    //}
+                    //else
+                    //{
+                    //    // User has never got any subscription
+
+                    //    Session["FIRST_COMP_CREATE"] = "Y";
+                    //    Session["COMPANY_NAME_ENGLISH"] = model.COMPANY_NAME_ENGLISH;
+                    //    Session["COMPANY_NAME_CHINESE"] = model.COMPANY_NAME_CHINESE;
+                    //}
+
+                    //TempData["ErrorMessage"] = _checkValidationResult.Message;
+                    //return RedirectToAction("SubscriptionPlan");
                 }
                 else
                 {
                     if (Convert.ToInt32(_checkValidationResult.Data["AVAILABLE_COMPANY"]?.ToString()) <= 0 && Convert.ToInt32(_checkValidationResult.Data["ASSIGNED_COMPANY"]?.ToString()) != -1)
                     {
-                        ViewBag.IsNew = IsNew;
-                        ViewBag.ErrorMessage = "Upgrade your plan to create a new company.";
-                        ViewBag.ReturnUrl = "/BusinessAdmin/SubscriptionPlan";
-                        return View("SetupCompanyProfile");
+
+                        _checkValidationResult.Code = 2002;
+                        _checkValidationResult.Message = "Upgrade your plan to create a new company.";
+                        return _checkValidationResult;
+
+                        //ViewBag.IsNew = IsNew;
+                        //ViewBag.ErrorMessage = "Upgrade your plan to create a new company.";
+                        //ViewBag.ReturnUrl = "/BusinessAdmin/SubscriptionPlan";
+                        //return View("SetupCompanyProfile");
                     }
                 }
-
 
                 BusinessCompanyModel businessCompanyModel = new BusinessCompanyModel()
                 {
@@ -1125,39 +1182,43 @@ namespace Barrway.Controllers
 
                 if (saveDataResult.Status)
                 {
-                    if (UserIdentity.Role == "SUPERADMIN_USER")
-                    {
-                        return RedirectToAction("CompanyMaster");
-                    }
+                    //if (UserIdentity.Role == "SUPERADMIN_USER")
+                    //{
+                    //    return RedirectToAction("CompanyMaster");
+                    //}
 
                     var website = await businessUserService.GetSingleBusinessWebsite(User.Identity.Name.ToString(), businessCompanyModel.COMPANY_CODE);
 
-                    if (website.Data["COMPANY_PROFILE_STATUS"].ToString() == "Y")
-                    {
-                        TempData["SuccessMessage"] = "Company Created Successfully";
-                        TempData["CompanyId"] = saveDataResult.Data;
-                        return RedirectToAction("Dashboard");
-                    }
-                    else
-                    {
-                        TempData["SuccessMessage"] = "Company Created Successfully. Now setup the Calendar.";
-                        return RedirectToAction("SetupCompanyCalendar", saveDataResult);
-                    }
+                    //if (website.Data["COMPANY_PROFILE_STATUS"].ToString() == "Y")
+                    //{
+                    //    TempData["SuccessMessage"] = "Company Created Successfully";
+                    //    TempData["CompanyId"] = saveDataResult.Data;
+                    //    return RedirectToAction("Dashboard");
+                    //}
+                    //else
+                    //{
+                    //    TempData["SuccessMessage"] = "Company Created Successfully. Now setup the Calendar.";
+                    //    return RedirectToAction("SetupCompanyCalendar", saveDataResult);
+                    //}
+
+                    return new AddUpdateDelete() { Status = true, Message = "Company Created Successfully. Now setup the Calendar!", Code = 3001, Data = saveDataResult.Data };
 
                 }
                 else
                 {
-                    ViewBag.IsNew = IsNew;
-                    ViewBag.ErrorMessage = "Some error occured!";
-                    return View("SetupCompanyProfile");
+                    //ViewBag.IsNew = IsNew;
+                    //ViewBag.ErrorMessage = "Some error occured!";
+                    //return View("SetupCompanyProfile");
+                    return new AddUpdateDelete() { Status = false, Message = "Some error occured!", Code = 1004 };
                 }
 
             }
             catch (Exception ex)
             {
-                ViewBag.IsNew = IsNew;
-                ViewBag.ErrorMessage = "Some error occured!";
-                return View("SetupCompanyProfile");
+                //ViewBag.IsNew = IsNew;
+                //ViewBag.ErrorMessage = "Some error occured!";
+                //return View("SetupCompanyProfile");
+                return new AddUpdateDelete() { Status = false, Message = "Some error occured!", Code = 1004 };
             }
         }
 

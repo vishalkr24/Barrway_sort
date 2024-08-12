@@ -105,7 +105,7 @@ namespace Barrway.Service.Repository
 
                     if (!(user["IS_EMAIL_VERIFIED"]?.ToString() == "Y"))
                     {
-                        return new AddUpdateDelete<IDictionary<string, object>>() { Status = false, Message = "Email not verified, click on forgot password and reset your password for email verification" };
+                        return new AddUpdateDelete<IDictionary<string, object>>() { Status = false, Message = "We noticed that your email isn't verified yet. Please check your inbox or junk folder. If you haven't received the email, feel free to request a new verification email.", Code = 5001 };
                     }
 
                     if (user["IS_ACTIVE"]?.ToString() == "Y")
@@ -115,29 +115,6 @@ namespace Barrway.Service.Repository
                         {
                             //user["USER_PASSWORD"] = Aes256CbcEncrypter.Decrypt(user["USER_PASSWORD"]?.ToString());
                             return new AddUpdateDelete<IDictionary<string, object>>() { Status = true, Message = "Success", Data = user };
-                        }
-
-                        if (RoleId == 1)
-                        {
-                            if (user["ROLE_NAME"].ToString().ToUpper() == "BUSINESS_USER")
-                            {
-                                return new AddUpdateDelete<IDictionary<string, object>>() { Status = true, Message = "Success", Data = user };
-                            }
-                            else
-                            {
-                                return new AddUpdateDelete<IDictionary<string, object>>() { Status = false, Message = "Access denied!!" };
-                            }
-                        }
-                        else if (RoleId == 2)
-                        {
-                            if (user["ROLE_NAME"].ToString().ToUpper() == "PUBLIC_USER")
-                            {
-                                return new AddUpdateDelete<IDictionary<string, object>>() { Status = true, Message = "Success", Data = user };
-                            }
-                            else
-                            {
-                                return new AddUpdateDelete<IDictionary<string, object>>() { Status = false, Message = "Access denied!!" };
-                            }
                         }
                         else
                         {
@@ -803,6 +780,22 @@ namespace Barrway.Service.Repository
             if (result.Count() > 0)
             {
                 return new AddUpdateDelete() { Status = true, Message = AppMessage.Success, Data = result.FirstOrDefault() };
+            }
+            else
+            {
+                return new AddUpdateDelete() { Status = false, Message = AppMessage.NotFound };
+            }
+        }
+
+        public async Task<AddUpdateDelete> GetTokenListByUserId(string UserId)
+        {
+
+            string sqlString = $@" select * from [dbo].[USER_TOKEN_1923] where [USER_ID]='{UserId}' order by TOKEN_TIME desc";
+            var result = await sqlFunction.ExecuteSqlQuery(sqlString);
+
+            if (result.Count() > 0)
+            {
+                return new AddUpdateDelete() { Status = true, Message = AppMessage.Success, Data = result.ToList() };
             }
             else
             {
