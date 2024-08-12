@@ -3624,6 +3624,7 @@
     <Content Include="Views\Payment\PayPalEventSuccess.cshtml" />
     <Content Include="Views\Payment\PayPalEventCancel.cshtml" />
     <Content Include="Views\BusinessAdmin\QuickStartGuide.cshtml" />
+    <Content Include="Views\Shared\_BusinessCommonHeader.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\TempFileUploads\" />

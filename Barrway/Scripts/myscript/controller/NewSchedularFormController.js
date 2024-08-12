@@ -1769,6 +1769,8 @@
                         $("#SCH_ACTIVITY").val($scope.ScheduleData.SCH_ACTIVITY)
                         $("#SCH_RESOURCE").val($scope.ScheduleData.SCH_RESOURCE)
 
+                        $scope.serviceDetails = $scope.serviceList.find(x => x.Id == $scope.ScheduleData.SCH_ACTIVITY);
+
                         $("#SCH_FROM_DATE").val($scope.ScheduleData.SCH_FROM_DATE)
                         $("#SCH_TO_DATE").val($scope.ScheduleData.SCH_TO_DATE)
 

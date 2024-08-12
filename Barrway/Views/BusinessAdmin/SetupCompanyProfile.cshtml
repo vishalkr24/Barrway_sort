@@ -5,6 +5,8 @@
     Layout = "~/Views/Shared/_BusinessAdminLayout.cshtml";
 }
 
+<input value="@ViewBag.IsNew.ToString()" readonly disabled class="d-none" id="is-new-value"/>
+
 <main id="content" role="main" class="main">
     <!-- Content -->
     <div class="content container">
@@ -15,7 +17,7 @@
                     <div class="profile-form">
                         <h1>@Resource.Lets_set_up_your_company_profile</h1>
                         <div class="form-inner">
-                            <form class="js-validate needs-validation" method="post" action="/BusinessAdmin/SaveCompanyProfileDetails?IsNew=@ViewBag.IsNew.ToString()" novalidate>
+                            <form class="js-validate needs-validation" id="company-creation-form" method="post" action="/BusinessAdmin/SaveCompanyProfileDetails?IsNew=@ViewBag.IsNew.ToString()" novalidate>
                                 @Html.HiddenFor(model => model.Id)
 
                                 <div class="form-group">
@@ -23,30 +25,20 @@
 
                                     @Html.TextBoxFor(model => model.COMPANY_NAME_ENGLISH, new { @class = "form-control", @placeholder = "Company name" })
                                     @Html.ValidationMessageFor(model => model.COMPANY_NAME_ENGLISH, "", new { @class = "invalid-feedback-2" })
-
+                                    <div class="invalid-feedback-2" id="COMPANY_NAME_ENGLISH_ERROR"></div>
                                 </div>
+
                                 <div class="form-group">
                                     <label for="companynamechinese">@Resource.Company_Name (Chinese)</label>
 
                                     @Html.TextBoxFor(model => model.COMPANY_NAME_CHINESE, new { @class = "form-control", @placeholder = "Company name Chinese" })
                                     @Html.ValidationMessageFor(model => model.COMPANY_NAME_CHINESE, "", new { @class = "invalid-feedback-2" })
-
+                                    <div class="invalid-feedback-2" id="COMPANY_NAME_CHINESE_ERROR"></div>
                                 </div>
-                                @*<div class="form-group">
-                                        <label for="pwd">@Resource.Company_category *</label>
-
-                                        @Html.DropDownListFor(model => model.COMPANY_CATEGORY_ID, new SelectList(Enum.GetValues(typeof(CompanyCategory))), "Select Company Category", new { @class = "form-control", @required = "true" })
-                                        @Html.ValidationMessageFor(model => model.COMPANY_CATEGORY_ID, "", new { @class = "invalid-feedback-2" })
-
-                                    </div>
-                                    <div class="form-group">
-                                        <label for="pwd">@Resource.Company @Resource.Subcategory *</label>
-                                        @Html.DropDownListFor(model => model.COMPANY_SUB_CATEGORY_ID, new SelectList(Enum.GetValues(typeof(CompanyCategory))), "Select Company Sub Category", new { @class = "form-control", @required = "true" })
-                                        @Html.ValidationMessageFor(model => model.COMPANY_SUB_CATEGORY_ID, "", new { @class = "invalid-feedback-2" })
-                                    </div>*@
+                                
                                 <div class="form-group">
                                     <button type="submit" class="btn btn-primary">Save</button>
-                                    <button type="button" id="companyProfileSkipButton" class="skip hide-for-superadmin" onclick="location.href = '@Url.Action("SetupCompanyCalendar", "BusinessAdmin")'">Skip for now</button>
+                                    @*<button type="button" id="companyProfileSkipButton" class="skip hide-for-superadmin" onclick="location.href = '@Url.Action("SetupCompanyCalendar", "BusinessAdmin")'">Skip for now</button>*@
                                 </div>
                             </form>
                         </div>

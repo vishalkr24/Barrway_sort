@@ -1381,6 +1381,13 @@ namespace Barrway.Controllers
                                 IsCourseEvent = ((!string.IsNullOrEmpty(serviceData["SERVICE_PAY_PER"]?.ToString()) && serviceData["SERVICE_PAY_PER"]?.ToString() == "COURSE") ? "Y" : "N");
                             }
 
+                            string max_cap = null;
+
+                            if (string.IsNullOrEmpty(serviceData["MAXIMUM_NO_OF_PARTICIPANTS"]?.ToString()))
+                            {
+                                max_cap = serviceData["MAXIMUM_NO_OF_PARTICIPANTS"]?.ToString();
+                            }
+                            
                             string script = "";
                             int eventCounter = 0;
                             bool caseBreak = false;
@@ -1479,8 +1486,8 @@ namespace Barrway.Controllers
                                                               ,[activities]
                                                               ,[COMPANY_SUBSCRIPTION_ID]
                                                               ,[description]
-                                                              ,[created_at], [updated_at],[EVENT_TYPE])
-	                                                          values('{IsCourseEvent}', '{SchedularFormId}', '{formGroupKey}', {(int)FormSetting.CALENDAR_FORM}, 30314, '0', 0, 0, '0', (select (Max(formRecordOrder)+1) from CALENDAR_FORM_1935), '0', '{data.COMPANY_CODE}', '{data.CALENDAR_CODE}', 'Slot {slotCounter}', '{tempStartTime.ToString("yyyy-MM-ddTHH:mm:ss")}', '{tempEndTime.ToString("yyyy-MM-ddTHH:mm:ss")}', 'false', '{SQLUtility.TreatSingleQuoteForQuery(data.SCH_RESOURCE)}', '{SQLUtility.TreatSingleQuoteForQuery(data.SCH_ACTIVITY)}', '{package.Data["SUBS_ID"]?.ToString()}', '{SQLUtility.TreatSingleQuoteForQuery(data.SCH_DESCRIPTION)}', getDate(), getDate(),'SCHEDULE');
+                                                              ,[created_at], [updated_at], [EVENT_TYPE], [MAXIMUM_CAPACITY])
+	                                                          values('{IsCourseEvent}', '{SchedularFormId}', '{formGroupKey}', {(int)FormSetting.CALENDAR_FORM}, 30314, '0', 0, 0, '0', (select (Max(formRecordOrder)+1) from CALENDAR_FORM_1935), '0', '{data.COMPANY_CODE}', '{data.CALENDAR_CODE}', 'Slot {slotCounter}', '{tempStartTime.ToString("yyyy-MM-ddTHH:mm:ss")}', '{tempEndTime.ToString("yyyy-MM-ddTHH:mm:ss")}', 'false', '{SQLUtility.TreatSingleQuoteForQuery(data.SCH_RESOURCE)}', '{SQLUtility.TreatSingleQuoteForQuery(data.SCH_ACTIVITY)}', '{package.Data["SUBS_ID"]?.ToString()}', '{SQLUtility.TreatSingleQuoteForQuery(data.SCH_DESCRIPTION)}', getDate(), getDate(),'SCHEDULE', {max_cap});
 
                                                             {referenceResourceEntry}                                                                    
 
@@ -1553,8 +1560,8 @@ namespace Barrway.Controllers
                                                               ,[activities]
                                                               ,[COMPANY_SUBSCRIPTION_ID]
                                                               ,[description]
-                                                              ,[created_at], [updated_at],[EVENT_TYPE]) 
-	                                                          values('{IsCourseEvent}', '{SchedularFormId}', '{formGroupKey}', {(int)FormSetting.CALENDAR_FORM}, 30314, '0', 0, 0, '0', (select (Max(formRecordOrder)+1) from CALENDAR_FORM_1935), '0', '{data.COMPANY_CODE}', '{data.CALENDAR_CODE}', 'Slot {slotCounter}', '{SlotStartTime.ToString("yyyy-MM-ddTHH:mm:ss")}', '{SlotEndTime.ToString("yyyy-MM-ddTHH:mm:ss")}', 'false', '{SQLUtility.TreatSingleQuoteForQuery(data.SCH_RESOURCE)}', '{SQLUtility.TreatSingleQuoteForQuery(data.SCH_ACTIVITY)}', '{package.Data["SUBS_ID"]?.ToString()}', '{SQLUtility.TreatSingleQuoteForQuery(data.SCH_DESCRIPTION)}', getDate(), getDate(),'SCHEDULE');
+                                                              ,[created_at], [updated_at],[EVENT_TYPE], [MAXIMUM_CAPACITY]) 
+	                                                          values('{IsCourseEvent}', '{SchedularFormId}', '{formGroupKey}', {(int)FormSetting.CALENDAR_FORM}, 30314, '0', 0, 0, '0', (select (Max(formRecordOrder)+1) from CALENDAR_FORM_1935), '0', '{data.COMPANY_CODE}', '{data.CALENDAR_CODE}', 'Slot {slotCounter}', '{SlotStartTime.ToString("yyyy-MM-ddTHH:mm:ss")}', '{SlotEndTime.ToString("yyyy-MM-ddTHH:mm:ss")}', 'false', '{SQLUtility.TreatSingleQuoteForQuery(data.SCH_RESOURCE)}', '{SQLUtility.TreatSingleQuoteForQuery(data.SCH_ACTIVITY)}', '{package.Data["SUBS_ID"]?.ToString()}', '{SQLUtility.TreatSingleQuoteForQuery(data.SCH_DESCRIPTION)}', getDate(), getDate(),'SCHEDULE',{max_cap});
 
                                                             {referenceResourceEntry}                                                                    
 
@@ -1630,7 +1637,7 @@ namespace Barrway.Controllers
                                 return Json(new AddUpdateDelete() { Status = false, Message = "No Sessions Created. Session limit reached as per your plan. Upgrade your plan to create more sessions.", Code = (int)CodeList.REDIRECT_TO_SUBSCRIPTION }, JsonRequestBehavior.AllowGet);
                             }
                         }
-                        else
+                        else // Individual
                         {
                             //var calendarCountCheckData = await businessUserService.GetSessionsForThisMonth(data.COMPANY_CODE, data.CALENDAR_CODE);
                             var package = await businessUserService.GetCompanyActiveSubscriptionDetails(data.COMPANY_CODE);
@@ -1648,6 +1655,14 @@ namespace Barrway.Controllers
                             foreach (var item in eventList)
                             {
                                 var serviceData = serviceListRaw.FirstOrDefault(x => x["Id"]?.ToString() == item.SCH_ACTIVITY);
+                                
+                                string max_cap = null;
+
+                                if (string.IsNullOrEmpty(serviceData["MAXIMUM_NO_OF_PARTICIPANTS"]?.ToString()))
+                                {
+                                    max_cap = serviceData["MAXIMUM_NO_OF_PARTICIPANTS"]?.ToString();
+                                }
+
                                 string IsCourseEvent = "N";
 
                                 if (!string.IsNullOrEmpty(item.SCH_ACTIVITY) && item.SCH_ACTIVITY != "-1")
@@ -1718,8 +1733,8 @@ namespace Barrway.Controllers
                                                               ,[activities]
                                                               ,[COMPANY_SUBSCRIPTION_ID]
                                                               ,[description]
-                                                              ,[created_at], [updated_at],[EVENT_TYPE]) 
-	                                                          values('{IsCourseEvent}', '{SchedularFormId}', '{formGroupKey}', {(int)FormSetting.CALENDAR_FORM}, 30314, '0', 0, 0, '0', (select (Max(formRecordOrder)+1) from CALENDAR_FORM_1935), '0', '{data.COMPANY_CODE}', '{data.CALENDAR_CODE}', 'Slot {slotCounter}', '{item.SCH_FROM_DATE.ToString("yyyy-MM-ddTHH:mm:ss")}', '{item.SCH_TO_DATE.ToString("yyyy-MM-ddTHH:mm:ss")}', 'false', '{SQLUtility.TreatSingleQuoteForQuery(item.SCH_RESOURCE)}', '{SQLUtility.TreatSingleQuoteForQuery(data.SCH_ACTIVITY)}', '{package.Data["SUBS_ID"]?.ToString()}', '{SQLUtility.TreatSingleQuoteForQuery(item.SCH_DESCRIPTION)}', getDate(), getDate(),'SCHEDULE');
+                                                              ,[created_at], [updated_at],[EVENT_TYPE], [MAXIMUM_CAPACITY]) 
+	                                                          values('{IsCourseEvent}', '{SchedularFormId}', '{formGroupKey}', {(int)FormSetting.CALENDAR_FORM}, 30314, '0', 0, 0, '0', (select (Max(formRecordOrder)+1) from CALENDAR_FORM_1935), '0', '{data.COMPANY_CODE}', '{data.CALENDAR_CODE}', 'Slot {slotCounter}', '{item.SCH_FROM_DATE.ToString("yyyy-MM-ddTHH:mm:ss")}', '{item.SCH_TO_DATE.ToString("yyyy-MM-ddTHH:mm:ss")}', 'false', '{SQLUtility.TreatSingleQuoteForQuery(item.SCH_RESOURCE)}', '{SQLUtility.TreatSingleQuoteForQuery(data.SCH_ACTIVITY)}', '{package.Data["SUBS_ID"]?.ToString()}', '{SQLUtility.TreatSingleQuoteForQuery(item.SCH_DESCRIPTION)}', getDate(), getDate(),'SCHEDULE', {max_cap});
 
                                                             {referenceResourceEntry}                                                                    
 
