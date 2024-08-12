@@ -104,7 +104,8 @@
                         }
                         else
                         {
-                            @Html.TextBoxFor(model => model.PAGE_URL, new { @class = "form-control", @placeholder = "page url", @readonly = "readonly" })
+                            @*@Html.TextBoxFor(model => model.PAGE_URL, new { @class = "form-control", @placeholder = "page url", @readonly = "readonly" })*@
+                            @Html.TextBoxFor(model => model.PAGE_URL, new { @class = "form-control", @placeholder = "page url" })
                         }
                     }
                     else

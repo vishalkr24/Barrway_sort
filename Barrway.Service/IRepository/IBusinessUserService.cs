@@ -171,5 +171,10 @@ namespace Barrway.Service.IRepository
 
         Task<bool> IsDuplicateCompanyNameEnglish(string companyName);
         Task<bool> IsDuplicateCompanyNameChines(string companyName);
+
+        Task<AddUpdateDelete> UnpublishCompay(BusinessCompanyModel model);
+
+        Task<AddUpdateDelete> DraftCalander(string Id);
+        Task<AddUpdateDelete> PublishCalander(string Id);
     }
 }
