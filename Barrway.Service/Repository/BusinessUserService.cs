@@ -1226,7 +1226,7 @@ from BUSINESS_CALENDAR_MASTER_1925 calendar
 
 
             string sqlQuery = $@"declare @PageSize int={PageSize} ,  @PageNumber int={PageNumber} ; with formdata as (
-                                    SELECT distinct calendar.[Id], company.IS_ACTIVE      ,calendar.[created_at]      ,calendar.[updated_at]      ,
+                                    SELECT distinct calendar.[Id], company.IS_ACTIVE      ,calendar.[created_at] ,calendar.STATUS ,calendar.[updated_at]      ,
                                     calendar.[created_by], company.[COMPANY_NAME_ENGLISH] , company.Id as 'COMPANY_ID'     ,calendar.[updated_by]      ,[CALENDAR_NAME]     ,[CALENDAR_CODE]      ,[CALENDAR_PHOTO_NAME]      ,
                                     [CALENDAR_PHOTO_PATH]      ,[IS_VISIBLE]      ,calendar.[COUNTRY_ID]      ,calendar.[CITY_ID]      ,calendar.[DISTRICT_ID]      ,calendar.[CALENDAR_CATEGORY_ID], 
                                     category.CMN_CATEGORY_NAME as 'CALENDAR_CATEGORY_NAME', 
@@ -1917,6 +1917,79 @@ FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
             try
             {
                 string query = $@"UPDATE BUSINESS_COMPANY_MASTER_1924 SET TEMPLATE_ID = '{model.TEMPLATE_ID}',PALETTE_ID = '{model.PALETTE_ID}',IS_SEARCHABLE_IN_MARKETPLACE='Y' WHERE Id = '{model.Id}'";
+
+                int result = await sqlFunction.ExecuteSqlCommandQuery(query);
+
+                if (result > 0)
+                {
+                    return new AddUpdateDelete() { Status = true, Message = AppMessage.Success };
+                }
+                else
+                {
+                    return new AddUpdateDelete() { Status = false, Message = AppMessage.NotFound };
+                }
+            }
+            catch (Exception ex)
+            {
+                return new AddUpdateDelete() { Status = false, Message = AppMessage.NotFound };
+            }
+
+        }
+
+        public async Task<AddUpdateDelete> UnpublishCompay(BusinessCompanyModel model)
+        {
+            try
+            {
+                string query = $@"UPDATE BUSINESS_COMPANY_MASTER_1924 SET TEMPLATE_ID = '{model.TEMPLATE_ID}',PALETTE_ID = '{model.PALETTE_ID}',IS_SEARCHABLE_IN_MARKETPLACE='N' WHERE Id = '{model.Id}'";
+
+                int result = await sqlFunction.ExecuteSqlCommandQuery(query);
+
+                if (result > 0)
+                {
+                    return new AddUpdateDelete() { Status = true, Message = AppMessage.Success };
+                }
+                else
+                {
+                    return new AddUpdateDelete() { Status = false, Message = AppMessage.NotFound };
+                }
+            }
+            catch (Exception ex)
+            {
+                return new AddUpdateDelete() { Status = false, Message = AppMessage.NotFound };
+            }
+
+        }
+
+
+        public async Task<AddUpdateDelete> PublishCalander(string Id)
+        {
+            try
+            {
+                string query = $@"update BUSINESS_CALENDAR_MASTER_1925 set STATUS='PUBLISH' where Id='{Id}'";
+
+                int result = await sqlFunction.ExecuteSqlCommandQuery(query);
+
+                if (result > 0)
+                {
+                    return new AddUpdateDelete() { Status = true, Message = AppMessage.Success };
+                }
+                else
+                {
+                    return new AddUpdateDelete() { Status = false, Message = AppMessage.NotFound };
+                }
+            }
+            catch (Exception ex)
+            {
+                return new AddUpdateDelete() { Status = false, Message = AppMessage.NotFound };
+            }
+
+        }
+
+        public async Task<AddUpdateDelete> DraftCalander(string Id)
+        {
+            try
+            {
+                string query = $@"update BUSINESS_CALENDAR_MASTER_1925 set STATUS='DRAFT' where Id='{Id}'";
 
                 int result = await sqlFunction.ExecuteSqlCommandQuery(query);
 

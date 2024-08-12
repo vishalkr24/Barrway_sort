@@ -19,6 +19,7 @@ using Microsoft.AspNet.SignalR;
 using Barrway.WebSocket;
 using Microsoft.IdentityModel.Tokens;
 using DocumentFormat.OpenXml.Office2010.Excel;
+using Barrway.DTO.MarketplaceModels;
 
 namespace Barrway.Controllers
 {
@@ -200,6 +201,99 @@ namespace Barrway.Controllers
         {
             return View();
         }
+
+
+        public async Task<ActionResult> CompanyPreview(string id)
+        {
+            try
+            {
+
+                string CompanyCode = id;
+                var Compay = await businessUserService.GetCompanyCodeByPageUrl(id);
+                if (Compay.Status == true)
+                {
+                    CompanyCode = Compay.Data["COMPANY_CODE"];
+                }
+                else
+                {
+                    return RedirectToAction("Error404", "Marketplace");
+                }
+                var companyData = await businessUserService.GetSingleCompanyByCompanyCode(CompanyCode);
+                if (companyData.Data == null)
+                {
+                    return RedirectToAction("Index", "Marketplace");
+                }
+                var data = JsonConvert.SerializeObject(companyData.Data);
+
+                MarketplaceCompanyModel companyModel = JsonConvert.DeserializeObject<MarketplaceCompanyModel>(data);
+
+                companyModel.PAGE_URL = id;
+
+                var ClanderSubCategory = await businessUserService.GetCalanderSubCategoryNameList(CompanyCode);
+                if (ClanderSubCategory.Data != null)
+                {
+
+                    companyModel.CALENDAR_SUB_CATEGORY_NAME_List = JsonConvert.DeserializeObject<List<CALENDAR_SUB_CATEGORY>>(JsonConvert.SerializeObject(ClanderSubCategory.Data));
+                }
+
+
+                var ClanderCategory = await businessUserService.GetCalanderCategoryNameList(CompanyCode);
+                if (ClanderCategory.Data != null)
+                {
+                    companyModel.CALENDAR_CATEGORY_NAME_List = JsonConvert.DeserializeObject<List<CALENDAR_CATEGORY>>(JsonConvert.SerializeObject(ClanderCategory.Data));
+                }
+
+
+
+                if (!string.IsNullOrEmpty(companyModel.TAGS) && isJsonString(companyModel.TAGS))
+                {
+                    companyModel.TAGs = JsonConvert.DeserializeObject<List<TagsObject>>(companyModel.TAGS);
+                }
+                else if (!string.IsNullOrEmpty(companyModel.TAGS))
+                {
+                    companyModel.TAGs = new List<TagsObject>() { new TagsObject() { value = companyModel.TAGS } };
+                }
+
+                var userData = (await publicUserService.GetSinglePublicUserAccount(User.Identity.Name)).Data as IDictionary<string, object>;
+                if (userData != null)
+                {
+                    ViewBag.ProfilePic = userData["PROFILE_PHOTO_PATH"]?.ToString();
+                }
+
+                ViewBag.Title = companyModel.COMPANY_NAME_ENGLISH;
+                if (!string.IsNullOrEmpty(companyModel.IS_TEMPLATE))
+                {
+                    if (companyModel.IS_TEMPLATE == "Y")
+                        return RedirectToAction("Error404", "Marketplace");
+                }
+
+                return View(companyModel);
+            }
+            catch (Exception ex)
+            {
+                return RedirectToAction("Error404", "Marketplace");
+            }
+        }
+
+        private bool isJsonString(string json)
+        {
+            try
+            {
+                if (string.IsNullOrEmpty(json?.Trim()))
+                {
+                    return false;
+                }
+                var parse_json = JsonConvert.DeserializeObject<List<IDictionary<string, object>>>(json);
+                return true;
+            }
+            catch (Exception ex)
+            {
+
+                return false;
+            }
+
+        }
+
 
         public async Task<ActionResult> SetupCompanyCalendar(string CompanyId = null, bool IsPartial = false, string CalendarCode = null)
         {
@@ -738,6 +832,29 @@ namespace Barrway.Controllers
                 return Json(new AddUpdateDelete() { Status = false, Message = ex.ToString() }, JsonRequestBehavior.AllowGet);
             }
         }
+
+
+        public async Task<ActionResult> UnpublishCompany(BusinessCompanyModel model)
+        {
+            try
+            {
+                var data = await businessUserService.UnpublishCompay(model);
+
+                if (data.Status)
+                {
+                    return Json(new AddUpdateDelete() { Status = true, Data = data.Data, Message = AppMessage.Success }, JsonRequestBehavior.AllowGet);
+                }
+                else
+                {
+                    return Json(new AddUpdateDelete() { Status = false, Message = "Something went wong" }, JsonRequestBehavior.AllowGet);
+                }
+            }
+            catch (Exception ex)
+            {
+                return Json(new AddUpdateDelete() { Status = false, Message = ex.ToString() }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
 
         public async Task<ActionResult> GetAllCompanies()
         {
@@ -1986,6 +2103,54 @@ namespace Barrway.Controllers
                 return Json(new AddUpdateDelete() { Status = false, Message = ex.ToString() }, JsonRequestBehavior.AllowGet);
             }
         }
+
+        public async Task<ActionResult> PublishCalander(string Id)
+        {
+            try
+            {
+                var data = await businessUserService.PublishCalander(Id);
+
+                if (data.Status)
+                {
+                    return Json(new AddUpdateDelete() { Status = true, Data = data.Data, Message = AppMessage.Success }, JsonRequestBehavior.AllowGet);
+                }
+                else
+                {
+                    return Json(new AddUpdateDelete() { Status = false, Message = "Something went wong" }, JsonRequestBehavior.AllowGet);
+                }
+            }
+            catch (Exception ex)
+            {
+                return Json(new AddUpdateDelete() { Status = false, Message = ex.ToString() }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+
+        public async Task<ActionResult> DraftCalander(string Id)
+        {
+            try
+            {
+                var data = await businessUserService.DraftCalander(Id);
+
+                if (data.Status)
+                {
+                    return Json(new AddUpdateDelete() { Status = true, Data = data.Data, Message = AppMessage.Success }, JsonRequestBehavior.AllowGet);
+                }
+                else
+                {
+                    return Json(new AddUpdateDelete() { Status = false, Message = "Something went wong" }, JsonRequestBehavior.AllowGet);
+                }
+            }
+            catch (Exception ex)
+            {
+                return Json(new AddUpdateDelete() { Status = false, Message = ex.ToString() }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+
+
+
+
 
         public async Task<ActionResult> GetCompanyCalendarTemplates(GenerateDynamicFormData data, string CompanyCode)
         {
