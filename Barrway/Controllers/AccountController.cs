@@ -21,6 +21,8 @@ using System.Web.Security;
 using Barrway.DTO.PublicModels;
 using Barrway.Security;
 using NLog;
+using DocumentFormat.OpenXml.EMMA;
+using System.Web.Http.Results;
 
 namespace Barrway.Controllers
 {
@@ -525,9 +527,77 @@ namespace Barrway.Controllers
             else
             {
                 ModelState.AddModelError("ERROR_MESSAGE", loginresult.Message);
+                if (loginresult.Code == 5001)
+                {
+                    ViewBag.ResendVerificationLink = "Y";
+                }
+
             }
 
             return View(model);
+        }
+
+        [HttpPost]
+        [AllowAnonymous]
+        public async Task<ActionResult> ResendEmailVerificationLink(EmailSignUpViewModel model)
+        {
+            if (!string.IsNullOrEmpty(model.USER_EMAIL))
+            {
+                var userResult = await authService.GetUserByEmail(model.USER_EMAIL);
+
+                if (userResult.Status)
+                {
+                    var tokenList = await authService.GetTokenListByUserId(userResult.Data["USER_ID"]?.ToString());
+
+                    if (tokenList.Status)
+                    {
+                        DateTime CurrentTime = DateTimeUtility.Now();
+                        DateTime PrevTime = DateTimeUtility.Now().AddHours(-2);
+
+                        List<IDictionary<string, object>> tokenListData = tokenList.Data as List<IDictionary<string, object>>;
+
+                        if (tokenListData.Any(x => Convert.ToDateTime(x["TOKEN_TIME"]?.ToString()) >= PrevTime && Convert.ToDateTime(x["TOKEN_TIME"]?.ToString()) <= CurrentTime))
+                        {
+                            tokenListData = tokenListData.Where(x => Convert.ToDateTime(x["TOKEN_TIME"]?.ToString()) >= PrevTime && Convert.ToDateTime(x["TOKEN_TIME"]?.ToString()) <= CurrentTime).ToList();
+
+                            if (tokenListData.Count >= 3)
+                            {
+                                ViewBag.ErrorMessage = "Limit exceeded for requesting verification mail. Please try again after 2 hours.";
+                                return View("BusinessLogin", new LoginViewModel() { USER_EMAIL = model.USER_EMAIL, ReturnUrl = "" });
+                            }
+
+                        }
+
+                    }
+
+                    var linkResult = await authService.sendActivationLink(userResult.Data["USER_ID"]?.ToString(), model.USER_EMAIL, FormRole.GENERAL_USER);
+
+                    if (linkResult.Status)
+                    {
+                        TempData["VERIFICATION"] = "Pending";
+                        TempData["VERIFICATION_EMAIL"] = model.USER_EMAIL;
+                        return RedirectToAction("EmailVerification", "Account");
+                    }
+                    else
+                    {
+                        ViewBag.ErrorMessage = "Verification email not sent. Please try again after some time.";
+                        return View("BusinessLogin", new LoginViewModel() { USER_EMAIL = model.USER_EMAIL, ReturnUrl = "" });
+                    }
+
+                }
+                else
+                {
+                    ViewBag.ErrorMessage = "Please enter a registered email Id and try again!";
+                    return View("BusinessLogin", new LoginViewModel() { USER_EMAIL = model.USER_EMAIL, ReturnUrl = "" });
+                }
+
+            }
+            else
+            {
+                ViewBag.ErrorMessage = "Please refresh page and try to login again.";
+                return View("BusinessLogin", new LoginViewModel() { USER_EMAIL = model.USER_EMAIL, ReturnUrl = "" });
+            }
+
         }
 
 
@@ -1534,7 +1604,7 @@ namespace Barrway.Controllers
         {
             var username = TempData["USER_ID"] as string;
             TempData.Keep();
-            return View(new UpdateUserEmailModel() { UserName=username});
+            return View(new UpdateUserEmailModel() { UserName = username });
         }
 
         [HttpPost]
@@ -1653,7 +1723,8 @@ namespace Barrway.Controllers
 
 
         [HttpGet]
-        public async Task<ActionResult> sessionerror() {
+        public async Task<ActionResult> sessionerror()
+        {
             return View();
         }
 

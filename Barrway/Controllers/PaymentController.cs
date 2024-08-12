@@ -1765,7 +1765,7 @@ namespace Barrway.Controllers
                 ORDER_PRICE = (isMonthly) ? Convert.ToDouble(PackageData.Data["PLAN_PRICE"]?.ToString()) : Convert.ToDouble(PackageData.Data["YEARA_PRICE"]?.ToString()) * 12,
                 UPGRADE_PACKAGE_ADJUSTMENT = ((Convert.ToDouble(checkResult.Data) < 0) ? Convert.ToDouble(checkResult.Data) * -1 : Convert.ToDouble(checkResult.Data)),
                 ORDER_QTY = 1,
-                TRANSACTION_FEE = PackageData.Data["PAYMENT_TRAN_FEE"]?.ToString(),
+                TRANSACTION_FEE = Convert.ToDouble(PackageData.Data["PAYMENT_TRAN_FEE"]?.ToString()),
                 USER_ID = User.Identity.Name,
                 PAYMENT_ID = "",
                 PAYMENT_STATUS = "",

@@ -125,6 +125,9 @@
         border-radius: 4px;
         width: fit-content;
         max-width: 300px;
+        max-height: 362px;
+        overflow: hidden;
+        overflow-y: auto;
     }
 
 .dropdown-me .dropdown-men a {

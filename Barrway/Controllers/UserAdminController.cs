@@ -325,6 +325,22 @@ namespace Barrway.Controllers
                     SCH_RESOURCE = model.resources
                 });
 
+                string max_cap = null;
+
+                if (!string.IsNullOrEmpty(model.activities) && model.activities != "0")
+                {
+                    List<IDictionary<string, object>> serviceListRaw = (await businessUserService.GetServiceList(model.CALENDAR_CODE, model.COMPANY_CODE)).Data;
+                    var serviceData = serviceListRaw.FirstOrDefault(x => x["Id"]?.ToString() == model.activities);
+                    if (serviceData != null)
+                    {
+                        if (!string.IsNullOrEmpty(serviceData["MAXIMUM_NO_OF_PARTICIPANTS"]?.ToString()))
+                        {
+                            max_cap = serviceData["MAXIMUM_NO_OF_PARTICIPANTS"]?.ToString();
+                        }
+                    }
+                }
+                
+
                 if (result2.Status)
                 {
                     string formGroupKey = Guid.NewGuid().ToString();
@@ -355,8 +371,8 @@ namespace Barrway.Controllers
                                                               ,[activities]
                                                               ,[COMPANY_SUBSCRIPTION_ID]
                                                               ,[description]
-                                                              ,[created_at], [updated_at],[EVENT_TYPE])
-	                                                          values('0', '{formGroupKey}', {(int)FormSetting.CALENDAR_FORM}, 30314, '0', 0, 0, '0', (select (Max(formRecordOrder)+1) from CALENDAR_FORM_1935), '0', '{model.COMPANY_CODE}', '{model.CALENDAR_CODE}', '{SQLUtility.TreatSingleQuoteForQuery(eventData.title)}', '{Convert.ToDateTime(model.start).ToString("yyyy-MM-ddTHH:mm:ss")}', '{Convert.ToDateTime(model.end).ToString("yyyy-MM-ddT23:59:59")}', 'false', '{SQLUtility.TreatSingleQuoteForQuery(model.resources)}', '{SQLUtility.TreatSingleQuoteForQuery(model.activities)}', '0', '{SQLUtility.TreatSingleQuoteForQuery(model.description)}', getDate(), getDate(),'BOOKING');
+                                                              ,[created_at], [updated_at],[EVENT_TYPE], [MAXIMUM_CAPACITY])
+	                                                          values('0', '{formGroupKey}', {(int)FormSetting.CALENDAR_FORM}, 30314, '0', 0, 0, '0', (select (Max(formRecordOrder)+1) from CALENDAR_FORM_1935), '0', '{model.COMPANY_CODE}', '{model.CALENDAR_CODE}', '{SQLUtility.TreatSingleQuoteForQuery(eventData.title)}', '{Convert.ToDateTime(model.start).ToString("yyyy-MM-ddTHH:mm:ss")}', '{Convert.ToDateTime(model.end).ToString("yyyy-MM-ddT23:59:59")}', 'false', '{SQLUtility.TreatSingleQuoteForQuery(model.resources)}', '{SQLUtility.TreatSingleQuoteForQuery(model.activities)}', '0', '{SQLUtility.TreatSingleQuoteForQuery(model.description)}', getDate(), getDate(),'BOOKING', {max_cap});
 
                                                             insert into form_calenderreferrence(formId, formgroupkey, currentFormType, referrenceFormId, referrenceId, referrenceFormTable, referrenceColumnName, resourceFormId, resourceId, created_by, created_at, updated_by, updated_at)
                                                             values({(int)FormSetting.CALENDAR_FORM}, '{formGroupKey}', 0, {(int)FormSetting.LOCATION_MASTER}, '{SQLUtility.TreatSingleQuoteForQuery(model.resources)}', 'LOCATION_MASTER_1936', 'LOCATION_ADDRESS', {(int)FormSetting.LOCATION_MASTER}, '{SQLUtility.TreatSingleQuoteForQuery(model.resources)}', '{(int)FormSetting.CreatedUser}', getDate(), '{(int)FormSetting.CreatedUser}', getDate())
