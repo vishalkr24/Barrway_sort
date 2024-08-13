@@ -125,7 +125,7 @@
     <input type="number" id="readonly-price-value" readonly disabled class="d-none" value="@Model.Order.ORDER_PRICE" />
     <input type="number" id="readonly-upgrade-value" readonly disabled class="d-none" value="@Model.Order.UPGRADE_PACKAGE_ADJUSTMENT" />
     <div class="container">
-        <div class="order-details-card">     
+        <div class="order-details-card">
             <form action="/Payment/CreateBusinessCheckoutSession" method="post" id="final-payment-form">
                 <div class="row">
 
@@ -154,17 +154,28 @@
                                                         </td>
                                                         <td class="text-right">
                                                             <span style="font-weight: 500">@Resource.Price</span>
+                                                            @if (Model.Order.IS_MONTHLY == "Y")
+                                                            {
+                                                                <span style="font-size:smaller"> (per month)</span>
+                                                            }
+                                                            else
+                                                            {
+                                                                <span style="font-size:smaller"> (per year)</span>
+                                                            }
+
                                                         </td>
                                                     </tr>
 
                                                     <style>
                                                         .math-action-controller {
                                                             display: flex;
-                                                            width: 100%;
+                                                            width: 96%;
                                                             min-width: 150px;
                                                             justify-content: space-between;
                                                             margin: auto;
                                                             text-align: center;
+                                                            border: 2px solid lightgrey;
+                                                            border-radius: 50px;
                                                         }
 
                                                             .math-action-controller input {
@@ -173,6 +184,50 @@
                                                                 text-align: center;
                                                                 margin: auto 4px;
                                                             }
+
+                                                        .math-action-btns-1 {
+                                                            border-radius: 50px;
+                                                            background: white;
+                                                            border: none;
+                                                            margin: 4px;
+                                                            margin-right: 0px;
+                                                            color: black;
+                                                        }
+
+                                                        .math-action-btns-2 {
+                                                            border-radius: 50px;
+                                                            background: white;
+                                                            border: none;
+                                                            margin: 4px;
+                                                            margin-left: 0px;
+                                                            color: black;
+                                                        }
+
+                                                            .math-action-btns-2:hover {
+                                                                color: white;
+                                                            }
+
+                                                        .math-action-btns-1:hover {
+                                                            color: white;
+                                                        }
+
+                                                        .gateway-container {
+                                                            border: 1px solid lightgrey;
+                                                            border-radius: 6px;
+                                                            padding: 12px 20px;
+                                                            cursor: pointer;
+                                                            transition: all 0.2s ease-in-out;
+                                                        }
+
+                                                        input[name=PAYMENT_TYPE]:checked + .gateway-container {
+                                                            /*background: #ed4c78;*/
+                                                            color: white;
+                                                            font-weight: 600;
+                                                            border: 1px solid dodgerblue; /**/
+                                                            /*box-shadow: 0px 3px 6px #a1a1a1;*/
+                                                            box-shadow: 0px 2px 2px #3799f796;
+                                                            transition: all 0.2s ease-in-out;
+                                                        }
                                                     </style>
                                                 </thead>
                                                 <tbody>
@@ -190,9 +245,14 @@
                                                             @if (Model.Order.IS_MONTHLY == "Y")
                                                             {
                                                                 <div class="math-action-controller">
-                                                                    <button class="btn btn-primary math-action-btns" data-action="MINUS"><i class="fa fa-minus" aria-hidden="true"></i></button>
+                                                                    <div>
+                                                                        <button class="btn btn-primary math-action-btns math-action-btns-1" type="button" data-action="MINUS"><i class="fa fa-minus" aria-hidden="true"></i></button>
+                                                                    </div>
+
                                                                     @Html.TextBoxFor(x => x.Order.VALIDITY_MONTHS, new { @class = "form-control quantity-input", @readonly = "true", @required = "true", @min = "1" })
-                                                                    <button class="btn btn-primary math-action-btns" data-action="ADD"><i class="fa fa-plus" aria-hidden="true"></i></button>
+                                                                    <div>
+                                                                        <button class="btn btn-primary math-action-btns math-action-btns-2" type="button" data-action="ADD"><i class="fa fa-plus" aria-hidden="true"></i></button>
+                                                                    </div>
                                                                 </div>
                                                             }
                                                             else
@@ -224,14 +284,18 @@
                                     <div class="order-heading" style="margin-bottom: 12px;">
                                         @Resource.Payment_method
                                     </div>
-                                    <div>
+                                    <label for="Stripe">
                                         <input type="radio" id="Stripe" name="PAYMENT_TYPE" value="STRIPE" checked>
-                                        <label for="Stripe">Stripe</label>
-                                    </div>
-                                    <div>
+                                        <div class="gateway-container" style="width: 120px;">
+                                            <img src="~/assets/img/stripe-gateway.png" style="width: 100%; height:30px;"/>
+                                        </div>
+                                    </label>
+                                    <label for="PayPal" style="margin-right: 8px;">
                                         <input type="radio" id="PayPal" name="PAYMENT_TYPE" value="PAYPAL">
-                                        <label for="PayPal">PayPal</label>
-                                    </div>
+                                        <div class="gateway-container" style="width: 160px;">
+                                            <img src="~/assets/img/paypal-gateway.png"  style="width: 100%; height:30px;"/>
+                                        </div>
+                                    </label>
                                 </p>
                                 @if (TempData["WarningMessage"] != null)
                                 {
@@ -252,6 +316,19 @@
                                     <tr style="border-bottom:1px solid lightgrey;">
                                         <td width="60%" style="height:116px">
                                             @Resource.Package_Details<br />
+                                            <div style="font-size: smaller; font-weight:bold;">
+                                                Valid for
+                                                <span class="display-duration">1</span>
+                                                @if (Model.Order.IS_MONTHLY == "Y")
+                                                {
+                                                    <span>month(s)</span>
+                                                }
+                                                else
+                                                {
+                                                    <span>year</span>
+                                                }
+
+                                            </div>
                                             <span style="font-size:smaller">
                                                 @Model.Order.PLAN_NAME<br />
                                                 @((Model.Order.CALENDAR_AVAILABLE == "-1")? "Unilimited": Model.Order.CALENDAR_AVAILABLE) x Calendars<br />
@@ -278,6 +355,9 @@
                                         <tr>
                                             <td width="60%" class="pt-0">
                                                 Package upgrade adjustment:
+                                                <div class="description">
+                                                    This amount is calculated on the basis of remaining duration in your current package.
+                                                </div>
                                             </td>
                                             <td class="text-right text-danger">
                                                 - $@Model.Order.UPGRADE_PACKAGE_ADJUSTMENT.ToString("n2") HKD
@@ -370,6 +450,8 @@
             let upgradeValue = parseFloat($("#readonly-upgrade-value").val());
 
             $("input[name=VALIDITY_MONTHS]").val(value);
+            $(".display-duration").text(value);
+
             let priceBeforeAdjustment = (parseFloat(price) * parseFloat(value));
             let finalPrice = (parseFloat(price) * parseFloat(value)) - upgradeValue;
 

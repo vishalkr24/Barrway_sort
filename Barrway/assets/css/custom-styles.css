@@ -589,9 +589,10 @@ a.qucik_tour {
     padding: 7px 10px;
     border-radius: 40px;
 }
-    a.qucik_tour:hover {
-        color: #fff;
-    }
+a.qucik_tour:hover {
+    background-color: #72328a;
+    color:#fff;
+}
 @media screen and (max-width:767px) {
     .qucik_tour > span {
         display: none;

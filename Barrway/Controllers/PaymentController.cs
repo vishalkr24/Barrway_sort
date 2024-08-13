@@ -241,10 +241,10 @@ namespace Barrway.Controllers
                     {
                         Metadata = metaData,
                         Name = (data.Order.ORDER_TYPE == "COURSE") ? "Course Purchase" : "Event Purchase",
-                        Description= (data.Order.ORDER_TYPE == "COURSE") ? "Single Course Purchase" : "Single Event Purchase",
+                        Description = (data.Order.ORDER_TYPE == "COURSE") ? "Single Course Purchase" : "Single Event Purchase",
                         //UnitAmount = Convert.ToInt32(EventData.Data["fees_1"]) * 100,
                         UnitAmount = Convert.ToInt32(EventData.Data["fees_1"]),
-                        Currency= "hkd",
+                        Currency = "hkd",
                         Quantity = "1",
                         ORDER_NO = OrderNo,
 
@@ -334,7 +334,7 @@ namespace Barrway.Controllers
                     //If executed payment failed then we will show payment failure message to user
                     if (executedPayment.state.ToLower() != "approved")
                     {
-                         return View("paymentfailed");
+                        return View("paymentfailed");
                         //return Redirect("/Payment/PayPalEventCancel");
                     }
                 }
@@ -351,7 +351,7 @@ namespace Barrway.Controllers
         private Payment CreateEventPayment(APIContext apiContext, string redirectUrl)
         {
 
-           
+
             var plan = Session["EventCheckoutSession"] as EventCheckout;
             var PackageData = JsonConvert.DeserializeObject<IDictionary<string, object>>(plan.Metadata["Data"]);
 
@@ -415,13 +415,13 @@ namespace Barrway.Controllers
 
         public async Task<ActionResult> PayPalEventSuccess()
         {
-           var EnentSessionData = Session["EventCheckoutSession"] as EventCheckout;
+            var EnentSessionData = Session["EventCheckoutSession"] as EventCheckout;
 
             if (EnentSessionData != null)
             {
                 IDictionary<string, object> EventData;
                 EventData = JsonConvert.DeserializeObject<IDictionary<string, object>>(EnentSessionData.Metadata["Data"]);
-                
+
 
                 dynamic PackageData;
                 if (EventData["OrderType"].ToString() == "COURSE")
@@ -499,12 +499,12 @@ namespace Barrway.Controllers
                         double transactionFee = 0;
                         if (currentSubscription.Data["TRANSACTION_FEE"]?.ToString() != "")
                         {
-                             transactionFee = Convert.ToDouble(currentSubscription.Data["TRANSACTION_FEE"]?.ToString());
+                            transactionFee = Convert.ToDouble(currentSubscription.Data["TRANSACTION_FEE"]?.ToString());
                         }
 
 
                         double paidAmount = Convert.ToDouble(PackageData["fees_1"]);
-                        
+
                         double feeAmount = (double)((paidAmount * transactionFee) / 100);
                         double balanceAmount = paidAmount - feeAmount;
 
@@ -664,10 +664,10 @@ namespace Barrway.Controllers
 
         public async Task<ActionResult> PayPalEventCancel()
         {
-            var EnentSessionData = Session["EventCheckoutSession"] as EventCheckout;           
+            var EnentSessionData = Session["EventCheckoutSession"] as EventCheckout;
             if (EnentSessionData != null)
             {
-                
+
                 var PackageData = JsonConvert.DeserializeObject<IDictionary<string, object>>(EnentSessionData.Metadata["Data"]);
 
                 //string query = $@"update ORDER_MASTER_1969 set PAYMENT_STATUS = 'open',PAYMENT_ID = '{session.PaymentIntentId}' where ORDER_NO = '{PackageData["OrderNo"].ToString()}' ";
@@ -702,7 +702,7 @@ namespace Barrway.Controllers
                 var resultPaymentHistory = await masterService.CreatePaymentHistory(paymentHistoryModel);
                 ViewBag.PaymentId = PackageData["OrderNo"].ToString();
 
-                Session["EventCheckoutSession"] = null;  
+                Session["EventCheckoutSession"] = null;
                 return View("PayPalEventCancel");
             }
             else
@@ -811,9 +811,9 @@ namespace Barrway.Controllers
 
                         double paidAmount = Convert.ToDouble(PackageData["fees_1"]);
 
-                        double transactionFee=0;
+                        double transactionFee = 0;
                         // Convert.ToDouble(currentSubscription.Data["TRANSACTION_FEE"]?.ToString())
-                        if(double.TryParse(currentSubscription.Data["TRANSACTION_FEE"]?.ToString(),out transactionFee))
+                        if (double.TryParse(currentSubscription.Data["TRANSACTION_FEE"]?.ToString(), out transactionFee))
                         {
 
                         }
@@ -1141,22 +1141,22 @@ namespace Barrway.Controllers
                 {
 
 
-                    
-                   
+
+
                     var data = new CheckoutSession
                     {
-                         Metadata= metaData,
-                        UnitAmount= Convert.ToInt32(PackageData.Data["PACKAGE_PRICE"]),
-                        Currency= "hkd",
-                        Name= PackageData.Data["PACKAGE_NAME"]?.ToString(),
-                        Description= PackageData.Data["PACKAGE_DESCRIPTION"]?.ToString(),
-                        Quantity="1",
-                        ORDER_NO= OrderNo
+                        Metadata = metaData,
+                        UnitAmount = Convert.ToInt32(PackageData.Data["PACKAGE_PRICE"]),
+                        Currency = "hkd",
+                        Name = PackageData.Data["PACKAGE_NAME"]?.ToString(),
+                        Description = PackageData.Data["PACKAGE_DESCRIPTION"]?.ToString(),
+                        Quantity = "1",
+                        ORDER_NO = OrderNo
 
 
                     };
 
-                  
+
 
                     PaymentTrackerModel tracker = new PaymentTrackerModel()
                     {
@@ -1276,7 +1276,7 @@ namespace Barrway.Controllers
         private Payment CreateSessionPaypalPayment(APIContext apiContext, string redirectUrl)
         {
 
-            var plan = Session["CheckoutSession"] as CheckoutSession;            
+            var plan = Session["CheckoutSession"] as CheckoutSession;
 
             var PackageData = JsonConvert.DeserializeObject<IDictionary<string, object>>(plan.Metadata["Data"]);
 
@@ -1418,11 +1418,11 @@ namespace Barrway.Controllers
                             double transactionFee = 0;
                             if (currentSubscription.Data["TRANSACTION_FEE"]?.ToString() != "")
                             {
-                                 transactionFee = Convert.ToDouble(currentSubscription.Data["TRANSACTION_FEE"]?.ToString());
+                                transactionFee = Convert.ToDouble(currentSubscription.Data["TRANSACTION_FEE"]?.ToString());
                             }
 
                             double paidAmount = Convert.ToDouble(PackageData["PACKAGE_PRICE"]);
-                           
+
                             double feeAmount = (double)((paidAmount * transactionFee) / 100);
                             double balanceAmount = paidAmount - feeAmount;
 
@@ -1500,7 +1500,7 @@ namespace Barrway.Controllers
 
             if (plan != null)
             {
-                
+
                 var PackageData = JsonConvert.DeserializeObject<IDictionary<string, object>>(plan.Metadata["Data"]);
 
                 //string query = $@"update ORDER_MASTER_1969 set PAYMENT_STATUS = 'Open',PAYMENT_ID = '{session.PaymentIntentId}' where ORDER_NO = '{PackageData["OrderNo"].ToString()}' ";
@@ -1775,6 +1775,11 @@ namespace Barrway.Controllers
                 IS_FREE_PLAN = PackageData.Data["IS_FREE_PLAN"]?.ToString()
             };
 
+            if (PackageData.Data["IS_FREE_PLAN"]?.ToString() == "Y")
+            {
+                order.PAYMENT_DATE = DateTimeUtility.Now();
+            }
+
             var result = await masterService.CreateBusinessOrder(order);
             if (result.Status)
             {
@@ -1835,34 +1840,37 @@ namespace Barrway.Controllers
 
                 metaData.Add("Data", temp.ToString());
 
-                double price = 0;
+                double priceAfterAdjustment = 0, originalOrderPrice = 0;
+                
                 if (orderData.Data["IS_MONTHLY"]?.ToString() == "Y")
                 {
-                    price = (Convert.ToDouble(orderData.Data["ORDER_PRICE"]?.ToString()) * model.VALIDITY_MONTHS) - Convert.ToDouble(orderData.Data["UPGRADE_PACKAGE_ADJUSTMENT"]?.ToString());
+                    originalOrderPrice = (Convert.ToDouble(orderData.Data["ORDER_PRICE"]?.ToString()) * model.VALIDITY_MONTHS);
+                    priceAfterAdjustment = (Convert.ToDouble(orderData.Data["ORDER_PRICE"]?.ToString()) * model.VALIDITY_MONTHS) - Convert.ToDouble(orderData.Data["UPGRADE_PACKAGE_ADJUSTMENT"]?.ToString());
                 }
                 else
                 {
-                    price = (Convert.ToDouble(orderData.Data["ORDER_PRICE"]?.ToString())) - Convert.ToDouble(orderData.Data["UPGRADE_PACKAGE_ADJUSTMENT"]?.ToString());
+                    originalOrderPrice = (Convert.ToDouble(orderData.Data["ORDER_PRICE"]?.ToString()));
+                    priceAfterAdjustment = (Convert.ToDouble(orderData.Data["ORDER_PRICE"]?.ToString())) - Convert.ToDouble(orderData.Data["UPGRADE_PACKAGE_ADJUSTMENT"]?.ToString());
                 }
 
-                if (price <= 0)
+                if (priceAfterAdjustment <= 0)
                 {
                     // package upgrade no need to take payment
-                    string query = $@"update BUSINESS_ORDER_MASTER_1970 set VALID_TILL = '{DateTimeUtility.Now().AddMonths(model.VALIDITY_MONTHS).ToString("yyyy-MM-dd HH:mm")}', VALIDITY_MONTHS = {model.VALIDITY_MONTHS}, ORDER_PRICE = '{((price < 0) ? 0 : price)}', IS_ACTIVE = 'Y' where ORDER_NO = '{OrderNo}'
+                    string query = $@"update BUSINESS_ORDER_MASTER_1970 set VALID_TILL = '{DateTimeUtility.Now().AddMonths(model.VALIDITY_MONTHS).ToString("yyyy-MM-dd HH:mm")}', PAYMENT_DATE = '{DateTimeUtility.Now().ToString("yyyy-MM-dd HH:mm")}', VALIDITY_MONTHS = {model.VALIDITY_MONTHS}, ORDER_PRICE = '{originalOrderPrice}', IS_ACTIVE = 'Y' where ORDER_NO = '{OrderNo}'
                                       update BUSINESS_ORDER_MASTER_1970 set IS_ACTIVE = 'N' where ORDER_NO != '{OrderNo}' and USER_ID = '{UserIdentity.UserName}'";
 
                     var updateOrderResult = await sqlFunction.ExecuteSqlCommandQuery(query);
 
                     if (updateOrderResult > 0)
                     {
-                        TempData["SuccessMessage"] = "Your package has been upgraded successfully!";
+                        TempData["SuccessMessage"] = "Your package has been changed successfully!";
                         TempData["ReturnUrl"] = "/BusinessAdmin/Dashboard";
 
                         return RedirectToAction("SubscriptionPlan", "BusinessAdmin");
                     }
                     else
                     {
-                        TempData["SuccessMessage"] = "Failed to upgrade your package. Please try after some time!";
+                        TempData["SuccessMessage"] = "Failed to change your package. Please try after some time!";
                         TempData["ReturnUrl"] = "/BusinessAdmin/Dashboard";
 
                         return RedirectToAction("SubscriptionPlan", "BusinessAdmin");
@@ -1872,7 +1880,7 @@ namespace Barrway.Controllers
                 else
                 {
                     // implement payment module
-                    string query = $@"update BUSINESS_ORDER_MASTER_1970 set VALID_TILL = '{DateTimeUtility.Now().AddMonths(model.VALIDITY_MONTHS).ToString("yyyy-MM-dd HH:mm")}', VALIDITY_MONTHS = {model.VALIDITY_MONTHS}, ORDER_PRICE = '{price}' where ORDER_NO = '{OrderNo}'";
+                    string query = $@"update BUSINESS_ORDER_MASTER_1970 set VALID_TILL = '{DateTimeUtility.Now().AddMonths(model.VALIDITY_MONTHS).ToString("yyyy-MM-dd HH:mm")}', VALIDITY_MONTHS = {model.VALIDITY_MONTHS}, ORDER_PRICE = '{originalOrderPrice}' where ORDER_NO = '{OrderNo}'";
 
                     var updateOrderResult = await sqlFunction.ExecuteSqlCommandQuery(query);
 
@@ -1885,23 +1893,23 @@ namespace Barrway.Controllers
                         var options = new SessionCreateOptions
                         {
                             LineItems = new List<SessionLineItemOptions>
-                    {
-                        new SessionLineItemOptions
-                        {
-                            PriceData = new SessionLineItemPriceDataOptions
                             {
-                               UnitAmount = (long)price*100,
-                               Currency = "hkd",
-                               ProductData = new SessionLineItemPriceDataProductDataOptions
-                               {
-                                   Name = PackageData.Data["PLAN_NAME"]?.ToString(),
-                                   Description = PackageData.Data["PLAN_DESC"]?.ToString()
-                               }
+                                new SessionLineItemOptions
+                                {
+                                    PriceData = new SessionLineItemPriceDataOptions
+                                    {
+                                       UnitAmount = (long)priceAfterAdjustment*100,
+                                       Currency = "hkd",
+                                       ProductData = new SessionLineItemPriceDataProductDataOptions
+                                       {
+                                           Name = PackageData.Data["PLAN_NAME"]?.ToString(),
+                                           Description = PackageData.Data["PLAN_DESC"]?.ToString()
+                                       }
 
+                                    },
+                                    Quantity = 1
+                                }
                             },
-                            Quantity = 1
-                        }
-                    },
                             Mode = "payment",
                             Metadata = metaData,
                             SuccessUrl = ConfigurationManager.AppSettings["baseurl"] + "Payment/BzSuccess?SessionId={CHECKOUT_SESSION_ID}",
@@ -1944,7 +1952,7 @@ namespace Barrway.Controllers
                             Name = PackageData.Data["PLAN_NAME"]?.ToString(),
                             Description = PackageData.Data["PLAN_DESC"]?.ToString(),
                             //UnitAmount = decimal.Parse((price * 100).ToString())   //(long)price*100
-                            UnitAmount = decimal.Parse((price).ToString())   //(long)price*100
+                            UnitAmount = decimal.Parse((priceAfterAdjustment).ToString())   //(long)price*100
                         };
                         Session["PLAN"] = data;
                         return RedirectToAction("PaymentWithPaypal");
@@ -2139,7 +2147,7 @@ namespace Barrway.Controllers
 
             var plan = Session["PLAN"] as paypalpaymentsessionClass;
             var PackageData = JsonConvert.DeserializeObject<IDictionary<string, object>>(plan.Metadata["Data"]);
-            
+
 
             try
             {
@@ -2148,10 +2156,10 @@ namespace Barrway.Controllers
                 string payerId = Request.Params["PayerID"];
                 if (string.IsNullOrEmpty(payerId) && string.IsNullOrEmpty(Cancel))
                 {
-                   
+
                     string baseURI = ConfigurationManager.AppSettings["baseurl"] + "/Payment/PaymentWithPayPal?";
-                    
-                    var guid = Convert.ToString((new Random()).Next(100000));                   
+
+                    var guid = Convert.ToString((new Random()).Next(100000));
                     var createdPayment = this.CreatePayment(apiContext, baseURI + "guid=" + guid);
                     //get links returned from paypal in response to Create function call
                     var links = createdPayment.links.GetEnumerator();
@@ -2178,7 +2186,7 @@ namespace Barrway.Controllers
 
                 else if (!string.IsNullOrEmpty(Cancel) && Cancel == "true")
                 {
-                    
+
                     //await customServiceRepository.UpdatePaymentStatus(requestPayment.orderno, "cancel");
 
                     return Redirect("/Payment/PayPalcancel/" + PackageData["OrderNo"]);
@@ -2209,7 +2217,7 @@ namespace Barrway.Controllers
             this.payment = new Payment() { id = paymentId };
             return this.payment.Execute(apiContext, paymentExecution);
         }
-      
+
 
         private Payment CreatePayment(APIContext apiContext, string redirectUrl)
         {
@@ -2217,10 +2225,10 @@ namespace Barrway.Controllers
             var plan = Session["PLAN"] as paypalpaymentsessionClass;
             var PackageData = JsonConvert.DeserializeObject<IDictionary<string, object>>(plan.Metadata["Data"]);
 
-           
+
             var itemName = plan.Name;
             string price = plan.UnitAmount.ToString();
-           // string price = "1";
+            // string price = "1";
             string quantity = "1";
             string description = plan.Description.ToString();
             string tolPrice = (decimal.Parse(price) * int.Parse(quantity)).ToString();
@@ -2261,7 +2269,7 @@ namespace Barrway.Controllers
             });
             var redirUrls = new RedirectUrls()
             {
-                cancel_url = redirectUrl + "&Cancel=true",  
+                cancel_url = redirectUrl + "&Cancel=true",
                 return_url = ConfigurationManager.AppSettings["baseurl"] + "Payment/PayPalsuccess"
             };
             this.payment = new Payment()
@@ -2282,7 +2290,7 @@ namespace Barrway.Controllers
             return View();
         }
 
-       
+
         [Route("Payment/PayPalcancel/{OrderNo}")]
         public async Task<ActionResult> PayPalcancel(string OrderNo)
         {
@@ -2333,18 +2341,18 @@ namespace Barrway.Controllers
         }
 
 
-        
+
         public async Task<ActionResult> PayPalsuccess()
         {
             var plan = Session["PLAN"] as paypalpaymentsessionClass;
-            
+
 
             if (plan != null)
             {
                 try
                 {
                     var PackageData = JsonConvert.DeserializeObject<IDictionary<string, object>>(plan.Metadata["Data"]);
-                    
+
 
                     string query = $@"update BUSINESS_ORDER_MASTER_1970 set PAYMENT_STATUS = 'complete', PAYMENT_DATE = '{DateTimeUtility.Now().ToString("yyyy-MM-dd HH:mm")}', IS_ACTIVE = 'Y' where ORDER_NO = '{PackageData["OrderNo"].ToString()}';
                                         update BUSINESS_ORDER_MASTER_1970 set IS_ACTIVE = 'N' where ORDER_NO != '{PackageData["OrderNo"].ToString()}' and USER_ID = '{UserIdentity.UserName}'";

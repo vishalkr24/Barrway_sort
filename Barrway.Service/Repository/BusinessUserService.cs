@@ -2783,18 +2783,26 @@ FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
                     if (currentPackage.Status)
                     {
                         // subscription is active and can only upgrade the package
+                        // logic change: subscription is active and still user can downgrade and upgrade the plan
 
-                        if (Convert.ToDouble(currentPackage.Data["ORIGINAL_YEARA_PRICE"]?.ToString()) >= Convert.ToDouble(requestedPackage.Data["YEARA_PRICE"]?.ToString()))
+                        TimeSpan ts1 = (Convert.ToDateTime(currentPackage.Data["EXPIRY_DATE"]?.ToString()).Date - DateTimeUtility.Now().Date);
+                        int totalDaysRemaining = ts1.Days;
+                        TimeSpan ts2 = (Convert.ToDateTime(currentPackage.Data["EXPIRY_DATE"]?.ToString()).Date - Convert.ToDateTime(currentPackage.Data["ACTIVATION_DATE"]?.ToString()).Date);
+                        int totalPackageDays = ts2.Days;
+
+                        double UnusedPercent = Math.Round(((double)totalDaysRemaining / (double)totalPackageDays) * 100,0);
+
+                        double previouslyPaidAmount = Convert.ToDouble(currentPackage.Data["ORDER_PRICE"]?.ToString());
+
+                        previouslyPaidAmount = previouslyPaidAmount * (UnusedPercent / 100);
+
+                        var compResult = await CompareAndValidateSubscription(currentPackage, requestedPackage, UserId);
+                        if (compResult.Status)
                         {
-                            // downgrade
-                            return new AddUpdateDelete() { Status = false, Message = "Can not downgrade an ongoing subscription plan." };
+                            compResult.Data = previouslyPaidAmount;
                         }
-                        else
-                        {
-                            // upgrade
-                            double previouslyPaidAmount = Convert.ToDouble(currentPackage.Data["ORDER_PRICE"]?.ToString());
-                            return new AddUpdateDelete() { Status = true, Message = "Success", Data = previouslyPaidAmount };
-                        }
+
+                        return compResult;
 
                     }
                     else
@@ -2803,99 +2811,15 @@ FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
 
                         if (currentPackage.Data == null)
                         {
+                            // user is purchasing his first subscription
                             return new AddUpdateDelete() { Status = true, Message = "Success", Data = 0.00 };
                         }
                         else
                         {
-                            if (Convert.ToDouble(currentPackage.Data["ORIGINAL_YEARA_PRICE"]?.ToString()) >= Convert.ToDouble(requestedPackage.Data["YEARA_PRICE"]?.ToString()))
-                            {
-                                // downgrade
-                                int CompanyCreated = 0;
-                                int RequestedCalendar = 0, RequestedCompany = 0;
-                                var companyData = await GetAllCompaniesByUserId(UserId);
-
-                                var companies = companyData.Data as List<IDictionary<string, object>>;
-
-                                CompanyCreated = Convert.ToInt32(currentPackage.Data["COMPANY_CREATED"]?.ToString());
-
-                                if (requestedPackage.Data["NUM_OF_AVAIL_CLR"]?.ToString() == "Unlimited" || requestedPackage.Data["NUM_OF_AVAIL_CLR"]?.ToString() == "-1")
-                                {
-                                    RequestedCalendar = -1;
-                                }
-                                else
-                                {
-                                    RequestedCalendar = Convert.ToInt32(requestedPackage.Data["NUM_OF_AVAIL_CLR"]?.ToString());
-                                }
-
-                                if (requestedPackage.Data["AVAILABLE_COMPANY"]?.ToString() == "-1" || requestedPackage.Data["AVAILABLE_COMPANY"]?.ToString() == "Unlimited")
-                                {
-                                    RequestedCompany = -1;
-                                }
-                                else
-                                {
-                                    RequestedCompany = Convert.ToInt32(requestedPackage.Data["AVAILABLE_COMPANY"]?.ToString());
-                                }
-
-                                bool finalCheck = true;
-
-                                // company check
-
-                                int companyDiff = 0;
-
-                                if (RequestedCompany != -1)
-                                    if (CompanyCreated > RequestedCompany)
-                                    {
-                                        companyDiff = CompanyCreated - RequestedCompany;
-                                        finalCheck = false;
-                                    }
-
-                                // calendar check
-
-                                List<string> CalendarErrors = new List<string>();
-
-                                if (companies != null && companies.Count > 0)
-                                {
-                                    foreach (var x in companies)
-                                    {
-                                        var _validation = await GetCompanyActiveSubscriptionDetails(x["COMPANY_CODE"]?.ToString());
-
-                                        if (_validation.Data != null)
-                                        {
-                                            if (Convert.ToInt32(_validation.Data["CALENDARS_CREATED"]?.ToString()) > RequestedCalendar)
-                                            {
-                                                finalCheck = false;
-                                                CalendarErrors.Add($"{CalendarErrors.Count + 1}.) {(Convert.ToInt32(_validation.Data["CALENDARS_CREATED"]?.ToString()) - RequestedCalendar)} calendars from {x["COMPANY_NAME_ENGLISH"]}");
-                                            }
-                                        }
-                                    }
-                                }
-
-                                if (finalCheck)
-                                {
-                                    return new AddUpdateDelete() { Status = true, Message = "Succes", Data = 0 };
-                                }
-                                else
-                                {
-
-                                    string error = "Looks like you need to delete these to downgrade your plan:\n\n";
-
-                                    error += string.Join("\n", CalendarErrors);
-
-                                    if (companyDiff > 0)
-                                    {
-                                        error += $"\n{(CalendarErrors.Count + 1)}.) Any {companyDiff} companies";
-                                    }
-
-                                    return new AddUpdateDelete() { Status = false, Message = error };
-                                }
-
-                            }
-                            else
-                            {
-                                // upgrade
-                                double previouslyPaidAmount = 0.00;
-                                return new AddUpdateDelete() { Status = true, Message = "Success", Data = previouslyPaidAmount };
-                            }
+                            // upgrade or downgrade
+                            var compResult = await CompareAndValidateSubscription(currentPackage, requestedPackage, UserId);
+                            compResult.Data = 0.00;
+                            return compResult;
                         }
                     }
                 }
@@ -2909,6 +2833,88 @@ FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
                 return new AddUpdateDelete() { Status = false, Message = "Failed to verify package details." };
             }
 
+        }
+
+        private async Task<AddUpdateDelete> CompareAndValidateSubscription(AddUpdateDelete currentPackage, AddUpdateDelete requestedPackage, string UserId)
+        {
+            int CompanyCreated = 0;
+            int RequestedCalendar = 0, RequestedCompany = 0;
+            var companyData = await GetAllCompaniesByUserId(UserId);
+
+            var companies = companyData.Data as List<IDictionary<string, object>>;
+
+            CompanyCreated = Convert.ToInt32(currentPackage.Data["COMPANY_CREATED"]?.ToString());
+
+            if (requestedPackage.Data["NUM_OF_AVAIL_CLR"]?.ToString() == "Unlimited" || requestedPackage.Data["NUM_OF_AVAIL_CLR"]?.ToString() == "-1")
+            {
+                RequestedCalendar = -1;
+            }
+            else
+            {
+                RequestedCalendar = Convert.ToInt32(requestedPackage.Data["NUM_OF_AVAIL_CLR"]?.ToString());
+            }
+
+            if (requestedPackage.Data["AVAILABLE_COMPANY"]?.ToString() == "-1" || requestedPackage.Data["AVAILABLE_COMPANY"]?.ToString() == "Unlimited")
+            {
+                RequestedCompany = -1;
+            }
+            else
+            {
+                RequestedCompany = Convert.ToInt32(requestedPackage.Data["AVAILABLE_COMPANY"]?.ToString());
+            }
+
+            bool finalCheck = true;
+
+            // company check
+
+            int companyDiff = 0;
+
+            if (RequestedCompany != -1)
+                if (CompanyCreated > RequestedCompany)
+                {
+                    companyDiff = CompanyCreated - RequestedCompany;
+                    finalCheck = false;
+                }
+
+            // calendar check
+
+            List<string> CalendarErrors = new List<string>();
+
+            if (companies != null && companies.Count > 0)
+            {
+                foreach (var x in companies)
+                {
+                    var _validation = await GetCompanyActiveSubscriptionDetails(x["COMPANY_CODE"]?.ToString());
+
+                    if (_validation.Data != null)
+                    {
+                        if (Convert.ToInt32(_validation.Data["CALENDARS_CREATED"]?.ToString()) > RequestedCalendar)
+                        {
+                            finalCheck = false;
+                            CalendarErrors.Add($"{CalendarErrors.Count + 1}.) {(Convert.ToInt32(_validation.Data["CALENDARS_CREATED"]?.ToString()) - RequestedCalendar)} calendars from {x["COMPANY_NAME_ENGLISH"]}");
+                        }
+                    }
+                }
+            }
+
+            if (finalCheck)
+            {
+                return new AddUpdateDelete() { Status = true, Message = "Success", Data = 0.00 };
+            }
+            else
+            {
+
+                string error = "Please delete the following to change your subscription plan:\n\n";
+
+                error += string.Join("\n", CalendarErrors);
+
+                if (companyDiff > 0)
+                {
+                    error += $"\n{(CalendarErrors.Count + 1)}.) Any {companyDiff} companies";
+                }
+
+                return new AddUpdateDelete() { Status = false, Message = error };
+            }
         }
 
         public async Task<AddUpdateDelete> GetSingleBusinessOrder(string OrderNo)

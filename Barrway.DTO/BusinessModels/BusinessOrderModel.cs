@@ -27,7 +27,7 @@ namespace Barrway.DTO.BusinessModels
         //public string PAYMENT_TYPE { get; set; } = "STRIPE";
         public string PAYMENT_TYPE { get; set; }
         public double ORDER_QTY { get; set; }
-        public DateTime PAYMENT_DATE { get; set; }
+        public DateTime? PAYMENT_DATE { get; set; }
         public string IS_ACTIVE { get; set; }
         public string COMPANY_AVAILABLE { get; set; }
         public string ADMIN_AVAILABLE { get; set; }
