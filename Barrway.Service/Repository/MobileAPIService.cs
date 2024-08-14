@@ -24,6 +24,8 @@ using Barrway.DTO.APIModels.Account;
 using Barrway.DTO.APIModels.Payment;
 using Barrway.DTO.PublicModels;
 using System.Net.PeerToPeer;
+using System.IO;
+using System.Web.Hosting;
 
 namespace Barrway.Service.Repository
 {
@@ -1147,11 +1149,23 @@ namespace Barrway.Service.Repository
                 if (result != null)
                 {
                     string categoryId = result["CALENDAR_CATEGORY_ID"]?.ToString() ?? "";
+                    //string clrType = result["CALENDAR_TYPE"]?.ToString() ?? "";
 
                     sqlString = $@"select *from CALENDAR_CATEGORY_MASTER_1929 where Id = {categoryId}";
 
                     var category = (await sqlFunction.ExecuteSqlQuery(sqlString)).FirstOrDefault();
                     result.Add("category", category);
+
+                    //using (StreamReader sr = new StreamReader(HostingEnvironment.MapPath("~/CalendarSetupMatrix/CalendarSetupMatrix.json")))
+                    //{
+                    //    var json = sr.ReadToEnd();
+                    //    dynamic jsonData = JsonConvert.DeserializeObject(json);
+                    //    int _categoryId, _clrType;
+                    //    if(int.TryParse(categoryId,out _categoryId) && int.TryParse(clrType, out _clrType))
+                    //    {
+                    //        result.Add("setup", jsonData["Type" + categoryId]["Step2"]["Steps"]["Step" + clrType].ToString());
+                    //    }
+                    //}
 
                     return new AddUpdateDelete() { Data = result, Message = AppMessage.Success, Status = true };
 
@@ -2824,8 +2838,19 @@ namespace Barrway.Service.Repository
                 if (result != null)
                 {
 
-                    result.CALENDAR_PHOTO_PATH = GetFilepath(result.CALENDAR_PHOTO_PATH);
-
+                        result.CALENDAR_PHOTO_PATH = GetFilepath(result.CALENDAR_PHOTO_PATH);
+                        string categoryId = result.CALENDAR_CATEGORY_ID?.ToString() ?? "";
+                        string clrType = result.CALENDAR_TYPE?.ToString() ?? "";
+                        using (StreamReader sr = new StreamReader(HostingEnvironment.MapPath("~/CalendarSetupMatrix/CalendarSetupMatrix.json")))
+                        {
+                            var json = sr.ReadToEnd();
+                            dynamic jsonData = JsonConvert.DeserializeObject(json);
+                            int _categoryId, _clrType;
+                            if (int.TryParse(categoryId, out _categoryId) && int.TryParse(clrType, out _clrType))
+                            {
+                                result.SETUP_JSON=JsonConvert.DeserializeObject<Dictionary<string,object>>(jsonData["Type" + categoryId]["Step2"]["Steps"]["Step" + clrType].ToString());
+                            }
+                        }
                     return result;
                 }
                 else

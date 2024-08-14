@@ -58,9 +58,9 @@ namespace Barrway.DTO.APIModels.Calendar
 
     public class FavoriteCalendarViewModel
     {
-
+        [Required]
         public string COMPANY_CODE { get; set; }
-
+        [Required]
         public string CALENDAR_CODE { get; set; }
 
 
