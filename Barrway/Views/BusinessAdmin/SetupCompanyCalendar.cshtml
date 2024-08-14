@@ -22,6 +22,25 @@
     .advanced-option {
         display: none;
     }
+
+
+    .imagePreview {
+        height: 250px;
+        width: 100%;
+        display: block;
+        background-size: 100% 100%;
+        background-repeat: no-repeat;
+        background-position: center;
+        margin: 0 auto;
+        margin-top: 15px;
+        margin-bottom: 15px;
+    }
+        .hideClass {
+            display: none;
+        }
+
+
+
 </style>
 @if (!ViewBag.IsPartial)
 {
@@ -644,9 +663,15 @@
                                                         @Html.TextBoxFor(model => model.CALENDAR_PHOTO_PATH, new { @class = "upload", Type = "File", @accept = "image/*", @onchange = "BindLogoName('CALENDAR_PHOTO_PATH', 'CALENDAR_PHOTO_NAME')" })
 
                                                     </div>
-                                                </div>
+                                                    <div id="imagePreview" class="hideClass img-thumbnail">
 
-                                                @Html.ValidationMessageFor(model => model.CALENDAR_PHOTO_NAME, "", new { @class = "invalid-feedback-2 CALENDAR_PHOTO_PATH"})
+                                                    </div>
+                                                    <img src="@Model.CALENDAR_Image " onerror="this.src='/assets/marketplace/image/venue-card-placeholder.png';" id="CalanderPhotoPath" class="img-thumbnail" alt="..." style=" max-height: 339px; max-width: 400px; ">
+                                                    @*<img src="@Model.CALENDAR_Image " onerror="/assets/marketplace/image/pro.png" id="CalanderPhotoPath" class="img-thumbnail" alt="..." style=" max-height: 339px; max-width: 400px; ">*@
+                                                </div>
+                                               
+
+                                                @Html.ValidationMessageFor(model => model.CALENDAR_PHOTO_NAME, "", new { @class = "invalid-feedback-2 CALENDAR_PHOTO_PATH" })
 
                                             </div>
 
@@ -883,9 +908,15 @@
                 }
 
                 var CALENDAR_PHOTO_PATH = $('#CALENDAR_PHOTO_PATH').val();
+
+               
                 if (CALENDAR_PHOTO_PATH == "" || CALENDAR_PHOTO_PATH == null) {
-                    $('.CALENDAR_PHOTO_PATH').text('Please upload calander picture.');
-                    isValid = false;
+                    const calanderImg = isImageSrcEmpty();
+                    if (calanderImg) {
+                        $('.CALENDAR_PHOTO_PATH').text('Please upload calander picture.');
+                        isValid = false;
+                    }
+                   
                 }
 
                 var DISPLAY_MIN_TIME = $('#DISPLAY_MIN_TIME').val();
@@ -906,6 +937,24 @@
                 $("#createCalendarButton").removeAttr('disabled');
             });
         });
+
+
+
+        function isImageSrcEmpty() {
+            const imgElement = document.getElementById("CalanderPhotoPath");
+            const imgSrc = imgElement.getAttribute("src");
+
+            if (!imgSrc || imgSrc.trim() === "") {
+                return true; 
+            } else {
+                return false; 
+            }
+        }
+
+       
+      
+
+
     </script>
     
 

@@ -12,6 +12,33 @@ $(document).on("change", "#CALENDAR_COMMON_CATEGORY_ID", function () {
     bindCalendarSubCategoryData($("#CALENDAR_COMMON_CATEGORY_ID option:selected").val())
 });
 
+
+//$(document).on("change", "#CALENDAR_PHOTO_PATH", function () {
+//    readURL(this);
+//})
+
+
+function readURL(input) {
+    if (input.files && input.files[0]) {
+        var reader = new FileReader();
+        reader.onload = function (e) {
+            $('#imagePreview').css('background-image', 'url(' + e.target.result + ')');
+            $('#imagePreview').hide();
+            $('#imagePreview').fadeIn(650);
+        }
+        reader.readAsDataURL(input.files[0]);
+        $("#CalanderPhotoPath").hide();
+        $("#imagePreview").addClass("imagePreview");
+        $("#imagePreview").removeClass("hideClass");
+    }
+}
+
+
+
+
+
+
+
 $(document).ready(function () {
 
     readyPage();
@@ -34,6 +61,10 @@ $(document).ready(function () {
 
     $("#DISPLAY_MAX_TIME").datetimepicker({
         format: "hh:mm A"
+    });
+
+    $("#CALENDAR_PHOTO_PATH").change(function () {
+        readURL(this);
     });
 
     $("#basic-calendar-form").on("submit", function (evt) {

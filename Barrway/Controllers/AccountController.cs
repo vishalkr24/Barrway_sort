@@ -614,6 +614,14 @@ namespace Barrway.Controllers
 
             var loginresult = await authService.GetUserbyPhone(model.USER_PHONE, model.Country_Code, model.USER_PASSWORD, (int)FormRole.GENERAL_USER, true);
 
+            if (loginresult.Status == false && loginresult.Data !=null && loginresult.Data["IS_PHONE_VERIFIED"].ToString() != "Y")
+            { 
+                Session["MobileNUmber"] = model.USER_PHONE;
+                Session["CountryCode"] = model.Country_Code;
+
+                TempData["LogInErrorMessage"] = "Phone is not varified";
+            }
+
             if (loginresult.Status)
             {
                 var user = loginresult.Data;
@@ -675,6 +683,89 @@ namespace Barrway.Controllers
             return View(model);
         }
 
+
+
+        [AllowAnonymous]
+        [HttpGet]
+        [OutputCache(NoStore = true, Location = System.Web.UI.OutputCacheLocation.None)]
+        public async Task<ActionResult> ResendvarificationCode()
+        {
+            if (User.Identity.IsAuthenticated)
+            {
+                var user = await authService.GetUser(User.Identity.Name, FormRole.GENERAL_USER);
+                if (user.Status)
+                {
+                    return RedirectToAction("Dashboard", "UserAdmin");
+                }
+                else
+                {
+                    Logout();
+                }
+            }
+            else
+            {
+                var USER_PHONE = Session["MobileNUmber"]?.ToString();
+                var Country_Code = Session["CountryCode"]?.ToString();
+                var user = await authService.GetOtpTime(USER_PHONE);
+
+                if (user.Status)
+                {
+                    DateTime Otp_time = DateTime.Parse(user.Data["OtpSendTime"].ToString());
+                    DateTime CurentDate = Otp_time.AddHours(2);
+
+                    int RequestCount = int.Parse(user.Data["OtpAttemptcount"].ToString());
+
+                    if(RequestCount < 3) {
+                        var Result = MessageRepository.SendOtpSmS("+" + Country_Code + USER_PHONE);
+                        if (Result == true)
+                        {
+                            await authService.SaveOtpTime(USER_PHONE);
+                            Session["VarificationMobileNUmber"] = "+" + Country_Code + USER_PHONE;
+                            Session["MobileNUmber"] = USER_PHONE;
+                            TempData["VERIFICATION"] = "Pending";
+                            TempData["VERIFICATION_Phone"] = "+" + Country_Code + USER_PHONE;
+                            TempData["MobileVerificationSuccessMessage"] = "an Otp message has been sent to your registered mobile number !";
+                            return RedirectToAction("MobileVerification", "Account");
+                        }
+
+
+                    }
+
+                    else if(RequestCount >= 3 && CurentDate <= DateTime.Now)
+                    {
+                        var Result = MessageRepository.SendOtpSmS("+" + Country_Code + USER_PHONE);
+                        if (Result == true)
+                        {
+                            await authService.UpdateOtpTimeAntAttempt(USER_PHONE);
+                            Session["VarificationMobileNUmber"] = "+" + Country_Code + USER_PHONE;
+                            Session["MobileNUmber"] = USER_PHONE;
+                            TempData["VERIFICATION"] = "Pending";
+                            TempData["VERIFICATION_Phone"] = "+" + Country_Code + USER_PHONE;
+                            TempData["MobileVerificationSuccessMessage"] = "an Otp message has been sent to your registered mobile number !";
+                            return RedirectToAction("MobileVerification", "Account");
+                        }
+
+                    }
+                    else
+                    {
+                        TempData["MobileVerificationErrorMessage"] = "You have reached maximum limit of verification SMS please try after 2 Hrs.";
+                        
+                        return RedirectToAction("BusinessPhoneLogin", "Account");
+                    }
+                   
+                    
+                }
+                else
+                {
+                    TempData["MobileVerificationErrorMessage"] = "Some thing went wrong please try again later !";
+                    return RedirectToAction("BusinessPhoneLogin", "Account");
+                }
+
+               
+               
+            }
+            return View();
+        }
 
 
 
@@ -1051,13 +1142,13 @@ namespace Barrway.Controllers
                     if (Result.Status == true)
                     {
 
-                        var UserDetails = await authService.GetUserByPhone(_MObileNumber);
+                        ///var UserDetails = await authService.GetUserByPhone(_MObileNumber.Replace(" ", ""));
 
-                        var _result = await authService.ChangePhoneVarificationStatus(_MObileNumber);
+                        var _result = await authService.ChangePhoneVarificationStatus(_MObileNumber.Replace(" ", ""));
 
 
                         TempData["MobileVerificationSuccessMessage"] = "Mobile verification completed successfully !";
-                        return RedirectToAction("BusinessLogin", "Account");
+                        return RedirectToAction("BusinessPhoneLogin", "Account");
                     }
                     else
                     {
