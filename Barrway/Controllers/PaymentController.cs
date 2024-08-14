@@ -1749,6 +1749,19 @@ namespace Barrway.Controllers
                 isMonthly = true;
             }
 
+            int mandatoryMinimumMonths = 1;
+
+            if (Convert.ToDouble(checkResult.Data) > 0)
+            {
+                if (isMonthly && Convert.ToDouble(PackageData.Data["PLAN_PRICE"]?.ToString()) < Convert.ToDouble(checkResult.Data))
+                {
+                    mandatoryMinimumMonths = (int)(Convert.ToDouble(checkResult.Data)/ Convert.ToDouble(PackageData.Data["PLAN_PRICE"]?.ToString()));
+                }
+            }
+
+            ViewBag.mandatoryMinimumMonths = mandatoryMinimumMonths;
+
+
             BusinessOrderModel order = new BusinessOrderModel()
             {
                 PAYMENT_TYPE = "STRIPE",
@@ -1760,10 +1773,10 @@ namespace Barrway.Controllers
                 PLAN_DESCRIPTION = PackageData.Data["PLAN_DESC"]?.ToString(),
                 PLAN_NAME = PackageData.Data["PLAN_NAME"]?.ToString(),
                 SESSION_MONTH_COMPANY = PackageData.Data["VALID_SESSIONS"]?.ToString(),
-                VALIDITY_MONTHS = (isMonthly) ? 1 : 12,
-                VALID_TILL = (isMonthly) ? DateTimeUtility.Now().AddMonths(1).ToString("yyyy-MM-dd HH:mm") : DateTimeUtility.Now().AddYears(1).ToString("yyyy-MM-dd HH:mm"),
+                VALIDITY_MONTHS = (isMonthly) ? mandatoryMinimumMonths : 12,
+                VALID_TILL = (isMonthly) ? DateTimeUtility.Now().AddMonths(mandatoryMinimumMonths).ToString("yyyy-MM-dd HH:mm") : DateTimeUtility.Now().AddYears(1).ToString("yyyy-MM-dd HH:mm"),
                 ORDER_PRICE = (isMonthly) ? Convert.ToDouble(PackageData.Data["PLAN_PRICE"]?.ToString()) : Convert.ToDouble(PackageData.Data["YEARA_PRICE"]?.ToString()) * 12,
-                UPGRADE_PACKAGE_ADJUSTMENT = ((Convert.ToDouble(checkResult.Data) < 0) ? Convert.ToDouble(checkResult.Data) * -1 : Convert.ToDouble(checkResult.Data)),
+                UPGRADE_PACKAGE_ADJUSTMENT = Convert.ToDouble(checkResult.Data),
                 ORDER_QTY = 1,
                 TRANSACTION_FEE = Convert.ToDouble(PackageData.Data["PAYMENT_TRAN_FEE"]?.ToString()),
                 USER_ID = User.Identity.Name,
@@ -1887,9 +1900,6 @@ namespace Barrway.Controllers
 
                     if (model.PAYMENT_TYPE == "STRIPE")
                     {
-
-
-
                         var options = new SessionCreateOptions
                         {
                             LineItems = new List<SessionLineItemOptions>
