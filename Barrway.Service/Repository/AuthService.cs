@@ -166,7 +166,8 @@ namespace Barrway.Service.Repository
 
                     if (!(user["IS_PHONE_VERIFIED"]?.ToString() == "Y"))
                     {
-                        return new AddUpdateDelete<IDictionary<string, object>>() { Status = false, Message = "Phone not verified, please contact support team." };
+
+                        return new AddUpdateDelete<IDictionary<string, object>>() { Status = false, Message = "We noticed that your phone number isn't verified yet. Please check your SMS inbox. If you haven't received the message, feel free to request a new verification SMS .", Data= user };
                     }
 
                     if (user["IS_ACTIVE"]?.ToString() == "Y")
@@ -392,6 +393,9 @@ namespace Barrway.Service.Repository
             }
         }
 
+
+
+
         public async Task<AddUpdateDelete> GetUser(string userID, FormRole formRole)
         {
             try
@@ -473,6 +477,96 @@ namespace Barrway.Service.Repository
                 return new AddUpdateDelete() { Status = false, Message = ex.Message };
             }
         }
+
+        
+
+
+        public async Task<AddUpdateDelete> SaveOtpTime(string MobileNo)
+        {
+            try
+            {
+                string date = DateTime.Now.ToString();
+                
+                   string sqlString = $@" update USER_MASTER_1915 set OtpSendTime='{date}'  ,OtpAttemptcount=(select isnull(OtpAttemptcount,0)+1 from USER_MASTER_1915  where USER_PHONE='{MobileNo.Replace(" ", "")}')  where USER_PHONE='{MobileNo.Replace(" ", "")}'";
+                   var  result = await sqlFunction.ExecuteSqlCommandQuery(sqlString);
+                    if (result > 0)
+                    {
+
+                        return new AddUpdateDelete() { Status = true, Message = AppMessage.Success };
+                    }
+                    else
+                    {
+                        return new AddUpdateDelete() { Status = false, Message = AppMessage.NotFound };
+                    }
+                
+            }
+            catch (Exception ex)
+            {
+
+                return new AddUpdateDelete() { Status = false, Message = AppMessage.SomeInternalError };
+            }
+
+        }
+
+        public async Task<AddUpdateDelete> UpdateOtpTimeAntAttempt(string MobileNo)
+        {
+            try
+            {
+                string date = DateTime.Now.ToString();
+
+                string sqlString = $@" update USER_MASTER_1915 set OtpSendTime='{date}'  ,OtpAttemptcount='1'  where USER_PHONE='{MobileNo.Replace(" ", "")}'";
+                var result = await sqlFunction.ExecuteSqlCommandQuery(sqlString);
+                if (result > 0)
+                {
+
+                    return new AddUpdateDelete() { Status = true, Message = AppMessage.Success };
+                }
+                else
+                {
+                    return new AddUpdateDelete() { Status = false, Message = AppMessage.NotFound };
+                }
+
+            }
+            catch (Exception ex)
+            {
+
+                return new AddUpdateDelete() { Status = false, Message = AppMessage.SomeInternalError };
+            }
+
+        }
+
+
+
+        public async Task<AddUpdateDelete> GetOtpTime(string MobileNo)
+        {
+            try
+            {
+                string date = DateTime.Now.ToString();
+
+                string sqlString = $@"select * from USER_MASTER_1915 where USER_PHONE='{MobileNo.Replace(" ","")}'";
+                //string sqlString = $@"select OtpSendTime from USER_MASTER_1915 where USER_PHONE='{MobileNo}'";
+                var result = await sqlFunction.ExecuteSqlQuery(sqlString);
+                if (result.Count() > 0)
+                {
+
+                    return new AddUpdateDelete() { Status = true, Message = AppMessage.Success,Data= result.FirstOrDefault() };
+                }
+                else
+                {
+                    return new AddUpdateDelete() { Status = false, Message = AppMessage.NotFound };
+                }
+
+            }
+            catch (Exception ex)
+            {
+
+                return new AddUpdateDelete() { Status = false, Message = AppMessage.SomeInternalError };
+            }
+
+        }
+
+
+
 
         public async Task<AddUpdateDelete> GetUserByPhone(string phone, string CountryCode)
         {

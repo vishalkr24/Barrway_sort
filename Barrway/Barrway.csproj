@@ -912,6 +912,7 @@
     <Content Include="assets\marketplace\image\trans1.png" />
     <Content Include="assets\marketplace\image\user.png" />
     <Content Include="assets\marketplace\image\user1.png" />
+    <Content Include="assets\marketplace\image\venue-card-placeholder.png" />
     <Content Include="assets\marketplace\image\web.png" />
     <Content Include="assets\marketplace\image\web1.png" />
     <Content Include="assets\marketplace\image\whatsapp.png" />
@@ -3630,6 +3631,7 @@
     <Content Include="Views\BusinessAdmin\QuickStartGuide.cshtml" />
     <Content Include="Views\BusinessAdmin\CompanyPreview.cshtml" />
     <Content Include="Views\Shared\_BusinessCommonHeader.cshtml" />
+    <Content Include="Views\Account\ResendvarificationCode.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\TempFileUploads\" />

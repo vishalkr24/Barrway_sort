@@ -56,5 +56,8 @@ namespace Barrway.Service.IRepository
         Task<List<IDictionary<string, object>>> GetAllUser(string ids);
         Task<AddUpdateDelete> GuestUserSignUp();
 
+        Task<AddUpdateDelete> SaveOtpTime(string MobileNo);
+        Task<AddUpdateDelete> GetOtpTime(string MobileNo);
+        Task<AddUpdateDelete> UpdateOtpTimeAntAttempt(string MobileNo);
     }
 }
