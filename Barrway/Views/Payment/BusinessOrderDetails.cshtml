@@ -66,13 +66,13 @@
     .order-details-card {
         border: 1px solid lightgrey;
         border-radius: 8px;
-        margin-top: 40px;
         min-height: 350px;
         font-size: 16px;
+        color: #3b3b3b;
     }
 
         .order-details-card .col-md-4.custom-col {
-            border-left: 1px solid #ebebeb;
+            border-left: 1px dashed #cbcbcb;
             border-top: none;
             min-height: 350px;
         }
@@ -124,7 +124,12 @@
 <div style="min-height: 100vh;">
     <input type="number" id="readonly-price-value" readonly disabled class="d-none" value="@Model.Order.ORDER_PRICE" />
     <input type="number" id="readonly-upgrade-value" readonly disabled class="d-none" value="@Model.Order.UPGRADE_PACKAGE_ADJUSTMENT" />
-    <div class="container">
+    <input type="number" id="readonly-min-mandatory-month-value" readonly disabled class="d-none" value="@ViewBag.mandatoryMinimumMonths" />
+
+    <div class="container" style="margin-top: 3rem;">
+        <div>
+            <h2 style="font-size: 26px; font-weight: 600;">Your Order Summary</h2>
+        </div>
         <div class="order-details-card">
             <form action="/Payment/CreateBusinessCheckoutSession" method="post" id="final-payment-form">
                 <div class="row">
@@ -134,7 +139,7 @@
                             <div class="order-heading">
                                 @Resource.Order #@Model.Order.ORDER_NO
                             </div>
-                            <div style="padding-top: 8px">
+                            <div>
                                 <p>
                                     @DateTimeUtility.Now().ToString("dd-MM-yyyy") @*<span style="padding-left: 8px;">Order #@Model.Order.ORDER_NO</span>*@
                                 </p>
@@ -170,7 +175,8 @@
                                                         .math-action-controller {
                                                             display: flex;
                                                             width: 96%;
-                                                            min-width: 150px;
+                                                            min-width: 100px;
+                                                            max-width: 120px;
                                                             justify-content: space-between;
                                                             margin: auto;
                                                             text-align: center;
@@ -190,6 +196,7 @@
                                                             background: white;
                                                             border: none;
                                                             margin: 4px;
+                                                            padding: 6px 11px;
                                                             margin-right: 0px;
                                                             color: black;
                                                         }
@@ -199,6 +206,7 @@
                                                             background: white;
                                                             border: none;
                                                             margin: 4px;
+                                                            padding: 6px 11px;
                                                             margin-left: 0px;
                                                             color: black;
                                                         }
@@ -212,8 +220,7 @@
                                                         }
 
                                                         .gateway-container {
-                                                            border: 1px solid lightgrey;
-                                                            border-radius: 6px;
+                                                            border-radius: 10px;
                                                             padding: 12px 20px;
                                                             cursor: pointer;
                                                             transition: all 0.2s ease-in-out;
@@ -223,10 +230,40 @@
                                                             /*background: #ed4c78;*/
                                                             color: white;
                                                             font-weight: 600;
-                                                            border: 1px solid dodgerblue; /**/
-                                                            /*box-shadow: 0px 3px 6px #a1a1a1;*/
-                                                            box-shadow: 0px 2px 2px #3799f796;
+                                                            border: 1px solid #3c923c;
+                                                            /*border: 1px solid #8a8a8a;*/
                                                             transition: all 0.2s ease-in-out;
+                                                        }
+
+                                                            input[name=PAYMENT_TYPE]:checked + .gateway-container:before {
+                                                                color: green;
+                                                                content: "\f058";
+                                                                font: normal normal normal 16px / 1 'FontAwesome';
+                                                                font-weight: 900;
+                                                                position: absolute;
+                                                                background: white;
+                                                                border-radius: 50px;
+                                                                margin-top: -10px;
+                                                                margin-left: -17px;
+                                                            }
+
+                                                        .pack {
+                                                            cursor: pointer;
+                                                        }
+
+                                                        .description {
+                                                            display: none;
+                                                        }
+
+                                                        .float {
+                                                            position: absolute;
+                                                            background: #ffffff;
+                                                            border-radius: 4px;
+                                                            box-shadow: 0px 0px 4px 2px #ddd;
+                                                            padding: 10px;
+                                                            font-size: 14px;
+                                                            width: 238px;
+                                                            display: block !important;
                                                         }
                                                     </style>
                                                 </thead>
@@ -241,7 +278,7 @@
                                                                 @((Model.Order.BOOKING_SESSION_COMPANY == "-1")? "Unilimited": Model.Order.BOOKING_SESSION_COMPANY) x Bookings per Session
                                                             </span>
                                                         </td>
-                                                        <td width="20%" class="text-center" style="vertical-align: top;">
+                                                        <td width="20%" class="text-center" style="vertical-align: bottom;">
                                                             @if (Model.Order.IS_MONTHLY == "Y")
                                                             {
                                                                 <div class="math-action-controller">
@@ -249,7 +286,7 @@
                                                                         <button class="btn btn-primary math-action-btns math-action-btns-1" type="button" data-action="MINUS"><i class="fa fa-minus" aria-hidden="true"></i></button>
                                                                     </div>
 
-                                                                    @Html.TextBoxFor(x => x.Order.VALIDITY_MONTHS, new { @class = "form-control quantity-input", @readonly = "true", @required = "true", @min = "1" })
+                                                                    @Html.TextBoxFor(x => x.Order.VALIDITY_MONTHS, new { @class = "form-control quantity-input", @readonly = "true", @required = "true", @min = "1", @style = "padding:0px;" })
                                                                     <div>
                                                                         <button class="btn btn-primary math-action-btns math-action-btns-2" type="button" data-action="ADD"><i class="fa fa-plus" aria-hidden="true"></i></button>
                                                                     </div>
@@ -262,8 +299,16 @@
 
 
                                                         </td>
-                                                        <td class="text-right" style="vertical-align:top;">
-                                                            <span><b>$@Model.Order.ORDER_PRICE.ToString("n2") HKD</b></span>
+                                                        <td class="text-right" style="vertical-align:bottom;">
+                                                            <span>$@Model.Order.ORDER_PRICE.ToString("n2") HKD</span>
+                                                        </td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td colspan="2">
+                                                            <b>Package Total:</b>
+                                                        </td>
+                                                        <td align="right">
+                                                            <b>$<span class="common-price-value">@Model.Order.ORDER_PRICE.ToString("n2")</span> HKD</b>
                                                         </td>
                                                     </tr>
                                                 </tbody>
@@ -287,13 +332,13 @@
                                     <label for="Stripe">
                                         <input type="radio" id="Stripe" name="PAYMENT_TYPE" value="STRIPE" checked>
                                         <div class="gateway-container" style="width: 120px;">
-                                            <img src="~/assets/img/stripe-gateway.png" style="width: 100%; height:30px;"/>
+                                            <img src="~/assets/img/stripe-gateway.png" style="width: 100%; height:30px;" />
                                         </div>
                                     </label>
                                     <label for="PayPal" style="margin-right: 8px;">
                                         <input type="radio" id="PayPal" name="PAYMENT_TYPE" value="PAYPAL">
                                         <div class="gateway-container" style="width: 160px;">
-                                            <img src="~/assets/img/paypal-gateway.png"  style="width: 100%; height:30px;"/>
+                                            <img src="~/assets/img/paypal-gateway.png" style="width: 100%; height:30px;" />
                                         </div>
                                     </label>
                                 </p>
@@ -353,14 +398,14 @@
                                     @if (Model.Order.UPGRADE_PACKAGE_ADJUSTMENT > 0)
                                     {
                                         <tr>
-                                            <td width="60%" class="pt-0">
-                                                Package upgrade adjustment:
+                                            <td width="60%" class="pt-0" style="position:relative;">
+                                                <div class="pack">Current package balance : <i class="fa fa-caret-down" aria-hidden="true"></i> </div>
                                                 <div class="description">
-                                                    This amount is calculated on the basis of remaining duration in your current package.
+                                                    This amount is calculated on the basis of no. of days remaining in your current package.
                                                 </div>
                                             </td>
                                             <td class="text-right text-danger">
-                                                - $@Model.Order.UPGRADE_PACKAGE_ADJUSTMENT.ToString("n2") HKD
+                                                (-) $@Model.Order.UPGRADE_PACKAGE_ADJUSTMENT.ToString("n2") HKD
                                             </td>
                                         </tr>
                                     }
@@ -390,8 +435,13 @@
                                 <input name="COMPANY_ID" style="display:none;" readonly value="@Model.Order.COMPANY_ID" />
                                 <input name="IS_MONTHLY" style="display:none;" readonly value="@Model.Order.IS_MONTHLY" />
                                 <input name="VALIDITY_MONTHS" style="display:none;" readonly value="@Model.Order.VALIDITY_MONTHS" />
-                                <button type="submit" class="btn btn-primary" style="width: 100%;">Proceed to pay <i class="bi bi-lock-fill"></i></button>
+                                <button type="submit" class="btn btn-primary" style="width: 100%;">Pay through <span style="text-transform:capitalize;" class="payment-method-display">Stripe</span> <i class="bi bi-lock-fill"></i></button>
 
+                                <div class="text-center" style="display:flex; align-items:center; justify-content:center; margin: 24px auto;">
+                                    <img src="~/assets/img/stripe-gateway.png" style="width: auto; height: 24px; filter: grayscale(0.9)" />
+                                    <img src="~/assets/img/paypal-gateway.png" style="width: auto; height: 24px; filter: grayscale(0.9); margin-left: 16px;" />
+                                    <img src="~/assets/img/visa-png-payment.png" style="width: auto; height: 24px; filter: grayscale(0.9); margin-left: 16px;" />
+                                </div>
 
                             </div>
 
@@ -414,10 +464,12 @@
         $("#nav-company-package").addClass("active");
 
         $(".math-action-btns").on("click", function () {
+            debugger;
             let value = parseFloat($("#Order_VALIDITY_MONTHS").val());
             let action = $(this).attr("data-action");
             let price = parseFloat($("#readonly-price-value").val());
             let upgradeValue = parseFloat($("#readonly-upgrade-value").val());
+            let mandatoryMinimumMonths = parseInt($("#readonly-min-mandatory-month-value").val());
 
             if (upgradeValue < 0)
                 upgradeValue = 0;
@@ -428,8 +480,18 @@
                 if (action == "ADD") {
                     value++;
                 } else {
-                    if (value > 1)
-                        value--;
+                    if (value > 1) {
+                        if (value > mandatoryMinimumMonths) {
+                            value--;
+                        } else {
+                            swal({
+                                icon: "warning",
+                                title: "Action not allowed",
+                                text: "You have to purchase subscription for atleast " + mandatoryMinimumMonths + " months."
+                            });
+                        }
+                    }
+
                 }
             }
 
@@ -440,11 +502,21 @@
                 $("input[name=VALIDITY_MONTHS]").val(value);
                 $("#Order_VALIDITY_MONTHS").trigger("change");
                 hideLoader();
-            }, 2000)
+            }, 1000)
 
         });
 
+        $("input[name=PAYMENT_TYPE]").on("click", function () {
+            $(".payment-method-display").text($("input[name=PAYMENT_TYPE]:checked").val().toLowerCase())
+        })
+
         $("#Order_VALIDITY_MONTHS").on("change paste keypress", function () {
+            calculateTotalValue();
+        });
+
+        calculateTotalValue();
+
+        function calculateTotalValue() {
             let value = parseFloat($("#Order_VALIDITY_MONTHS").val());
             let price = parseFloat($("#readonly-price-value").val());
             let upgradeValue = parseFloat($("#readonly-upgrade-value").val());
@@ -460,41 +532,93 @@
 
             $(".grand-price-value").text(parseFloat(finalPrice).toFixed(2));
             $(".common-price-value").text(parseFloat(priceBeforeAdjustment).toFixed(2));
-        })
+        }
 
         $("#final-payment-form").on("submit", function (evnt) {
             showLoader();
-
+            debugger;
             evnt.preventDefault();
 
             let value = parseFloat($("#Order_VALIDITY_MONTHS").val());
             let price = parseFloat($("#readonly-price-value").val());
             let upgradeValue = parseFloat($("#readonly-upgrade-value").val());
+            let mandatoryMinimumMonths = parseInt($("#readonly-min-mandatory-month-value").val());
 
-            if (upgradeValue > (price * value)) {
-                hideLoader();
+            if (parseInt($("#Order_VALIDITY_MONTHS").val()) < mandatoryMinimumMonths || parseInt($("input[name=VALIDITY_MONTHS]").val()) < mandatoryMinimumMonths) {
+                $("#Order_VALIDITY_MONTHS").val(mandatoryMinimumMonths);
+                $("input[name=VALIDITY_MONTHS]").val(mandatoryMinimumMonths);
+                $("#Order_VALIDITY_MONTHS").trigger("change");
+
                 swal({
-                    icon: 'warning',
+                    icon: "info",
                     title: "Alert",
-                    text: `You can still add more months to your subscription or you will loose ${parseFloat(upgradeValue - (price * value)).toFixed(2)} HKD. Do you still wish to continue?`,
+                    text: "You have to purchase this subscription for atleast " + mandatoryMinimumMonths + " months. Are you sure to proceed?",
                     buttons: {
-                        confirm: "Yes, Continue",
-                        cancel: "No!"
+                        confirm: "Yes, proceed",
+                        cancel: "No"
                     }
-                }).then(function (check) {
-                    if (check) {
-                        $('#final-payment-form').off('submit').submit();
+                }).then((res) => {
+                    if (!res) {
+                        hideLoader();
+                        return;
+                    } else {
+                        if (upgradeValue > (price * value)) {
+                            hideLoader();
+                            swal({
+                                icon: 'warning',
+                                title: "Alert",
+                                text: `You can still add more months to your subscription or you will loose ${parseFloat(upgradeValue - (price * value)).toFixed(2)} HKD. Do you still wish to continue?`,
+                                buttons: {
+                                    confirm: "Yes, Continue",
+                                    cancel: "No!"
+                                }
+                            }).then(function (check) {
+                                if (check) {
+                                    $('#final-payment-form').off('submit').submit();
+                                }
+                            })
+                        } else {
+                            $('#final-payment-form').off('submit').submit();
+                        }
                     }
-                })
+                });
+
+                return;
             } else {
-                $('#final-payment-form').off('submit').submit();
+                if (upgradeValue > (price * value)) {
+                    hideLoader();
+                    swal({
+                        icon: 'warning',
+                        title: "Alert",
+                        text: `You can still add more months to your subscription or you will loose ${parseFloat(upgradeValue - (price * value)).toFixed(2)} HKD. Do you still wish to continue?`,
+                        buttons: {
+                            confirm: "Yes, Continue",
+                            cancel: "No!"
+                        }
+                    }).then(function (check) {
+                        if (check) {
+                            $('#final-payment-form').off('submit').submit();
+                        }
+                    })
+                } else {
+                    $('#final-payment-form').off('submit').submit();
+                }
             }
+
+            
 
 
 
         })
 
+        $(".pack").click(function () {
+            $(".description").toggleClass("float");
+        });
+
+
     })
+
+
 
 </script>
 

@@ -652,6 +652,7 @@
     <Content Include="assets\img\bmarketplace.png" />
     <Content Include="assets\img\paypal-gateway.png" />
     <Content Include="assets\img\stripe-gateway.png" />
+    <Content Include="assets\img\visa-png-payment.png" />
     <Content Include="assets\marketplace\image\cal-navw.png" />
     <Content Include="assets\img\calender.svg" />
     <Content Include="assets\marketplace\image\cal_navp.png" />
