@@ -545,6 +545,7 @@
                     </div>
                     <div class="dropdown-men" id="disp-navbar-calendar-selector">
                         <a ng-repeat="calendar in calendarList" href="javascript:void(0)" style="padding-right: 8px;" data-id="CLR_SEL_{{calendar.CALENDAR_CODE}}" class="selectable-calendar-item" onclick="selectItem2(this)">{{calendar.CALENDAR_NAME}} [{{calendar.CALENDAR_CODE}}]</a>
+                        <a href="/BusinessAdmin/CalendarMaster" style="padding-right: 8px;" class="selectable-calendar-item">See all calendars</a>
                         <div class="add-company">
                             <a href="javascript:void(0)" onclick="setupNewCompanyCalendar()">
                                 <button>+ Add new calendar</button>
