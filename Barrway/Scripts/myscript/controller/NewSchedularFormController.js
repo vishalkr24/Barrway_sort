@@ -467,14 +467,27 @@
                     if (!res.data.Status) {
                         $rootScope.$emit("HideLoading");
                         $('#final-submit-button').prop('disabled', false);
+
+                        let buttonsWrap = {
+                            confirm: "Ok"
+                        }
+
+                        if (res.data.Code == 1001) {
+                            buttonsWrap = {
+                                confirm: "Upgrade Subscription",
+                                cancel: "Cancel"
+                            }
+                        }
+
                         swal({
                             icon: "error",
                             title: "Error",
-                            text: res.data.Message
-                        }).then(function () {
+                            text: res.data.Message,
+                            buttons: buttonsWrap
+                        }).then(function (swalCheck) {
                             //debugger;
 
-                            if (res.data.Code == 1001) {
+                            if (res.data.Code == 1001 && swalCheck) {
                                 window.location.href = '/BusinessAdmin/SubscriptionPlan';
                             }
 
@@ -1998,12 +2011,30 @@
 
                 adminService.postAsync(((isCopy) ? '/Calendar/CopyToNewSchedule' : '/Calendar/AddSchedule/'), { dataList: [data] }).then(function (res) {
                     if (!res.data.Status) {
+
+                        let buttonsWrap = {
+                            confirm: "Ok"
+                        }
+
+                        if (res.data.Code == 1001) {
+                            buttonsWrap = {
+                                confirm: "Upgrade Subscription",
+                                cancel: "Cancel"
+                            }
+                        }
+
                         swal({
                             icon: "error",
                             title: "Error",
-                            text: res.data.Message
-                        }).then(function () {
+                            text: res.data.Message,
+                            buttons: buttonsWrap
+                        }).then(function (swalCheck) {
                             //debugger;
+
+                            if (res.data.Code == 1001 && swalCheck) {
+                                window.location.href = "/BusinessAdmin/SubscriptionPlan"
+                            }
+
                             if (res.data.Message == "Slots Overlaping!") {
                                 let arr = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 

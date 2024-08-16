@@ -592,7 +592,8 @@ function setCompanyDetails() {
     } else {
         $("#subscription-master-nav").hide();
     }
-
+    
+    $("#disp-navbar-company-selector").append(`<a href="/BusinessAdmin/CompanyMaster" style="padding-right: 8px;" class="selectable-calendar-item">See all companies</a>`);
     $("#disp-navbar-company-selector").append(`<div class="add-company">
                                             <a href="/BusinessAdmin/SetupCompanyProfile?&IsNew=true"><button>+ Add new company</button></a>
                                         </div>`);
