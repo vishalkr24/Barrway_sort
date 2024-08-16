@@ -545,6 +545,7 @@ div#navbarContainerNavDropdown li.nav-item:hover .nav-link {
 
 div#navbarDoubleLineContainerNavDropdown .tooltip_cust .tooltiptext {
     background-color: #e2476c;
+    box-shadow: 0px 1px 3px #626262a6;
 }
 
 div#navbarDoubleLineContainerNavDropdown .tooltip_cust .tooltip-bottom::after {
