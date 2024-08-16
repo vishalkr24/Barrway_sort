@@ -2463,7 +2463,7 @@ FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
                         {
                             if (SessionList.Any(x => Convert.ToInt32(x["ADDITIONAL_SESSIONS"]) > Convert.ToInt32(x["AVAILABLE_SESSIONS"])))
                             {
-                                returnMessage = "Please check available no. of slots below:\n\n";
+                                returnMessage = "";
                                 hasError = true;
                                 int counter = 0;
 
@@ -2471,7 +2471,9 @@ FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
                                 {
                                     if (Convert.ToInt32(item["ADDITIONAL_SESSIONS"]) > Convert.ToInt32(item["AVAILABLE_SESSIONS"]))
                                     {
-                                        returnMessage += $"{++counter}.) {Convert.ToDateTime(item["RANGE_START"]).ToString("dd MMM, yyyy hh:mm tt")} - {Convert.ToDateTime(item["RANGE_END"]).ToString("dd MMM, yyyy hh:mm tt")} : {Convert.ToInt32(item["AVAILABLE_SESSIONS"])} session available \n";
+                                        returnMessage = $@"It looks like you're attempting to create {item["ADDITIONAL_SESSIONS"]} sessions that exceed your subscription limit of {Convert.ToInt32(item["ASSIGNED_SESSIONS"])} sessions per month per calendar. Please upgrade your subscription plan to continue.";
+                                        //returnMessage += $"{++counter}.) {Convert.ToDateTime(item["RANGE_START"]).ToString("dd MMM, yyyy hh:mm tt")} - {Convert.ToDateTime(item["RANGE_END"]).ToString("dd MMM, yyyy hh:mm tt")} : {Convert.ToInt32(item["AVAILABLE_SESSIONS"])} session available \n";
+                                        break;
                                     }
                                 }
                             }
@@ -2481,7 +2483,8 @@ FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
                         {
                             Status = hasError ? false : true,
                             Message = returnMessage,
-                            Data = data
+                            Data = data,
+                            Code = (int)CodeList.REDIRECT_TO_SUBSCRIPTION
                         };
                     }
                     else
@@ -2531,7 +2534,7 @@ FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
                         {
                             if (SessionList.Any(x => Convert.ToInt32(x["ADDITIONAL_SESSIONS"]) > Convert.ToInt32(x["AVAILABLE_SESSIONS"])))
                             {
-                                returnMessage = "Please check available no. of slots below:\n\n";
+                                returnMessage = "";
                                 hasError = true;
                                 int counter = 0;
 
@@ -2539,7 +2542,9 @@ FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
                                 {
                                     if (Convert.ToInt32(item["ADDITIONAL_SESSIONS"]) > Convert.ToInt32(item["AVAILABLE_SESSIONS"]))
                                     {
-                                        returnMessage += $"{++counter}.) {Convert.ToDateTime(item["RANGE_START"]).ToString("dd MMM, yyyy hh:mm tt")} - {Convert.ToDateTime(item["RANGE_END"]).ToString("dd MMM, yyyy hh:mm tt")} : {Convert.ToInt32(item["AVAILABLE_SESSIONS"])} session available \n";
+                                        //returnMessage += $"{++counter}.) {Convert.ToDateTime(item["RANGE_START"]).ToString("dd MMM, yyyy hh:mm tt")} - {Convert.ToDateTime(item["RANGE_END"]).ToString("dd MMM, yyyy hh:mm tt")} : {Convert.ToInt32(item["AVAILABLE_SESSIONS"])} session available \n";
+                                        returnMessage = $@"It looks like you're attempting to create {item["ADDITIONAL_SESSIONS"]} sessions that exceed your subscription limit of {Convert.ToInt32(item["ASSIGNED_SESSIONS"])} sessions per month per calendar. Please upgrade your subscription plan to continue.";
+                                        break;
                                     }
                                 }
                             }
@@ -2549,7 +2554,8 @@ FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
                         {
                             Status = hasError ? false : true,
                             Message = returnMessage,
-                            Data = data
+                            Data = data,
+                            Code = (int)CodeList.REDIRECT_TO_SUBSCRIPTION
                         };
 
                     }
