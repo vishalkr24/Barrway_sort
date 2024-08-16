@@ -3,6 +3,20 @@
 
     renderPage($("#pageCheckId").val());
 
+    $("input[name=Is_Monthly_Check]").on("change", function () {
+        if ($("input[name=Is_Monthly_Check]").is(":checked")) {
+            $(".slider label[data-check-value=month]").addClass("active");
+            $(".slider label[data-check-value=year]").removeClass("active");
+            setSubscriptionPlans();
+        } else {
+            $(".slider label[data-check-value=year]").addClass("active");
+            $(".slider label[data-check-value=month]").removeClass("active");
+            setSubscriptionPlans();
+        }
+    })
+
+    $("input[name=Is_Monthly_Check]").trigger("change");
+
     var companyId = localStorage.getItem("COMPANY_ID");
 
     setTimeout(function () {

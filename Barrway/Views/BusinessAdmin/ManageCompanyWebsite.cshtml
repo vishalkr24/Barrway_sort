@@ -53,6 +53,28 @@
         box-shadow: none;
         border: none;
     }
+    .slider {
+        list-style: none;
+        border-radius: 50px;
+        border: 1px solid lightgrey;
+        display: flex;
+        width: max-content;
+        padding: 0px;
+        margin-left: auto;
+    }
+
+        .slider label {
+            padding: 10px 24px;
+            border-radius: 50px;
+            font-weight: 600;
+        }
+
+            .slider label.active {
+                padding: 10px 24px;
+                border-radius: 50px;
+                background: rgba(226, 71, 108, 1);
+                color: white;
+            }
 </style>
 
 <div class="container">
@@ -77,7 +99,18 @@
 
 
         </div>
+        <div class="col-md-6">
+        </div>
+        @*<div class="col-md-6">
+            <div class="heading">
 
+                <label class="slider">
+                    <input type="checkbox" class="d-none" name="Is_Monthly_Check" id="Is_Monthly_Check">
+                    <label data-check-value="month" for="Is_Monthly_Check" class="">Monthly</label>
+                    <label class="active" data-check-value="year" for="Is_Monthly_Check">Yearly</label>
+                </label>
+            </div>
+        </div>*@
         <div class="js-nav-scroller hs-nav-scroller-horizontal mb-5 form-navigation" style="position:sticky; top:0px; background:white;">
             <span class="hs-nav-scroller-arrow-prev" style="display: none;">
                 <a class="hs-nav-scroller-arrow-link" href="javascript:;">
@@ -106,7 +139,7 @@
                 </li>
             </ul>
         </div>
-               
+
         <div class="form-inner" id="main-forms" style="max-width:unset;">
 
             <div id="div1" style="display:none;">
@@ -129,7 +162,7 @@
             <br /><br />
         </div>
     </section>
-    
+
     <div class="modal" id="uploadPhotoModal" role="dialog">
         <div class="modal-dialog" role="document">
             <div class="modal-content">
