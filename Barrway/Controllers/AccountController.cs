@@ -708,6 +708,12 @@ namespace Barrway.Controllers
                 var Country_Code = Session["CountryCode"]?.ToString();
                 var user = await authService.GetOtpTime(USER_PHONE);
 
+
+
+
+
+
+
                 if (user.Status)
                 {
                     if ((user.Data["OtpSendTime"].ToString() == "" || user.Data["OtpSendTime"].ToString() ==null ) && (user.Data["OtpAttemptcount"].ToString() =="" && user.Data["OtpAttemptcount"].ToString() == ""))
