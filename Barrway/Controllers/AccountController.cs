@@ -710,12 +710,8 @@ namespace Barrway.Controllers
 
                 if (user.Status)
                 {
-                    DateTime Otp_time = DateTime.Parse(user.Data["OtpSendTime"].ToString());
-                    DateTime CurentDate = Otp_time.AddHours(2);
-
-                    int RequestCount = int.Parse(user.Data["OtpAttemptcount"].ToString());
-
-                    if(RequestCount < 3) {
+                    if ((user.Data["OtpSendTime"].ToString() == "" || user.Data["OtpSendTime"].ToString() ==null ) && (user.Data["OtpAttemptcount"].ToString() =="" && user.Data["OtpAttemptcount"].ToString() == ""))
+                    {
                         var Result = MessageRepository.SendOtpSmS("+" + Country_Code + USER_PHONE);
                         if (Result == true)
                         {
@@ -727,31 +723,58 @@ namespace Barrway.Controllers
                             TempData["MobileVerificationSuccessMessage"] = "an Otp message has been sent to your registered mobile number !";
                             return RedirectToAction("MobileVerification", "Account");
                         }
-
-
-                    }
-
-                    else if(RequestCount >= 3 && CurentDate <= DateTime.Now)
-                    {
-                        var Result = MessageRepository.SendOtpSmS("+" + Country_Code + USER_PHONE);
-                        if (Result == true)
-                        {
-                            await authService.UpdateOtpTimeAntAttempt(USER_PHONE);
-                            Session["VarificationMobileNUmber"] = "+" + Country_Code + USER_PHONE;
-                            Session["MobileNUmber"] = USER_PHONE;
-                            TempData["VERIFICATION"] = "Pending";
-                            TempData["VERIFICATION_Phone"] = "+" + Country_Code + USER_PHONE;
-                            TempData["MobileVerificationSuccessMessage"] = "an Otp message has been sent to your registered mobile number !";
-                            return RedirectToAction("MobileVerification", "Account");
-                        }
-
                     }
                     else
                     {
-                        TempData["MobileVerificationErrorMessage"] = "You have reached maximum limit of verification SMS please try after 2 Hrs.";
-                        
-                        return RedirectToAction("BusinessPhoneLogin", "Account");
+                        DateTime Otp_time = DateTime.Parse(user.Data["OtpSendTime"].ToString());
+                        DateTime CurentDate = Otp_time.AddHours(2);
+
+                        int RequestCount = int.Parse(user.Data["OtpAttemptcount"].ToString());
+
+                        if (RequestCount < 3)
+                        {
+                            var Result = MessageRepository.SendOtpSmS("+" + Country_Code + USER_PHONE);
+                            if (Result == true)
+                            {
+                                await authService.SaveOtpTime(USER_PHONE);
+                                Session["VarificationMobileNUmber"] = "+" + Country_Code + USER_PHONE;
+                                Session["MobileNUmber"] = USER_PHONE;
+                                TempData["VERIFICATION"] = "Pending";
+                                TempData["VERIFICATION_Phone"] = "+" + Country_Code + USER_PHONE;
+                                TempData["MobileVerificationSuccessMessage"] = "an Otp message has been sent to your registered mobile number !";
+                                return RedirectToAction("MobileVerification", "Account");
+                            }
+
+
+                        }
+
+                        else if (RequestCount >= 3 && CurentDate <= DateTime.Now)
+                        {
+                            var Result = MessageRepository.SendOtpSmS("+" + Country_Code + USER_PHONE);
+                            if (Result == true)
+                            {
+                                await authService.UpdateOtpTimeAntAttempt(USER_PHONE);
+                                Session["VarificationMobileNUmber"] = "+" + Country_Code + USER_PHONE;
+                                Session["MobileNUmber"] = USER_PHONE;
+                                TempData["VERIFICATION"] = "Pending";
+                                TempData["VERIFICATION_Phone"] = "+" + Country_Code + USER_PHONE;
+                                TempData["MobileVerificationSuccessMessage"] = "an Otp message has been sent to your registered mobile number !";
+                                return RedirectToAction("MobileVerification", "Account");
+                            }
+
+                        }
+                        else
+                        {
+                            TempData["MobileVerificationErrorMessage"] = "You have reached maximum limit of verification SMS please try after 2 Hrs.";
+
+                            return RedirectToAction("BusinessPhoneLogin", "Account");
+                        }
+
                     }
+
+
+
+                    
                    
                     
                 }
