@@ -1438,7 +1438,7 @@ join BUSINESS_COMPANY_MASTER_1924 company on company.COMPANY_CODE = f.COMPANY_CO
 
 
                 string sqlQuery = $@"select * from BUSINESS_COMPANY_MASTER_1924 f where f.IS_TEMPLATE = 'N' and f.IS_SEARCHABLE_IN_MARKETPLACE='Y'
-                                     (f.COMPANY_NAME_ENGLISH like '%{keyword}%' or f.COMPANY_NAME_ENGLISH like '%{keyword}%' OR TAGS LIKE '%{keyword}%')";
+                                     and (f.COMPANY_NAME_ENGLISH like '%{keyword}%' or f.COMPANY_NAME_ENGLISH like '%{keyword}%' OR TAGS LIKE '%{keyword}%')";
                 var result = await sqlFunction.ExecuteSqlQuery(sqlQuery);
 
                 return new AddUpdateDelete() { Status = true, Data = result };
