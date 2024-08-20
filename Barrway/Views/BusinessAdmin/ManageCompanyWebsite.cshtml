@@ -4,7 +4,11 @@
 @{
     ViewBag.Title = "Manage Company Website";
     Layout = "~/Views/Shared/_BusinessAdminLayout.cshtml";
+
 }
+<script>
+    var IsPulished = "@Model.IS_SEARCHABLE_IN_MARKETPLACE";
+</script>
 <input type="text" value="@ViewBag.PageId" id="pageCheckId" style="display:none;" readonly />
 
 <style>
@@ -53,6 +57,7 @@
         box-shadow: none;
         border: none;
     }
+
     .slider {
         list-style: none;
         border-radius: 50px;
@@ -83,34 +88,33 @@
     </div>
     <section id="main-forms">
         <div class="template-div">
-            <b>Select a template for your website</b>
-            <button class="btn btn-primary" style="margin-left:2em;" onclick="renderPage(5)">See Templates</button>
-            <a class="btn btn-danger" href="BusinessAdmin/CompanyPreview/@Model.COMPANY_CODE" target="_blank" style="background-color: #5181d9;">Preview</a>
+            
+                <b>Select a template for your website</b>
+                <button class="btn btn-primary" style="margin-left:2em;" onclick="renderPage(5)">See Templates</button>
+                <a class="btn btn-danger" href="BusinessAdmin/CompanyPreview/@Model.COMPANY_CODE" target="_blank" style="background-color: #5181d9;">Preview</a>
 
-            @if (Model.IS_SEARCHABLE_IN_MARKETPLACE == "N")
-            {
-                <button class="btn btn-danger" onclick="submitTemplate()">Publish</button>
-            }
-            @if (Model.IS_SEARCHABLE_IN_MARKETPLACE == "Y")
-            {
-                <button class="btn btn-danger" onclick="Unpublish()">Unpublish</button>
-            }
+                @*@if (Model.IS_SEARCHABLE_IN_MARKETPLACE == "N")
+                {
+                    <button class="btn btn-danger" onclick="submitTemplate()">Publish</button>
+                }
+                @if (Model.IS_SEARCHABLE_IN_MARKETPLACE == "Y")
+                {
+                    <button class="btn btn-danger" onclick="Unpublish()">Unpublish</button>
+                }*@
+            
 
-
-
+            
+                <div class="heading">
+                    <label class="slider">
+                        <input type="checkbox" class="d-none" name="Is_Published" id="Is_Published">
+                        <label data-check-value="N" for="Is_Published" class="">Draft</label>
+                        <label class="active" data-check-value="Y" for="Is_Published">Publish</label>
+                    </label>
+                </div>
+            
         </div>
-        <div class="col-md-6">
-        </div>
-        @*<div class="col-md-6">
-            <div class="heading">
 
-                <label class="slider">
-                    <input type="checkbox" class="d-none" name="Is_Monthly_Check" id="Is_Monthly_Check">
-                    <label data-check-value="month" for="Is_Monthly_Check" class="">Monthly</label>
-                    <label class="active" data-check-value="year" for="Is_Monthly_Check">Yearly</label>
-                </label>
-            </div>
-        </div>*@
+
         <div class="js-nav-scroller hs-nav-scroller-horizontal mb-5 form-navigation" style="position:sticky; top:0px; background:white;">
             <span class="hs-nav-scroller-arrow-prev" style="display: none;">
                 <a class="hs-nav-scroller-arrow-link" href="javascript:;">

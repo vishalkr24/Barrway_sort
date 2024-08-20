@@ -2,20 +2,25 @@
     showNavbarNavigation('manage-website');
 
     renderPage($("#pageCheckId").val());
-
-    $("input[name=Is_Monthly_Check]").on("change", function () {
-        if ($("input[name=Is_Monthly_Check]").is(":checked")) {
-            $(".slider label[data-check-value=month]").addClass("active");
-            $(".slider label[data-check-value=year]").removeClass("active");
-            setSubscriptionPlans();
+    setSliderState();
+    $("input[name=Is_Published]").on("change", function () {        
+        if ($("input[name=Is_Published]").is(":checked") ==true) {           
+            $(".slider label[data-check-value=N]").addClass("active");
+            $(".slider label[data-check-value=Y]").removeClass("active");           
+            submitTemplate();
         } else {
-            $(".slider label[data-check-value=year]").addClass("active");
-            $(".slider label[data-check-value=month]").removeClass("active");
-            setSubscriptionPlans();
+            $(".slider label[data-check-value=Y]").addClass("active");
+            $(".slider label[data-check-value=N]").removeClass("active");
+            Unpublish();
         }
     })
 
-    $("input[name=Is_Monthly_Check]").trigger("change");
+   
+    
+
+
+
+   // $("input[name=Is_Published]").trigger("change");
 
     var companyId = localStorage.getItem("COMPANY_ID");
 
@@ -88,6 +93,28 @@
     SetColorPalettes();
 });
 
+function setSliderState() {
+
+     
+    if (IsPulished === "Y") {
+
+        const checkbox = document.getElementById("Is_Published");
+        checkbox.checked = true;
+       
+        $(".slider label[data-check-value=Y]").addClass("active");
+        $(".slider label[data-check-value=N]").removeClass("active");
+
+    } else if (IsPulished === "N") {
+        const checkbox = document.getElementById("Is_Published");
+        checkbox.checked = false;       
+        $(".slider label[data-check-value=N]").addClass("active");
+        $(".slider label[data-check-value=Y]").removeClass("active");
+
+
+        
+    }
+}
+
 function submitTemplate() {
     let PaletteId = String($("input[name=color-palette]:checked").val());
     let TemplateId = String($("input[name=site-template]:checked").val());
@@ -109,7 +136,8 @@ function submitTemplate() {
                     swal({
                         icon: (response.Status) ? "success" : "error",
                         title: (response.Status) ? "Success" : "Error",
-                        text: (response.Status) ? "Template Updated Successfully" : "Something went wong",
+                        /*text: (response.Status) ? "Template Updated Successfully" : "Something went wong",*/
+                        text: (response.Status) ? "Published Successfully" : "Something went wong",
                     }).then(function (check) {
                         if (response.Status == true) {
                             showComapanyWebsiteDetails(1);
