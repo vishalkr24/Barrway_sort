@@ -1,6 +1,19 @@
 ﻿$(document).ready(function () {
     showNavbarNavigation('calendarsMegaMenu');
     setCalendarMaster();
+
+    $("input[name=Is_Published]").on("change", function () {
+        alert();
+        if ($("input[name=Is_Published]").is(":checked") == true) {
+            $(".slider label[data-check-value=N]").addClass("active");
+            $(".slider label[data-check-value=Y]").removeClass("active");
+           
+        } else {
+            $(".slider label[data-check-value=Y]").addClass("active");
+            $(".slider label[data-check-value=N]").removeClass("active");
+            
+        }
+    })
     
 })
 
@@ -33,11 +46,26 @@ function setCalendarMaster() {
                     console.log(cell.getRow().getData().STATUS, "STATUS");
 
                     //var id = cell.getRow().getData().Id;
+                    //if (cell.getRow().getData().STATUS == 'DRAFT') {
+                    //    return `<button class="btn btn-info" onclick="PublishCalander(` + cell.getRow().getData().Id+`)" style="border-radius:300px;">Publish</button>`;
+                    //}
+                    //if (cell.getRow().getData().STATUS == 'PUBLISH') {
+                    //    return `<button class="btn btn-danger" onclick="DtaftCalander(` + cell.getRow().getData().Id +`)" style="border-radius:300px;">Un publish</button>`;
+                    //}
+
                     if (cell.getRow().getData().STATUS == 'DRAFT') {
-                        return `<button class="btn btn-info" onclick="PublishCalander(` + cell.getRow().getData().Id+`)" style="border-radius:300px;">Publish</button>`;
+                        return `<label class="slider slider` + cell.getRow().getData().Id + `">
+                        <input type="checkbox" class="d-none" name="Is_Published`+ cell.getRow().getData().Id + `" id="Is_Published` + cell.getRow().getData().Id + `" identityId="` + cell.getRow().getData().Id +`" checked>
+                        <label data-check-value="DRAFT" for="Is_Published`+ cell.getRow().getData().Id +`" class="active">Draft</label>
+                        <label class="" data-check-value="PUBLISH" for="Is_Published`+ cell.getRow().getData().Id +`">Publish</label>
+                    </label>`;
                     }
                     if (cell.getRow().getData().STATUS == 'PUBLISH') {
-                        return `<button class="btn btn-danger" onclick="DtaftCalander(` + cell.getRow().getData().Id +`)" style="border-radius:300px;">Un publish</button>`;
+                        return `<label class="slider slider` + cell.getRow().getData().Id + `">
+                        <input type="checkbox" class="d-none" name="Is_Published`+ cell.getRow().getData().Id + `" id="Is_Published` + cell.getRow().getData().Id + `" identityId="` + cell.getRow().getData().Id + `" >
+                        <label data-check-value="DRAFT" for="Is_Published`+ cell.getRow().getData().Id + `" class="">Draft</label>
+                        <label class="active" data-check-value="PUBLISH" for="Is_Published`+ cell.getRow().getData().Id +`">Publish</label>
+                    </label>`;
                     }
 
                     
@@ -268,3 +296,18 @@ function DtaftCalander(id) {
     })
 
 }
+
+
+$(document).on("click", ".d-none", function () {    
+    var identityId = this.getAttribute("identityId");
+    if ($("input[name=Is_Published" + identityId+"]").is(":checked") == true) {
+        $(".slider" + identityId +" label[data-check-value=DRAFT]").addClass("active");
+        $(".slider" + identityId +" label[data-check-value=PUBLISH]").removeClass("active");
+        DtaftCalander(identityId);
+    } else {
+        $(".slider" + identityId +" label[data-check-value=PUBLISH]").addClass("active");
+        $(".slider" + identityId +" label[data-check-value=DRAFT]").removeClass("active");       
+        PublishCalander(identityId);
+    }
+    
+});
