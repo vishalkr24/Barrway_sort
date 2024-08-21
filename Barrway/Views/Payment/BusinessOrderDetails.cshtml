@@ -457,7 +457,7 @@
 
 </div>
 <script>
-
+    var isMonthly = $("#IS_MONTHLY").val();
 
     $(document).ready(function () {
 
@@ -514,8 +514,10 @@
             calculateTotalValue();
         });
 
-        calculateTotalValue();
-
+        if (isMonthly == "Y") {
+            calculateTotalValue();
+        }
+        
         function calculateTotalValue() {
             let value = parseFloat($("#Order_VALIDITY_MONTHS").val());
             let price = parseFloat($("#readonly-price-value").val());
@@ -536,7 +538,12 @@
 
         $("#final-payment-form").on("submit", function (evnt) {
             showLoader();
-            debugger;
+
+            if (isMonthly != "Y") {
+                $('#final-payment-form').off('submit').submit();
+                return;
+            }
+
             evnt.preventDefault();
 
             let value = parseFloat($("#Order_VALIDITY_MONTHS").val());

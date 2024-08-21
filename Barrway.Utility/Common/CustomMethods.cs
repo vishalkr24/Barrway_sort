@@ -409,9 +409,29 @@ namespace Barrway.Utility.Common
             {
                 if (someObject.AsDictionary().Keys.Contains(item.Key))
                 {
-                    someObjectType
-                         .GetProperty(item.Key)
-                         .SetValue(someObject, item.Value, null);
+                    var propertyInfo = someObject.GetType().GetProperty(item.Key);
+
+                    if (propertyInfo != null)
+                    {
+                        // Check if item.Value is DBNull
+                        if (item.Value == DBNull.Value)
+                        {
+                            // If the property is a reference type (e.g., string, class), set it to null
+                            if (!propertyInfo.PropertyType.IsValueType || Nullable.GetUnderlyingType(propertyInfo.PropertyType) != null)
+                            {
+                                propertyInfo.SetValue(someObject, null, null);
+                            }
+                            else
+                            {
+                                // Handle setting default value for value types if needed
+                                propertyInfo.SetValue(someObject, Activator.CreateInstance(propertyInfo.PropertyType), null);
+                            }
+                        }
+                        else
+                        {
+                            propertyInfo.SetValue(someObject, item.Value, null);
+                        }
+                    }
                 }
 
             }

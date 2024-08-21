@@ -179,7 +179,7 @@ namespace Barrway.Service.Repository
                                 join USER_MASTER_1915 um on um.Id = bau.ASSIGNED_USER
                                 where 1=1 
                                 and USER_ID = N'{UserId}' 
-                                and {((IsCompanyId) ? $@"company.Id = {CompanyCode}": $@"company.COMPANY_CODE = '{CompanyCode}'")}";
+                                and {((IsCompanyId) ? $@"company.Id = {CompanyCode}" : $@"company.COMPANY_CODE = '{CompanyCode}'")}";
 
             List<IDictionary<string, object>> businessWebsiteResult = await sqlFunction.ExecuteSqlQuery(query);
 
@@ -444,7 +444,10 @@ namespace Barrway.Service.Repository
 
         public async Task<AddUpdateDelete> GetSingleCompanyById(string Id)
         {
-            string query = $@"SELECT company.[Id], company.TEMPLATE_ID, company.PALETTE_ID, city.CITY_NAME as 'COMPANY_CITY_NAME', district.DISTRICT_NAME as 'COMPANY_DISTRICT_NAME', country.COUNTRY_NAME as 'COMPANY_COUNTRY_NAME', company.[created_at]      ,company.[updated_at]      ,company.[created_by]      ,company.[updated_by],company.Latitude,company.Longitude,[BUSINESS_ACCOUNT_ID]      ,[COMPANY_CODE],     [COMPANY_EMAIL]      ,[COMPANY_NAME_ENGLISH]      ,[COMPANY_NAME_CHINESE]      ,[COMPANY_LOGO_NAME]      ,[COMPANY_LOGO_PATH]      ,[COMPANY_BANNER_NAME]      ,[COMPANY_BANNER_PATH]      ,[COMPANY_PHONE]      ,[COMPANY_ADDRESS]      ,[FACEBOOK_URL]      ,[INSTAGRAM_URL]      ,[WECHAT_URL]      ,[TWITTER_URL]      ,[PAGE_URL]      ,[COMPANY_DESCRIPTION]      ,[COMPANY_SERVICE]      ,[TAGS]      ,[IS_SEARCHABLE_IN_MARKETPLACE],     [COMPANY_EMAIL]      ,company.[COMPANY_CATEGORY_ID]      ,[COMPANY_SUB_CATEGORY_ID]      ,company.[COUNTRY_ID]      ,company.[CITY_ID]      ,[DISTRICT_ID]      ,[TOTAL_WEBSITE_VISITS]      ,company.[IS_DEFAULT],[IS_ACTIVE]  
+            string query = $@"SELECT company.[Id], company.TEMPLATE_ID, company.PALETTE_ID, city.CITY_NAME as 'COMPANY_CITY_NAME', district.DISTRICT_NAME as 'COMPANY_DISTRICT_NAME', country.COUNTRY_NAME as 'COMPANY_COUNTRY_NAME', company.[created_at]      ,company.[updated_at]      ,company.[created_by]      ,company.[updated_by],company.Latitude,company.Longitude,[BUSINESS_ACCOUNT_ID]      ,[COMPANY_CODE],     [COMPANY_EMAIL]      ,[COMPANY_NAME_ENGLISH]      ,[COMPANY_NAME_CHINESE]      ,[COMPANY_LOGO_NAME]      ,[COMPANY_LOGO_PATH]      ,[COMPANY_BANNER_NAME]      ,[COMPANY_BANNER_PATH]      ,[COMPANY_PHONE]      ,[COMPANY_ADDRESS]      ,[FACEBOOK_URL]      ,[INSTAGRAM_URL]      ,[WECHAT_URL]      ,[TWITTER_URL]      ,[PAGE_URL]      ,[COMPANY_DESCRIPTION]      ,[COMPANY_SERVICE]      ,[TAGS]      ,[IS_SEARCHABLE_IN_MARKETPLACE],     [COMPANY_EMAIL]      ,company.[COMPANY_CATEGORY_ID]      ,[COMPANY_SUB_CATEGORY_ID]      ,company.[COUNTRY_ID]      ,company.[CITY_ID]      ,[DISTRICT_ID]      ,[TOTAL_WEBSITE_VISITS]      ,company.[IS_DEFAULT],[IS_ACTIVE],
+                                company.CARD_NUMBER,
+                                company.CARD_EXPIRY_DATE,
+                                company.CARD_CVV, company.CARD_TYPE
                                 FROM [dbo].[BUSINESS_COMPANY_MASTER_1924] company
                                 left join DISTRICT_MASTER_1928 district on district.Id = company.DISTRICT_ID
                                 left join CITY_MASTER_1927 city on city.Id = company.CITY_ID
@@ -1164,6 +1167,34 @@ from BUSINESS_CALENDAR_MASTER_1925 calendar
             }
         }
 
+        public async Task<AddUpdateDelete> GetSubscriptionDashboardData(string Username, string CompanyId)
+        {
+            try
+            {
+                var companyData = await GetSingleCompanyById(CompanyId);
+                BusinessSubscriptionDashboardViewModel model = new BusinessSubscriptionDashboardViewModel();
+                
+                if (companyData.Data != null)
+                {
+                    IDictionary<string, object> data = companyData.Data;
+                    model = data.ToObject<BusinessSubscriptionDashboardViewModel>();
+
+
+                    if (!string.IsNullOrEmpty(model.CARD_NUMBER))
+                    {
+                        model.CARD_NUMBER = "*****" + model.CARD_NUMBER.Substring(model.CARD_NUMBER.Length - 4, 4);
+                    }
+
+                }
+
+                return new AddUpdateDelete() { Status = true, Message = "Success", Data = model};
+            }
+            catch (Exception ex)
+            {
+                return new AddUpdateDelete() { Status = false, Message = "Something went wrong." };
+            }
+        }
+
         public async Task<AddUpdateDelete> GetCompanyCalendars(GenerateDynamicFormData data, string CompanyId)
         {
             Dictionary<string, string> filters = new Dictionary<string, string>() {
@@ -1542,7 +1573,10 @@ FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
 
         public async Task<AddUpdateDelete> GetSingleCompanyByCompanyCode(string CompanyCode)
         {
-            string query = $@"SELECT company.[Id], company.[IS_TEMPLATE], company.TEMPLATE_ID,company.Latitude,company.Longitude, company.PALETTE_ID, country.COUNTRY_NAME as 'COMPANY_COUNTRY_NAME', city.CITY_NAME as 'COMPANY_CITY_NAME', district.DISTRICT_NAME as 'COMPANY_DISTRICT_NAME'     ,company.[created_at]      ,company.[updated_at]      ,company.[created_by]      ,company.[updated_by]      ,[BUSINESS_ACCOUNT_ID]      ,[COMPANY_CODE]      ,[COMPANY_NAME_ENGLISH]      ,[COMPANY_NAME_CHINESE]      ,[COMPANY_LOGO_NAME]      ,[COMPANY_LOGO_PATH]      ,[COMPANY_BANNER_NAME]      ,[COMPANY_BANNER_PATH]      ,[COMPANY_PHONE]      ,[COMPANY_ADDRESS]      ,[FACEBOOK_URL]      ,[INSTAGRAM_URL]      ,[WECHAT_URL]      ,[TWITTER_URL]      ,[PAGE_URL]      ,[COMPANY_DESCRIPTION]      ,[COMPANY_SERVICE]      ,[TAGS]      ,[IS_SEARCHABLE_IN_MARKETPLACE]      ,company.[COMPANY_CATEGORY_ID]      ,[COMPANY_SUB_CATEGORY_ID],     [COMPANY_EMAIL]      ,company.[COUNTRY_ID]      ,company.[CITY_ID]      ,[DISTRICT_ID]      ,[TOTAL_WEBSITE_VISITS]      ,[IS_ACTIVE]  
+            string query = $@"SELECT company.[Id], company.[IS_TEMPLATE], company.TEMPLATE_ID,company.Latitude,company.Longitude, company.PALETTE_ID, country.COUNTRY_NAME as 'COMPANY_COUNTRY_NAME', city.CITY_NAME as 'COMPANY_CITY_NAME', district.DISTRICT_NAME as 'COMPANY_DISTRICT_NAME'     ,company.[created_at]      ,company.[updated_at]      ,company.[created_by]      ,company.[updated_by]      ,[BUSINESS_ACCOUNT_ID]      ,[COMPANY_CODE]      ,[COMPANY_NAME_ENGLISH]      ,[COMPANY_NAME_CHINESE]      ,[COMPANY_LOGO_NAME]      ,[COMPANY_LOGO_PATH]      ,[COMPANY_BANNER_NAME]      ,[COMPANY_BANNER_PATH]      ,[COMPANY_PHONE]      ,[COMPANY_ADDRESS]      ,[FACEBOOK_URL]      ,[INSTAGRAM_URL]      ,[WECHAT_URL]      ,[TWITTER_URL]      ,[PAGE_URL]      ,[COMPANY_DESCRIPTION]      ,[COMPANY_SERVICE]      ,[TAGS]      ,[IS_SEARCHABLE_IN_MARKETPLACE]      ,company.[COMPANY_CATEGORY_ID]      ,[COMPANY_SUB_CATEGORY_ID],     [COMPANY_EMAIL]      ,company.[COUNTRY_ID]      ,company.[CITY_ID]      ,[DISTRICT_ID]      ,[TOTAL_WEBSITE_VISITS]      ,[IS_ACTIVE]  ,
+                                company.CARD_NUMBER,
+                                company.CARD_EXPIRY_DATE,
+                                company.CARD_CVV, company.CARD_TYPE
                                 FROM [dbo].[BUSINESS_COMPANY_MASTER_1924] company
                                 left join COUNTRY_MASTER_1926 country on country.Id = company.COUNTRY_ID
                                 left join CITY_MASTER_1927 city on city.Id = company.CITY_ID
@@ -1739,7 +1773,7 @@ FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
                             }
                         }
 
-                       
+
 
                     }
 
@@ -2035,7 +2069,7 @@ FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
                                 declare @CompanySuperadminUserId nvarchar(50) = '{Username}';
                                 IF OBJECT_ID(N'tempdb..#temptable') IS NOT NULL  BEGIN DROP TABLE #temptable END;
                                 with cte as (
-                                select top 1 bom.*, plans.YEARLY_PRICE as 'ORIGINAL_YEARA_PRICE' from BUSINESS_ORDER_MASTER_1970 bom
+                                select top 1 bom.*, plans.YEARLY_PRICE as 'ORIGINAL_YEARA_PRICE', plans.PLAN_PRICE as 'ORIGINAL_MONTHLY_PRICE' from BUSINESS_ORDER_MASTER_1970 bom
                                 join BUSINESS_PLAN_MASTER_1966 plans on plans.Id = bom.PACKAGE_ID
                                 where bom.USER_ID = @CompanySuperadminUserId and bom.IS_ACTIVE = 'Y'
                                 order by bom.Id desc
@@ -2043,7 +2077,7 @@ FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
                                 select * into #temptable from cte
 
                             select 
-                        subs.Id as 'SUBS_ID', subs.Id, subs.PACKAGE_ID, subs.ORDER_PRICE, subs.TRANSACTION_FEE,
+                        subs.Id as 'SUBS_ID', subs.Id, subs.PACKAGE_ID, subs.ORDER_PRICE, subs.TRANSACTION_FEE, subs.IS_MONTHLY,
                         subs.CALENDAR_AVAILABLE as 'ASSIGNED_CALENDARS',
                         subs.BOOKING_SESSION_COMPANY as 'ASSIGNED_BOOKINGS',
                         subs.SESSION_MONTH_COMPANY as 'ASSIGNED_SESSIONS',
@@ -2055,6 +2089,7 @@ FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
                         subs.VALID_TILL as 'EXPIRY_DATE',
                         subs.VALID_TILL as 'BUFFER_EXPIRY_DATE',
                         subs.ORIGINAL_YEARA_PRICE,
+                        subs.ORIGINAL_MONTHLY_PRICE,
                         subs.PLAN_NAME,
                         subs.PLAN_DESCRIPTION,
                         subs.USER_ID
@@ -2091,7 +2126,7 @@ FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
         }
 
 
-        
+
 
         public async Task<AddUpdateDelete> GetCompanyActiveSubscriptionDetails(string CompanyCode, bool IsCompanyId = false)
         {
@@ -2333,7 +2368,7 @@ FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
                         var end = Convert.ToDateTime(data.SCH_TO_DATE);
 
                         DateTime dateTracker = start;
-                        
+
                         var SessionList = SessionData.Data as List<IDictionary<string, object>>;
 
                         if (SessionList.FirstOrDefault()["ASSIGNED_SESSIONS"]?.ToString() == "-1")
@@ -2796,7 +2831,7 @@ FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
                         TimeSpan ts2 = (Convert.ToDateTime(currentPackage.Data["EXPIRY_DATE"]?.ToString()).Date - Convert.ToDateTime(currentPackage.Data["ACTIVATION_DATE"]?.ToString()).Date);
                         int totalPackageDays = ts2.Days;
 
-                        double UnusedPercent = Math.Round(((double)totalDaysRemaining / (double)totalPackageDays) * 100,0);
+                        double UnusedPercent = Math.Round(((double)totalDaysRemaining / (double)totalPackageDays) * 100, 0);
 
                         double previouslyPaidAmount = Convert.ToDouble(currentPackage.Data["ORDER_PRICE"]?.ToString());
 
@@ -3157,7 +3192,7 @@ FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
             }
         }
 
-        public async Task<AddUpdateDelete> GetCompanyPaymentHistory(GenerateDynamicFormData data, string CompanyId)
+        public async Task<AddUpdateDelete> GetCompanyPaymentHistory(GenerateDynamicFormData data, string CompanyId, DateTime? StartDate, DateTime? EndDate)
         {
             Dictionary<string, string> filters = new Dictionary<string, string>() {
                     { "ORDER_ID","history.ORDER_ID"},
@@ -3227,7 +3262,11 @@ FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
                                       FROM [dbo].[COMPANY_PAYMENT_HISTORY_MASTER_1937] history
                                       join BUSINESS_COMPANY_MASTER_1924 company on company.Id = history.COMPANY_ID
                                       join BUSINESS_PLAN_MASTER_1966 subscriptionPlan on subscriptionPlan.Id = history.PLAN_ID
-                                      where company.IS_ACTIVE = 'Y' and company.Id = '{CompanyId}' {(!string.IsNullOrEmpty(applyFilterQuery) ? " and " + applyFilterQuery : "")}
+                                      where company.IS_ACTIVE = 'Y' 
+and company.Id = '{CompanyId}' 
+{((StartDate != null)? $" and history.created_at >= '{StartDate?.ToString("yyyy-MM-dd")}'": "")}
+{((EndDate != null) ? $" and history.created_at <= '{EndDate?.ToString("yyyy-MM-dd")}'" : "")}
+{(!string.IsNullOrEmpty(applyFilterQuery) ? " and " + applyFilterQuery : "")}
                                     )
                                     Select COUNT(*) OVER() total_records,@PageSize size, @PageNumber as 'page',* from formdata  ORDER BY {column} {dir} OFFSET @PageSize * (@PageNumber - 1) ROWS   FETCH NEXT @PageSize ROWS ONLY OPTION(RECOMPILE);";
             var result = await sqlFunction.ExecuteSqlQuery(sqlQuery);

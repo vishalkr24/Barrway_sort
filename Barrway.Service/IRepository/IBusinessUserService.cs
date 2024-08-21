@@ -112,7 +112,9 @@ namespace Barrway.Service.IRepository
 
         Task<AddUpdateDelete> GetAllSubscriptionPlansForBusiness(string Username);
 
-        Task<AddUpdateDelete> GetCompanyPaymentHistory(GenerateDynamicFormData data, string CompanyId);
+        Task<AddUpdateDelete> GetSubscriptionDashboardData(string Username, string CompanyId);
+
+        Task<AddUpdateDelete> GetCompanyPaymentHistory(GenerateDynamicFormData data, string CompanyId, DateTime? StartDate, DateTime? EndDate);
 
         //Task<AddUpdateDelete> GetCompanyFreeSubscriptionDetails(string CompanyId);
 
