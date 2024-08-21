@@ -1800,3 +1800,28 @@ div#blogrow .col-md-4:nth-child(4) {
     padding: 4px 11px 3px;
     border-radius: 5px;
 }
+
+
+/* Mobile view */
+@media (max-width: 600px) {
+    .owl-carousel img {
+        height: 120px; /* Set your desired height */
+        object-fit: cover; /* Maintain aspect ratio */
+    }
+}
+
+/* Tablet view */
+@media (min-width: 600px) and (max-width: 1000px) {
+    .owl-carousel img {
+        height: 200px; /* Adjust as needed */
+        object-fit: cover;
+    }
+}
+
+/* Desktop view */
+@media (min-width: 1000px) {
+    .owl-carousel img {
+        height: 300px; /* Adjust as needed */
+        object-fit: cover;
+    }
+}
