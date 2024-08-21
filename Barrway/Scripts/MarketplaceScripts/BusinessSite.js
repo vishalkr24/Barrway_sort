@@ -84,7 +84,7 @@ function setCompanyData(pageNumber, SearchText) {
             for (var i = 0; i < response.data.length; i++) {                
                 var tagQuery = "";  
                 
-                if (response.data[i].TAGS != '' && isJsonString(response.data[i].TAGS)) {
+                if (response.data[i].TAGS && response.data[i].TAGS != '' && isJsonString(response.data[i].TAGS)) {
                     debugger;
                     var tags = JSON.parse(response.data[i].TAGS);
                     for (var k = 0; k < tags.length; k++) {

@@ -786,22 +786,20 @@
                 }
 </style>
 
-<div class="on-screen-notifications" ng-show="onScreenNotifcationList.length > 0">
-    <div class="danger-notifications">
+<div class="on-screen-notifications hide" id="header-noti" ng-show="onScreenNotifcationList && onScreenNotifcationList.length>0">
+    <div class="danger-notifications" >
         <div class="brw-nsc-notification" ng-repeat="ntfcn in onScreenNotifcationList" ng-if="ntfcn.type == 'danger'">
-            <span style="font-style: italic; margin-right: 8px;">{{ntfcn.text}}</span> <a ng-if="ntfcn.link != null" href="{{ntfcn.link}}">{{ntfcn.linkText}}</a>
+            <span style="font-style: italic; margin-right: 8px;" ng-bind="ntfcn.text"></span> <a ng-if="ntfcn.link != null" href="{{ntfcn.link}}" ng-bind="ntfcn.linkText"></a>
         </div>
     </div>
     <div class="warning-notifications">
         <div class="brw-nsc-notification" ng-repeat="ntfcn in onScreenNotifcationList" ng-if="ntfcn.type == 'warning'">
-            <span style="font-style: italic; margin-right: 8px; ">{{ntfcn.text}}</span> <a ng-if="ntfcn.link != null" href="{{ntfcn.link}}">{{ntfcn.linkText}}</a>
+            <span style="font-style: italic; margin-right: 8px; " ng-bind="ntfcn.text"></span> <a ng-if="ntfcn.link != null" href="{{ntfcn.link}}" ng-bind="ntfcn.linkText"></a>
         </div>
     </div>
     <div class="general-notifications">
         <div class="brw-nsc-notification" ng-repeat="ntfcn in onScreenNotifcationList" ng-if="ntfcn.type == 'general'">
-            <span style="font-style: italic; margin-right: 8px;">{{ntfcn.text}}</span> <a ng-if="ntfcn.link != null" href="{{ntfcn.link}}">{{ntfcn.linkText}}</a>
+            <span style="font-style: italic; margin-right: 8px;" ng-bind="ntfcn.text"></span> <a ng-if="ntfcn.link != null" href="{{ntfcn.link}}" ng-bind="ntfcn.linkText"></a>
         </div>
     </div>
-
-
 </div>

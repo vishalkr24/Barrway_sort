@@ -2,6 +2,17 @@
     var breadCrumb;
     $scope.calendarList = [];
     $scope.onScreenNotifcationList = [];
+    $rootScope.onScreenNotifcationApply = function () {
+        if ($scope.onScreenNotifcationList.length > 0) {
+            $('#header-noti').show();
+            $('#header-noti').removeClass("hide");
+        } else {
+            $('#header-noti').hide();
+        }
+    }
+   
+
+    
     
     $scope.onScreenNotifcationModel = {
         type: "danger", // danger, general, warning
@@ -434,6 +445,7 @@
 
     $scope.getCalendarDetails = function (id) {
         
+  
         adminService.postAsync('/MarketPlace/GetCalendarDetails/' + id, {}).then(function (res) {
             if (res.data.Status) {
                 $scope.calendarMaster = res.data.Data;
@@ -460,6 +472,7 @@
 
                 // create on screen notifications //
                 if (!window.location.href.includes("BusinessAdmin/SetupCalendarEvent")) {
+                    debugger;
                     if ($scope.calendarMaster.CALENDAR_TYPE == 'null' || $scope.calendarMaster.CALENDAR_TYPE == null) {
                         let temp = angular.copy($scope.onScreenNotifcationModel);
                         temp.type = "danger";
@@ -467,6 +480,7 @@
                         temp.link = `/BusinessAdmin/SetupCalendarEvent?CompanyId=${localStorage.getItem("COMPANY_ID")}&CalendarCode=${id}&Step=2`;
                         temp.linkText = "Complete Now!";
                         $scope.onScreenNotifcationList.push(temp);
+                        $rootScope.onScreenNotifcationApply();
                     } else {
                         if ($scope.calendarMaster.STATUS == "DRAFT" && !window.location.href.includes("BusinessAdmin/CalendarMaster")) {
                             let temp = angular.copy($scope.onScreenNotifcationModel);
@@ -475,6 +489,7 @@
                             temp.link = `/BusinessAdmin/CalendarMaster`;
                             temp.linkText = "Go";
                             $scope.onScreenNotifcationList.push(temp);
+                            $rootScope.onScreenNotifcationApply();
                         }
                     }
                 }
