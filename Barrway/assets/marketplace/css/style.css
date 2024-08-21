@@ -383,7 +383,12 @@ section.subcatageory {
     align-items: center;
     color: #E2476C;
 }
-
+@media screen and (max-width:767px){
+    .booking-text h2 {
+        font-size: 23px;
+        line-height: 33px;
+    }
+}
 .booking-text p {
     font-weight: 400;
     font-size: 15px;
@@ -416,6 +421,16 @@ section.subcatageory {
     font-size: 40px;
     color: #e2476c;
     font-weight: 700;
+}
+@media screen and (max-width:767px) {
+    .hdiw-inner h2 {
+        font-size: 23px;
+        line-height: 33px;
+        text-align: left;
+    }
+    section.bookinng.mt-80 {
+        margin-top: 30px;
+    }
 }
 
 .im img {
@@ -532,7 +547,7 @@ section.bredcrum {
     float: left;
     border-radius: 40px;
     font-size: 16px;
-    text-align: center;
+    text-align: left;
 }
 
 .filter p, .Search p {
@@ -545,19 +560,27 @@ section.bredcrum {
     margin-right: 10px;
     width: 22px;
 }
+.filter {
+    width: 100%;
+    max-width: 125px;
+}
 
 .filter-tags {
     width: 100%;
     float: left;
 }
 
-    .filter-tags input {
-        width: 100%;
-        border: 1px solid #ddd;
-        height: 40px;
-        border-radius: 40px;
-        outline: none;
-    }
+.Search .filter-tags {
+    max-width: 145px;
+}
+
+.filter-tags input {
+    width: 100%;
+    border: 1px solid #ddd;
+    height: 40px;
+    border-radius: 40px;
+    outline: none;
+}
 
 .inner-content {
     width: 100%;
@@ -1713,11 +1736,11 @@ div#myNavbar .navbar-nav li.rl ul a:hover {
     position: relative;
 }
 
-.custome-ser {
+/*.custome-ser {
     width: 100%;
     float: left;
     position: relative;
-}
+}*/
 
     .custome-ser:after {
         content: "";

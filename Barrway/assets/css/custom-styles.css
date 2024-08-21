@@ -168,7 +168,9 @@
         color: #72328a;
     }
 
-div#navbarContainerNavDropdown .nav-link.active, div#navbarContainerNavDropdown .nav-link:hover {
+div#navbarContainerNavDropdown .nav-link.active, 
+div#navbarContainerNavDropdown .nav-link:hover, 
+div#navbarContainerNavDropdown ul.navbar-nav li.nav-item:hover a {
     background-color: #72328a;
     width: 100%;
 }
@@ -511,7 +513,7 @@ span.warning {
     margin-left: -5px;
     border-width: 5px;
     border-style: solid;
-    border-color: transparent transparent #555 transparent;
+    border-color: transparent transparent #72328a transparent;
 }
 
 li.nav-item:hover .nav-link .tooltip_cust .tooltiptext {
