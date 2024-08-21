@@ -4,13 +4,15 @@
     Layout = "~/Views/Shared/_BusinessAdminLayout.cshtml";
 }
 
+<link href="~/fg-assets/tabulator/css/tabulator_site.min.css" rel="stylesheet" />
+<link href="~/fg-newAssets/css/style.css" rel="stylesheet" />
+
 <style>
     .price-btn {
         margin-top: 8px;
         text-align: left;
-        
     }
-/*
+    /*
         .price-btn button {
             border-radius: 30px;
             border: none;
@@ -19,14 +21,14 @@
             border-radius:4px;
         }*/
 
-    .slider{
-        list-style:none;
-        border-radius:50px;
+    .slider {
+        list-style: none;
+        border-radius: 50px;
         border: 1px solid lightgrey;
-        display:flex;
+        display: flex;
         width: max-content;
-        padding:0px;
-        margin-left:auto;
+        padding: 0px;
+        margin-left: auto;
     }
 
         .slider label {
@@ -41,16 +43,191 @@
                 background: rgba(226, 71, 108, 1);
                 color: white;
             }
+
+
+    .w-l2 h1 {
+        font-weight: 700;
+        font-size: 23px;
+        line-height: 27px;
+        color: #222222;
+    }
+
+    .wb-bottom-2 {
+        margin-top: 16px;
+        bottom: 16px;
+        position: absolute;
+    }
+
+    .btn-card-purple {
+        border-radius: 50px;
+        background: #72328A;
+        color: white;
+        font-size: 13px;
+    }
+
+        .btn-card-purple:hover {
+            border-radius: 50px;
+            background: #552667;
+            color: white;
+        }
+
+    .wraping {
+        min-height: 225px;
+    }
 </style>
 
-<main id="content" role="main" class="main">
+<main id="content" role="main" class="main" style="display:none;">
+    <div class="content container-fluid">
+        <!-- row start -->
+        <div class="row">
+            <div class="col-md-12">
+                <div class="bredcrump">
+                    <span><a href="javascript:void(0)" class="lbl-company-name">Company name</a></span>
+                    <span>/ <a href="javascript:void(0)">@Resource.Subscription @Resource.Dashboard</a></span>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12">
+                <div class="heading">
+                    <h2>Billing & Plans</h2>
+                </div>
+            </div>
+            <div class="col-md-12 mt-3 mb-4">
+                <div class="row">
+                    <div class="col-md-4" style="max-width: 500px;">
+                        <div class="wraping">
+                            <div class="top-head light-purple">
+                                <h3>Payment method for your company</h3>
+                            </div>
+                            <div class="wrap-body">
+                                <div class="wb-top-2">
+                                    <div class="w-l2">
+                                        <h1 id="lblPaymentMethodAbbr"></h1>
+                                    </div>
+                                    <div class="w-d">
+                                        Expires <span id="lblCardExpiryDate"></span>
+                                    </div>
+                                </div>
+                                <div class="wb-bottom-2">
+                                    <div>
+                                        <a class="btn btn-card-purple" href="javascript:void(0)" onclick="changePaymentMethod()"> Change</a>
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4" style="max-width: 500px;">
+                        <div class="wraping">
+                            <div class="top-head light-purple">
+                                <h3>Subscription plan for your company</h3>
+                            </div>
+                            <div class="wrap-body">
+                                <div class="wb-top-2">
+                                    <div class="w-l2">
+                                        <h1 id="lblPlanName">Basic Plan</h1>
+                                    </div>
+                                    <div class="w-d">
+                                        Next bill on <span id="lblSubscriptionExiryDate"></span><br />
+                                        HK$ <span id="lblSubscriptionYearlyPrice"></span>
+                                    </div>
+                                </div>
+                                <div class="wb-bottom-2">
+                                    <div>
+                                        <a class="btn btn-card-purple" href="javascript:void(0)" onclick="showSubscriptionPlansSections()"> Change Plan</a> <p style="display:inline-block; margin-left: 16px;"><a href="javascript:void(0)" onclick="showSubscriptionPlansSections()"> View all plans ></a></p>
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4" style="max-width: 500px;">
+                        <div class="wraping">
+                            <div class="top-head light-purple">
+                                <h3>Billing Information</h3>
+                            </div>
+                            <div class="wrap-body">
+                                <div class="wb-top-2">
+                                    <div class="w-l2">
+                                        <h1 id="lblCompanyName"></h1>
+                                    </div>
+                                    <div class="w-d" id="lblCompanyAddress"></div>
+                                </div>
+                                <div class="wb-bottom-2">
+                                    <div>
+                                        <a class="btn btn-card-purple" href="javascript:void(0)" onclick="showComapanyWebsiteDetails(1)"> Update billing info</a>
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mt-2">
+            <div class="col-md-12">
+                <div class="heading">
+                    <h2>Subscription payment history</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-12">
+                <div class="table-controls-legend form-inline pageActions action-btns">
+                    <div class="tabulator-section w-100">
+                        <div class="row mb-3">
+                            <div class="col-xl-4 mb-2 mb-lg-0">
+                                <form class="text-left" id="search-form">
+                                    <div style="display:inline-block">
+                                        <label for="filter-field" style="justify-content:flex-start">
+                                            From date
+                                        </label>
+                                        <input class="form-control" type="date" id="pay-his-start-date" />
+                                    </div>
+                                    <div style="display:inline-block; margin-left: 16px;">
+                                        <label for="filter-field" style="justify-content:flex-start">
+                                            To date
+                                        </label>
+                                        <input class="form-control" type="date" id="pay-his-end-date" />
+                                    </div>
+                                    <div style="display:inline-block; margin-left: 16px;">
+                                        <button class="btn btn-card-purple" onclick="bindPaymentHistoryTabulator()" style="font-size: 14px;">Filter</button>
+                                    </div>
+                                </form>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+                <div class="tabulator-section">
+                    <div class="form-builder-loader text-center">
+                        <div class="loader">
+                            <i class="fa fa-spinner fa-pulse fa-fw"> </i>
+                            <div>
+                                Loading Form Tabulator...
+                            </div>
+                        </div>
+                    </div>
+                    <div id="form-records"></div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</main>
+
+<main id="content-2" role="main" class="main" style="display:none;">
     <!-- Content -->
     <div class="content container-fluid">
         <!-- row start -->
         <div class="row">
             <div class="col-md-12">
                 <div class="bredcrump">
-                    <span><a href="javascript:void(0)" class="lbl-company-name">Company name</a></span> <span>/ <a href="javascript:void(0)">@Resource.Subscription</span></a> <span><a href="javascript:void(0)">/ @Resource.Subscription_Plans</a> </span>
+                    <span><i class="fa fa-arrow-circle-o-left" onclick="showSubscriptionDashboardSection();" aria-hidden="true" style="font-size: 23px; color: black; position: absolute; margin-left: -26px; margin-top: -2px;"></i></span> <span><a href="javascript:void(0)" class="lbl-company-name">Company name</a></span> <span>/ <a href="javascript:void(0)" onclick="showSubscriptionDashboardSection()">@Resource.Subscription @Resource.Dashboard</span></a> <span><a href="javascript:void(0)">/ @Resource.Subscription_Plans</a> </span>
                 </div>
             </div>
         </div>
@@ -77,149 +254,149 @@
         <div class="row Pricing-wrapper">
             <div class="col-md-12 d-flex justify-content-between flex-wrap" id="divSubscriptionPlans">
                 @*<div class="pricing-custome">
-                    <div class="pricing-custome-inner">
-                        <div class="heder-price purple"></div>
-                        <div class="pricing-body">
-                            <h3>Your current plan</h3>
-                            <h2>Basic plan</h2>
-                            <p><span class="extra-larg purple-color">$XX</span> <span class="sm">/ month (paid yearly)</span></p>
-                            <p>HK$ 299/ month</p>
-                            <table>
-                                <tbody>
-                                    <tr>
-                                        <td>Vaid till:</td>
-                                        <td>YYYY-MM-DD</td>
-                                    </tr>
-                                    <tr>
-                                        <td> Booking transaction (per month)</td>
-                                        <td>1000/5,0002/3</td>
-                                    </tr>
-                                    <tr>
-                                        <td>Calendar available</td>
-                                        <td>2/3</td>
-                                    </tr>
-                                    <tr>
-                                        <td>Client package available</td>
-                                        <td>1/5</td>
-                                    </tr>
-                                    <tr>
-                                        <td>Number of admin</td>
-                                        <td>Yes</td>
-                                    </tr>
-                                    <tr>
-                                        <td>Photo album in company profile</td>
-                                        <td>Yes</td>
-                                    </tr>
-                                    <tr>
-                                        <td>Client payment</td>
-                                        <td>No</td>
-                                    </tr>
-                                    <tr>
-                                        <td>Promotion in market place Chat with client</td>
-                                        <td>No</td>
-                                    </tr>
-                                </tbody>
-                            </table>
+                        <div class="pricing-custome-inner">
+                            <div class="heder-price purple"></div>
+                            <div class="pricing-body">
+                                <h3>Your current plan</h3>
+                                <h2>Basic plan</h2>
+                                <p><span class="extra-larg purple-color">$XX</span> <span class="sm">/ month (paid yearly)</span></p>
+                                <p>HK$ 299/ month</p>
+                                <table>
+                                    <tbody>
+                                        <tr>
+                                            <td>Vaid till:</td>
+                                            <td>YYYY-MM-DD</td>
+                                        </tr>
+                                        <tr>
+                                            <td> Booking transaction (per month)</td>
+                                            <td>1000/5,0002/3</td>
+                                        </tr>
+                                        <tr>
+                                            <td>Calendar available</td>
+                                            <td>2/3</td>
+                                        </tr>
+                                        <tr>
+                                            <td>Client package available</td>
+                                            <td>1/5</td>
+                                        </tr>
+                                        <tr>
+                                            <td>Number of admin</td>
+                                            <td>Yes</td>
+                                        </tr>
+                                        <tr>
+                                            <td>Photo album in company profile</td>
+                                            <td>Yes</td>
+                                        </tr>
+                                        <tr>
+                                            <td>Client payment</td>
+                                            <td>No</td>
+                                        </tr>
+                                        <tr>
+                                            <td>Promotion in market place Chat with client</td>
+                                            <td>No</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
                         </div>
                     </div>
-                </div>
-                <div class="pricing-custome">
-                    <div class="pricing-custome-inner">
-                        <div class="heder-price turquois"></div>
-                        <div class="pricing-body">
-                            <h3>Your current plan</h3>
-                            <h2>Basic plan</h2>
-                            <p><span class="extra-larg turquois-color">$XX</span> <span class="sm">/ month (paid yearly)</span></p>
-                            <p>HK$ 299/ month</p>
-                            <table>
-                                <tbody>
-                                    <tr>
-                                        <td>Vaid till:</td>
-                                        <td>YYYY-MM-DD</td>
-                                    </tr>
-                                    <tr>
-                                        <td> Booking transaction (per month)</td>
-                                        <td>1000/5,0002/3</td>
-                                    </tr>
-                                    <tr>
-                                        <td>Calendar available</td>
-                                        <td>2/3</td>
-                                    </tr>
-                                    <tr>
-                                        <td>Client package available</td>
-                                        <td>1/5</td>
-                                    </tr>
-                                    <tr>
-                                        <td>Number of admin</td>
-                                        <td>Yes</td>
-                                    </tr>
-                                    <tr>
-                                        <td>Photo album in company profile</td>
-                                        <td>Yes</td>
-                                    </tr>
-                                    <tr>
-                                        <td>Client payment</td>
-                                        <td>No</td>
-                                    </tr>
-                                    <tr>
-                                        <td>Promotion in market place Chat with client</td>
-                                        <td>No</td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                            <div class="price-btn"><button class="upgrade">Upgrade</button></div>
+                    <div class="pricing-custome">
+                        <div class="pricing-custome-inner">
+                            <div class="heder-price turquois"></div>
+                            <div class="pricing-body">
+                                <h3>Your current plan</h3>
+                                <h2>Basic plan</h2>
+                                <p><span class="extra-larg turquois-color">$XX</span> <span class="sm">/ month (paid yearly)</span></p>
+                                <p>HK$ 299/ month</p>
+                                <table>
+                                    <tbody>
+                                        <tr>
+                                            <td>Vaid till:</td>
+                                            <td>YYYY-MM-DD</td>
+                                        </tr>
+                                        <tr>
+                                            <td> Booking transaction (per month)</td>
+                                            <td>1000/5,0002/3</td>
+                                        </tr>
+                                        <tr>
+                                            <td>Calendar available</td>
+                                            <td>2/3</td>
+                                        </tr>
+                                        <tr>
+                                            <td>Client package available</td>
+                                            <td>1/5</td>
+                                        </tr>
+                                        <tr>
+                                            <td>Number of admin</td>
+                                            <td>Yes</td>
+                                        </tr>
+                                        <tr>
+                                            <td>Photo album in company profile</td>
+                                            <td>Yes</td>
+                                        </tr>
+                                        <tr>
+                                            <td>Client payment</td>
+                                            <td>No</td>
+                                        </tr>
+                                        <tr>
+                                            <td>Promotion in market place Chat with client</td>
+                                            <td>No</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                                <div class="price-btn"><button class="upgrade">Upgrade</button></div>
+                            </div>
                         </div>
                     </div>
-                </div>
 
-                <div class="pricing-custome">
-                    <div class="pricing-custome-inner">
-                        <div class="heder-price salmon"></div>
-                        <div class="pricing-body">
-                            <h3>Your current plan</h3>
-                            <h2>Basic plan</h2>
-                            <p><span class="extra-larg salmon-color">$XX</span> <span class="sm">/ month (paid yearly)</span></p>
-                            <p>HK$ 299/ month</p>
-                            <table>
-                                <tbody>
-                                    <tr>
-                                        <td>Vaid till:</td>
-                                        <td>YYYY-MM-DD</td>
-                                    </tr>
-                                    <tr>
-                                        <td> Booking transaction (per month)</td>
-                                        <td>1000/5,0002/3</td>
-                                    </tr>
-                                    <tr>
-                                        <td>Calendar available</td>
-                                        <td>2/3</td>
-                                    </tr>
-                                    <tr>
-                                        <td>Client package available</td>
-                                        <td>1/5</td>
-                                    </tr>
-                                    <tr>
-                                        <td>Number of admin</td>
-                                        <td>Yes</td>
-                                    </tr>
-                                    <tr>
-                                        <td>Photo album in company profile</td>
-                                        <td>Yes</td>
-                                    </tr>
-                                    <tr>
-                                        <td>Client payment</td>
-                                        <td>No</td>
-                                    </tr>
-                                    <tr>
-                                        <td>Promotion in market place Chat with client</td>
-                                        <td>No</td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                            <div class="price-btn"><button class="contact">Contact Us</button></div>
+                    <div class="pricing-custome">
+                        <div class="pricing-custome-inner">
+                            <div class="heder-price salmon"></div>
+                            <div class="pricing-body">
+                                <h3>Your current plan</h3>
+                                <h2>Basic plan</h2>
+                                <p><span class="extra-larg salmon-color">$XX</span> <span class="sm">/ month (paid yearly)</span></p>
+                                <p>HK$ 299/ month</p>
+                                <table>
+                                    <tbody>
+                                        <tr>
+                                            <td>Vaid till:</td>
+                                            <td>YYYY-MM-DD</td>
+                                        </tr>
+                                        <tr>
+                                            <td> Booking transaction (per month)</td>
+                                            <td>1000/5,0002/3</td>
+                                        </tr>
+                                        <tr>
+                                            <td>Calendar available</td>
+                                            <td>2/3</td>
+                                        </tr>
+                                        <tr>
+                                            <td>Client package available</td>
+                                            <td>1/5</td>
+                                        </tr>
+                                        <tr>
+                                            <td>Number of admin</td>
+                                            <td>Yes</td>
+                                        </tr>
+                                        <tr>
+                                            <td>Photo album in company profile</td>
+                                            <td>Yes</td>
+                                        </tr>
+                                        <tr>
+                                            <td>Client payment</td>
+                                            <td>No</td>
+                                        </tr>
+                                        <tr>
+                                            <td>Promotion in market place Chat with client</td>
+                                            <td>No</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                                <div class="price-btn"><button class="contact">Contact Us</button></div>
+                            </div>
                         </div>
-                    </div>
-                </div>*@
+                    </div>*@
             </div>
 
         </div>
@@ -227,10 +404,115 @@
 
     </div>
 
-    <form action="/Payment/BusinessOrderDetails" method="post" id="paymentForm" style="display:none;"><input id="txtIsMonthly" name="isMonthly"/> <input id="txtCompanyId" name="companyId" /> <input id="txtPackageName" name="Id" /></form>
+    <form action="/Payment/BusinessOrderDetails" method="post" id="paymentForm" style="display:none;"><input id="txtIsMonthly" name="isMonthly" /> <input id="txtCompanyId" name="companyId" /> <input id="txtPackageName" name="Id" /></form>
 </main>
 
+
+<style>
+    .card-ill-container {
+        width: 100%;
+        padding: 24px 0px;
+    }
+
+        .card-ill-container img {
+            width: 100%;
+            max-width: 400px;
+            height: auto;
+        }
+
+    .btn-card-setup {
+        background: #72328A;
+        color: white;
+        border-radius: 50px;
+    }
+
+        .btn-card-setup:hover {
+            background: #4a215a;
+            color: white;
+        }
+
+    .lbl-card-form {
+        padding-bottom: 6px;
+        font-weight: bold;
+    }
+
+    .card-form-control {
+        padding: 8px 0px;
+        font-size: 15px;
+        text-align: center;
+        letter-spacing: 4px;
+    }
+
+        .card-form-control:focus {
+            border: 1px solid #72328A;
+        }
+</style>
+
+<div class="modal modal-m" id="PaymentMethodModal" role="dialog">
+
+    <div class="modal-dialog" role="document" style="margin: 0px; margin-left: auto;">
+        <div class="modal-content" style="height: 100vh;">
+            @*<div class="modal-header" style="text-align:right;">
+
+                </div>*@
+            <span type="button" onclick="closePaymentMethodModal()" style=" position: absolute; font-size: 30px; right: 20px; top: 16px; font-weight: bold; z-index: 999;">&times;</span>
+
+            <div class="modal-body">
+                <div class="form-horizontal">
+                    <h3 style="font-size: 24px; color: #4b4b4b;">Update your Card details</h3>
+                    <div class="card-ill-container">
+                        <img src="~/assets/img/card-illustration.png" />
+                    </div>
+                    <form id="card-details-form">
+                        <div class="row" style="max-width: 430px;">
+                            <div class="col-md-3 mt-3">
+                                <label class="lbl-card-form">Card type</label>
+                                <select class="form-control" name="CARD_TYPE" id="CARD_TYPE" required>
+                                    <option>Master Card</option>
+                                    <option>Visa</option>
+                                    <option>Rupay</option>
+                                </select>
+
+                            </div>
+                            <div class="col-md-9 mt-3">
+                                <label class="lbl-card-form">Card number</label>
+                                <div class="d-flex justify-content-between">
+                                    <input type="number" class="form-control card-form-control" name="CARD_NUMBER" required style="max-width: 90px" maxlength="4" id="CARD_NUMBER-1" placeholder="XXXX" />
+                                    <input type="number" class="form-control card-form-control" name="CARD_NUMBER" required style="max-width: 90px" maxlength="4" id="CARD_NUMBER-2" placeholder="XXXX" />
+                                    <input type="number" class="form-control card-form-control" name="CARD_NUMBER" required style="max-width: 90px" maxlength="4" id="CARD_NUMBER-3" placeholder="XXXX" />
+                                </div>
+
+                            </div>
+
+                            <div class="col-md-6 mt-3">
+                                <label class="lbl-card-form">Expiry date</label>
+                                <input class="form-control card-form-control" format="dd/mm/yyyy" type="date" name="CARD_EXPIRY_DATE" required id="CARD_EXPIRY_DATE" />
+                            </div>
+
+                            <div class="col-md-6 mt-3">
+                                <label class="lbl-card-form">Cvv</label>
+                                <input type="password" maxlength="3" class="form-control card-form-control" required style="max-width: 90px" name="CARD_CVV" id="CARD_CVV" placeholder="***" />
+                            </div>
+
+                            <div class="col-md-12 mt-4">
+                                <button type="submit" class="btn btn-card-setup">Save information</button>
+                            </div>
+                        </div>
+
+                    </form>
+
+                </div>
+            </div>
+            <div class="modal-footer">
+
+            </div>
+
+        </div>
+    </div>
+</div>
+
 @section scripts{
-    
+    <script src="~/Scripts/jquery.blockUI/jquery.blockUI.min.js"></script>
+    <script src="/fg-assets/tabulator/js/tabulator.js"></script>
     <script src="~/Scripts/BusinessScripts/SubscriptionPlan.js"></script>
 }

@@ -410,6 +410,25 @@ function GetAllSubscriptionPlansForBusiness() {
     return data;
 }
 
+function GetSubscriptionDashboardData(companyId) {
+    var data;
+    $.ajax({
+        url: "/BusinessAdmin/GetSubscriptionDashboardData/",
+        async: false,
+        data: {
+            CompanyId: companyId
+        },
+        type: "GET",
+        success: function (response) {
+            data = response;
+        },
+        error: function (errorResponse) {
+            data = null;
+        }
+    })
+    return data;
+}
+
 function GetCompanyActiveSubscriptionPlan(companyId) {
     var data;
     $.ajax({

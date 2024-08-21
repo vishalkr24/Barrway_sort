@@ -70,7 +70,7 @@ namespace Barrway.Controllers
         //    return true;
         //}
 
-        
+
 
         public async Task<ActionResult> Dashboard(string id)
         {
@@ -88,7 +88,7 @@ namespace Barrway.Controllers
                 {
                     ViewBag.SuccessMessage = TempData["SuccessMessage"]?.ToString();
                 }
-                
+
                 if (Session["FIRST_COMP_CREATE"]?.ToString() == "Y")
                 {
                     var result = await ExecuteCompanyProfileDetails(new CompanyProfileViewModel()
@@ -111,7 +111,7 @@ namespace Barrway.Controllers
                     Session.Remove("COMPANY_NAME_ENGLISH");
                     Session.Remove("COMPANY_NAME_CHINESE");
                 }
-                                
+
                 //AddUpdateDelete userWebsite = await businessUserService.GetSingleBusinessWebsite(User.Identity.Name, id, true);
 
                 //if (userWebsite.Status)
@@ -396,7 +396,7 @@ namespace Barrway.Controllers
                         calendarModel.SLOT_DURATION_IN_MINS = calendarModel2.SLOT_DURATION_IN_MINS;
                         calendarModel.TAGS = calendarModel2.TAGS.Split(',').ToList();
                         calendarModel.INTERVAL_TIME = calendarModel2.INTERVAL_TIME;
-                        calendarModel.CALENDAR_Image = calendarModel2.CALENDAR_PHOTO_PATH.Replace("~","");
+                        calendarModel.CALENDAR_Image = calendarModel2.CALENDAR_PHOTO_PATH.Replace("~", "");
 
                         calendarModel.BOOKING_DEADLINE = (!string.IsNullOrEmpty(calendarModel2.BOOKING_DEADLINE)) ? Convert.ToDouble(calendarModel2.BOOKING_DEADLINE).ToString("N0") : "0";
                     }
@@ -533,7 +533,7 @@ namespace Barrway.Controllers
                             Id = company.Data["Id"].ToString(),
                             TWITTER_URL = company.Data["TWITTER_URL"].ToString(),
                             photoAlbumList = new List<CompanyPhotoAlbumModel>(),
-                            COMPANY_EMAIL= company.Data["COMPANY_EMAIL"]?.ToString()??""
+                            COMPANY_EMAIL = company.Data["COMPANY_EMAIL"]?.ToString() ?? ""
 
                         };
 
@@ -1099,7 +1099,7 @@ namespace Barrway.Controllers
                     //return View("SetupCompanyProfile", model);
                     return new AddUpdateDelete() { Status = false, Message = "Company name chinese is already exist!", Code = 1002 };
                 }
-                
+
 
                 var _checkValidationResult = await businessUserService.GetUserActiveSubscriptionDetails(UserIdentity.UserName);
 
@@ -2268,11 +2268,75 @@ namespace Barrway.Controllers
             }
         }
 
-        public async Task<ActionResult> GetCompanyPaymentHistory(GenerateDynamicFormData data, string CompanyId)
+        [HttpPost]
+        public async Task<ActionResult> GetCompanyPaymentMethod(string CompanyId)
+        {
+            var result = await businessUserService.GetSingleCompanyById(CompanyId);
+
+            if (result.Status)
+            {
+                var cardDatails = new
+                {
+                    Company_Id = CompanyId,
+                    Card_Number = result.Data["CARD_NUMBER"]?.ToString(),
+                    Expiry_Date = result.Data["CARD_EXPIRY_DATE"]?.ToString(),
+                    Card_Cvv = result.Data["CARD_CVV"]?.ToString(),
+                    Card_Type = result.Data["CARD_TYPE"]?.ToString()
+                };
+
+                return Json(new AddUpdateDelete()
+                {
+                    Status = true,
+                    Message = "Success",
+                    Data = cardDatails
+                });
+            }
+
+            return Json(new AddUpdateDelete() { Status = false, Message = AppMessage.SomeInternalError });
+        }
+
+        public async Task<ActionResult> GetSubscriptionDashboardData(string CompanyId)
         {
             try
             {
-                var transactionData = await businessUserService.GetCompanyPaymentHistory(data, CompanyId);
+                var subscriptionPlanData = await businessUserService.GetSubscriptionDashboardData(UserIdentity.UserName, CompanyId);
+
+                return Json(new AddUpdateDelete() { Status = true, Message = "Sucess", Data = subscriptionPlanData.Data }, JsonRequestBehavior.AllowGet);
+
+            }
+            catch (Exception ex)
+            {
+                return Json(new AddUpdateDelete() { Status = false, Message = ex.ToString() }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+        public async Task<ActionResult> GetCompanyPaymentHistory(GenerateDynamicFormData data, string CompanyId, string StartDate, string EndDate)
+        {
+            try
+            {
+                DateTime? startDate = null;
+                try
+                {
+                    if (!string.IsNullOrEmpty(StartDate))
+                        startDate = Convert.ToDateTime(StartDate);
+                }
+                catch (Exception ex)
+                {
+
+                }
+
+                DateTime? endDate = null;
+                try
+                {
+                    if (!string.IsNullOrEmpty(StartDate))
+                        startDate = Convert.ToDateTime(StartDate);
+                }
+                catch (Exception ex)
+                {
+
+                }
+
+                var transactionData = await businessUserService.GetCompanyPaymentHistory(data, CompanyId, startDate, endDate);
                 var transactionList = transactionData.Data;
                 double last_page = 0;
                 if (transactionList != null && transactionList.Count > 0)

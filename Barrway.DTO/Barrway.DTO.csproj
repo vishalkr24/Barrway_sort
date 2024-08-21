@@ -106,6 +106,7 @@
     <Compile Include="AuthViewModel\GoogleLoginViewModel.cs" />
     <Compile Include="AuthViewModel\PhoenSignUpViewModel.cs" />
     <Compile Include="AuthViewModel\UserToken.cs" />
+    <Compile Include="BusinessModels\BusinessSubscriptionDashboardModel.cs" />
     <Compile Include="BusinessModels\CalendaLocationMasterModel.cs" />
     <Compile Include="BusinessModels\IndividualEventModel.cs" />
     <Compile Include="BusinessModels\SessionReviewModel.cs" />
