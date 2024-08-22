@@ -1610,6 +1610,12 @@ namespace Barrway.Controllers
                     return View("ManageCompanyWebsite", model);
                 }
 
+                if (string.IsNullOrEmpty(model.PAGE_URL))
+                {
+                        TempData["CompanyWeurlMessage"] = "Please enter page url !";
+                        return View("ManageCompanyWebsite", model);
+                }
+
 
                 if (!string.IsNullOrEmpty(model.PAGE_URL))
                 {
@@ -1719,7 +1725,8 @@ namespace Barrway.Controllers
                     }
 
                     ViewBag.SuccessMessage = "Website Details Saved Successfully!";
-                    return RedirectToAction("Dashboard");
+                    return View("ManageCompanyWebsite", model);
+                    //return RedirectToAction("Dashboard");
 
                 }
                 else
