@@ -53,7 +53,7 @@ namespace Barrway.Service.Repository
                     {
                         return new AddUpdateDelete<IDictionary<string, object>>() { Status = false, Message = "Invalid Password" };
                     }
-
+                    user.Remove("USER_PASSWORD");
                     if (!(user["IS_EMAIL_VERIFIED"]?.ToString() == "Y"))
                     {
                         return new AddUpdateDelete<IDictionary<string, object>>() { Status = false, Message = "Email not verified, click on forgot password and reset your password for email verification." };
@@ -61,7 +61,6 @@ namespace Barrway.Service.Repository
 
                     if (user["IS_ACTIVE"]?.ToString() == "Y")
                     {
-                        //user["USER_PASSWORD"] = Aes256CbcEncrypter.Decrypt(user["USER_PASSWORD"]?.ToString());
                         return new AddUpdateDelete<IDictionary<string, object>>() { Status = true, Message = "Success", Data = user };
 
                     }
@@ -99,10 +98,9 @@ namespace Barrway.Service.Repository
                     var user = result.FirstOrDefault();
                     if (string.IsNullOrEmpty(user["USER_PASSWORD"]?.ToString()) || Aes256CbcEncrypter.Decrypt(user["USER_PASSWORD"].ToString()) != password)
                     {
-                        //string a = Aes256CbcEncrypter.Decrypt(user["USER_PASSWORD"].ToString());
                         return new AddUpdateDelete<IDictionary<string, object>>() { Status = false, Message = "Invalid email or password" };
                     }
-
+                    user.Remove("USER_PASSWORD");
                     if (!(user["IS_EMAIL_VERIFIED"]?.ToString() == "Y"))
                     {
                         return new AddUpdateDelete<IDictionary<string, object>>() { Status = false, Message = "We noticed that your email isn't verified yet. Please check your inbox or junk folder. If you haven't received the email, feel free to request a new verification email.", Code = 5001 };
@@ -113,7 +111,6 @@ namespace Barrway.Service.Repository
 
                         if (isToken)
                         {
-                            //user["USER_PASSWORD"] = Aes256CbcEncrypter.Decrypt(user["USER_PASSWORD"]?.ToString());
                             return new AddUpdateDelete<IDictionary<string, object>>() { Status = true, Message = "Success", Data = user };
                         }
                         else
@@ -163,7 +160,7 @@ namespace Barrway.Service.Repository
                     {
                         return new AddUpdateDelete<IDictionary<string, object>>() { Status = false, Message = "Invalid Phone or Password" };
                     }
-
+                    user.Remove("USER_PASSWORD");
                     if (!(user["IS_PHONE_VERIFIED"]?.ToString() == "Y"))
                     {
 
@@ -175,7 +172,6 @@ namespace Barrway.Service.Repository
 
                         if (isToken)
                         {
-                            //user["USER_PASSWORD"] = Aes256CbcEncrypter.Decrypt(user["USER_PASSWORD"]?.ToString());
                             return new AddUpdateDelete<IDictionary<string, object>>() { Status = true, Message = "Success", Data = user };
                         }
 
@@ -247,7 +243,7 @@ namespace Barrway.Service.Repository
                         return new AddUpdateDelete() { Status = false, Message = "Invalid Email or Password" };
                     }
 
-
+                    user.Remove("USER_PASSWORD");
                     if (!(user["IS_EMAIL_VERIFIED"]?.ToString() == "YES"))
                     {
                         return new AddUpdateDelete() { Status = false, Message = "Email not verified, click on forgot password and reset your password for email verification" };
@@ -255,7 +251,6 @@ namespace Barrway.Service.Repository
 
                     if (user["IS_ACTIVE"]?.ToString() == "YES")
                     {
-                        //user["USER_PASSWORD"] = Aes256CbcEncrypter.Decrypt(user["USER_PASSWORD"]?.ToString());
                         return new AddUpdateDelete() { Status = true, Message = "Success", Data = user };
                     }
                     else
@@ -296,7 +291,7 @@ namespace Barrway.Service.Repository
                     {
                         return new AddUpdateDelete() { Status = false, Message = "Invalid Phone or Password" };
                     }
-
+                    user.Remove("USER_PASSWORD");
                     if (!(user["IS_PHONE_VERIFIED"]?.ToString() == "YES"))
                     {
                         return new AddUpdateDelete() { Status = false, Message = "PHONE not verified, please contact support team." };
@@ -304,7 +299,6 @@ namespace Barrway.Service.Repository
 
                     if (user["IS_ACTIVE"]?.ToString() == "YES")
                     {
-                        //user["USER_PASSWORD"] = Aes256CbcEncrypter.Decrypt(user["USER_PASSWORD"]?.ToString());
                         return new AddUpdateDelete() { Status = true, Message = "Success", Data = user };
                     }
                     else
@@ -378,7 +372,6 @@ namespace Barrway.Service.Repository
                 if (result.Count() > 0)
                 {
                     var user = result.FirstOrDefault();
-                    //user["USER_PASSWORD"] = Aes256CbcEncrypter.Decrypt(user["USER_PASSWORD"]?.ToString());
                     return new AddUpdateDelete() { Status = true, Message = "Success", Data = user };
                 }
                 else
@@ -435,7 +428,6 @@ namespace Barrway.Service.Repository
                 if (result.Count() > 0)
                 {
                     var user = result.FirstOrDefault();
-                    //user["USER_PASSWORD"] = Aes256CbcEncrypter.Decrypt(user["USER_PASSWORD"]?.ToString());
                     return new AddUpdateDelete() { Status = true, Message = "Success", Data = user };
                 }
                 else
@@ -463,7 +455,6 @@ namespace Barrway.Service.Repository
                 if (result.Count() > 0)
                 {   
                     var user = result.FirstOrDefault(); 
-                    //user["USER_PASSWORD"] = Aes256CbcEncrypter.Decrypt(user["USER_PASSWORD"]?.ToString());
                     return new AddUpdateDelete() { Status = true, Message = "Success", Data = user };
                 }
                 else
@@ -581,7 +572,6 @@ namespace Barrway.Service.Repository
                 if (result.Count() > 0)
                 {
                     var user = result.FirstOrDefault();
-                    //user["USER_PASSWORD"] = Aes256CbcEncrypter.Decrypt(user["USER_PASSWORD"]?.ToString());
                     return new AddUpdateDelete() { Status = true, Message = "Success", Data = user };
                 }
                 else
@@ -629,7 +619,6 @@ namespace Barrway.Service.Repository
                 if (result.Count() > 0)
                 {
                     var user = result.FirstOrDefault();
-                    //user["USER_PASSWORD"] = Aes256CbcEncrypter.Decrypt(user["USER_PASSWORD"]?.ToString());
                     return new AddUpdateDelete() { Status = true, Message = "Success", Data = user };
                 }
                 else
@@ -675,7 +664,6 @@ namespace Barrway.Service.Repository
                 if (result.Count() > 0)
                 {
                     var user = result.FirstOrDefault();
-                    //user["USER_PASSWORD"] = Aes256CbcEncrypter.Decrypt(user["USER_PASSWORD"]?.ToString());
                     return new AddUpdateDelete() { Status = true, Message = "Success", Data = user };
                 }
                 else
@@ -703,7 +691,6 @@ namespace Barrway.Service.Repository
                 if (result.Count() > 0)
                 {
                     var user = result.FirstOrDefault();
-                    //user["USER_PASSWORD"] = Aes256CbcEncrypter.Decrypt(user["USER_PASSWORD"]?.ToString());
                     return new AddUpdateDelete() { Status = true, Message = "Success", Data = user };
 
 

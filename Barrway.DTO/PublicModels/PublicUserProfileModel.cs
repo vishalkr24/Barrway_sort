@@ -23,8 +23,6 @@ namespace Barrway.DTO.PublicModels
         public DateTime? DATE_OF_BIRTH { get; set; }
 
         public string USER_EMAIL { get; set; } = String.Empty;
-
-        //public string USER_PASSWORD { get; set; } = String.Empty;
         public string Country_Code { get; set; } = String.Empty;
         public string USER_PHONE { get; set; } = String.Empty;
 

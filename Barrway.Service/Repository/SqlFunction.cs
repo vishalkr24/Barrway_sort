@@ -47,12 +47,17 @@ namespace Barrway.Service.Repository
                         var dict = new Dictionary<string, object>();
                         for (var i = 0; i < reader.FieldCount; i++)
                         {
-
-                            dict[reader.GetName(i)] = reader.GetValue(i);
-                            //if (!execludeColumns.Contains(reader.GetName(i).ToLower()) && !reader.GetName(i).ToLower().Contains("password")) {
-                            //    dict[reader.GetName(i)] = reader.GetValue(i);
-                            //}
-
+                            if (!execludeColumns.Contains(reader.GetName(i).ToLower()) && !reader.GetName(i).ToLower().Contains("password"))
+                            {
+                                dict[reader.GetName(i)] = reader.GetValue(i);
+                            }
+                            if (isPasswordInclude)
+                            {
+                                if (reader.GetName(i).ToLower().Contains("password"))
+                                {
+                                    dict[reader.GetName(i)] = reader.GetValue(i);
+                                }
+                            }
                         }
                         rows.Add(dict);
                     }

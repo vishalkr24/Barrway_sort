@@ -1048,7 +1048,6 @@ namespace Barrway.Service.Repository
             if (businessWebsiteResult.Count > 0)
             {
                 var businessWebsite = businessWebsiteResult.FirstOrDefault();
-                //businessWebsite["USER_PASSWORD"] = Aes256CbcEncrypter.Decrypt(businessWebsite["USER_PASSWORD"]?.ToString());
                 return new AddUpdateDelete() { Status = true, Message = AppMessage.Success, Data = businessWebsite };
             }
             else
@@ -1849,7 +1848,7 @@ namespace Barrway.Service.Repository
                          join CALENDAR_COMMON_CATEGORY_1978 category on category.Id = calendar.CALENDAR_COMMON_CATEGORY_ID
                          join DISTRICT_MASTER_1928 district on district.Id = calendar.DISTRICT_ID
                          join BUSINESS_COMPANY_MASTER_1924 company on company.COMPANY_CODE = calendar.COMPANY_CODE
-                         where  calendar.CALENDAR_CODE='CLR00101' and   company.COMPANY_CODE='CMP00079' ) as t ";
+                         where  calendar.CALENDAR_CODE='{model.CALENDAR_CODE}' and   company.COMPANY_CODE='{model.COMPANY_CODE}' ) as t ";
 
                 List<IDictionary<string, object>> result = await sqlFunction.ExecuteSqlQuery(query);
 
