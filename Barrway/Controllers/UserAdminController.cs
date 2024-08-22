@@ -150,18 +150,6 @@ namespace Barrway.Controllers
 
                 List<CustomErrorModel> errorList = new List<CustomErrorModel>();
 
-                //if (model.USER_PASSWORD.Length < 8 || model.USER_PASSWORD.Length > 12)
-                //{
-                //    errorList.Add(new CustomErrorModel() { key = "USER_PASSWORD", message = "Password length should be between 8 and 12" });
-                //}
-                //else
-                //{
-                //    //if (userData.Data["USER_PASSWORD"].ToString() != model.USER_PASSWORD)
-                //    //{
-                //    //    UpdatePassword = true;
-                //    //}
-                //}
-
                 model.USER_ID = User.Identity.Name.ToString();
 
                 if (errorList.Count > 0)

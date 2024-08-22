@@ -35,12 +35,10 @@
         margin-top: 15px;
         margin-bottom: 15px;
     }
-        .hideClass {
-            display: none;
-        }
 
-
-
+    .hideClass {
+        display: none;
+    }
 </style>
 @if (!ViewBag.IsPartial)
 {
@@ -396,8 +394,6 @@
                 .choose .chose-inner .three p img {
                     width: 10px;
                 }
-
-
 </style>
 <div class="modal" id="SchedularModal" role="dialog">
     <div class="modal-dialog" role="document">
@@ -586,7 +582,7 @@
                                             <div class="form-group">
                                                 <label for="calendarname">@Resource.Calendar_Name <snap class="Required">*</snap> </label>
 
-                                                @Html.TextBoxFor(model => model.CALENDAR_NAME, new { @class = "form-control", @placeholder = "Calendar name"})
+                                                @Html.TextBoxFor(model => model.CALENDAR_NAME, new { @class = "form-control", @placeholder = "Calendar name" })
                                                 @Html.ValidationMessageFor(model => model.CALENDAR_NAME, "", new { @class = "invalid-feedback-2 CALENDAR_NAME" })
 
                                                 @*<input type="text" class="form-control" id="calendarname" placeholder="" name="calendarname">*@
@@ -605,7 +601,7 @@
                                                     <div class="form-group">
                                                         <label for="city">@Resource.City <snap class="Required">*</snap></label>
 
-                                                        @Html.DropDownListFor(model => model.CITY_ID, new SelectList(Enum.GetValues(typeof(DropdownDefault))), new { @class = "form-control", @placeholder = "Select City"  })
+                                                        @Html.DropDownListFor(model => model.CITY_ID, new SelectList(Enum.GetValues(typeof(DropdownDefault))), new { @class = "form-control", @placeholder = "Select City" })
                                                         @Html.ValidationMessageFor(model => model.CITY_ID, "", new { @class = "invalid-feedback-2 CITY_ID" })
 
                                                     </div>
@@ -637,7 +633,7 @@
                                             <div class="form-group">
                                                 <label for="sub">@Resource.Subcategory  <snap class="Required">*</snap></label>
                                                 <div id="Su_category">
-                                                    @Html.DropDownListFor(model => model.CALENDAR_SUB_CATEGORY, new SelectList(Enum.GetValues(typeof(DropdownDefault))), new { @class = "js-select form-select", @placeholder = "Select Calendar Sub Category",  @multiple = "true" })
+                                                    @Html.DropDownListFor(model => model.CALENDAR_SUB_CATEGORY, new SelectList(Enum.GetValues(typeof(DropdownDefault))), new { @class = "js-select form-select", @placeholder = "Select Calendar Sub Category", @multiple = "true" })
                                                 </div>
 
                                                 @Html.ValidationMessageFor(model => model.CALENDAR_SUB_CATEGORY, "", new { @class = "invalid-feedback-2 CALENDAR_SUB_CATEGORY" })
@@ -669,7 +665,7 @@
                                                     <img src="@Model.CALENDAR_Image " onerror="this.src='/assets/marketplace/image/venue-card-placeholder.png';" id="CalanderPhotoPath" class="img-thumbnail" alt="..." style=" max-height: 339px; max-width: 400px; ">
                                                     @*<img src="@Model.CALENDAR_Image " onerror="/assets/marketplace/image/pro.png" id="CalanderPhotoPath" class="img-thumbnail" alt="..." style=" max-height: 339px; max-width: 400px; ">*@
                                                 </div>
-                                               
+
 
                                                 @Html.ValidationMessageFor(model => model.CALENDAR_PHOTO_NAME, "", new { @class = "invalid-feedback-2 CALENDAR_PHOTO_PATH" })
 
@@ -702,7 +698,7 @@
                                                         <div class="form-group">
                                                             <label for="TAGS">Min. Time <snap class="Required">*</snap></label>
                                                             <div class="tom-select-custom">
-                                                                @Html.TextBoxFor(model => model.DISPLAY_MIN_TIME, new { @class = "form-control", @placeholder = "Calendar min time" }) 
+                                                                @Html.TextBoxFor(model => model.DISPLAY_MIN_TIME, new { @class = "form-control", @placeholder = "Calendar min time" })
 
                                                                 @Html.ValidationMessageFor(model => model.DISPLAY_MIN_TIME, "", new { @class = "invalid-feedback-2 DISPLAY_MIN_TIME" })
                                                             </div>
@@ -712,7 +708,7 @@
                                                         <div class="form-group">
                                                             <label for="TAGS">Max. Time <snap class="Required">*</snap></label>
                                                             <div class="tom-select-custom">
-                                                                @Html.TextBoxFor(model => model.DISPLAY_MAX_TIME, new { @class = "form-control", @placeholder = "Calendar max time" }) 
+                                                                @Html.TextBoxFor(model => model.DISPLAY_MAX_TIME, new { @class = "form-control", @placeholder = "Calendar max time" })
                                                                 @Html.ValidationMessageFor(model => model.DISPLAY_MIN_TIME, "", new { @class = "invalid-feedback-2 DISPLAY_MAX_TIME" })
                                                             </div>
                                                         </div>
@@ -839,7 +835,7 @@
 
                                             <button type="button" onclick="renderCategory()" class="back">@Resource.Back</button>
 
-                                            <button type="submit" class="btn btn-primary" id="createCalendarButton" >@Resource.Save</button>
+                                            <button type="submit" class="btn btn-primary" id="createCalendarButton">@Resource.Save</button>
 
                                         </div>
                                     </div>
@@ -863,6 +859,8 @@
 
 @section scripts{
     <script src="~/Scripts/BusinessScripts/SetupCompanyCalendar.js"></script>
+    <script src="~/Scripts/jquery.validate.min.js"></script>
+    <script src="~/Scripts/jquery.validate.unobtrusive.min.js"></script>
     <script>
         $(document).ready(function () {
             $('#basic-calendar-form').on('submit', function (e) {
@@ -876,9 +874,9 @@
                     isValid = false;
                 }
 
-               
+
                 var countryId = $('#COUNTRY_ID').val();
-                if (countryId === '-1') {                   
+                if (countryId === '-1') {
                     $('.COUNTRY_ID').text('Please select your country.');
                     isValid = false;
                 }
@@ -900,23 +898,23 @@
                     $('.CALENDAR_COMMON_CATEGORY_ID').text('Please select category.');
                     isValid = false;
                 }
-               
+
                 var CALENDAR_SUB_CATEGORY = $('#CALENDAR_SUB_CATEGORY').val();
-                if (CALENDAR_SUB_CATEGORY.length ==0 || CALENDAR_SUB_CATEGORY == null) {
+                if (CALENDAR_SUB_CATEGORY.length == 0 || CALENDAR_SUB_CATEGORY == null) {
                     $('.CALENDAR_SUB_CATEGORY').text('Please select Subcategory.');
                     isValid = false;
                 }
 
                 var CALENDAR_PHOTO_PATH = $('#CALENDAR_PHOTO_PATH').val();
 
-               
+
                 if (CALENDAR_PHOTO_PATH == "" || CALENDAR_PHOTO_PATH == null) {
                     const calanderImg = isImageSrcEmpty();
                     if (calanderImg) {
                         $('.CALENDAR_PHOTO_PATH').text('Please upload calander picture.');
                         isValid = false;
                     }
-                   
+
                 }
 
                 var DISPLAY_MIN_TIME = $('#DISPLAY_MIN_TIME').val();
@@ -930,8 +928,8 @@
                     $('.DISPLAY_MAX_TIME').text('Please enter Max. Time.');
                     isValid = false;
                 }
-                
-                if (isValid) {                   
+
+                if (isValid) {
                     this.submit();
                 }
                 $("#createCalendarButton").removeAttr('disabled');
@@ -945,18 +943,18 @@
             const imgSrc = imgElement.getAttribute("src");
 
             if (!imgSrc || imgSrc.trim() === "") {
-                return true; 
+                return true;
             } else {
-                return false; 
+                return false;
             }
         }
 
-       
-      
+
+
 
 
     </script>
-    
+
 
 }
 
