@@ -88,12 +88,12 @@
     </div>
     <section id="main-forms">
         <div class="template-div">
-            
-                <b>Select a template for your website</b>
-                <button class="btn btn-primary" style="margin-left:2em;" onclick="renderPage(5)">See Templates</button>
-                <a class="btn btn-danger" href="BusinessAdmin/CompanyPreview/@Model.COMPANY_CODE" target="_blank" style="background-color: #5181d9;">Preview</a>
 
-                @*@if (Model.IS_SEARCHABLE_IN_MARKETPLACE == "N")
+            <b>Select a template for your website</b>
+            <button class="btn btn-primary" style="margin-left:2em;" onclick="renderPage(5)">See Templates</button>
+            <a class="btn btn-danger" href="BusinessAdmin/CompanyPreview/@Model.COMPANY_CODE" target="_blank" style="background-color: #5181d9;">Preview</a>
+
+            @*@if (Model.IS_SEARCHABLE_IN_MARKETPLACE == "N")
                 {
                     <button class="btn btn-danger" onclick="submitTemplate()">Publish</button>
                 }
@@ -101,17 +101,17 @@
                 {
                     <button class="btn btn-danger" onclick="Unpublish()">Unpublish</button>
                 }*@
-            
 
-            
-                <div class="heading">
-                    <label class="slider">
-                        <input type="checkbox" class="d-none" name="Is_Published" id="Is_Published">
-                        <label data-check-value="N" for="Is_Published" class="">Draft</label>
-                        <label class="active" data-check-value="Y" for="Is_Published">Publish</label>
-                    </label>
-                </div>
-            
+
+
+            <div class="heading">
+                <label class="slider">
+                    <input type="checkbox" class="d-none" name="Is_Published" id="Is_Published">
+                    <label data-check-value="N" for="Is_Published" class="">Draft</label>
+                    <label class="active" data-check-value="Y" for="Is_Published">Publish</label>
+                </label>
+            </div>
+
         </div>
 
 
@@ -210,5 +210,7 @@
 
 @section scripts{
     <script src="~/Scripts/BusinessScripts/ManageCompanyWebsite.js"></script>
+    <script src="~/Scripts/jquery.validate.js"></script>
+    <script src="~/Scripts/jquery.validate.unobtrusive.js"></script>
 }
 

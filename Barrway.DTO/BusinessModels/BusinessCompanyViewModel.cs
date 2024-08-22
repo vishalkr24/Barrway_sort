@@ -43,6 +43,7 @@ namespace Barrway.DTO.BusinessModels
         public string FACEBOOK_URL { get; set; } = String.Empty;
         public string TWITTER_URL { get; set; } = String.Empty;
         public string INSTAGRAM_URL { get; set; } = String.Empty;
+        [Required(ErrorMessage = "Page url is required")]
         public string PAGE_URL { get; set; } = String.Empty;
         public string Latitude { get; set; } = String.Empty;
         public string Longitude { get; set; } = String.Empty;
