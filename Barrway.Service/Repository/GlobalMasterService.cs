@@ -130,7 +130,8 @@ namespace Barrway.Service.Repository
 							  ,[IS_SEARCHABLE_IN_MARKETPLACE]
                               ,company.PAGE_URL
                               ,calendar.IS_FEATURED
-                              ,category.Id AS  CategoryId      
+                              ,category.Id AS  CategoryId
+                              ,calendar.[IS_VISIBLE_ON_MARKETPLACE_HOME]
                               ,calendar.[PRIORITY],calendar.[SEQUENCE]
 							  ,(select top 1 VALID_TILL from BUSINESS_ORDER_MASTER_1970 bom1 where bom1.IS_ACTIVE = 'Y' and bom1.USER_ID = um.USER_ID order by Id desc) VALID_TILL
 							  ,(select top 1 IS_FREE_PLAN from BUSINESS_ORDER_MASTER_1970 bom1 where bom1.IS_ACTIVE = 'Y' and bom1.USER_ID = um.USER_ID order by Id desc) IS_FREE_PLAN
@@ -141,7 +142,7 @@ namespace Barrway.Service.Repository
                          join BUSINESS_COMPANY_MASTER_1924 company on company.COMPANY_CODE = calendar.COMPANY_CODE
                          join BUSINESS_ASSIGNED_USERS_1964 bau on bau.COMPANY_ID = company.Id and bau.ROLE_TYPE = 'SUPERUSER'
 						 join USER_MASTER_1915 um on um.Id = bau.ASSIGNED_USER
-                         where calendar.STATUS = 'PUBLISH' and company.IS_ACTIVE = 'Y' and company.IS_TEMPLATE = 'N' and calendar.CALENDAR_USE_TYPE = 'PUBLIC' and calendar.IS_VISIBLE_ON_MARKETPLACE_HOME='Y'  {(!string.IsNullOrEmpty(filter) ? filter : "")}
+                         where calendar.STATUS = 'PUBLISH' and company.IS_ACTIVE = 'Y' and company.IS_TEMPLATE = 'N' and company.IS_SEARCHABLE_IN_MARKETPLACE='Y' and calendar.CALENDAR_USE_TYPE = 'PUBLIC'  {(!string.IsNullOrEmpty(filter) ? filter : "")}
                         ) as t where  (
 							((cast(DATEADD(day, 2, VALID_TILL) as datetime) > '{DateTimeUtility.Now().ToString("yyyy-MM-dd HH:mm")}') and IS_FREE_PLAN = 'N')
 							or
@@ -165,7 +166,7 @@ namespace Barrway.Service.Repository
                 {
                     if (category[i]["Id"].ToString() == companyResult[j]["CALENDAR_COMMON_CATEGORY_ID"].ToString())
                     {
-                        if (companyResult[j]["IS_SEARCHABLE_IN_MARKETPLACE"].ToString() == "Y")
+                        if (companyResult[j]["IS_VISIBLE_ON_MARKETPLACE_HOME"].ToString() == "Y")
                         {
                             IDictionary<string, object> tempData = companyResult[j];
                             tempData.Add("NumberOfCalendar", companyResult.Where(x=> x["CALENDAR_COMMON_CATEGORY_ID"]?.ToString() == category[i]["Id"].ToString()).Count().ToString());
@@ -283,7 +284,7 @@ namespace Barrway.Service.Repository
         public async Task<AddUpdateDelete> GetCalendarCommonCategoryMaster()
         {
             //string query = "SELECT *  FROM [dbo].[CALENDAR_COMMON_CATEGORY_1978] ORDER BY SEQUENCE ASC";
-            string query = "SELECT Cl.*,Cl.CMN_CATEGORY_NAME,(select count(Id)  from BUSINESS_CALENDAR_MASTER_1925 where CALENDAR_COMMON_CATEGORY_ID=Cl.Id and [STATUS] = 'PUBLISH' and CALENDAR_USE_TYPE = 'PUBLIC') as NumberOfCalanders    FROM [dbo].[CALENDAR_COMMON_CATEGORY_1978] Cl ORDER BY SEQUENCE ASC";
+            string query = $@"SELECT Cl.*,Cl.CMN_CATEGORY_NAME FROM [dbo].[CALENDAR_COMMON_CATEGORY_1978] Cl ORDER BY SEQUENCE ASC";
 
             List<IDictionary<string, object>> result = await sqlFunction.ExecuteSqlQuery(query);
 
