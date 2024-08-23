@@ -1092,7 +1092,7 @@ namespace Barrway.Controllers
                     //return View("SetupCompanyProfile", model);
                     return new AddUpdateDelete() { Status = false, Message = "Company name english is already exist!", Code = 1001 };
                 }
-                if ((await businessUserService.IsDuplicateCompanyNameChines(model.COMPANY_NAME_CHINESE)))
+                if ((await businessUserService.IsDuplicateCompanyNameChines(model.COMPANY_NAME_CHINESE)) && !string.IsNullOrEmpty(model.COMPANY_NAME_CHINESE))
                 {
                     //ViewBag.IsNew = IsNew;
                     //ModelState.AddModelError("COMPANY_NAME_CHINESE", "Company name chines is already exist!");

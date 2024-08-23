@@ -10,6 +10,7 @@ $(document).ready(function () {
     } else {
         showSubscriptionDashboardSection();
     }
+
     $("input[name=CARD_NUMBER]").each(function (index, element) {
 
         element.addEventListener("keydown", function (event) {
