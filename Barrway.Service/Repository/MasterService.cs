@@ -1411,7 +1411,7 @@ join BUSINESS_COMPANY_MASTER_1924 company on company.COMPANY_CODE = f.COMPANY_CO
                          join BUSINESS_COMPANY_MASTER_1924 company on company.COMPANY_CODE = f.COMPANY_CODE
                          join BUSINESS_ASSIGNED_USERS_1964 bau on bau.COMPANY_ID = company.Id and bau.ROLE_TYPE = 'SUPERUSER'
 						 join USER_MASTER_1915 um on um.Id = bau.ASSIGNED_USER
-                         where f.STATUS = 'PUBLISH' and company.IS_SEARCHABLE_IN_MARKETPLACE = 'Y' and company.IS_ACTIVE = 'Y' and company.IS_TEMPLATE = 'N' and f.CALENDAR_USE_TYPE = 'PUBLIC' and f.IS_VISIBLE_ON_MARKETPLACE_HOME='Y'
+                         where f.STATUS = 'PUBLISH' and company.IS_SEARCHABLE_IN_MARKETPLACE = 'Y' and company.IS_ACTIVE = 'Y' and company.IS_TEMPLATE = 'N' and f.CALENDAR_USE_TYPE = 'PUBLIC'
 						 and (f.CALENDAR_NAME like '%{keyword}%' OR f.TAGS like '%{keyword}%')
                         ) as t where  (
 							((cast(DATEADD(day, 2, VALID_TILL) as datetime) > '{DateTimeUtility.Now().ToString("yyyy-MM-dd HH:mm")}') and IS_FREE_PLAN = 'N')

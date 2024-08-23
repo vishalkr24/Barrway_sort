@@ -19,20 +19,31 @@ $(document).ready(function () {
 
 
     $(".filter-btn").click(function () {
-        if (ASC == 'Y') {
-            ASC = "N";
-            $('.filter-btn img').attr('src', '/assets/img/filter_down.png');
-            SetAllCalanders(1, Short);
-        }
-        else {
-            ASC = "Y";
-            $('.filter-btn img').attr('src', '/assets/img/filter_up.png');
-            SetAllCalanders(1, Short);
-        }
+
+        showFilterModal();
+
+        //if (ASC == 'Y') {
+        //    ASC = "N";
+        //    $('.filter-btn img').attr('src', '/assets/img/filter_down.png');
+        //    SetAllCalanders(1, Short);
+        //}
+        //else {
+        //    ASC = "Y";
+        //    $('.filter-btn img').attr('src', '/assets/img/filter_up.png');
+        //    SetAllCalanders(1, Short);
+        //}
     });
 
 
 });
+
+function showFilterModal() {
+    $("#mark-filter-modal").modal('show');
+}
+
+function closeFilterModal() {
+    $("#mark-filter-modal").modal('hide');
+}
 
 
 function getUrlVars() {
