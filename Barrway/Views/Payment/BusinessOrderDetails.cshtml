@@ -457,7 +457,7 @@
 
 </div>
 <script>
-    var isMonthly = $("#IS_MONTHLY").val();
+    var isMonthly = $("input[name=IS_MONTHLY]").val();
 
     $(document).ready(function () {
 
@@ -513,7 +513,7 @@
         $("#Order_VALIDITY_MONTHS").on("change paste keypress", function () {
             calculateTotalValue();
         });
-
+        
         if (isMonthly == "Y") {
             calculateTotalValue();
         }
@@ -539,16 +539,35 @@
         $("#final-payment-form").on("submit", function (evnt) {
             showLoader();
 
+            let price = parseFloat($("#readonly-price-value").val());
+            let upgradeValue = parseFloat($("#readonly-upgrade-value").val());
+            debugger;
             if (isMonthly != "Y") {
-                $('#final-payment-form').off('submit').submit();
-                return;
+                evnt.preventDefault();
+                if (upgradeValue > (price)) {
+                    hideLoader();
+                    swal({
+                        icon: 'warning',
+                        title: "Alert",
+                        text: `You will loose ${parseFloat(upgradeValue - (price)).toFixed(2)} HKD. You can switch to monthly plan and cover this amount. Do you still wish to continue?`,
+                        buttons: {
+                            confirm: "Yes, Continue",
+                            cancel: "No!"
+                        }
+                    }).then(function (check) {
+                        if (check) {
+                            $('#final-payment-form').off('submit').submit();
+                        }
+                    })
+                    return;
+                } else {
+                    $('#final-payment-form').off('submit').submit();
+                }
             }
 
             evnt.preventDefault();
 
             let value = parseFloat($("#Order_VALIDITY_MONTHS").val());
-            let price = parseFloat($("#readonly-price-value").val());
-            let upgradeValue = parseFloat($("#readonly-upgrade-value").val());
             let mandatoryMinimumMonths = parseInt($("#readonly-min-mandatory-month-value").val());
 
             if (parseInt($("#Order_VALIDITY_MONTHS").val()) < mandatoryMinimumMonths || parseInt($("input[name=VALIDITY_MONTHS]").val()) < mandatoryMinimumMonths) {
