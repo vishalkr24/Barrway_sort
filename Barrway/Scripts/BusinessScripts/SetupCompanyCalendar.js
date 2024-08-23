@@ -159,8 +159,8 @@ function setCalendarSubCategory(id, type) {
                         </div>
                     </div>`;
 
-    $(".selected-category-display[data-category-display-id=" + id + "] .choose").empty();
-    $(".selected-category-display[data-category-display-id=" + id + "] .choose").append(binderString);
+    $(".selected-category-display-container .choose").empty();
+    $(".selected-category-display-container .choose").append(binderString);
    
 }
 
