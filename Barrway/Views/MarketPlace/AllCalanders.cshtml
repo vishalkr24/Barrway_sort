@@ -118,9 +118,12 @@
 div#myModal_c .modal-header {
     border-bottom: 1px solid #ddd;
     text-align: right;
-    justify-content: end;
+    justify-content:space-between;
     padding: 0 15px;
 }
+    .modal-header:before, .modal-header:after {
+        display: none;
+    }
 
 /* The Close Button */
 
@@ -129,10 +132,8 @@ div#myModal_c .modal-header {
         border: none;
         text-align: center;
         display: inline-block;
-        margin: 4px 2px;
-        border-radius: 4px;
         background-color: transparent;
-        font-size: 22px;
+        font-size: 26px;
     }
 
         #closeBtn:hover,
@@ -171,6 +172,36 @@ div#myModal_c .modal-header {
         border-top: 1px solid #ddd;
         padding: 10px 15px;
     }
+    span.filter_count {
+        font-size: 12px;
+        color: #e2476c;
+        border: 1px solid #ddd;
+        border-radius: 33px;
+        padding: 1px 5px;
+        width: 25px;
+        display: inline-flex;
+        height: 25px;
+        vertical-align: middle;
+        justify-content: center;
+        align-items: center;
+    }
+    .reset-close button#reset {
+        border: none;
+        background-color: transparent;
+        padding: 0px;
+        position: relative; 
+         top: -6px;
+    }
+    button#reset img {
+        width: 20px;
+        
+    }
+    @@media screen and (max-width:767px) {
+        form.mod-filter-view-form label {
+            width: 100%;
+            float: left;
+        }
+    }
 </style>
 <!-- heading -->
 <section class="filser custome-filser">
@@ -190,7 +221,7 @@ div#myModal_c .modal-header {
             </div>
             <div class="col-md-3">
                 <div class="filter mt-25">
-                    <button id="myBtn" class="filter-btn"><img src="~/assets/marketplace/image/filter2.png" /> @Resource.Filter</button>
+                    <button id="myBtn" class="filter-btn"><img src="~/assets/marketplace/image/filter2.png" /> @Resource.Filter <span class="filter_count">3</span></button>
                 </div>
                 <!-- Trigger/Open The Modal -->
                
@@ -201,7 +232,12 @@ div#myModal_c .modal-header {
                         <!-- Modal content -->
                         <div class="modal-content">
                             <div class="modal-header">
-                                <button id="closeBtn">&times;</button>
+                                <h4>Filters <span class="filter_count">3</span> </h4>
+                                <div class="reset-close">
+                                    <button id="reset"><img src="~/assets/marketplace/image/reload.png" /></button>
+                                    <button id="closeBtn">&times;</button>
+                                </div>
+                                
                             </div>
                             <div class="modal-body">
                                 <div class="mod-filter-view-form-wrap">
