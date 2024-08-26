@@ -957,8 +957,7 @@ namespace Barrway.Service.Repository
             // Check if the user already exist in the participant master
 
             string sqlQuery = $@"select 
-                                    case when (t.Id is not null and p.Id is not null) then 'Y' else 'N' end as 'IsBooked'
-                                    ,f.* from CALENDAR_FORM_1935 f 
+                                    f.*, case when (t.Id is not null and p.Id is not null) then 'Y' else 'N' end as 'IsBooked' from CALENDAR_FORM_1935 f 
                                     left join TRANSACTION_MASTER_1942 t on f.Id = t.SLOT
                                     left join (select * from PARTICIPANT_MASTER_1940 where STUDENT_ID = N'{model.USER_ID}') p on p.Id = t.STUDENT
                                     where f.IS_COURSE_EVENT = 'Y' and f.activities = '{model.transaction.ACTIVITY}' and f.[start] >= '{DateTimeUtility.Now().ToString("yyyy-MM-dd")}'";
