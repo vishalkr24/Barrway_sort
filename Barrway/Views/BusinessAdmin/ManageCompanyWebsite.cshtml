@@ -28,6 +28,11 @@
         border: 1px solid #8171B0 !important;
         box-shadow: none;
     }
+    .disabledDiv {
+    pointer-events: none;
+    opacity: 0.4;
+}
+
 </style>
 <div class="content container-fluid">
     <div class="row justify-content-lg-center mt-5">
@@ -106,7 +111,7 @@
 
 
             <div class="heading">
-                <label class="slider">
+                <label class="slider" id="publish_slider">
                     <input type="checkbox" class="d-none" name="Is_Published" id="Is_Published">
                     <label data-check-value="N" for="Is_Published" class="">Draft</label>
                     <label class="active" data-check-value="Y" for="Is_Published">Publish</label>
