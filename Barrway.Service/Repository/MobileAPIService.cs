@@ -598,341 +598,6 @@ namespace Barrway.Service.Repository
 
         }
 
-
-        public async Task<AddUpdateDelete> EnrollPublicUserForCalendar(CalendarEnrollModel model, bool isServiceType = false, string PaymentId = null)
-        {
-            var user = await authService.GetUser(model.USER_ID, FormRole.GENERAL_USER);
-
-
-            // check for sufficient B$ Balance
-            var balance = await GetUserCoinBalance(model.USER_ID, model.participant.COMPANY_CODE, model.participant.CALENDAR_CODE);
-            var service = await sqlFunction.ExecuteSqlQuery("select fees_1, IS_SERVICE_PAID from SERVICE_MASTER_1933 where Id = " + model.transaction.ACTIVITY);
-
-            bool IsServicePaid = false;
-            int ServiceFees = 0;
-
-            if (!string.IsNullOrEmpty(service[0]["IS_SERVICE_PAID"]?.ToString()))
-            {
-                if (service[0]["IS_SERVICE_PAID"]?.ToString() == "Y")
-                {
-                    if (!string.IsNullOrEmpty(service[0]["fees_1"]?.ToString()))
-                    {
-                        if (Convert.ToInt32(service[0]["fees_1"]) > 0)
-                        {
-                            IsServicePaid = true;
-                            ServiceFees = Convert.ToInt32(service[0]["fees_1"]);
-                        }
-                        else
-                        {
-                            IsServicePaid = false;
-                            ServiceFees = 0;
-                        }
-                    }
-                    else
-                    {
-                        IsServicePaid = false;
-                        ServiceFees = 0;
-                    }
-                }
-                else
-                {
-                    IsServicePaid = false;
-                    ServiceFees = 0;
-                }
-
-            }
-            else
-            {
-                IsServicePaid = false;
-                ServiceFees = 0;
-            }
-
-            if (IsServicePaid && string.IsNullOrEmpty(PaymentId))
-            {
-                if (balance.Data > 0)
-                {
-                    if (Convert.ToInt32(balance.Data) < Convert.ToInt32(service[0]["fees_1"]))
-                    {
-                        return new AddUpdateDelete() { Status = false, Message = "You don't have enough credits of this calendar to book this slot." };
-                    }
-                    else
-                    {
-                        model.transaction.transaction_fees = ServiceFees.ToString();
-                    }
-                }
-                else
-                {
-                    return new AddUpdateDelete() { Status = false, Message = "You don't have enough credits of this calendar to book this slot." };
-                }
-            }
-            else
-            {
-                model.transaction.transaction_fees = ServiceFees.ToString();
-            }
-
-            // check for booking deadline
-
-            var calendarDetails = (await GetCalendarDetails(model.participant.CALENDAR_CODE)).Data as IDictionary<string, object>;
-
-            if (!string.IsNullOrEmpty(calendarDetails["BOOKING_DEADLINE"]?.ToString()))
-            {
-                int days = 0;
-
-                try
-                {
-                    days = Convert.ToInt32(calendarDetails["BOOKING_DEADLINE"].ToString());
-                }
-                catch (Exception ex)
-                {
-
-                }
-
-                days += 1;
-
-                //var evt = (await GetSingleEventDetails(model.transaction.SLOT)).Data as IDictionary<string, object>;
-                var evt = (await GetSingleEventDetails(model.transaction.SLOT)) as IDictionary<string, object>;
-
-                DateTime deadline = Convert.ToDateTime(evt["start"].ToString()).AddDays((days * -1));
-                DateTime deadlineDate = new DateTime(deadline.Year, deadline.Month, deadline.Day, 23, 59, 0);
-
-                if (DateTimeUtility.Now() > deadlineDate)
-                {
-                    return new AddUpdateDelete() { Message = "DEADLINE-CROSSED", Status = false };
-                }
-
-            }
-
-
-            // check if the user limit is crossed or not
-            if (!isServiceType)
-            {
-                List<IDictionary<string, object>> totalUsersEnrolled = await sqlFunction.ExecuteSqlQuery($@"select COUNT(*) as 'COUNT' from TRANSACTION_MASTER_1942 transaction_m
-                                                                                                        join PARTICIPANT_MASTER_1940 participant on participant.Id = transaction_m.STUDENT
-                                                                                                        where ACTIVITY = '{model.transaction.ACTIVITY.ToString()}'");
-
-                List<IDictionary<string, object>> currentLimit = await sqlFunction.ExecuteSqlQuery($@"select MAXIMUM_NO_OF_PARTICIPANTS from SERVICE_MASTER_1933 where Id = '{model.transaction.ACTIVITY.ToString()}'");
-
-                try
-                {
-                    if (!string.IsNullOrEmpty(currentLimit[0]["MAXIMUM_NO_OF_PARTICIPANTS"].ToString()))
-                    {
-                        if (Convert.ToInt32(currentLimit[0]["MAXIMUM_NO_OF_PARTICIPANTS"].ToString()) > 0)
-                        {
-                            if (Convert.ToInt32(totalUsersEnrolled[0]["COUNT"].ToString()) >= Convert.ToInt32(currentLimit[0]["MAXIMUM_NO_OF_PARTICIPANTS"].ToString()))
-                            {
-                                return new AddUpdateDelete() { Message = "LIMIT-ERROR", Status = false };
-                            }
-                        }
-                    }
-
-                }
-                catch (Exception ex)
-                {
-
-                }
-            }
-
-            // Check if the user already exist in the participant master
-
-            List<IDictionary<string, object>> participantCheckResult = await sqlFunction.ExecuteSqlQuery($@"select * from PARTICIPANT_MASTER_1940 where STUDENT_ID = N'{model.USER_ID}'");
-
-            string StudentId = "";
-            if (participantCheckResult.Count > 0)
-            {
-                // Participant already exist so no need to check if it is enrolled with the selected activity and resource
-                StudentId = participantCheckResult.FirstOrDefault()["Id"].ToString();
-                List<IDictionary<string, object>> transactionCheckResult = await sqlFunction.ExecuteSqlQuery($@"select * from TRANSACTION_MASTER_1942 where COMPANY_CODE = '{model.participant.COMPANY_CODE}' and CALENDAR_CODE = '{model.participant.CALENDAR_CODE}' and RESOURCE = '{model.transaction.RESOURCE}' and ACTIVITY = '{model.transaction.ACTIVITY}' and SLOT='{model.transaction.SLOT}' and student='{StudentId}'");
-
-                if (transactionCheckResult.Count > 0)
-                {
-                    // user is already enrolled in the activity and resource
-                    return new AddUpdateDelete() { Message = "ALREADY-ENROLLED", Status = false };
-                }
-
-            }
-            else
-            {
-                var bookingsCheckData = await GetBookingsForThisMonth(model.participant.COMPANY_CODE, model.transaction.SLOT);
-                if (bookingsCheckData.Status)
-                {
-                    if (Convert.ToInt32(bookingsCheckData.Data["AVAILABLE_BOOKINGS"]?.ToString()) == 0 && Convert.ToInt32(bookingsCheckData.Data["ASSIGNED_BOOKINGS"]?.ToString()) != -1)
-                    {
-                        return new AddUpdateDelete() { Status = false, Message = "Unable to book this event" };
-                    }
-                }
-                else
-                {
-                    return bookingsCheckData;
-                }
-
-                // add entry in participant master table
-                var publicUser = await GetSinglePublicUserAccount(model.USER_ID);
-
-                model.participant.STUDENT_ID = model.USER_ID;
-
-                model.participant.NICKNAME = publicUser.Data["NICK_NAME"].ToString();
-                model.participant.EMAIL = user.Data["USER_EMAIL"].ToString();
-
-                model.participant.ADDRESS = "";
-                model.participant.GENDER = publicUser.Data["GENDER"].ToString();
-                model.participant.IS_ACTIVE = "Y";
-                string fullName = publicUser.Data["FIRST_NAME"].ToString() + " " + publicUser.Data["LAST_NAME"].ToString();
-                if (string.IsNullOrEmpty(fullName.Trim()))
-                {
-                    fullName = model.participant.EMAIL;
-                }
-                model.participant.STUDENT_NAME = fullName;
-
-                Form_DataTable data = new Form_DataTable();
-                data.action = (int)FormAction.Save;
-                data.formId = (int)FormSetting.PARTICIPANT_MASTER;
-                data.formfieldDataListTemp = CustomMethods.ConvertDicToNameValuePair(model.participant.ToDictionary());
-                data.formGroupKey = Guid.NewGuid().ToString();
-                var formResult = (await formAPIRepository.GeneratedFormData(data)).Data;
-
-                if (formResult.res == 1)
-                {
-                    StudentId = formResult.Id.ToString();
-
-                    string ParticipantCode = "PC" + formResult.Id.ToString().PadLeft(5, '0');
-
-                    string query = $@"UPDATE [dbo].[PARTICIPANT_MASTER_1940]
-                                   SET [PARTICIPANT_CODE] = '{ParticipantCode}'
-                                 WHERE Id = '{formResult.Id.ToString()}'";
-
-                    int saveResult = await sqlFunction.ExecuteSqlCommandQuery(query);
-                }
-                else
-                {
-                    return new AddUpdateDelete() { Message = "Failed to add participant", Status = false };
-                }
-
-            }
-
-            // send Entry into transaction master
-            model.transaction.STUDENT = StudentId;
-            Form_DataTable data2 = new Form_DataTable();
-            data2.action = (int)FormAction.Save;
-            data2.formId = (int)FormSetting.TRANSACTION_MASTER;
-
-            data2.formfieldDataListTemp = CustomMethods.ConvertDicToNameValuePair(model.transaction.ToDictionary());
-            data2.formGroupKey = model.FormGroupKey;
-            var formResult2 = (await formAPIRepository.GeneratedFormData(data2)).Data;
-
-            // Send Entry into Upcoming Bookings
-
-            string upcomingBookingQuery = $@"INSERT INTO [dbo].[COMPANY_UPCOMING_BOOKINGS_1945]
-                                                   ([formGroupKey]
-                                                   ,[formID]
-                                                   ,[userID]
-                                                   ,[Current_Status]
-                                                   ,[cycle]
-                                                   ,[MasterFormID]
-                                                   ,[MasterFormRow]
-                                                   ,[formRecordOrder]
-                                                   ,[formRecordStatus]
-                                                   ,[ApprovalStatus]
-                                                   ,[created_at]
-                                                   ,[updated_at]
-                                                   ,[created_by]
-                                                   ,[updated_by]
-                                                   ,[COMPANY_CODE]
-                                                   ,[CALENDAR_CODE]
-                                                   ,[BOOKING_DATE]
-                                                   ,[SERVICE_NAME]
-                                                   ,[SERVICE_PROVIDER]
-                                                   ,[CLIENT_NAME]
-                                                   ,[FROM_TIME]
-                                                   ,[TO_TIME],[EVENT_ID],[USER_ID])
-                                             VALUES
-                                                   ('{Guid.NewGuid().ToString()}'
-                                                   ,2315
-                                                   ,30314
-                                                   ,0
-                                                   ,0
-                                                   ,0
-                                                   ,0
-                                                   ,0
-                                                   ,(select ISNULL(Max(formRecordOrder), 0) from COMPANY_UPCOMING_BOOKINGS_1945)
-                                                   ,0
-                                                   ,'{DateTimeUtility.Now().ToString("yyyy-MM-dd HH:mm")}'
-                                                   ,'{DateTimeUtility.Now().ToString("yyyy-MM-dd HH:mm")}'
-                                                   ,null
-                                                   ,null
-                                                   ,'{model.transaction.COMPANY_CODE}'
-                                                   ,'{model.transaction.CALENDAR_CODE}'
-                                                   ,(select CALENDAR_FORM_1935.[start] from  CALENDAR_FORM_1935 where Id = '{model.transaction.SLOT}')                                                                                                                                                                                                     
-                                                   ,N'{SQLUtility.TreatSingleQuoteForQuery(model.ACTIVITY_NAME)}'
-                                                   ,N'{SQLUtility.TreatSingleQuoteForQuery(model.RESOURCE_NAME)}'
-                                                   ,N'{SQLUtility.TreatSingleQuoteForQuery(model.transaction.STUDENT)}'
-                                                   ,(select CALENDAR_FORM_1935.[start] from  CALENDAR_FORM_1935 where Id = N'{model.transaction.SLOT}') 
-                                                   ,(select calendar.[end] from  CALENDAR_FORM_1935 calendar where Id = N'{model.transaction.SLOT}')
-                                                   , '{model.transaction.SLOT}', '{model.USER_ID}')";
-
-
-            var upcomingResult = await sqlFunction.ExecuteSqlCommandQuery(upcomingBookingQuery);
-
-            if (Convert.ToInt32(model.transaction.transaction_fees) > 0)
-            {
-                string paymentId = PaymentId;
-
-                if (string.IsNullOrEmpty(paymentId))
-                {
-                    string orderNoQuery = $@"select *,
-                                                    (
-                                                    select case when (sum(CREDIT_COIN) - sum(DEBIT_COIN) <= 0) then 0 else sum(CREDIT_COIN) - sum(DEBIT_COIN) end from LEDGER_MASTER_1957 where LEDGER_TYPE = 'COIN' and REFERENCE_ORDER_NO = PAYMENT_ID
-                                                    ) as 'Balance'
-                                                    from PAYMENT_HISTORY_MASTER_1956 where COMPANY_CODE = '{model.participant.COMPANY_CODE}' and CALENDAR_CODE = '{model.participant.CALENDAR_CODE.ToString()}' and STATUS = 'complete' and '{DateTimeUtility.Now().ToString("yyyy-MM-dd HH:mm")}' < CREDIT_EXPIRE_DATE and USER_ID = N'{model.USER_ID}'
-                                                    order by cast(created_at as datetime)";
-
-                    var orderNoResult = await sqlFunction.ExecuteSqlQuery(orderNoQuery);
-
-                    paymentId = orderNoResult.FirstOrDefault(x => Convert.ToInt32(x["Balance"]) > 0)["PAYMENT_ID"]?.ToString();
-                }
-
-                // add entry in ledger
-                try
-                {
-                    LedgerModel ledger = new LedgerModel()
-                    {
-                        CALENDAR_CODE = model.transaction.CALENDAR_CODE,
-                        COMPANY_CODE = model.transaction.COMPANY_CODE,
-                        DEBIT_COIN = Convert.ToDouble(model.transaction.transaction_fees),
-                        USER_ID = model.USER_ID,
-                        CREDIT_COIN = 0,
-                        ORDER_NO = (model.transaction.transaction_fees == "0") ? "" : paymentId,
-                        TRANSACTION_TYPE = "Booking"
-                    };
-                    var ledgerResult = await CreateLedgerEntry(ledger);
-
-                }
-                catch (Exception ex)
-                {
-                    return new AddUpdateDelete() { Message = "Failed to enroll on calendar", Status = false };
-                }
-            }
-
-            try
-            {
-
-                if (formResult2.res == 1)
-                {
-                    return new AddUpdateDelete() { Message = "Success", Status = true, Data = formResult2.Id };
-                }
-                else
-                {
-                    return new AddUpdateDelete() { Message = "Failed to enroll on calendar", Status = false };
-                }
-            }
-            catch (Exception ex)
-            {
-                return new AddUpdateDelete() { Message = "Failed to enroll on calendar", Status = false };
-            }
-
-        }
-
-
-
         public async Task<AddUpdateDelete> CancelBooking(string SLOT, string USER_ID)
         {
             string query = $@"select ser.CANCELLATION_BEFORE, cf.[start], cf.[end], ser.[SERVICE_PAY_PER], t.* from CALENDAR_FORM_1935 cf
@@ -3063,15 +2728,15 @@ namespace Barrway.Service.Repository
             {
                 if (!finalResult.GROUPS.Any(y => y.SERVICE_PROVIDER_ID == x["ServiceProviderId"]?.ToString() && y.LOCATION_ID == x["LocationId"]?.ToString()))
                 {
-                    ResourceAndEventListModel temp = new ResourceAndEventListModel() 
-                    { 
+                    ResourceAndEventListModel temp = new ResourceAndEventListModel()
+                    {
                         LOCATION_NAME = x["LocationName"]?.ToString(),
                         LOCATION_ID = x["LocationId"]?.ToString(),
 
                         SERVICE_PROVIDER_ID = x["ServiceProviderId"]?.ToString(),
                         SERVICE_PROVIDER_NAME = x["ServiceProviderName"]?.ToString(),
-                        
-                        EVENT_LIST = result.data.Where(z => z["ServiceProviderId"]?.ToString() == x["ServiceProviderId"]?.ToString() && z["LocationId"]?.ToString() == x["LocationId"]?.ToString()).ToList()
+
+                        EVENT_LIST = JsonConvert.DeserializeObject<List<EventDetails>>((JsonConvert.SerializeObject(result.data.Where(z => z["ServiceProviderId"]?.ToString() == x["ServiceProviderId"]?.ToString() && z["LocationId"]?.ToString() == x["LocationId"]?.ToString()).ToList())))
                     };
                     
                     finalResult.GROUPS.Add(temp);
@@ -3821,5 +3486,336 @@ namespace Barrway.Service.Repository
                 return new AddUpdateDelete() { Message = "No events found in this course", Status = false };
             }
         }
+
+        public async Task<AddUpdateDelete> EnrollPublicUserForCalendar(CalendarEnrollModel model, bool isServiceType = false, string PaymentId = null)
+        {
+            var user = await authService.GetUser(model.USER_ID, FormRole.GENERAL_USER);
+            string MasterQuery = "";
+
+            MasterQuery = $@"select dbo.CheckOneToManyBookingValidations('{model.transaction.CALENDAR_CODE}','{model.transaction.SLOT}','{DateTimeUtility.Now().ToString("yyyy-MM-dd HH:mm")}','{PaymentId}','{model.USER_ID}','{model.USER_EMAIL}','{model.transaction.COMPANY_CODE}','{model.transaction.ACTIVITY}','{model.transaction.RESOURCE}') as 'check'";
+
+            // check the validations
+            var dataCheck = await sqlFunction.ExecuteSqlQuery(MasterQuery);
+
+            if (dataCheck != null)
+            {
+                if (dataCheck.Count > 0)
+                {
+                    var splitResult = dataCheck.FirstOrDefault()["check"]?.ToString().Split(',').ToList();
+
+                    if (splitResult[1]?.ToString() == "N")
+                    {
+                        return new AddUpdateDelete() { Status = false, Message = splitResult[0] };
+                    }
+                }
+            }
+
+            var bookingsCheckData = await GetBookingsForThisMonth(model.transaction.COMPANY_CODE, model.transaction.SLOT);
+            if (bookingsCheckData.Status)
+            {
+                if (Convert.ToInt32(bookingsCheckData.Data["AVAILABLE_BOOKINGS"]?.ToString()) == 0 && Convert.ToInt32(bookingsCheckData.Data["ASSIGNED_BOOKINGS"]?.ToString()) != -1)
+                {
+                    return new AddUpdateDelete() { Status = false, Message = "Unable to book this event" };
+                }
+            }
+            else
+            {
+                return bookingsCheckData;
+            }
+
+
+            var service = await sqlFunction.ExecuteSqlQuery("select fees_1 from SERVICE_MASTER_1933 where Id = " + model.transaction.ACTIVITY);
+
+            int ServiceFees = 0;
+
+            if (!string.IsNullOrEmpty(service[0]["fees_1"]?.ToString()))
+            {
+                if (Convert.ToInt32(service[0]["fees_1"]) > 0)
+                {
+                    ServiceFees = Convert.ToInt32(service[0]["fees_1"]);
+                }
+                else
+                {
+                    ServiceFees = 0;
+                }
+            }
+            else
+            {
+                ServiceFees = 0;
+            }
+
+            model.transaction.transaction_fees = ServiceFees.ToString();
+
+
+            List<IDictionary<string, object>> participantCheckResult = await sqlFunction.ExecuteSqlQuery($@"select * from PARTICIPANT_MASTER_1940 where STUDENT_ID = N'{model.USER_ID}'");
+
+            string StudentId = "";
+            if (participantCheckResult.Count > 0)
+            {
+                // Participant already exist so no need to check if it is enrolled with the selected activity and resource
+                StudentId = participantCheckResult.FirstOrDefault()["Id"].ToString();
+                List<IDictionary<string, object>> transactionCheckResult = await sqlFunction.ExecuteSqlQuery($@"select * from TRANSACTION_MASTER_1942 where COMPANY_CODE = '{model.transaction.COMPANY_CODE}' and CALENDAR_CODE = '{model.transaction.CALENDAR_CODE}' and RESOURCE = '{model.transaction.RESOURCE}' and ACTIVITY = '{model.transaction.ACTIVITY}' and SLOT='{model.transaction.SLOT}' and student='{StudentId}'");
+
+                if (transactionCheckResult.Count > 0)
+                {
+                    // user is already enrolled in the activity and resource
+                    return new AddUpdateDelete() { Message = "ALREADY-ENROLLED", Status = false };
+                }
+
+            }
+            else
+            {
+
+
+                // add entry in participant master table
+                var publicUser = await GetSinglePublicUserAccount(model.USER_ID);
+
+                model.participant.STUDENT_ID = model.USER_ID;
+
+                model.participant.NICKNAME = publicUser.Data["NICK_NAME"].ToString();
+                model.participant.EMAIL = user.Data["USER_EMAIL"].ToString();
+                model.participant.ADDRESS = "";
+                model.participant.GENDER = publicUser.Data["GENDER"].ToString();
+                model.participant.IS_ACTIVE = "Y";
+                string fullName = publicUser.Data["FIRST_NAME"].ToString() + " " + publicUser.Data["LAST_NAME"].ToString();
+                if (string.IsNullOrEmpty(fullName.Trim()))
+                {
+                    fullName = model.participant.EMAIL;
+                }
+                model.participant.STUDENT_NAME = fullName;
+
+                Form_DataTable data = new Form_DataTable();
+                data.action = (int)FormAction.Save;
+                data.formId = (int)FormSetting.PARTICIPANT_MASTER;
+                data.formfieldDataListTemp = CustomMethods.ConvertDicToNameValuePair(model.participant.ToDictionary());
+                data.formGroupKey = Guid.NewGuid().ToString();
+                var formResult = (await formAPIRepository.GeneratedFormData(data)).Data;
+
+                if (formResult.res == 1)
+                {
+                    StudentId = formResult.Id.ToString();
+
+                    string ParticipantCode = "PC" + formResult.Id.ToString().PadLeft(5, '0');
+
+                    string query = $@"UPDATE [dbo].[PARTICIPANT_MASTER_1940]
+                                   SET [PARTICIPANT_CODE] = '{ParticipantCode}'
+                                 WHERE Id = '{formResult.Id.ToString()}'";
+
+                    int saveResult = await sqlFunction.ExecuteSqlCommandQuery(query);
+                }
+                else
+                {
+                    return new AddUpdateDelete() { Message = "Failed to add participant", Status = false };
+                }
+
+            }
+
+            // recheck the validations
+            dataCheck = await sqlFunction.ExecuteSqlQuery(MasterQuery);
+
+            if (dataCheck != null)
+            {
+                if (dataCheck.Count > 0)
+                {
+                    var splitResult = dataCheck.FirstOrDefault()["check"]?.ToString().Split(',').ToList();
+
+                    if (splitResult[1]?.ToString() == "N")
+                    {
+                        return new AddUpdateDelete() { Status = false, Message = splitResult[0] };
+                    }
+
+                }
+            }
+
+            // send Entry into transaction master
+            model.transaction.STUDENT = StudentId;
+            Form_DataTable data2 = new Form_DataTable();
+            data2.action = (int)FormAction.Save;
+            data2.formId = (int)FormSetting.TRANSACTION_MASTER;
+
+            data2.formfieldDataListTemp = CustomMethods.ConvertDicToNameValuePair(model.transaction.ToDictionary());
+            data2.formGroupKey = model.FormGroupKey;
+            var formResult2 = (await formAPIRepository.GeneratedFormData(data2)).Data;
+
+            // Send Entry into Upcoming Bookings
+
+            string upcomingBookingQuery = $@"INSERT INTO [dbo].[COMPANY_UPCOMING_BOOKINGS_1945]
+                                                   ([formGroupKey]
+                                                   ,[formID]
+                                                   ,[userID]
+                                                   ,[Current_Status]
+                                                   ,[cycle]
+                                                   ,[MasterFormID]
+                                                   ,[MasterFormRow]
+                                                   ,[formRecordOrder]
+                                                   ,[formRecordStatus]
+                                                   ,[ApprovalStatus]
+                                                   ,[created_at]
+                                                   ,[updated_at]
+                                                   ,[created_by]
+                                                   ,[updated_by]
+                                                   ,[COMPANY_CODE]
+                                                   ,[CALENDAR_CODE]
+                                                   ,[BOOKING_DATE]
+                                                   ,[SERVICE_NAME]
+                                                   ,[SERVICE_PROVIDER]
+                                                   ,[CLIENT_NAME]
+                                                   ,[FROM_TIME]
+                                                   ,[TO_TIME],[EVENT_ID],[USER_ID])
+                                             VALUES
+                                                   ('{Guid.NewGuid().ToString()}'
+                                                   ,2315
+                                                   ,30314
+                                                   ,0
+                                                   ,0
+                                                   ,0
+                                                   ,0
+                                                   ,0
+                                                   ,(select ISNULL(Max(formRecordOrder), 0) from COMPANY_UPCOMING_BOOKINGS_1945)
+                                                   ,0
+                                                   ,'{DateTimeUtility.Now().ToString("yyyy-MM-dd HH:mm")}'
+                                                   ,'{DateTimeUtility.Now().ToString("yyyy-MM-dd HH:mm")}'
+                                                   ,null
+                                                   ,null
+                                                   ,'{model.transaction.COMPANY_CODE}'
+                                                   ,'{model.transaction.CALENDAR_CODE}'
+                                                   ,(select CALENDAR_FORM_1935.[start] from  CALENDAR_FORM_1935 where Id = '{model.transaction.SLOT}')                                                                                                                                                                                                     
+                                                   ,N'{SQLUtility.TreatSingleQuoteForQuery(model.ACTIVITY_NAME)}'
+                                                   ,N'{SQLUtility.TreatSingleQuoteForQuery(model.RESOURCE_NAME)}'
+                                                   ,N'{SQLUtility.TreatSingleQuoteForQuery(model.transaction.STUDENT)}'
+                                                   ,(select CALENDAR_FORM_1935.[start] from  CALENDAR_FORM_1935 where Id = N'{model.transaction.SLOT}') 
+                                                   ,(select calendar.[end] from  CALENDAR_FORM_1935 calendar where Id = N'{model.transaction.SLOT}')
+                                                   , '{model.transaction.SLOT}', '{model.USER_ID}')";
+
+
+            //var upcomingResult = await sqlFunction.ExecuteSqlCommandQuery(upcomingBookingQuery);
+
+            if (Convert.ToInt32(model.transaction.transaction_fees) > 0)
+            {
+                string paymentId = PaymentId;
+
+                List<LedgerModel> balanceList = new List<LedgerModel>();
+
+                if (string.IsNullOrEmpty(paymentId))
+                {
+                    string orderNoQuery = $@"select (
+                                            select case when (sum(CREDIT_COIN) - sum(DEBIT_COIN) <= 0) then 0 else sum(CREDIT_COIN) - sum(DEBIT_COIN) end from LEDGER_MASTER_1957 where LEDGER_TYPE = 'COIN' and REFERENCE_ORDER_NO = pay.PAYMENT_ID
+                                            ) as 'Balance',* from PAYMENT_HISTORY_MASTER_1956 pay
+                                            join ORDER_MASTER_1969 ord on ord.ORDER_NO = pay.PAYMENT_ID
+                                            where COMPANY_CODE = '{model.transaction.COMPANY_CODE}' and pay.CALENDAR_CODE = '{model.transaction.CALENDAR_CODE.ToString()}' and STATUS = 'complete' and '{DateTimeUtility.Now().ToString("yyyy-MM-dd HH:mm")}' < CREDIT_EXPIRE_DATE and pay.USER_ID = N'{model.USER_ID}' and ord.ORDER_TYPE = 'PACKAGE'
+                                            order by cast(pay.created_at as datetime)";
+
+                    var orderNoResult = await sqlFunction.ExecuteSqlQuery(orderNoQuery);
+
+                    foreach (var result in orderNoResult)
+                    {
+                        if (Convert.ToInt32(result["Balance"]) >= ServiceFees)
+                        {
+                            balanceList.Add(new LedgerModel() { DEBIT_COIN = ServiceFees - balanceList.Sum(x => x.DEBIT_COIN), REFERENCE_ORDER_NO = result["ORDER_NO"]?.ToString() });
+                            break;
+                        }
+                        else
+                        {
+                            balanceList.Add(new LedgerModel() { DEBIT_COIN = Convert.ToInt32(result["Balance"]), REFERENCE_ORDER_NO = result["ORDER_NO"]?.ToString() });
+                        }
+                    }
+
+
+                    foreach (var balance in balanceList)
+                    {
+                        OrderModel order = new OrderModel()
+                        {
+                            ORDER_COIN = 0,
+                            CALENDAR_CODE = model.transaction.CALENDAR_CODE,
+                            PAYMENT_TYPE = "OTHER",
+                            ORDER_PRICE = 0,
+                            ORDER_QTY = 1,
+                            SLOT_ID = model.transaction.SLOT,
+                            SERVICE_ID = null,
+                            ORDER_TYPE = "COIN DEDUCTED",
+                            USER_ID = model.USER_ID,
+                            PAYMENT_ID = "",
+                            PAYMENT_STATUS = ""
+                        };
+
+                        var result = await CreateOrder(order);
+
+
+                        LedgerModel ledger = new LedgerModel()
+                        {
+                            CALENDAR_CODE = model.transaction.CALENDAR_CODE,
+                            COMPANY_CODE = model.transaction.COMPANY_CODE,
+                            DEBIT_COIN = balance.DEBIT_COIN,
+                            USER_ID = model.USER_ID,
+                            CREDIT_COIN = 0,
+                            ORDER_NO = result.Data,
+                            TRANSACTION_TYPE = "Booking",
+                            LEDGER_TYPE = "COIN",
+                            REFERENCE_ORDER_NO = balance.REFERENCE_ORDER_NO
+                        };
+
+                        var ledgerResult = await CreateLedgerEntry(ledger);
+                    }
+
+                }
+                else
+                {
+                    OrderModel order = new OrderModel()
+                    {
+                        ORDER_COIN = 0,
+                        CALENDAR_CODE = model.transaction.CALENDAR_CODE,
+                        PAYMENT_TYPE = "OTHER",
+                        ORDER_PRICE = 0,
+                        ORDER_QTY = 1,
+                        SLOT_ID = model.transaction.SLOT,
+                        SERVICE_ID = null,
+                        ORDER_TYPE = "COIN DEDUCTED",
+                        USER_ID = model.USER_ID,
+                        PAYMENT_ID = "",
+                        PAYMENT_STATUS = ""
+                    };
+
+                    var result = await CreateOrder(order);
+
+
+                    LedgerModel ledger = new LedgerModel()
+                    {
+                        CALENDAR_CODE = model.transaction.CALENDAR_CODE,
+                        COMPANY_CODE = model.transaction.COMPANY_CODE,
+                        DEBIT_COIN = Convert.ToDouble(model.transaction.transaction_fees),
+                        USER_ID = model.USER_ID,
+                        CREDIT_COIN = 0,
+                        ORDER_NO = result.Data,
+                        TRANSACTION_TYPE = "Booking",
+                        LEDGER_TYPE = "COIN",
+                        REFERENCE_ORDER_NO = (model.transaction.transaction_fees == "0") ? "" : paymentId
+                    };
+
+                    var ledgerResult = await CreateLedgerEntry(ledger);
+                }
+
+                // add entry in ledger
+
+            }
+
+            try
+            {
+
+                if (formResult2.res == 1)
+                {
+                    return new AddUpdateDelete() { Message = "Success", Status = true, Data = formResult2.Id };
+                }
+                else
+                {
+                    return new AddUpdateDelete() { Message = "Failed to enroll on calendar", Status = false };
+                }
+            }
+            catch (Exception ex)
+            {
+                return new AddUpdateDelete() { Message = "Failed to enroll on calendar", Status = false };
+            }
+
+        }
+
     }
 }

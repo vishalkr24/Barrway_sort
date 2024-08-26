@@ -108,7 +108,7 @@ namespace Barrway.Service.IRepository
         #region course booking 
         Task<AddUpdateDelete> GetLatestEventByServiceId(string ServiceId);
         Task<AddUpdateDelete> EnrollCourse(CalendarEnrollModel model, bool isServiceType = false, string PaymentId = null);
-
+        Task<AddUpdateDelete> EnrollPublicUserForCalendar(CalendarEnrollModel model, bool isServiceType = false, string PaymentId = null);
         #endregion
 
         #region

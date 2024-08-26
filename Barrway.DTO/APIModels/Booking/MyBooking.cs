@@ -152,4 +152,14 @@ namespace Barrway.DTO.APIModels.Booking
         public TransactionMasterModel transaction { get; set; }
     }
 
+    public class CalendarEnrollRequestModel
+    {
+        public string FormGroupKey { get; set; }
+        public string SLOT_ID { get; set; }
+        public string RESOURCE_ID { get; set; }
+        public string ACTIVITY_ID { get; set; }
+        public string COMPANY_CODE { get; set; }
+        public string CALENDAR_CODE { get; set; }
+    }
+
 }
