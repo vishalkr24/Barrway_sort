@@ -136,6 +136,8 @@ namespace Barrway.DTO.APIModels.Booking
         public string COMPANY_CODE { get; set; }
         public string USER_ID { get; set; }
         public string TRANSACTION_TYPE { get; set; }
+        public string REFERENCE_ORDER_NO { get; set; }
+        public string LEDGER_TYPE { get; set; }
     }
 
 

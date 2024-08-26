@@ -77,6 +77,9 @@
     <Compile Include="APIModels\Booking\SessionReview.cs" />
     <Compile Include="APIModels\Booking\MyBooking.cs" />
     <Compile Include="APIModels\Calendar\CalendarFilterModel.cs" />
+    <Compile Include="APIModels\Calendar\CourseRequestModel.cs" />
+    <Compile Include="APIModels\Calendar\CourseEventViewModel.cs" />
+    <Compile Include="APIModels\Calendar\CalendarFormModel.cs" />
     <Compile Include="APIModels\Calendar\CalendarRequestModel.cs" />
     <Compile Include="APIModels\Calendar\MyWalletClanderApiModel.cs" />
     <Compile Include="APIModels\Company\ComapnyDetailsApi.cs" />

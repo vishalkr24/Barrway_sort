@@ -67,6 +67,7 @@ namespace Barrway.DTO.APIModels.Booking
         public string ATTENDANCE { get; set; }
         public string COMPANY_CODE { get; set; }
         public string CALENDAR_CODE { get; set; }
+        public string TRAN_USER_ID { get; set; }
 
     }
 

@@ -68,7 +68,7 @@ namespace Barrway.Controllers.API.v1
             try
             {
                 var result = await mobileAPIService.CancelBooking(slot, APIUserIdentity.UserName); //APIUserIdentity.UserID
-                return Ok(result); 
+                return Ok(result);
             }
             catch (Exception ex)
             {
@@ -194,8 +194,53 @@ namespace Barrway.Controllers.API.v1
             }
         }
 
+        #region course booking
+
+        [HttpPost]
+        [Route("api/user/enrollcourse")]
+        public async Task<IHttpActionResult> EnrollCourse(CourseRequestModel model)
+        {
+            try
+            {
+                var result = await mobileAPIService.EnrollCourse(new CalendarEnrollModel()
+                {
+                    ACTIVITY_NAME = "",
+                    RESOURCE_NAME = "",
+                    USER_EMAIL = APIUserIdentity.UserEmail,
+                    FormGroupKey = Guid.NewGuid().ToString(),
+                    USER_ID = APIUserIdentity.UserName,
+                    participant = new CalendarParticipantModel()
+                    {
+                        DESCRIPTION = ""
+                    },
+                    transaction = new TransactionMasterModel()
+                    {
+                        TRAN_USER_ID = APIUserIdentity.UserName,
+                        SLOT = "",
+                        RESOURCE = "",
+                        ACTIVITY = model.SERVICE_ID,
+                        STUDENT = "",
+                        REMARKS = "",
+                        FEES = "",
+                        ATTENDANCE = "NOT-MARKED",
+                        COMPANY_CODE = model.COMPANY_CODE,
+                        CALENDAR_CODE = model.CALENDAR_CODE
+                    }
+                }, false);
+
+                return Ok(result);
+
+            }
+            catch (Exception ex)
+            {
+                return InternalServerError();
+            }
+        }
+
+        #endregion
+
         #region slot booking
-        
+
         //[Route("api/user/creditbooking")]
         //[HttpPost]
         //public async Task<AddUpdateDelete> EnrollPublicUserForCalendar(CalendarEnrollModel model)
