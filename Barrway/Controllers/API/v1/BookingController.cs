@@ -241,33 +241,53 @@ namespace Barrway.Controllers.API.v1
 
         #region slot booking
 
-        //[Route("api/user/creditbooking")]
-        //[HttpPost]
-        //public async Task<AddUpdateDelete> EnrollPublicUserForCalendar(CalendarEnrollModel model)
-        //{
-        //    try
-        //    {
-        //        model.USER_ID = User.Identity.Name;
-        //        model.USER_EMAIL = UserIdentity.UserEmail;
-        //        model.transaction.TRAN_USER_ID = UserIdentity.UserName;
+        [Route("api/user/enrollevent")]
+        [HttpPost]
+        public async Task<IHttpActionResult> EnrollPublicUserForCalendar(CalendarEnrollRequestModel model)
+        {
+            try
+            {
+                var result = await mobileAPIService.EnrollPublicUserForCalendar(new CalendarEnrollModel()
+                {
+                    ACTIVITY_NAME = "",
+                    RESOURCE_NAME = "",
+                    USER_EMAIL = APIUserIdentity.UserEmail,
+                    FormGroupKey = model.FormGroupKey,
+                    USER_ID = APIUserIdentity.UserName,
+                    participant = new CalendarParticipantModel()
+                    {
+                        DESCRIPTION = ""
+                    },
+                    transaction = new TransactionMasterModel()
+                    {
+                        TRAN_USER_ID = UserIdentity.UserName,
+                        SLOT = model.SLOT_ID,
+                        RESOURCE = model.RESOURCE_ID,
+                        ACTIVITY = model.ACTIVITY_ID,
+                        STUDENT = "",
+                        REMARKS = "",
+                        FEES = "",
+                        ATTENDANCE = "NOT-MARKED",
+                        COMPANY_CODE = model.COMPANY_CODE,
+                        CALENDAR_CODE = model.CALENDAR_CODE
+                    }
+                }, false);
 
-        //        var result = await publicUserService.EnrollPublicUserForCalendar(model);
+                if (result.Status)
+                {
+                    // send email to user
+                    //var resultEmail = await masterService.SendCalendarFile(UserIdentity.UserEmail, result.Data?.ToString());
+                }
 
-        //        if (result.Status)
-        //        {
-        //            // send email to user
-        //            //var resultEmail = await masterService.SendCalendarFile(UserIdentity.UserEmail, result.Data?.ToString());
-        //        }
+                return Ok(result);
 
-        //        //return result, JsonRequestBehavior.AllowGet);
-
-        //    }
-        //    catch (Exception ex)
-        //    {
-        //        return new AddUpdateDelete() { Status = false, Message = "Failed" };
-        //        //return Json(new AddUpdateDelete() { Status = false, Message = "Failed" }, JsonRequestBehavior.AllowGet);
-        //    }
-        //}
+            }
+            catch (Exception ex)
+            {
+                return InternalServerError();
+                //return Json(new AddUpdateDelete() { Status = false, Message = "Failed" }, JsonRequestBehavior.AllowGet);
+            }
+        }
         #endregion
 
     }

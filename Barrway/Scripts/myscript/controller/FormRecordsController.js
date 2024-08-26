@@ -4294,7 +4294,7 @@
                 if ($scope.currentFormId == 2326) {
                     customFilter = [{ "FieldName": "USER_ID", "Value": "" }]
                 } else {
-                    if ($scope.currentFormId == 2312) {
+                    if ($scope.currentFormId == 2312 || $scope.currentFormId == 2322) {
                         customFilter = [{ "FieldName": "f.COMPANY_CODE", "Value": localStorage.getItem("COMPANY_CODE") },
                         { "FieldName": "f.CALENDAR_CODE", "Value": localStorage.getItem("CALENDAR_CODE") }
                         ]

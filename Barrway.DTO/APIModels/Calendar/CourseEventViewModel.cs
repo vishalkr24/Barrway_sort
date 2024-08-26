@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Barrway.DTO.APIModels.SearchAPI;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -20,7 +21,7 @@ namespace Barrway.DTO.APIModels.Calendar
         public string LOCATION_ID { get; set; }
         public string LOCATION_NAME { get; set; }
 
-        public List<IDictionary<string, object>> EVENT_LIST { get; set; }
+        public List<EventDetails> EVENT_LIST { get; set; }
 
     }
 }

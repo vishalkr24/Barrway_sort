@@ -219,7 +219,7 @@ namespace Barrway.Controllers.API.v1
 
         [Route("api/event/getcourseevents")]
         [HttpPost]
-        [ResponseType(typeof(EventDetails))]
+        [ResponseType(typeof(CourseEventViewModel))]
         public async Task<IHttpActionResult> GetCourseEvents(CourseRequestModel model)
         {
             try
