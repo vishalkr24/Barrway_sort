@@ -400,7 +400,6 @@
                     showElementById("nav-register-form-master-parent");
                 }
 
-                debugger;
                 $(".lbl-company-name").text(localStorage.getItem("COMPANY_NAME_ENGLISH"));
                 $(".lbl-calendar-name").text($("#ddlMasterCalendar option:selected").text());
 
@@ -472,7 +471,6 @@
 
                 // create on screen notifications //
                 if (!window.location.href.includes("BusinessAdmin/SetupCalendarEvent")) {
-                    debugger;
                     if ($scope.calendarMaster.CALENDAR_TYPE == 'null' || $scope.calendarMaster.CALENDAR_TYPE == null) {
                         let temp = angular.copy($scope.onScreenNotifcationModel);
                         temp.type = "danger";
