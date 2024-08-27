@@ -413,6 +413,11 @@
             padding-left: 0px !important;
         }
     }
+    @media only screen and (max-width: 600px) {
+        .event-details {
+            font-size: 14px !important;
+        }
+    }
 </style>
 
 <div class="row m-2" style="margin-left:-1.5rem;" id="calendar_view">
@@ -1166,6 +1171,19 @@
                                 </div>
 
                             </div>
+
+
+                            <div>
+                                <div>
+                                    <label style="font-size:14px;font-weight:normal">
+                                        Maximum no of participants
+                                    </label>
+                                    <div class="col-6">
+                                        <input type="number" value="0" class="form-control" ng-model="createEventDetails.MAXIMUM_CAPACITY" />
+                                    </div>
+                                </div>
+                            </div>
+
                             <div class="temp" style="display:none">
                                 <span class="titleContainer">
                                     <span class="title1"> {{ otherformDetails.title}}</span>
@@ -1182,7 +1200,7 @@
 
                         <div ng-show="!IS_EXIST_PRE_DEFINED_ACTIVITIES">
                             <div class="form-group">
-                                <label>Activity Name</label>
+                                <label class="eve">Activity Name</label>
                                 <input type="text" class="form-control" ng-model="createEventDetails.activityTitle" placeholder="Activity Name" />
                             </div>
                         </div>
@@ -1328,11 +1346,13 @@
                         Date & Time
                     </div>
                     <div class="event-details">
-                        <div ng-if="!selectEventDetails.allDay" class="{{selectEventDetails.customDate}}">{{selectEventDetails.customDate}} ({{selectEventDetails.startTimeFormat}} - {{selectEventDetails.endTimeFormat}})
-                        
-                        <button class="btn btn-link" ng-click="selectEventDetails.isEdit=!selectEventDetails.isEdit">
-                            
-                            <i ng-class="{'fa-pencil':!selectEventDetails.isEdit,'fa-times':selectEventDetails.isEdit}" class="fa"></i></button>
+                        <div ng-if="!selectEventDetails.allDay" class="{{selectEventDetails.customDate}}">
+                            {{selectEventDetails.customDate}} ({{selectEventDetails.startTimeFormat}} - {{selectEventDetails.endTimeFormat}})
+
+                            <button class="btn btn-link" ng-click="selectEventDetails.isEdit=!selectEventDetails.isEdit">
+
+                                <i ng-class="{'fa-pencil':!selectEventDetails.isEdit,'fa-times':selectEventDetails.isEdit}" class="fa"></i>
+                            </button>
                         </div>
                         <div ng-if="selectEventDetails.allDay" class="{{selectEventDetails.customDate}}">{{selectEventDetails.customDate}}</div>
                         <div ng-if="!selectEventDetails.allDay">
@@ -1354,6 +1374,32 @@
 
 
                     </div>
+                    <div class="event-title">
+                        MAXIMUM NO OF PARTICIPANTS
+                    </div>
+                    <div class="event-details">
+                        <div ng-init="editmsg=''">
+                            <span ng-show="selectEventDetails.MAXIMUM_CAPACITY && selectEventDetails.MAXIMUM_CAPACITY>=0">{{selectEventDetails.MAXIMUM_CAPACITY}} participants</span>
+                            <span ng-if="!selectEventDetails.MAXIMUM_CAPACITY || selectEventDetails.MAXIMUM_CAPACITY=='' && selectEventDetails.MAXIMUM_CAPACITY=='null'" ng-init="selectEventDetails.MAXIMUM_CAPACITY='0'">0 participants</span>
+
+
+                            <button class="btn btn-link" ng-click="selectEventDetails.MAXIMUM_CAPACITY_IS_EDIT=!selectEventDetails.MAXIMUM_CAPACITY_IS_EDIT;editmsg='';">
+                                <i ng-class="{'fa-pencil':!selectEventDetails.MAXIMUM_CAPACITY_IS_EDIT,'fa-times':selectEventDetails.MAXIMUM_CAPACITY_IS_EDIT}" class="fa"></i>
+                            </button>
+                        </div>
+                        <div class="row" ng-show="selectEventDetails.MAXIMUM_CAPACITY_IS_EDIT">
+                            <div class="col-6">
+                                <input type="number" min="0" value="{{selectEventDetails.MAXIMUM_CAPACITY}}" id="selectEventDetails_MAXIMUM_CAPACITY" class="form-control" />
+                            </div>
+                            <div class="col-12">
+                                <p style="color:red">{{editmsg}}</p>
+                            </div>
+                            <div class="col-12">
+                                <button ng-click="UpdateEditEvent('MAXIMUM_CAPACITY')" class="btn btn-primary">Update</button>
+                            </div>
+                        </div>
+                    </div>
+
                 </div>
 
                 <div class="barrway-calendar-event-detail" ng-repeat="d in selectEventDetails.dropdownList">
@@ -1409,9 +1455,8 @@
                     </div>
                 </div>
 
-                <div class="">
+                
                     <div class="">
-
                         <div ng-repeat="tag in totalSelectListTagify">
                             <input value="{{selectEventDetails[tag.name]}}" id="newtag-inputHidden{{tag.name}}" type="hidden">
                             <input value="{{tag.name}}" id="newtag-inputHidden{{selectEventDetails.Id}}" type="hidden">
@@ -1476,7 +1521,7 @@
                         </div>
 
                     </div>
-                </div>
+               
                 <!--<div class="btn-box d-flex">
                     <div id="eventCopy" class="mr-10 cursor-pointer" data-formid="{{selectEventDetails.formID}}" data-formgroupkey="{{selectEventDetails.formGroupKey}}" data-eventid="{{selectEventDetails.Id}}"><a> <i class="fa fa-copy"></i></a></div><div id="eventEdit" class="mr-10 cursor-pointer" data-formid="{{selectEventDetails.formID}}" data-formgroupkey="{{selectEventDetails.formGroupKey}}" data-eventid="{{selectEventDetails.Id}}"><a> <i class="fa fa-pencil"></i></a></div>-->
                 <!--<a class="btn close-event cursor-pointer" title="close" data-dismiss="modal" aria-label="Close"> <i class="fa fa-times"></i></a>-->

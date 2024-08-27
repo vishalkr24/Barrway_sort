@@ -9931,6 +9931,16 @@
                     }
                 }
             }
+
+            if (formid == '2303') {
+                var dataList = service.dropdownListData.formDataList;
+                if (dataList && dataList.length > 0) {
+                    var value = $(`[data-id="dropdwn_${formid}"]`).val();
+                    var data = service.dropdownListData.formDataList.find(x => x.id == value);
+                    $scope.createEventDetails.MAXIMUM_CAPACITY = data.MAXIMUM_NO_OF_PARTICIPANTS;
+                }
+
+            }
             $rootScope.safeApply();
         }
         
@@ -10358,14 +10368,51 @@
                     beforeSend: function () {
                         showLoader();
                     },
-                    complete: function () {
-                        var _ScrollOffset = window["scrollOffset"];
-                        window.scrollTo(0, _ScrollOffset);
-                        $.unblockUI();
-                    }
+                    //complete: function () {
+                    //    var _ScrollOffset = window["scrollOffset"];
+                    //    window.scrollTo(0, _ScrollOffset);
+                    //    $.unblockUI();
+                    //}
                 });
 
             }
+        }
+
+
+        $scope.UpdateEditEvent = function (field) {
+
+            if ($('#selectEventDetails_' + field).val() == undefined || $('#selectEventDetails_' + field).val() == '') {
+                $scope.editmsg = field + " field is required";
+                return;
+            }
+
+            let data = { eventId: $scope.selectEventDetails.Id, data: [{ "field": field, value: $('#selectEventDetails_' + field).val() }] };
+
+            $.ajax({
+                method: 'POST',
+                url: BASE_URL + "UserAdmin/UpdateEventFieldsData",
+                dataType: 'json',
+                contentType: "application/json",
+                data: JSON.stringify(data),
+                success: function (response) {
+                    $("#customEventDetailsModelPopUp").modal("hide");
+                    if (response.Status) {
+                        notifierService.notifyMessage('success', 'FormEntry', "Update Successfully");
+                        $(".calendar").fullCalendar('removeEvents');
+                        $(".calendar").fullCalendar('refetchEvents');
+                    } else {
+                        notifierService.notifyMessage('error', 'Calender', response.Message);
+                    }
+                },
+                beforeSend: function () {
+                    showLoader();
+                },
+                //complete: function () {
+                //    var _ScrollOffset = window["scrollOffset"];
+                //    window.scrollTo(0, _ScrollOffset);
+                //    $.unblockUI();
+                //}
+            });
         }
 
 
@@ -10428,6 +10475,7 @@
             temp.push({ "name": "IS_UPLOAD_REQUIRED", "value": $scope.createEventDetails.IS_UPLOAD_REQUIRED });
             temp.push({ "name": "UPLOAD_TIME", "value": $scope.createEventDetails.UPLOAD_TIME });
             temp.push({ "name": "DOWNLOAD_FILE_LIST", "value": $scope.createEventDetails.DOWNLOAD_FILE_LIST });
+            temp.push({ "name": "MAXIMUM_CAPACITY", "value": $scope.createEventDetails.MAXIMUM_CAPACITY });
 
 
             param.formfieldDataListTemp = JSON.stringify(temp);
