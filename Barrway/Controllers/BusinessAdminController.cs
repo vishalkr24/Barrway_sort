@@ -71,7 +71,6 @@ namespace Barrway.Controllers
         //}
 
 
-
         public async Task<ActionResult> Dashboard(string id)
         {
             try

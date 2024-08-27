@@ -1,0 +1,293 @@
+﻿
+@{
+    ViewBag.Title = "Inbox";
+    Layout = "~/Views/Shared/_LayoutCalendar.cshtml";
+}
+
+<style>
+
+    .inbox-list-container {
+        width: 100%;
+        max-width: 360px;
+        border-right: 1px solid lightgrey;
+    }
+
+        .inbox-list-container .inb-lst-header {
+            border-bottom: 1px solid lightgrey;
+        }
+
+    .inb-lst-header a.nav-link {
+        color: unset;
+    }
+
+        .inb-lst-header a.nav-link.active {
+            color: #ed4c78;
+            border: none;
+            border-bottom: 3px solid #ed4c78;
+        }
+
+    .inb-lst-filter-btn {
+        padding: 6px !important;
+    }
+
+        .inb-lst-filter-btn:active {
+            background-color: white !important;
+            padding: 6px !important;
+        }
+
+
+    .inb-user-list-container {
+        height: 100vh;
+        max-height: calc(100vh - 335px);
+    }
+
+    .inb-lst-footer {
+        background: linear-gradient(to top, white 50%, transparent);
+    }
+
+        .inb-lst-footer button {
+            border-radius: 100px;
+            width: 100%;
+            text-align: center;
+            background: #ed4c78;
+            color: white;
+            border-color: #ed4c78;
+            box-shadow: 0px 1px 3px -1px #595959;
+        }
+
+            .inb-lst-footer button:hover, .inb-lst-footer button:active, .inb-lst-footer button:focus {
+                background: #b43f5f;
+                color: white;
+                border-color: #ed4c78;
+                box-shadow: 0px 1px 3px -1px #595959;
+            }
+</style>
+
+<div class="d-flex align-items-center">
+    <div class="w-100 d-flex" style="height: calc(100vh - 120px)">
+
+        <div class="d-flex h-100 inbox-list-container flex-column justify-content-between">
+            <div>
+                <div class="inb-lst-header">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <ul class="nav nav-tabs w-100">
+                            <li class="nav-item text-center" style="width: 50%">
+                                <a class="nav-link active" href="javascript:void(0)">User</a>
+                            </li>
+                            <li class="nav-item text-center" style="width: 50%">
+                                <a class="nav-link" href="javascript:void(0)">Group</a>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="inb-lst-filters">
+
+                    <div class="d-flex w-100 p-3">
+                        <div style="width: 80%">
+                            <input class="form-control" type="text" placeholder="search..." />
+                        </div>
+                        <div style="width: 20%;" class="d-flex justify-content-center align-items-center">
+                            <button class="inb-lst-filter-btn btn"><img src="~/assets/marketplace/image/filter2.png" style="width: 100%; height: 100%;" /></button>
+                        </div>
+                    </div>
+                </div>
+                <div class="inb-user-list-container p-3">
+                    sdfdsf
+                </div>
+            </div>
+            <div>
+                <div class="inb-lst-footer p-3">
+                    <div>
+                        <button class="btn btn-primary"><i class="fa fa-plus" aria-hidden="true"></i> Create new group</button>
+                    </div>
+                </div>
+            </div>
+
+
+        </div>
+
+        <div class="inbox-playground-container">
+            <div class="inbox-playground-sub-container d-flex h-100 flex-column justify-content-between">
+                <div>
+                    <div class="inb-plg-header d-flex align-items-center justify-content-between">
+                        <div class="d-flex gap-3">
+                            <div class="chat-list-btn-container">
+                                <button class="btn send-chat-btn"><i class="fa fa-arrow-left" aria-hidden="true"></i></button>
+                            </div>
+                            <div class="profile-photo-cover">
+                                <img src="~/assets/img/160x160/img1.jpg" />
+                            </div>
+                            <div class="profile-details">
+                                <div class="det-username">Rohan</div>
+                                <div class="det-user-status online">Online</div>
+                            </div>
+                        </div>
+                        <div>
+                            <button class="btn btn-inb-menu">
+                                <i class="fa fa-bars" aria-hidden="true"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="inb-plg-message-container">
+
+                    </div>
+                </div>
+                <div>
+                    <div class="inb-plg-footer d-flex align-items-center justify-content-between">
+                        <div class="chat-input-container" style="">
+                            <input class="form-control" type="text" placeholder="type your message here..." />
+                        </div>
+                        <div style="width: 50px;">
+                            <button class="send-chat-btn">
+                                <img src="~/assets/img/send-btn.svg" style="width: 100%; height: 100%; border-radius: 50px;" />
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+
+
+    </div>
+</div>
+
+<style>
+
+    .inbox-playground-container {
+        width: 100%;
+        max-width: calc(100% - 300px);
+        background: #fff3f3;
+        padding: 20px 20px;
+    }
+
+    .chat-list-btn-container{
+        display:none;
+    }
+
+
+    .inbox-playground-container .inbox-playground-sub-container {
+        width: 100%;
+        max-width: 1000px;
+        margin: auto;
+    }
+
+            .inbox-playground-container .inbox-playground-sub-container .inb-plg-header {
+                border-radius: 50px;
+                box-shadow: 0px 1px 3px -1px #595959;
+                height: 65px;
+                background: white;
+                width: 100%;
+            }
+
+    .inb-plg-header .profile-photo-cover {
+        padding: 2px;
+        border: 1px solid lightgrey;
+        width: 50px;
+        height: 50px;
+        text-align: center;
+        border-radius: 100%;
+        margin-left: 11px;
+    }
+
+        .inb-plg-header .profile-photo-cover img {
+            width: 44px;
+            height: 44px;
+            border-radius: 100%;
+        }
+
+    .inb-plg-header .profile-details {
+        display: flex;
+        flex-flow: column;
+        justify-content: center;
+    }
+
+        .inb-plg-header .profile-details .det-username {
+            font-size: 15px;
+        }
+
+        .inb-plg-header .profile-details .det-user-status {
+            font-size: 11px;
+        }
+
+            .inb-plg-header .profile-details .det-user-status.online {
+                color: green;
+            }
+
+    .btn-inb-menu {
+        background: white;
+        color: unset;
+        margin-right: 11px;
+        border-radius: 50px;
+    }
+
+        .btn-inb-menu:focus, .btn-inb-menu:active {
+            background: white !important;
+        }
+
+        .btn-inb-menu i {
+            font-size: 15px;
+        }
+
+
+    .inb-plg-footer {
+        border-radius: 50px;
+        box-shadow: 0px 1px 3px -1px #595959;
+        height: auto;
+        background: white;
+        width: 100%;
+    }
+
+        .inb-plg-footer .chat-input-container {
+            width: calc(100% - 50px);
+        }
+
+            .inb-plg-footer .chat-input-container input[type=text] {
+                border-radius: 50px;
+                border: none;
+                outline: none;
+                padding: 1rem 1rem;
+            }
+
+    .send-chat-btn {
+        width: 40px !important;
+        height: 40px !important;
+        outline: none !important;
+        background: white !important;
+        border: none !important;
+        border-radius: 50px;
+        margin-right: 11px;
+    }
+
+
+    @@media screen and (max-width: 800px) {
+
+        .inbox-list-container {
+            max-width: 100%;
+            display: none !important;
+        }
+
+        .inbox-playground-container {
+            max-width: 100%;
+            display: flex !important;
+            padding: 0px;
+        }
+
+        .inb-plg-header {
+            border-radius: 0px !important;
+        }
+
+        .inb-plg-footer {
+            border-radius: 0px !important;
+            box-shadow: 0px -1px 3px -1px #595959;
+        }
+
+        .chat-list-btn-container {
+            align-items: center;
+            display: flex;
+            width: 18px;
+        }
+    }
+</style>
