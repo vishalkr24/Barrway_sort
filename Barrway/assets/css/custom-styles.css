@@ -670,4 +670,10 @@ a.qucik_tour:hover {
     div#navbarContainerNavDropdown .nav-link:focus .tooltip_cust span {
         color: #fff;
     }
-} 
+}
+
+@media screen and (max-width:320px) {
+    a.qucik_tour {
+        margin-right: 11px;
+    }
+}
