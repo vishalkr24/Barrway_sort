@@ -9890,7 +9890,7 @@
                             var rest_period =data['REST_PERIOD_BETWEEN_SESSION'];
                             let startTime = moment($scope.createEventDetails.start, "YYYY/MM/DD HH:mm").add(parseInt("-" + rest_period), 'minutes').format("YYYY-MM-DD HH:mm");
                             let endTime = moment($scope.createEventDetails.end, "YYYY/MM/DD HH:mm").format("YYYY-MM-DD HH:mm");
-                            let overlapCheck = { CALENDAR_CODE: localStorage.getItem("CALENDAR_CODE"), START_TIME: startTime, TO_TIME: endTime, RESOURCE_ID: $scope.createEventDetails.resourceId.id, RESOURCE_FORMID: $scope.createEventDetails.resourceFormId };
+                            let overlapCheck = { CALENDAR_CODE: localStorage.getItem("CALENDAR_CODE"), START_TIME: startTime, TO_TIME: endTime, ID: $scope.createEventDetails.resourceId.id, FORM_ID: $scope.createEventDetails.resourceFormId };
 
                             let overlapCheckResponse = CheckOverlap(overlapCheck);
 

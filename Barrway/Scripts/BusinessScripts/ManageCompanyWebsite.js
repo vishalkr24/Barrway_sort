@@ -18,20 +18,12 @@
             else {
                 submitTemplate();
             }
-
-
-            
         } else {
             $(".slider label[data-check-value=Y]").addClass("active");
             $(".slider label[data-check-value=N]").removeClass("active");
             Unpublish();
         }
     })
-
-   
-    
-
-
 
    // $("input[name=Is_Published]").trigger("change");
 
@@ -107,24 +99,16 @@
 });
 
 function setSliderState() {
-
-     
     if (IsPulished === "Y") {
-
         const checkbox = document.getElementById("Is_Published");
         checkbox.checked = true;
-       
         $(".slider label[data-check-value=Y]").addClass("active");
         $(".slider label[data-check-value=N]").removeClass("active");
-
     } else if (IsPulished === "N") {
         const checkbox = document.getElementById("Is_Published");
         checkbox.checked = false;       
         $(".slider label[data-check-value=N]").addClass("active");
         $(".slider label[data-check-value=Y]").removeClass("active");
-
-
-        
     }
 }
 
@@ -145,12 +129,16 @@ function submitTemplate() {
                 }
             },
             success: function (response) {
+                var page_url = $('#basic-addon3').text() + $('#PAGE_URL').val();
                 if (response != null) {
                     swal({
                         icon: (response.Status) ? "success" : "error",
                         title: (response.Status) ? "Success" : "Error",
-                        /*text: (response.Status) ? "Template Updated Successfully" : "Something went wong",*/
-                        text: (response.Status) ? "Published Successfully" : "Something went wong",
+                        ///*text: (response.Status) ? "Template Updated Successfully" : "Something went wong",*/
+                        //text: (response.Status) ? "You site is published and live online." : "Something went wong",,
+                        html: `<p>You site is published and live online.</p>
+                               <input type="text" id="customInput" class="swal2-input" value="${page_url}">
+                               <button class="swal2-confirm swal2-styled" onclick="copyText()">Copy</button>`
                     }).then(function (check) {
                         if (response.Status == true) {
                             showComapanyWebsiteDetails(1);
@@ -163,6 +151,24 @@ function submitTemplate() {
     } else {
         alert("Please choose and template and color palette.");
     }
+}
+
+function copyText() {
+    var input = document.getElementById("customInput");
+    input.select();
+    input.setSelectionRange(0, 99999); // For mobile devices
+
+    // Copy the text inside the input
+    document.execCommand("copy");
+
+    // Notify the user
+    Swal.fire({
+        icon: 'success',
+        title: 'Copied!',
+        text: 'Page url has been copied to clipboard.',
+        timer: 1500,
+        showConfirmButton: false
+    });
 }
 
 function Unpublish() {
