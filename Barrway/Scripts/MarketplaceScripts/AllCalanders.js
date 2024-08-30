@@ -1,5 +1,5 @@
 ﻿var Id, SubCategoryId, Short, ASC;
-
+var checkedValues = [];
 $(document).ready(function () {
     $(".dropdown").addClass("active");
     scaltonLoader();
@@ -10,17 +10,23 @@ $(document).ready(function () {
     SubCategoryId = getUrlVars()["subcategory"];
     SetAllCalanders(1, Short);
 
-
+    GetallsubcategoryList(Id);
     $("#filter-category-master").change(function () {
         Short = $("#filter-category-master").val();
         SetAllCalanders(1, Short);
     });
 
 
+ 
+       
+
+   
+
+
 
     $(".filter-btn").click(function () {
 
-        showFilterModal();
+       // showFilterModal();
 
         //if (ASC == 'Y') {
         //    ASC = "N";
@@ -65,8 +71,15 @@ $(document).ready(function () {
 
 });
 
-function showFilterModal() {
-    $("#mark-filter-modal").modal('show');
+//function showFilterModal() {
+//    $("#mark-filter-modal").modal('show');
+//}
+
+
+function subcategorychecked() {
+    var checkedCount = $('#subcategorys input:checkbox:checked').length;
+    $(".filter_count").html(checkedCount);    
+    $(".filter_count").html(checkedCount);
 }
 
 function closeFilterModal() {
@@ -96,10 +109,64 @@ function remove_hash_from_url() {
     }
 }
 
+
+function GetallsubcategoryList(CategoryId) {
+
+    $.ajax({
+        url: "/MarketPlace/GetCalanderSubcategoryListbyCategory",
+        type: "GET",
+        data: {            
+            Category: CategoryId
+        },
+        success: function (response) { 
+            var subcategoryList = response.data.Data
+            console.log(subcategoryList, "subcategoryList"); 
+            if (subcategoryList.length > 0) {
+                $("#subcategorys").empty();
+                var html = "";
+                for (let i = 0; i < subcategoryList.length; i++) {
+                    html += '<label class="checkbox-inline"><input type="checkbox" onclick="subcategorychecked()" value="'+subcategoryList[i].Id+'">'+ subcategoryList[i].CALENDAR_SUB_CATEGORY_NAME +'</label>';
+                }
+                $("#subcategorys").append(html);
+            }
+        },
+        error: function (errorResponse) {
+            console.log(errorResponse, "Error")
+        }
+    })
+
+
+}
+
+
+function uncheckall() {
+    $('#subcategorys input:checkbox').prop('checked', false);
+    $(".filter_count").html('0');
+    $(".filter_count").html('0');
+}
+
+
+function GetFilturedData() {
+
+    SetAllCalanders(1, Short);
+}
+
+function getselectedSubcategorys() {
+    checkedValues = [];
+    $('#subcategorys input:checkbox:checked').each(function () {
+        checkedValues.push($(this).val());
+    });
+    var commaSeparatedValues = checkedValues.join(',');
+    return commaSeparatedValues;
+}
+
+
+
 function SetAllCalanders(pageNumber, Short) {
     scaltonLoader();
     remove_hash_from_url();
-    var CategoryId = Id;    
+    var CategoryId = Id;
+    var subcategorystring = getselectedSubcategorys(); //SubCategoryIds
     $("#list-view").show();
     $("#detail-view").hide();
     $.ajax({
@@ -112,6 +179,7 @@ function SetAllCalanders(pageNumber, Short) {
             res: 0,
             CategoryId: CategoryId,
             SubCategoryId: SubCategoryId,
+            SubCategoryIds: subcategorystring,
             Short: Short,
             ASC: ASC
 
@@ -338,3 +406,5 @@ function IsJsonString(str) {
     }
     return true;
 }
+
+

@@ -73,6 +73,7 @@ namespace Barrway.DTO.Common
         public string ASC { get; set; }
         public string CategoryId { get; set; }
         public string SubCategoryId { get; set; }
+        public string SubCategoryIds { get; set; }
 
     }
 
