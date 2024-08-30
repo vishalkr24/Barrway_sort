@@ -652,6 +652,7 @@
     <Content Include="assets\img\bmarketplace.png" />
     <Content Include="assets\img\card-illustration.png" />
     <Content Include="assets\img\paypal-gateway.png" />
+    <Content Include="assets\img\send-btn.svg" />
     <Content Include="assets\img\stripe-gateway.png" />
     <Content Include="assets\img\visa-png-payment.png" />
     <Content Include="assets\marketplace\image\cal-navw.png" />
@@ -3406,6 +3407,7 @@
     <Content Include="Scripts\myscript\controller\allController_bk.js" />
     <Content Include="Scripts\myscript\controller\ApplicationListController.js" />
     <Content Include="Scripts\myscript\controller\approvalController.js" />
+    <Content Include="Scripts\myscript\controller\BarrwayChatController.js" />
     <Content Include="Scripts\myscript\controller\userBookEventController.js" />
     <Content Include="Scripts\myscript\controller\SessionSchedularFormController.js" />
     <Content Include="Scripts\myscript\controller\NewSchedularFormController.js" />
@@ -3498,6 +3500,7 @@
     <Content Include="Templates\formgenerator\quick-edit.html" />
     <Content Include="Templates\formgenerator\ssssssssssss.html" />
     <Content Include="Templates\formgenerator\summary.html" />
+    <Content Include="Templates\Inbox\inbox-view-page.html" />
     <Content Include="Templates\Index.html" />
     <Content Include="Templates\superadmin\BusinessCompanyMaster.html" />
     <Content Include="Templates\superadmin\PublicUserList.html" />
@@ -3637,7 +3640,11 @@
     <Content Include="Views\Shared\_BusinessCommonHeader.cshtml" />
     <Content Include="Views\Account\ResendvarificationCode.cshtml" />
     <Content Include="Views\BusinessAdmin\ChangePaymentMethodView.cshtml" />
+
     <Content Include="Views\MarketPlace\SubcategorywiseCalanders.cshtml" />
+
+    <Content Include="Views\BusinessAdmin\Inbox.cshtml" />
+
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\TempFileUploads\" />

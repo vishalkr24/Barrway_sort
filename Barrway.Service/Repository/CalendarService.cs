@@ -112,8 +112,8 @@ namespace Barrway.Service.Repository
         {
             string sqlQuery = $@"select *from CALENDAR_FORM_1935 clr
 	                              join form_calenderreferrence clr_ref on clr_ref.formgroupkey=clr.formGroupKey
-	                              where '{data.START_TIME}'< CAST(clr.[end] as datetime) and '{data.TO_TIME}'> CAST(clr.[start] as datetime)
-	                              and clr_ref.referrenceFormId={data.RESOURCE_FORMID} and clr_ref.referrenceId={data.RESOURCE_ID}";
+	                              where clr.CALENDAR_CODE='{data.CALENDAR_CODE}' and  '{data.START_TIME}'< CAST(clr.[end] as datetime) and '{data.TO_TIME}'> CAST(clr.[start] as datetime)
+	                              and clr_ref.referrenceFormId={data.FORM_ID} and clr_ref.referrenceId={data.ID}";
             var result = await sqlFunction.ExecuteSqlQuery(sqlQuery);
             return new AddUpdateDelete() {Status=result.Count()>0 };
         }

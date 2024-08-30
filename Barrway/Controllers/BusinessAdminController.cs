@@ -71,7 +71,6 @@ namespace Barrway.Controllers
         //}
 
 
-
         public async Task<ActionResult> Dashboard(string id)
         {
             try
@@ -245,9 +244,14 @@ namespace Barrway.Controllers
                 {
                     return RedirectToAction("Index", "Marketplace");
                 }
+
                 var data = JsonConvert.SerializeObject(companyData.Data);
 
                 MarketplaceCompanyModel companyModel = JsonConvert.DeserializeObject<MarketplaceCompanyModel>(data);
+                if (companyModel.CREATED_USER_ID != UserIdentity.UserID)
+                {
+                    return RedirectToAction("Index", "Marketplace");
+                }
 
                 companyModel.PAGE_URL = id;
 

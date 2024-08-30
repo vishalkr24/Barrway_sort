@@ -31,7 +31,6 @@ namespace Barrway.Controllers.API.v1
         {
             try
             {
-
                 return Ok(await mobileAPIService.GetEvents(model));
             }
             catch (Exception ex)
@@ -211,6 +210,21 @@ namespace Barrway.Controllers.API.v1
             try
             {
                 return Ok(await mobileAPIService.GetSingleEventDetails(EventId));
+            }
+            catch (Exception ex)
+            {
+                return InternalServerError();
+            }
+        }
+
+        [Route("api/event/getcourseevents")]
+        [HttpPost]
+        [ResponseType(typeof(CourseEventViewModel))]
+        public async Task<IHttpActionResult> GetCourseEvents(CourseRequestModel model)
+        {
+            try
+            {
+                return Ok(await mobileAPIService.GetCourseEvents(model, APIUserIdentity.UserName));
             }
             catch (Exception ex)
             {

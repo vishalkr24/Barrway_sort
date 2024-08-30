@@ -561,18 +561,24 @@
                                                     color: white;
                                                     font-size: 14px;
                                                     box-shadow: 0px 2px 4px -1px #393939;
+                                                    width: max-content !important;
+                                                    max-width: 290px !important;
+                                                    font-weight: 500 !important;
                                                 }
 
                                                 .info-tooltip:hover > .tooltiptext {
                                                     visibility: visible;
                                                     opacity: 1;
-                                                    
                                                 }
 
                                                 .info-tooltip .tooltip-bottom {
                                                     top: 112%;
                                                     left: -4%;
                                                     margin-left: -60px;
+                                                }
+
+                                                .info-tooltip .tooltip-bottom:after{
+                                                    left: 3%;
                                                 }
                                         </style>
 
@@ -584,13 +590,8 @@
                                             @Html.TextBoxFor(model => model.SCHEDULAR_ID, new { @style = "display:none" })
                                             @Html.TextBoxFor(model => model.CALENDAR_CATEGORY_ID, new { @style = "display:none" })
                                             <div class="form-group">
-                                                <label for="calendarname">
+                                                <label for="CALENDAR_NAME">
                                                     @Resource.Calendar_Name
-
-                                                    <div class="tooltip_cust info-tooltip">
-                                                        <i class="fa fa-info-circle" aria-hidden="true"></i>
-                                                        <span class="tooltiptext tooltip-bottom">Calendar Setting</span>
-                                                    </div>
 
                                                     <span class="Required">*</span>
                                                 </label>
@@ -603,13 +604,8 @@
                                             <div class="row">
                                                 <div class="col-md-4">
                                                     <div class="form-group">
-                                                        <label for="country">
+                                                        <label for="COUNTRY_ID">
                                                             @Resource.Country
-                                                            
-                                                            <div class="tooltip_cust info-tooltip">
-                                                                <i class="fa fa-info-circle" aria-hidden="true"></i>
-                                                                <span class="tooltiptext tooltip-bottom">Calendar Setting</span>
-                                                            </div>
 
                                                             <span class="Required">*</span>
                                                         </label>
@@ -621,7 +617,7 @@
                                                 </div>
                                                 <div class="col-md-4">
                                                     <div class="form-group">
-                                                        <label for="city">@Resource.City <span class="Required">*</span></label>
+                                                        <label for="CITY_ID">@Resource.City <span class="Required">*</span></label>
 
                                                         @Html.DropDownListFor(model => model.CITY_ID, new SelectList(Enum.GetValues(typeof(DropdownDefault))), new { @class = "form-control", @placeholder = "Select City" })
                                                         @Html.ValidationMessageFor(model => model.CITY_ID, "", new { @class = "invalid-feedback-2 CITY_ID" })
@@ -630,7 +626,7 @@
                                                 </div>
                                                 <div class="col-md-4">
                                                     <div class="form-group">
-                                                        <label for="district">@Resource.District <span class="Required">*</span></label>
+                                                        <label for="DISTRICT_ID">@Resource.District <span class="Required">*</span></label>
 
                                                         @Html.DropDownListFor(model => model.DISTRICT_ID, new SelectList(Enum.GetValues(typeof(DropdownDefault))), new { @class = "form-control", @placeholder = "Select District" })
                                                         @Html.ValidationMessageFor(model => model.DISTRICT_ID, "", new { @class = "invalid-feedback-2 DISTRICT_ID" })
@@ -643,7 +639,14 @@
                                             <div class="row">
                                                 <div class="col-md-6">
                                                     <div class="form-group">
-                                                        <label for="TAGS">@Resource.Privacy </label>
+                                                        <label for="CALENDAR_USE_TYPE">
+                                                            @Resource.Privacy
+                                                            <div class="tooltip_cust info-tooltip">
+                                                                <i class="fa fa-info-circle" aria-hidden="true"></i>
+                                                                <span class="tooltiptext tooltip-bottom">When you set your calendar to public, it becomes accessible to all users and searchable in the Marketplace.</span>
+                                                            </div>
+                                                        </label>
+
                                                         <div class="tom-select-custom">
                                                             @Html.DropDownListFor(model => model.CALENDAR_USE_TYPE, new SelectList(Enum.GetValues(typeof(PublicPrivateOptions))), new { @class = "js-select form-select" })
                                                         </div>
@@ -651,10 +654,22 @@
                                                 </div>
                                                 <div class="col-md-6">
                                                     <div class="form-group">
-                                                        <p style="margin-bottom: 0px;"><label for="file">@Resource.Calendar_photo <span class="Required">*</span></label></p>
+
+                                                        <label for="file">
+                                                            @Resource.Calendar_photo
+                                                            <div class="tooltip_cust info-tooltip">
+                                                                <i class="fa fa-info-circle" aria-hidden="true"></i>
+                                                                <span class="tooltiptext tooltip-bottom">This image will appear as the thumbnail for your calendar in the Marketplace.</span>
+                                                            </div>
+                                                            <span class="Required">*</span>
+                                                        </label>
+
                                                         <div class="custome-uploade">
 
-                                                            <label for="CALENDAR_PHOTO_PATH" id="CALENDAR_PHOTO_NAME" class="hide-for-superadmin" style="width:80%; max-width:300px; padding-left:16px;">This photo will be seen in market place</label>
+                                                            <label for="CALENDAR_PHOTO_PATH" id="CALENDAR_PHOTO_NAME" class="hide-for-superadmin" style="width:80%; max-width:300px; padding-left:16px;">
+                                                                This photo will be seen in market place
+
+                                                            </label>
 
                                                             <div class="fileUpload btn btn--browse">
                                                                 <span>Browse</span>
@@ -673,7 +688,14 @@
                                             <div class="row">
                                                 <div class="col-md-6">
                                                     <div class="form-group">
-                                                        <label for="cala">Calendar category  <span class="Required">*</span></label>
+                                                        <label for="CALENDAR_COMMON_CATEGORY_ID">
+                                                            Calendar category
+                                                            <div class="tooltip_cust info-tooltip">
+                                                                <i class="fa fa-info-circle" aria-hidden="true"></i>
+                                                                <span class="tooltiptext tooltip-bottom">Select the category that best represents the services offered in your calendar.</span>
+                                                            </div>
+                                                            <span class="Required">*</span>
+                                                        </label>
                                                         @*class="js-select form-select" multiple="true"*@
                                                         @Html.DropDownListFor(model => model.CALENDAR_COMMON_CATEGORY_ID, new SelectList(Enum.GetValues(typeof(DropdownDefault))), new { @class = "form-select", @placeholder = "Select Calendar Category" })
                                                         @Html.ValidationMessageFor(model => model.CALENDAR_COMMON_CATEGORY_ID, "", new { @class = "invalid-feedback-2 CALENDAR_COMMON_CATEGORY_ID" })
@@ -681,7 +703,14 @@
                                                 </div>
                                                 <div class="col-md-6">
                                                     <div class="form-group">
-                                                        <label for="sub">@Resource.Subcategory  <span class="Required">*</span></label>
+                                                        <label for="CALENDAR_SUB_CATEGORY">
+                                                            @Resource.Subcategory
+                                                            <div class="tooltip_cust info-tooltip">
+                                                                <i class="fa fa-info-circle" aria-hidden="true"></i>
+                                                                <span class="tooltiptext tooltip-bottom">Choose the sub-categories that align with your calendar's services.</span>
+                                                            </div>
+                                                            <span class="Required">*</span>
+                                                        </label>
                                                         <div id="Su_category">
                                                             @Html.DropDownListFor(model => model.CALENDAR_SUB_CATEGORY, new SelectList(Enum.GetValues(typeof(DropdownDefault))), new { @class = "js-select form-select", @placeholder = "Select Calendar Sub Category", @multiple = "true" })
                                                         </div>
@@ -694,7 +723,15 @@
                                             <div class="row">
                                                 <div class="col-md-12">
                                                     <div class="form-group">
-                                                        <label for="TAGS">@Resource.Tags</label>
+                                                        <label for="TAGS">
+                                                            @Resource.Tags
+
+                                                            <div class="tooltip_cust info-tooltip">
+                                                                <i class="fa fa-info-circle" aria-hidden="true"></i>
+                                                                <span class="tooltiptext tooltip-bottom">You can create custom tags to enhance searchability in the Marketplace.</span>
+                                                            </div>
+
+                                                        </label>
                                                         <div class="tom-select-custom">
                                                             @Html.DropDownListFor(model => model.TAGS, new SelectList(Enum.GetValues(typeof(DropdownDefault))), new { @class = "js-select form-select", @multiple = "true", @autocomplete = "off" })
                                                         </div>
@@ -731,7 +768,16 @@
                                             <div class="row">
                                                 <div class="col-md-4">
                                                     <div class="form-group">
-                                                        <label for="TAGS">Min. Time <span class="Required">*</span></label>
+                                                        <label for="DISPLAY_MIN_TIME">
+                                                            Min. Time
+
+                                                            <div class="tooltip_cust info-tooltip">
+                                                                <i class="fa fa-info-circle" aria-hidden="true"></i>
+                                                                <span class="tooltiptext tooltip-bottom">This setting determines the earliest time your calendar displays each day. Events scheduled before this time won't be visible to users.</span>
+                                                            </div>
+
+                                                            <span class="Required">*</span>
+                                                        </label>
                                                         <div class="tom-select-custom">
                                                             @Html.TextBoxFor(model => model.DISPLAY_MIN_TIME, new { @class = "form-control", @placeholder = "Calendar min time" })
 
@@ -741,7 +787,14 @@
                                                 </div>
                                                 <div class="col-md-4">
                                                     <div class="form-group">
-                                                        <label for="TAGS">Max. Time <span class="Required">*</span></label>
+                                                        <label for="DISPLAY_MAX_TIME">
+                                                            Max. Time
+                                                            <div class="tooltip_cust info-tooltip">
+                                                                <i class="fa fa-info-circle" aria-hidden="true"></i>
+                                                                <span class="tooltiptext tooltip-bottom">This setting determines the latest time your calendar displays each day. Events scheduled after this time won't be visible to users.</span>
+                                                            </div>
+                                                            <span class="Required">*</span>
+                                                        </label>
                                                         <div class="tom-select-custom">
                                                             @Html.TextBoxFor(model => model.DISPLAY_MAX_TIME, new { @class = "form-control", @placeholder = "Calendar max time" })
                                                             @Html.ValidationMessageFor(model => model.DISPLAY_MIN_TIME, "", new { @class = "invalid-feedback-2 DISPLAY_MAX_TIME" })
@@ -750,7 +803,14 @@
                                                 </div>
                                                 <div class="col-md-4">
                                                     <div class="form-group">
-                                                        <label for="sub">Interval Time</label>
+                                                        <label for="INTERVAL_TIME">
+                                                            Interval Time
+
+                                                            <div class="tooltip_cust info-tooltip">
+                                                                <i class="fa fa-info-circle" aria-hidden="true"></i>
+                                                                <span class="tooltiptext tooltip-bottom">Adjusts the time intervals displayed on your calendar.</span>
+                                                            </div>
+                                                        </label>
 
                                                         <select required id="INTERVAL_TIME" name="INTERVAL_TIME" class="form-control">
                                                             <option value="15" @(string.IsNullOrEmpty(Model.INTERVAL_TIME) || Model.INTERVAL_TIME == "15" ? "selected" : "")>
@@ -772,7 +832,32 @@
                                             <div class="row">
                                                 <div class="col-md-12">
                                                     <div class="form-group">
-                                                        <label for="sub">Required Calendar Views</label>
+                                                        <label for="REQUIRED_CALENDAR_VIEWS">
+                                                            Required Calendar Views
+
+                                                            <div class="tooltip_cust info-tooltip">
+                                                                <i class="fa fa-info-circle" aria-hidden="true"></i>
+                                                                <span class="tooltiptext tooltip-bottom">
+                                                                    Choose from four display options for your services/events:<br />
+                                                                    <span style="text-align:left;">
+                                                                        <ul>
+                                                                            <li>
+                                                                                <b>List View:</b> Sessions appear in a list format.
+                                                                            </li>
+                                                                            <li>
+                                                                                <b>Agenda View:</b> Sessions are shown in a monthly calendar format.
+                                                                            </li>
+                                                                            <li>
+                                                                                <b>Timeline Resource View:</b> Displays your resources (service, provider, location) and time horizontally.
+                                                                            </li>
+                                                                            <li>
+                                                                                <b>Vertical View:</b> Displays your resources and time vertically.
+                                                                            </li>
+                                                                        </ul>
+                                                                    </span>
+                                                                </span>
+                                                            </div>
+                                                        </label>
 
                                                         <select required id="REQUIRED_CALENDAR_VIEWS" name="REQUIRED_CALENDAR_VIEWS" class="js-select form-select" multiple placeholder="Select Required Views" value="@Model.REQUIRED_CALENDAR_VIEWS">
                                                             <option value="LIST VIEW" selected>
@@ -797,7 +882,13 @@
                                             <div class="row">
                                                 <div class="col-md-4">
                                                     <div class="form-group">
-                                                        <label for="sub">Default Calendar View</label>
+                                                        <label for="DEFAULT_CALENDAR_VIEW">
+                                                            Default Calendar View
+                                                            <div class="tooltip_cust info-tooltip">
+                                                                <i class="fa fa-info-circle" aria-hidden="true"></i>
+                                                                <span class="tooltiptext tooltip-bottom">Sets the initial view users will see when they load your calendar.</span>
+                                                            </div>
+                                                        </label>
 
                                                         <select required id="DEFAULT_CALENDAR_VIEW" name="DEFAULT_CALENDAR_VIEW" class="form-control" value="@Model.DEFAULT_CALENDAR_VIEW">
                                                             <option value="LIST VIEW">
@@ -819,7 +910,13 @@
                                                 </div>
                                                 <div class="col-md-4">
                                                     <div class="form-group">
-                                                        <label for="DEFAULT_RESOURCE">Default Resource</label>
+                                                        <label for="DEFAULT_RESOURCE">
+                                                            Default Resource
+                                                            <div class="tooltip_cust info-tooltip">
+                                                                <i class="fa fa-info-circle" aria-hidden="true"></i>
+                                                                <span class="tooltiptext tooltip-bottom">Specifies which resource is displayed in the timeline/vertical view.</span>
+                                                            </div>
+                                                        </label>
 
                                                         <select required id="DEFAULT_RESOURCE" name="DEFAULT_RESOURCE" class="form-control" value="@Model.DEFAULT_RESOURCE">
                                                             <option value="LOCATION">
@@ -834,7 +931,13 @@
                                                 </div>
                                                 <div class="col-md-4">
                                                     <div class="form-group">
-                                                        <label for="DEFAULT_DATE">Default Date</label>
+                                                        <label for="DEFAULT_DATE">
+                                                            Default Date
+                                                            <div class="tooltip_cust info-tooltip">
+                                                                <i class="fa fa-info-circle" aria-hidden="true"></i>
+                                                                <span class="tooltiptext tooltip-bottom">Choose a specific date to display on your calendar if your event is tied to a particular date, week, or month.</span>
+                                                            </div>
+                                                        </label>
                                                         <div class="tom-select-custom">
                                                             @Html.TextBoxFor(model => model.DEFAULT_DATE, new { @class = "form-control", @placeholder = "Default Date" })
                                                         </div>
@@ -845,7 +948,13 @@
                                             <div class="row">
                                                 <div class="col-md-6">
                                                     <div class="form-group">
-                                                        <label for="BOOKING_DEADLINE">Booking Deadline (In days)</label>
+                                                        <label for="BOOKING_DEADLINE">
+                                                            Booking Deadline (In days)
+                                                            <div class="tooltip_cust info-tooltip">
+                                                                <i class="fa fa-info-circle" aria-hidden="true"></i>
+                                                                <span class="tooltiptext tooltip-bottom">Optionally, restrict users from reserving events beyond a certain number of days in advance.</span>
+                                                            </div>
+                                                        </label>
                                                         <div class="tom-select-custom">
                                                             @Html.TextBoxFor(model => model.BOOKING_DEADLINE, new { @class = "form-control", @placeholder = "deadline in days", @type = "number", @value = "0" })
                                                         </div>
@@ -853,7 +962,14 @@
                                                 </div>
                                                 <div class="col-md-6">
                                                     <div class="form-group">
-                                                        <label for="sub">Allow user to book overlapping slots? <i class="fa fa-info-circle" aria-hidden="true" title="This option will restrict the user to book overlapping slots"></i></label>
+                                                        <label for="sub">
+                                                            Allow user to book overlapping slots?
+
+                                                            <div class="tooltip_cust info-tooltip">
+                                                                <i class="fa fa-info-circle" aria-hidden="true"></i>
+                                                                <span class="tooltiptext tooltip-bottom">Decide if users can book multiple events during the same timeslot. Typically set to "no."</span>
+                                                            </div>
+                                                        </label>
                                                         <br />
                                                         <input type="radio" name="ALLOW_OVERLAP" id="ALLOW_OVERLAP" value="Y" /> Yes
                                                         <input type="radio" name="ALLOW_OVERLAP" id="ALLOW_OVERLAP" value="N" style="margin-left: 16px;" checked /> No
@@ -870,7 +986,13 @@
                                             <div class="row">
                                                 <div class="col-md-6">
                                                     <div class="form-group">
-                                                        <label for="sub">Additional form <i class="fa fa-info-circle" aria-hidden="true" title="Participant will fill this form before booking."></i></label>
+                                                        <label for="sub">
+                                                            Additional form <i class="fa fa-info-circle" aria-hidden="true" title="Participant will fill this form before booking."></i>
+                                                            <div class="tooltip_cust info-tooltip">
+                                                                <i class="fa fa-info-circle" aria-hidden="true"></i>
+                                                                <span class="tooltiptext tooltip-bottom">Customize a form for your clients with our Barrway service. Contact our representatives for more details.</span>
+                                                            </div>
+                                                        </label>
                                                         <div style="min-width: 200px; border: 1px solid #8171B0; min-height: 40px" class="form-control">@Model.ADDITIONAL_FORM_ID</div>
                                                     </div>
                                                 </div>
@@ -878,7 +1000,13 @@
                                                     @if (!string.IsNullOrEmpty(Model.ADDITIONAL_FORM_ID))
                                                     {
                                                         <div class="form-group">
-                                                            <label for="sub">Do you require additional form? <i class="fa fa-info-circle" aria-hidden="true" title="Participant will need to fill this form before booking."></i></label>
+                                                            <label for="sub">
+                                                                Do you require additional form? <i class="fa fa-info-circle" aria-hidden="true" title="Participant will need to fill this form before booking."></i>
+                                                                <div class="tooltip_cust info-tooltip">
+                                                                    <i class="fa fa-info-circle" aria-hidden="true"></i>
+                                                                    <span class="tooltiptext tooltip-bottom">Customize a form for your clients with our Barrway service. Contact our representatives for more details.</span>
+                                                                </div>
+                                                            </label>
                                                             <br />
                                                             <input type="radio" name="NEED_ADDITIONAL_FORM" id="NEED_ADDITIONAL_FORM" value="Y" /> Yes
                                                             <input type="radio" name="NEED_ADDITIONAL_FORM" id="NEED_ADDITIONAL_FORM" value="N" style="margin-left: 16px;" /> No

@@ -117,12 +117,12 @@
                     }
                 }
                 <button type="button" class="btn" data-toggle="tooltip" data-placement="top" title="Copy to clipboard" onclick="CoptoClipboard('PAGE_URL')"><i class="fa fa-copy"></i></button>
-                @Html.ValidationMessageFor(model => model.PAGE_URL, "", new { @class = "invalid-feedback-2" })
+
                 @*@Html.TextBoxFor(model => model.PAGE_URL, new { @class = "form-control", @placeholder = "page url", @disabled = disabledAttribute })*@
 
                 @*@Html.TextBoxFor(model => model.PAGE_URL, new { @class = "form-control", @placeholder = "page url" })*@
             </div>
-
+            @Html.ValidationMessageFor(model => model.PAGE_URL, "", new { @class = "invalid-feedback-2" })
         </div>
     </div>
 

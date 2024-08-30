@@ -102,6 +102,7 @@
 
                         $("#SCH_SESSION_DURATION").val($scope.ScheduleData.DURATION_FIELD)
                         $("#SCH_REST_PERIOD").val($scope.ScheduleData.REST_PERIOD_BETWEEN_SESSION)
+                        $("#SCH_CAPACITY").val($scope.ScheduleData.MAXIMUM_NO_OF_PARTICIPANTS)
 
                         $("input[name='alternate-week'][value='" + $scope.ScheduleData.SCH_ALTERNATIVE_WEEK + "']").attr("checked", true)
                         //debugger;
@@ -1789,6 +1790,7 @@
 
                         $("#SCH_SESSION_DURATION").val($scope.ScheduleData.DURATION_FIELD)
                         $("#SCH_REST_PERIOD").val($scope.ScheduleData.REST_PERIOD_BETWEEN_SESSION)
+                        $("#SCH_CAPACITY").val($scope.ScheduleData.MAXIMUM_NO_OF_PARTICIPANTS)
 
                         $("input[name='alternate-week'][value='" + $scope.ScheduleData.SCH_ALTERNATIVE_WEEK + "']").attr("checked", true)
                         //debugger;

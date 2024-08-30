@@ -69,7 +69,8 @@ namespace Barrway.Service.IRepository
         Task<AddUpdateDelete> RemoveFavoriteCalendar(FavoriteCalendarViewModel model, string UserId);
 
         Task<FavouriteCalendarDetails> CalendarDtails(FavoriteCalendarViewModel model, string UserId);
-        Task<EventDetails> GetSingleEventDetails(string EventId);       
+        Task<EventDetails> GetSingleEventDetails(string EventId);
+        Task<AddUpdateDelete> GetCourseEvents(CourseRequestModel model, string userName);
         Task<ModifiedMyBooking> GetMyBookingsDetails(string email, string EventId = null);
 
         Task<UserProfile> GetUserProfileDetails(string UserId);
@@ -102,6 +103,13 @@ namespace Barrway.Service.IRepository
 
         Task<List<EventList>> GetCalnderEvents(CalendarEvents Request);
         Task<AddUpdateDelete> GetcalanderDetails(FavoriteCalendarViewModel model);
+
+
+        #region course booking 
+        Task<AddUpdateDelete> GetLatestEventByServiceId(string ServiceId);
+        Task<AddUpdateDelete> EnrollCourse(CalendarEnrollModel model, bool isServiceType = false, string PaymentId = null);
+        Task<AddUpdateDelete> EnrollPublicUserForCalendar(CalendarEnrollModel model, bool isServiceType = false, string PaymentId = null);
+        #endregion
 
         #region
 

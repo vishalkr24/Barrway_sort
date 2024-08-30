@@ -1,5 +1,6 @@
 ﻿using Barrway.DTO.Common;
 using Barrway.DTO.FormAPI;
+using Barrway.DTO.UserAdminModels;
 using Barrway.Security;
 using Barrway.Service.IRepository;
 using Barrway.Utility.Common;
@@ -344,6 +345,12 @@ namespace Barrway.Controllers
                 try
                 {
                     var deserData = JsonConvert.DeserializeObject<List<Dictionary<string, object>>>(data.formfieldDataListTemp);
+                    var checkOverlap = await checkOverlapEvent(deserData,data);
+                    if (!checkOverlap.Status)
+                    {
+                        return Json(new GenerateDynamicFormData() { res=0,Message= checkOverlap.Message});
+                    }
+
                     if (deserData.Any(x => x["name"]?.ToString() == "COMPANY_CODE"))
                     {
                         string companyCode = deserData.FirstOrDefault(x => x["name"]?.ToString() == "COMPANY_CODE")["value"]?.ToString();
@@ -450,8 +457,6 @@ namespace Barrway.Controllers
             }
 
             var result = (await formAPIRepository.GeneratedFormData(data)).Data;
-
-
 
             if (IsCourseEvent == "COURSE" && data.action == 1)
             {
@@ -561,19 +566,77 @@ namespace Barrway.Controllers
                               ,[ASSESSMENT_FILES_LIST]
                           FROM [dbo].[TRANSACTION_MASTER_1942] t where t.ACTIVITY = '{serviceId}' and t.SLOT = @SlotId;
                     end";
-
                     var result2 = await sqlFunction.ExecuteSqlCommandQuery(query);
                 }
                 catch (Exception ex)
                 {
 
                 }
-
-
             }
-
             return Json(result);
         }
+
+        private async Task<AddUpdateDelete> checkOverlapEvent(List<Dictionary<string,object>> dataset, Form_DataTable data)
+        {
+            string GetValueByName(string name)
+            {
+                return dataset.FirstOrDefault(x => x["name"].ToString() == name)?["value"]?.ToString();
+            }
+
+            if (dataset != null)
+            {
+                if (new[] { "resources", "start", "end", "CALENDAR_CODE" }.All(name => dataset.Any(x => x["name"]?.ToString() == name)))
+                {
+                    string resourceid = GetValueByName("resources");
+                    int _resourceid;
+                    if(!int.TryParse(resourceid,out _resourceid))
+                    {
+                        _resourceid = 0;
+                    }
+                    string start = GetValueByName("start");
+                    string end = GetValueByName("end");
+                    string CALENDAR_CODE = GetValueByName("CALENDAR_CODE");
+                    //check resource overlap event
+                    CheckOverlapEvent checkOverlap = new CheckOverlapEvent() { 
+                    CALENDAR_CODE= CALENDAR_CODE,
+                    FORM_ID=data.resourceFormId.ToString(),
+                    ID= _resourceid,
+                    START_TIME=start,
+                    TO_TIME=end,
+                    };
+                   var resourceOverlap =  await calendarService.CheckOverlapEventSameResource(checkOverlap);
+                    if (resourceOverlap.Status)
+                    {
+                        return new AddUpdateDelete() { Status=false,Message="Same resource overlap event issue"};
+                    }
+                    //service provider overlap issue check.
+                    if (new[] { "activities_2304"}.All(name => dataset.Any(x => x["name"]?.ToString() == name)))
+                    {
+                        string activities_2304 = GetValueByName("activities_2304");
+                        int _activities_2304;
+                        if (!int.TryParse(activities_2304, out _activities_2304))
+                        {
+                            _activities_2304 = 0;
+                        }
+                        checkOverlap = new CheckOverlapEvent()
+                        {
+                            CALENDAR_CODE = CALENDAR_CODE,
+                            FORM_ID = "2304",
+                            ID = _activities_2304,
+                            START_TIME = start,
+                            TO_TIME = end,
+                        };
+                        var serviceProviderOverlap = await calendarService.CheckOverlapEventSameResource(checkOverlap);
+                        if (serviceProviderOverlap.Status)
+                        {
+                            return new AddUpdateDelete() { Status = false, Message = "Same service provider overlap event issue" };
+                        }
+                    }
+                }
+            }
+            return new AddUpdateDelete(){ Status=true};
+        }
+        
 
         [HttpPost]
         public async Task<ActionResult> GeneratedAdditionalFormData(Form_DataTable data)

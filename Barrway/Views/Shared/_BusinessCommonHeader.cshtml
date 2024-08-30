@@ -158,9 +158,9 @@
                                     <a class="dropdown-item hide-for-superadmin" href="/UserAdmin#/myprofile">@Resource.Profile &amp; @Resource.Account</a>
                                     @*<a class="dropdown-item hide-for-superadmin" href="javascript:void(0)" onclick="showComapanyWebsiteDetails(1)">@Resource.Settings</a>*@
                                     <a class="dropdown-item" href="UserAdmin#/changePassword">Change password</a>
-                                    <div class="dropdown-divider hide-for-superadmin"></div>
+                                    @*<div class="dropdown-divider hide-for-superadmin"></div>*@
 
-                                    <a class="dropdown-item hide-for-superadmin" href="javascript:void(0)">
+                                    @*<a class="dropdown-item hide-for-superadmin" href="javascript:void(0)">
                                         <div class="d-flex align-items-center">
                                             <div class="flex-shrink-0">
                                                 <div class="avatar avatar-sm avatar-dark avatar-circle">
@@ -172,7 +172,7 @@
                                                 <span class="card-text company-email">hs.example.com</span>
                                             </div>
                                         </div>
-                                    </a>
+                                    </a>*@
 
                                     <!-- Dropdown -->
                                     @*<div class="dropdown">
@@ -332,187 +332,15 @@
                                 </div>
                             </a>
                         </li>
-                        @*<li class="nav-item hide-for-superadmin" id="subscription-master-nav">
-                                <a id="subscriptionsMegaMenu" class="hs-mega-menu-invoker nav-link " href="/BusinessAdmin/SubscriptionPlan" role="button">
-                                    <div class="tooltip_cust">
-                                            <img src="/assets/marketplace/image/subs.png" alt="" class="hns" />
-                                            <img src="/assets/marketplace/image/subs1.png" alt="" class="hs" />
-                                            <span class="tooltiptext tooltip-bottom">@Resource.Subscription </span>
-                                    </div>
-                                </a>
-                            </li>*@
-
-                        @*<li class="hs-has-sub-menu nav-item">
-                                <a id="dashboardMegaMenu" class="hs-mega-menu-invoker nav-link" href="/BusinessAdmin/Dashboard" role="button">
-
-                                    <div class="button-body-wrap">
-                                        <div class="button-body">
-                                            <button class="cus-button tooltip_cust">
-                                                <img src="/assets/marketplace/image/graph.png" alt="" class="hns" />
-                                                <img src="/assets/marketplace/image/graph1.png" alt="" class="hs" />
-                                                <span class="button_title tooltiptext"> @Resource.Dashboard </span>
-                                            </button>
-                                        </div>
-                                    </div>
-                                </a>
-                            </li>
-                            <li class="hs-has-sub-menu nav-item">
-                                <a id="manage-website" class="hs-mega-menu-invoker nav-link" onclick="showComapanyWebsiteDetails(1)" href="javascript:void(0)" role="button">
-
-                                    <div class="button-body-wrap">
-                                        <div class="button-body">
-                                            <button class="cus-button">
-                                                <img src="/assets/marketplace/image/web.png" alt="" class="hns" />
-                                                <img src="/assets/marketplace/image/web1.png" alt="" class="hs" />
-                                                <span class="button_title"> @Resource.Website </span>
-                                            </button>
-                                        </div>
-                                    </div>
-                                </a>
-                            </li>
-                            <li class="hs-has-sub-menu nav-item">
-                                <a id="nav-location-master" class="hs-mega-menu-invoker nav-link" href="/calendar/index#/calendar/location-master/2306" role="button">
-
-                                    <div class="button-body-wrap">
-                                        <div class="button-body">
-                                            <button class="cus-button">
-                                                <img src="/assets/marketplace/image/Real_State_Icons.png" alt="" class="hns" />
-                                                <img src="/assets/marketplace/image/location1.png" alt="" class="hs" />
-                                                <span class="button_title">@Resource.Location_Master</span>
-                                            </button>
-                                        </div>
-                                    </div>
-                                </a>
-                            </li>
-                            <li class="hs-has-sub-menu nav-item">
-                                <a id="nav-service-master" class="hs-mega-menu-invoker nav-link" href="/calendar/index#/calendar/service-master/2303" role="button">
-
-                                    <div class="button-body-wrap">
-                                        <div class="button-body">
-                                            <button class="cus-button">
-                                                <img src="/assets/marketplace/image/Group 811540.png" alt="" class="hns" />
-                                                <img src="/assets/marketplace/image/serv1.png" alt="" class="hs" />
-                                                <span class="button_title">@Resource.Service_Master</span>
-                                            </button>
-                                        </div>
-                                    </div>
-                                </a>
-                            </li>
-                            <li class="hs-has-sub-menu nav-item">
-                                <a id="nav-service-provider-master" class="hs-mega-menu-invoker nav-link" href="/calendar/index#/calendar/service-provider-master/2304" " role="button">
-
-                                    <div class="button-body-wrap">
-                                        <div class="button-body">
-                                            <button class="cus-button">
-                                                <img src="/assets/marketplace/image/Group 811536.png" alt="" class="hns" />
-                                                <img src="/assets/marketplace/image/servpro1.png" alt="" class="hs" />
-                                                <span class="button_title">@Resource.Service_Provider_Master</span>
-                                            </button>
-                                        </div>
-                                    </div>
-                                </a>
-                            </li>
-                            <li class="nav-item hide-for-superadmin">
-                                <a class="nav-link " id="nav-package-master" href="calendar/index#/calendar/calendar-package/2322" data-placement="left">
-                                    <div class="button-body-wrap">
-                                        <div class="button-body">
-                                            <button class="cus-button">
-                                                <img src="/assets/marketplace/image/sp.png" alt="" class="hns" />
-                                                <img src="/assets/marketplace/image/sp1.png" alt="" class="hs" />
-                                                <span class="button_title"> @Resource.Service_package_master </span>
-                                            </button>
-                                        </div>
-                                    </div>
-
-                                </a>
-                            </li> *@
-                        <!-- End Dashboards -->
-                        <!-- Pages -->
-                        @* <li class="hs-has-sub-menu nav-item hide-for-superadmin" id="subscription-master-nav">
-                                    <a id="subscriptionsMegaMenu" class="hs-mega-menu-invoker nav-link " href="/BusinessAdmin/SubscriptionPlan" role="button">
-                                        <div class="button-body-wrap">
-                                            <div class="button-body">
-                                                <button class="cus-button">
-                                                    <img src="/assets/marketplace/image/subs.png" alt="" class="hns" />
-                                                    <img src="/assets/marketplace/image/subs1.png" alt="" class="hs" />
-                                                    <span class="button_title">@Resource.Subscription </span>
-                                                </button>
-                                            </div>
-                                        </div>
-                                    </a>
-                                </li>
-                                <!-- End Pages -->
-                                <!-- Apps -->
-                                <li class="hs-has-sub-menu nav-item" id="admin-master-nav">
-                                <a id="companyUsersMegaMenu" class="hs-mega-menu-invoker nav-link" onclick="goToCompanyAdminMaster()" href="javascript:void(0)" role="button">
-                                    <div class="button-body-wrap">
-                                        <div class="button-body">
-                                            <button class="cus-button">
-                                                <img src="/assets/marketplace/image/user.png" alt="" class="hns" />
-                                                <img src="/assets/marketplace/image/user1.png" alt="" class="hs" />
-                                                <span class="button_title"> @Resource.User </span>
-                                            </button>
-                                        </div>
-                                    </div>
-                                </a>
-                            </li>
-                            <li class="hs-has-sub-menu nav-item">
-                                <a id="reportsMegaMenu" class="hs-mega-menu-invoker nav-link" href="/BusinessAdmin/Reports" role="button">
-                                    <div class="button-body-wrap">
-                                        <div class="button-body">
-                                            <button class="cus-button">
-                                                <img src="~/assets/marketplace/image/Business_Icons_2.png" alt="" class="hns" />
-                                                <img src="~/assets/marketplace/image/Business_Icons_white.png" alt="" class="hs" />
-                                                <span class="button_title"> @Resource.Reports </span>
-                                            </button>
-                                        </div>
-                                    </div>
-                                </a>
-                            </li>
-                            <li class="hs-has-sub-menu nav-item">
-                                <a id="notificationsMegaMenu" class="hs-mega-menu-invoker nav-link" onclick="" href="javascript:void(0)" role="button">
-                                    <div class="button-body-wrap">
-                                        <div class="button-body">
-                                            <button class="cus-button">
-                                                <img src="~/assets/marketplace/image/Business_Icons.png" alt="" class="hns" />
-                                                <img src="~/assets/marketplace/image/siren_white.png" alt="" class="hs" />
-                                                <span class="button_title"> @Resource.Notifications </span>
-                                            </button>
-                                        </div>
-                                    </div>
-                                </a>
-                            </li>
-                                <!-- End Apps -->
-                            <li class="nav-item hide-for-superadmin">
-                                <a class="nav-link " href="javascript:void(0)">
-                                    <div class="button-body-wrap">
-                                        <div class="button-body">
-                                            <button class="cus-button">
-                                                <img src="/assets/marketplace/image/spwr.png" alt="" class="hns" />
-                                                <img src="/assets/marketplace/image/spwr1.png" alt="" class="hs" />
-                                                <span class="button_title">@Resource.Service_provider_work_record </span>
-                                            </button>
-                                        </div>
-                                    </div>
-
-                                </a>
-                            </li>
-
-                            <li class="nav-item hide-for-superadmin">
-                                <a class="nav-link " id="nav-client-payment-history" href="/calendar/index#/calendar/client-payment-history/" data-placement="left">
-                                    <div class="button-body-wrap">
-                                        <div class="button-body">
-                                            <button class="cus-button">
-                                                <img src="/assets/marketplace/image/cph.png" alt="" class="hns" />
-                                                <img src="/assets/marketplace/image/cph1.png" alt="" class="hs" />
-                                                <span class="button_title"> @Resource.Client_payment_history </span>
-                                            </button>
-                                        </div>
-                                    </div>
-
-                                </a>
-                            </li>*@
-
+                        <li class="nav-item">
+                            <a id="businessInboxMegaMenu" class="hs-mega-menu-invoker nav-link" href="/BusinessAdmin/Inbox" role="button">
+                                <div class="tooltip_cust">
+                                    <img src="~/assets/marketplace/image/Business_Icons_2.png" alt="" class="hns" />
+                                    <img src="~/assets/marketplace/image/Business_Icons_white.png" alt="" class="hs" />
+                                    <span class="tooltiptext tooltip-bottom">Inbox</span>
+                                </div>
+                            </a>
+                        </li>
                     </ul>
 
                 </div>
