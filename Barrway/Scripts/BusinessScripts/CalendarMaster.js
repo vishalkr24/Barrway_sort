@@ -3,7 +3,6 @@
     setCalendarMaster();
 
     $("input[name=Is_Published]").on("change", function () {
-        alert();
         if ($("input[name=Is_Published]").is(":checked") == true) {
             $(".slider label[data-check-value=N]").addClass("active");
             $(".slider label[data-check-value=Y]").removeClass("active");
@@ -11,7 +10,6 @@
         } else {
             $(".slider label[data-check-value=Y]").addClass("active");
             $(".slider label[data-check-value=N]").removeClass("active");
-            
         }
     })
     
