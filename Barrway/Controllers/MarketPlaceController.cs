@@ -176,13 +176,12 @@ namespace Barrway.Controllers
 
         }
 
-        public async Task<ActionResult> AllCalanders()
+        public async Task<ActionResult> SubcategorywiseCalanders()
         {
             return View();
         }
 
-
-        public async Task<ActionResult> GetAllCalenderByCategory(CalandersPagination data)
+        public async Task<ActionResult> GetAllCalenderSubcategorywise(CalandersPagination data)
         {
             try
             {
@@ -216,6 +215,63 @@ namespace Barrway.Controllers
             }
         }
 
+
+
+        public async Task<ActionResult> AllCalanders()
+        {
+            return View();
+        }
+
+
+        public async Task<ActionResult> GetAllCalenderByCategory(CalandersPagination data)
+        {
+            try
+            {
+                var Heading = await masterService.GetHeaderDetails(data);
+                var transactionData = await masterService.AllCalandersByCategoryAndthereSubcategory(data);
+                var transactionList = transactionData.Data;
+                double last_page = 0;
+                double Pagination = 0;
+                if (transactionList != null && transactionList.Count > 0)
+                {
+                    var singData = transactionList[0];
+                    var total_records = Convert.ToInt32(singData["total_records"].ToString());
+                    var size = Convert.ToInt32(singData["size"].ToString());
+                    double paging = (double)total_records / size;
+                    Pagination = Math.Ceiling(paging);///Math.Floor(paging);
+
+                    if (total_records == size)
+                    {
+                        last_page = Math.Floor(paging);
+                    }
+                    else
+                    {
+                        last_page = Math.Floor(paging) + 1;
+                    }
+                }
+                return Json(new { data = transactionList, last_page, Pagination, Heading }, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                return Json(new AddUpdateDelete() { Status = false, Message = ex.ToString() }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+        //GetCalanderSubcategoryListbyCategory
+
+
+        public async Task<ActionResult> GetCalanderSubcategoryListbyCategory(string Category)
+        {
+            try
+            {
+                var Data = await masterService.GetCalanderSubcategoryListbyCategory(Category);  
+                return Json(new { data = Data }, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                return Json(new AddUpdateDelete() { Status = false, Message = ex.ToString() }, JsonRequestBehavior.AllowGet);
+            }
+        }
 
 
         [ValidateAjaxAntiForgeryToken]
