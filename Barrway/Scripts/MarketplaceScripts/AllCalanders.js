@@ -77,9 +77,9 @@ $(document).ready(function () {
 
 
 function subcategorychecked() {
-    var checkedCount = $('#subcategorys input:checkbox:checked').length;
-    $(".filter_count").html(checkedCount);    
-    $(".filter_count").html(checkedCount);
+    //var checkedCount = $('#subcategorys input:checkbox:checked').length;
+    //$(".filter_count").html(checkedCount);    
+    //$(".filter_count").html(checkedCount);
 }
 
 function closeFilterModal() {
@@ -149,6 +149,11 @@ function uncheckall() {
 function GetFilturedData() {
 
     SetAllCalanders(1, Short);
+    var checkedCount = $('#subcategorys input:checkbox:checked').length;
+    $(".filter_count").html(checkedCount);
+    $(".filter_count").html(checkedCount);
+    var modal = document.getElementById("myModal_c");
+    modal.style.display = "none";
 }
 
 function getselectedSubcategorys() {

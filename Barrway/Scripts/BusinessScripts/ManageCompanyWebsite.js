@@ -111,9 +111,35 @@
   
 
     SetCompanyDetails(companyId);
+    SetCompanyPackageDetails(companyId);
 
     SetColorPalettes();
 });
+
+
+
+function SetCompanyPackageDetails(companyId) {
+    $.ajax({
+        url: '/BusinessAdmin/GetCompanyPackages',
+        type: 'POST',
+        data: { CompanyId: companyId },
+        dataType: 'json',
+        success: function (response) {
+            if (response.Status) {                
+                console.log('Success:', response.Data);                
+            } else {                
+                console.log('Error:', response.Message);                
+            }
+        },
+        error: function (xhr, status, error) {            
+            console.error('Server Error:', error);
+            
+        }
+    });
+}
+
+
+
 
 function setSliderState() {
     if (IsPulished === "Y") {
@@ -447,6 +473,7 @@ function renderPage(pageName) {
 function SetCompanyDetails(companyId) {
     var data = getSingleCompanyByCompanyId(companyId);
 
+    console.log(companyId,"companyId");
     console.log(data);
 
     $("#COMPANY_NAME_ENGLISH").val(data.Data.COMPANY_NAME_ENGLISH);

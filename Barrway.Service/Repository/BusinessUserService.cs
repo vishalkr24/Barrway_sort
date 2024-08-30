@@ -467,6 +467,28 @@ namespace Barrway.Service.Repository
             }
         }
 
+        public async Task<AddUpdateDelete> GetCompanyPackages(string Id)
+        {
+            string query = $@"select cp.Id,cp.CALENDAR_CODE,cp.COMPANY_CODE,cp.PACKAGE_NAME,cp.PACKAGE_PRICE,cp.PRICE_PER_SLOT,cp.PACKAGE_COIN,PACKAGE_SEQUENCE,
+                                cp.PACKAGE_DESCRIPTION,cp.IS_ACTIVE,cp.CREDIT_EXPIRE_DATE,cp.VALIDITY_IN_MONTHS,(select CALENDAR_NAME from BUSINESS_CALENDAR_MASTER_1925 WHERE CALENDAR_CODE=cp.CALENDAR_CODE) AS CALENDAR_NAME 
+                                from CALENDAR_PACKAGE_MASTER_1952  cp 
+                                where cp.COMPANY_CODE = (select COMPANY_CODE from BUSINESS_COMPANY_MASTER_1924 where Id='{Id}') ";
+
+            List<IDictionary<string, object>> CompanyPackages = await sqlFunction.ExecuteSqlQuery(query);
+
+            if (CompanyPackages.Count > 0)
+            {
+                
+                return new AddUpdateDelete() { Status = true, Message = AppMessage.Success, Data = CompanyPackages };
+            }
+            else
+            {
+                return new AddUpdateDelete() { Status = false, Message = AppMessage.NotFound };
+            }
+        }
+
+
+
         public async Task<AddUpdateDelete> getCompanyDashboardData(string CompanyCode, string UserId)
         {
             string query = $@"select COUNT(calendars.Id) as 'Calendars' from BUSINESS_CALENDAR_MASTER_1925 calendars where calendars.COMPANY_CODE = '{CompanyCode}'";

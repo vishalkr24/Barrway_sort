@@ -178,5 +178,6 @@ namespace Barrway.Service.IRepository
 
         Task<AddUpdateDelete> DraftCalander(string Id);
         Task<AddUpdateDelete> PublishCalander(string Id);
+        Task<AddUpdateDelete> GetCompanyPackages(string Id);
     }
 }
