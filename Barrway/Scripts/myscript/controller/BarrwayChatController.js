@@ -201,6 +201,11 @@
 
         $scope.SendMessage = function () {
 
+            if ($scope.selectedFiles.length > 0) {
+                $scope.uploadFiles();
+                return;
+            }
+
             if ($scope.currentMessage.text == "" || $scope.currentMessage.text == null) {
                 return;
             }
@@ -249,18 +254,25 @@
             });
         };
         $scope.uploadFiles = function () {
-            let files = anguar.copy($scope.selectedFiles);
+            
+            if ($scope.selectedFiles.length <= 0) {
+                return;
+            }
+            
             var formData = new FormData();
 
             formData.append('CompanyCode', CompanyCode);
             formData.append('CompanyName', CompanyName);
             formData.append('Contact', $scope.Username);
-
+            //debugger;
             // Append each file to the FormData object
-            $.each(files, function (i, file) {
-                formData.append('files', file);
-            });
 
+            for (var i = 0; i < $scope.selectedFiles.length; i++) {
+                let file = $scope.selectedFiles[i];
+                delete file["file_url"];
+                formData.append('files', file);
+            }
+            
             $.ajax({
                 url: '/Chat/SendImages',
                 type: 'POST',
@@ -268,13 +280,19 @@
                 contentType: false,
                 processData: false,
                 success: function (response) {
+                    debugger;
                     if (response.Status) {
                         $scope.selectedFiles = [];
+                        $rootScope.safeApply();
                         $scope.hideFileSelector();
+                        $rootScope.safeApply();
                     } else {
-
+                        swal({
+                            icon: "info",
+                            title: "Alert",
+                            text: "Images are not uploaded. Please refresh the page and try again."
+                        });
                     }
-
                 },
                 error: function (xhr, status, error) {
                 }
