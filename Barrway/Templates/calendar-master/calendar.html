@@ -1161,15 +1161,13 @@
                             <div class="temp" ng-repeat="d in createEventDetails.dropdownList" ng-if="d.formId!=2310">
                                 <span class="titleContainer">
                                     <span class="title1"> {{d.formTitle}}</span>
-
                                 </span>
                                 <div class="popoverSelect">
-                                    <select class="form-control serchselectChossen form-control-sm w-50" data-placeholder="Choose a Option..." ng-change="changeRefrenceForm(d.formId,$ev)" data-id="dropdwn_{{d.formId}}" ng-init="d.selectionDropdown=d.Id" ng-model="d.selectionDropdown">
+                                    <select class="form-control serchselectChossen form-control-sm w-50 chosen-select" data-placeholder="Choose a Option..." ng-change="changeRefrenceForm(d.formId,$ev)" data-id="dropdwn_{{d.formId}}" ng-init="d.selectionDropdown=d.Id" ng-model="d.selectionDropdown">
                                         <option value=""></option>
                                         <option value="{{dform.id}}" ng-repeat="dform in d.dropdownListData.formDataList|orderBy:d.dropdownListData.activities">{{dform[d.dropdownListData.activities]}}</option>
                                     </select>
                                 </div>
-
                             </div>
 
 

@@ -6,6 +6,8 @@
     Layout = "~/Views/Shared/_BusinessAdminLayout.cshtml";
 
 }
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
 <script>
     var IsPulished = "@Model.IS_SEARCHABLE_IN_MARKETPLACE";
 </script>
@@ -28,11 +30,11 @@
         border: 1px solid #8171B0 !important;
         box-shadow: none;
     }
-    .disabledDiv {
-    pointer-events: none;
-    opacity: 0.4;
-}
 
+    .disabledDiv {
+        pointer-events: none;
+        opacity: 0.4;
+    }
 </style>
 <div class="content container-fluid">
     <div class="row justify-content-lg-center mt-5">
@@ -77,7 +79,7 @@
             padding: 10px 24px;
             border-radius: 50px;
             font-weight: 600;
-            cursor:pointer;
+            cursor: pointer;
         }
 
             .slider label.active {
@@ -97,7 +99,7 @@
 
             <b>Select a template for your website</b>
             <button class="btn btn-primary" style="margin-left:2em;" onclick="renderPage(5)">See Templates</button>
-            <a class="btn btn-danger" href="BusinessAdmin/CompanyPreview/@Model.COMPANY_CODE" target="_blank" style="background-color: #5181d9;">Preview</a>
+            <a class="btn btn-danger" href="BusinessAdmin/CompanyPreview/@Model.COMPANY_CODE" target="_blank" id="btn_preview" style="background-color: #5181d9;display:none">Preview</a>
 
             @*@if (Model.IS_SEARCHABLE_IN_MARKETPLACE == "N")
                 {
@@ -157,14 +159,16 @@
             </div>
 
             <div id="div2" style="display:none;">
+                <h2>Please feel free to include any details about your company, services, and more, both in text and through images.</h2>
                 @RenderPage("~/Views/BusinessAdmin/_EditCompanyService.cshtml", Model)
             </div>
 
             <div id="div3" style="display:none;">
-
+                @RenderPage("~/Views/BusinessAdmin/_CompanyPcakage.cshtml", Model)
             </div>
 
             <div id="div4" style="display:none;">
+                <h2>Please feel free to include any details about your company, services, and more, both in text and through images. "You're welcome to upload any photos you'd like to showcase to your customers.</h2>
                 @RenderPage("~/Views/BusinessAdmin/_CompanyPhotoAlbum.cshtml", Model)
             </div>
 

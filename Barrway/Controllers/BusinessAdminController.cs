@@ -244,9 +244,14 @@ namespace Barrway.Controllers
                 {
                     return RedirectToAction("Index", "Marketplace");
                 }
+
                 var data = JsonConvert.SerializeObject(companyData.Data);
 
                 MarketplaceCompanyModel companyModel = JsonConvert.DeserializeObject<MarketplaceCompanyModel>(data);
+                if (companyModel.CREATED_USER_ID != UserIdentity.UserID)
+                {
+                    return RedirectToAction("Index", "Marketplace");
+                }
 
                 companyModel.PAGE_URL = id;
 
@@ -498,6 +503,7 @@ namespace Barrway.Controllers
 
                     var company = await businessUserService.GetSingleCompanyById(CompanyId);
                     var photoAlbumData = await businessUserService.GetCompanyPhotoAlbumByCompanyId(CompanyId);
+                    var Package = await businessUserService.GetCompanyPackages(CompanyId);
                     if (company.Status)
                     {
                         BusinessCompanyViewModel businessCompanyModel = new BusinessCompanyViewModel()
@@ -552,6 +558,32 @@ namespace Barrway.Controllers
                             }
 
                             businessCompanyModel.photoAlbumList = photoAlbums;
+                        }
+
+                        if (Package.Status)
+                        {
+                            List<CompanyPackages> CPackage = new List<CompanyPackages>();
+
+                            foreach (var item in Package.Data)
+                            {
+                                CompanyPackages Pack = new CompanyPackages();
+                                Pack.Id = item["Id"].ToString();
+                                Pack.CALENDAR_CODE = item["CALENDAR_CODE"].ToString();
+                                Pack.CALENDAR_NAME = item["CALENDAR_NAME"].ToString();
+                                Pack.COMPANY_CODE = item["COMPANY_CODE"].ToString();
+                                Pack.PACKAGE_NAME = item["PACKAGE_NAME"].ToString();
+                                Pack.PACKAGE_PRICE = item["PACKAGE_PRICE"].ToString();
+                                Pack.PRICE_PER_SLOT = item["PRICE_PER_SLOT"].ToString();
+                                Pack.PACKAGE_COIN = item["PACKAGE_COIN"].ToString();
+                                Pack.PACKAGE_SEQUENCE = item["PACKAGE_SEQUENCE"].ToString();
+                                Pack.PACKAGE_DESCRIPTION = item["PACKAGE_DESCRIPTION"].ToString();
+                                Pack.IS_ACTIVE = item["IS_ACTIVE"].ToString();
+                                Pack.CREDIT_EXPIRE_DATE = item["CREDIT_EXPIRE_DATE"].ToString();
+                                Pack.VALIDITY_IN_MONTHS = item["VALIDITY_IN_MONTHS"].ToString();
+                                CPackage.Add(Pack);
+                            }
+
+                            businessCompanyModel.CompanyPackage = CPackage;
                         }
 
                         ViewBag.PageId = PId;
@@ -813,6 +845,35 @@ namespace Barrway.Controllers
             }
 
         }
+
+        [HttpPost]
+        public async Task<ActionResult> GetCompanyPackages(string CompanyId)
+        {
+            try
+            {
+                var company = await businessUserService.GetCompanyPackages(CompanyId);
+
+                if (company.Status)
+                {
+                    return Json(new AddUpdateDelete() { Status = true, Data = company.Data, Message = AppMessage.Success }, JsonRequestBehavior.AllowGet);
+                }
+                else
+                {
+                    return Json(new AddUpdateDelete() { Status = false, Message = "Package Not Found" }, JsonRequestBehavior.AllowGet);
+                }
+            }
+            catch (Exception ex)
+            {
+                return Json(new AddUpdateDelete() { Status = false, Message = ex.ToString() }, JsonRequestBehavior.AllowGet);
+            }
+
+        }
+
+
+
+
+
+
 
         public async Task<ActionResult> GetSingleCalendar(string CalendarCode)
         {
@@ -1611,8 +1672,8 @@ namespace Barrway.Controllers
 
                 if (string.IsNullOrEmpty(model.PAGE_URL))
                 {
-                        TempData["CompanyWeurlMessage"] = "Please enter page url !";
-                        return View("ManageCompanyWebsite", model);
+                    TempData["CompanyWeurlMessage"] = "Please enter page url !";
+                    return View("ManageCompanyWebsite", model);
                 }
 
 

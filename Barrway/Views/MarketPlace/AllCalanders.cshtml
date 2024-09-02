@@ -221,7 +221,7 @@ div#myModal_c .modal-header {
             </div>
             <div class="col-md-3">
                 <div class="filter mt-25">
-                    <button id="myBtn" class="filter-btn"><img src="~/assets/marketplace/image/filter2.png" /> @Resource.Filter <span class="filter_count">3</span></button>
+                    <button id="myBtn" class="filter-btn"><img src="~/assets/marketplace/image/filter2.png" /> @Resource.Filter <span class="filter_count">0</span></button>
                 </div>
                 <!-- Trigger/Open The Modal -->
                
@@ -232,20 +232,20 @@ div#myModal_c .modal-header {
                         <!-- Modal content -->
                         <div class="modal-content">
                             <div class="modal-header">
-                                <h4>Filters <span class="filter_count">3</span> </h4>
+                                <h4>Filters <span class="filter_count">0</span> </h4>
                                 <div class="reset-close">
-                                    <button id="reset"><img src="~/assets/marketplace/image/reload.png" /></button>
+                                    <button id="reset" onclick="uncheckall()"><img src="~/assets/marketplace/image/reload.png" /></button>
                                     <button id="closeBtn">&times;</button>
                                 </div>
                                 
                             </div>
                             <div class="modal-body">
                                 <div class="mod-filter-view-form-wrap">
-                                    <form class="mod-filter-view-form">
+                                    <form class="mod-filter-view-form" id="subcategorys">
                                         <label class="checkbox-inline">
                                             <input type="checkbox" value=""> Online Class
                                         </label>
-                                        <label class="checkbox-inline">
+                                        @*<label class="checkbox-inline">
                                             <input type="checkbox" value="">Workshop
                                         </label>
                                         <label class="checkbox-inline">
@@ -274,13 +274,13 @@ div#myModal_c .modal-header {
                                         </label>
                                         <label class="checkbox-inline">
                                             <input type="checkbox" value="">Room rental
-                                        </label>
+                                        </label>*@
                                     </form>
                                 </div>
                             </div>
                             <div class="modal-footer">
                                 <button id="closeBtnfoot" class="cancel">Close</button>
-                                <button class="filter_modal_btn">Filter</button>
+                                <button class="filter_modal_btn" onclick="GetFilturedData()">Filter</button>
                             </div>
                         </div>
                     </div>

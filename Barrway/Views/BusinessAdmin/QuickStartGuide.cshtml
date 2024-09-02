@@ -21,6 +21,50 @@
     .bg-colo-grey {
         background-color: #f7f4ff;
     }
+    .quick_guide_wrap {
+        width: 100%;
+        float: left;
+    }
+
+    .quick_guide_inner {
+        max-width: 90%;
+        margin: 0 auto;
+        display: flex;
+        justify-content: flex-start;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+        .quick_guide_inner a {
+            width: 19%;
+            margin-bottom: 30px;
+        }
+
+            .quick_guide_inner a .card {
+                margin-bottom: 0px;
+                height: 100%;
+            }
+    @@media screen and (max-width:1365px) {
+        .quick_guide_inner a {
+            width: 24%;
+        }
+    }
+    @@media screen and (max-width:1024px) {
+        .quick_guide_inner a {
+            width: 32%;
+        }
+    }
+    @@media screen and (max-width:767px) {
+        .quick_guide_inner a {
+            width: 100%;
+        }
+        .quick_guide_inner a {
+            margin-bottom: 15px;
+        }
+        .quick_guide_inner {
+            max-width: 100%;
+        }
+    }
 </style>
 
 
@@ -34,9 +78,9 @@
                 </div>
             </div>
         </div>
-        <div class="row">
-            <div class="col-md-1"></div>
-            <div class="col-md-2">
+      
+        <div class="quick_guide_wrap">
+            <div class="quick_guide_inner">
                 <a href="/BusinessAdmin/Dashboard">
                     <div class="card">
                         <div class="card-body">
@@ -48,8 +92,6 @@
                         </div>
                     </div>
                 </a>
-            </div>
-            <div class="col-md-2">
                 <a href="javascript:void(0)" onclick="showComapanyWebsiteDetails(1)">
                     <div class="card">
                         <div class="card-body">
@@ -61,9 +103,6 @@
                         </div>
                     </div>
                 </a>
-            </div>
-
-            <div class="col-md-2">
                 <a href="/BusinessAdmin/CalendarMaster">
                     <div class="card">
                         <div class="card-body">
@@ -75,9 +114,6 @@
                         </div>
                     </div>
                 </a>
-            </div>
-
-            <div class="col-md-2">
                 <a href="/calendar/index#/calendar/location-master/2306">
                     <div class="card">
                         <div class="card-body">
@@ -89,9 +125,6 @@
                         </div>
                     </div>
                 </a>
-            </div>
-
-            <div class="col-md-2">
                 <a href="/calendar/index#/calendar/service-master/2303">
                     <div class="card">
                         <div class="card-body">
@@ -103,12 +136,6 @@
                         </div>
                     </div>
                 </a>
-            </div>
-
-            <div class="col-md-1"></div>
-
-            <div class="col-md-1"></div>
-            <div class="col-md-2">
                 <a href="/calendar/index#/calendar/service-provider-master/2304">
                     <div class="card">
                         <div class="card-body">
@@ -120,9 +147,6 @@
                         </div>
                     </div>
                 </a>
-            </div>
-
-            <div class="col-md-2">
                 <a href="calendar/index#/calendar/calendar-package/2322">
                     <div class="card">
                         <div class="card-body">
@@ -134,8 +158,6 @@
                         </div>
                     </div>
                 </a>
-            </div>
-            <div class="col-md-2">
                 <a href="/BusinessAdmin/SubscriptionPlan">
                     <div class="card">
                         <div class="card-body">
@@ -147,8 +169,6 @@
                         </div>
                     </div>
                 </a>
-            </div>
-            <div class="col-md-2">
                 <a href="javascript:void(0)" onclick="goToCompanyAdminMaster()">
                     <div class="card">
                         <div class="card-body">
@@ -160,8 +180,6 @@
                         </div>
                     </div>
                 </a>
-            </div>
-            <div class="col-md-2">
                 <a href="/BusinessAdmin/Reports">
                     <div class="card">
                         <div class="card-body">
@@ -174,13 +192,9 @@
                     </div>
                 </a>
             </div>
-
-            <div class="col-md-1"></div>
         </div>
-        <div class="row mt-4">
-            <div class="col-md-1"></div>
-
-            <div class="col-md-2">
+        <div class="quick_guide_wrap">
+            <div class="quick_guide_inner">
                 <a href="/calendar/index#/home">
                     <div class="card bg-colo-grey">
                         <div class="card-body">
@@ -192,8 +206,6 @@
                         </div>
                     </div>
                 </a>
-            </div>
-            <div class="col-md-2">
                 <a href="/calendar/index#/calendar">
                     <div class="card bg-colo-grey">
                         <div class="card-body">
@@ -205,8 +217,6 @@
                         </div>
                     </div>
                 </a>
-            </div>
-            <div class="col-md-2">
                 <a href="javascript:void(0)" onclick="openCalendarSetting()">
                     <div class="card bg-colo-grey">
                         <div class="card-body">
@@ -218,8 +228,6 @@
                         </div>
                     </div>
                 </a>
-            </div>
-            <div class="col-md-2">
                 <a href="/calendar/index#/calendar/schedular-form-table/2311">
                     <div class="card bg-colo-grey">
                         <div class="card-body">
@@ -231,8 +239,6 @@
                         </div>
                     </div>
                 </a>
-            </div>
-            <div class="col-md-2">
                 <a href="/calendar/index#/calendar/transaction-master/2312">
                     <div class="card bg-colo-grey">
                         <div class="card-body">
@@ -245,8 +251,6 @@
                     </div>
                 </a>
             </div>
-
-            <div class="col-md-1"></div>
         </div>
     </div>
 </main>

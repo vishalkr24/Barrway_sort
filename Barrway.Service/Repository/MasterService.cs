@@ -1906,6 +1906,168 @@ join BUSINESS_COMPANY_MASTER_1924 company on company.COMPANY_CODE = f.COMPANY_CO
         }
 
 
+
+        public async Task<AddUpdateDelete> AllCalandersByCategoryAndthereSubcategory(CalandersPagination data)
+        {
+            try
+            {
+                int PageSize = data.size > 0 ? data.size : 20;
+                int PageNumber = data.page > 0 ? data.page : 1;
+
+                string AscDEsc = "";
+
+                string filter = "";
+                string Short = "";
+
+                if (!string.IsNullOrEmpty(data.CategoryId) && string.IsNullOrEmpty(data.SubCategoryIds))
+                {
+                    filter += "and calendar.CALENDAR_COMMON_CATEGORY_ID = '" + data.CategoryId + "'";
+                }
+
+
+                if (!string.IsNullOrEmpty(data.SubCategoryIds))
+                {
+
+                    filter += " and subCategory.Id in (" + data.SubCategoryIds+")";
+
+                    //var SubCategoryList = data.SubCategoryIds.Split(',');
+
+                    //for (int i = 0; i< SubCategoryList.Count(); i++ )
+                    //{
+                    //     filter += " and subCategory.Id = " + SubCategoryList[i];
+                    //}
+
+                    // filter += "and subCategory.Id = " + data.SubCategoryId;
+                }
+
+
+                if (!string.IsNullOrEmpty(data.SubCategoryId))
+                {
+                    filter += "and subCategory.Id = " + data.SubCategoryId;
+                }
+
+                if (!string.IsNullOrEmpty(data.Short))
+                {
+                    if (data.Short == "All")
+                    {
+                        Short += "ORDER BY [SEQUENCE]";
+                    }
+
+                    if (data.Short == "Featured")
+                    {
+                        Short += "ORDER BY [IS_FEATURED] DESC";
+                    }
+
+
+
+                }
+                else
+                {
+                    Short += "ORDER BY [SEQUENCE]";
+                }
+
+
+                if (!string.IsNullOrEmpty(data.ASC))
+                {
+                    if (data.ASC == "Y")
+                    {
+
+                        Short += " ,[created_at] asc";
+                    }
+                    else
+                    {
+                        Short += " ,[created_at] DESC";
+                    }
+
+
+
+                }
+                else
+                {
+                    AscDEsc += " ,[created_at] DESC";
+                }
+
+
+               
+
+                string query = $@"declare @PageSize int={PageSize} ,  @PageNumber int={PageNumber} ; with formdata as (
+                                       SELECT distinct calendar.[Id], calendar.[created_at],calendar.[updated_at],calendar.[created_by],calendar.[updated_by]
+                                     ,[CALENDAR_NAME],[CALENDAR_PHOTO_NAME],[CALENDAR_PHOTO_PATH],[IS_VISIBLE],calendar.[COUNTRY_ID],calendar.[CITY_ID]
+                                     ,calendar.[DISTRICT_ID],calendar.[CALENDAR_CATEGORY_ID],calendar.[CALENDAR_COMMON_CATEGORY_ID]
+                                     ,calendar.[CALENDAR_SUB_CATEGORY_ID]
+                                     ,calendar.[CALENDAR_TYPE]
+                                     ,calendar.[COMPANY_CODE]
+                                     ,calendar.[CALENDAR_CODE]
+                                  ,(STUFF((SELECT ',' + CONVERT(NVARCHAR(MAX), d.[CALENDAR_SUB_CATEGORY_NAME]) FROM CALENDAR_SUB_CATEGORY_MASTER_1930 AS d INNER JOIN BUSINESS_CALENDAR_MASTER_1925 AS ei ON ',' + CONVERT(VARCHAR(12), ei.[CALENDAR_SUB_CATEGORY_ID]) + ',' LIKE '%,' + CONVERT(VARCHAR(12), d.[Id]) + ',%' WHERE ei.[Id] = calendar.[Id] ORDER BY d.[CALENDAR_SUB_CATEGORY_NAME] FOR XML PATH('')), 1, 1, N'')) as CALENDAR_SUB_CATEGORY_NAME
+                                  ,[CMN_CATEGORY_NAME]
+                                  ,[DISTRICT_NAME]
+                                  ,calendar.TAGS
+                                  ,[COMPANY_NAME_ENGLISH]
+                                     ,[COMPANY_NAME_CHINESE]
+                                     ,[COMPANY_LOGO_NAME]
+                                     ,[COMPANY_LOGO_PATH]
+                                     ,[COMPANY_BANNER_NAME]
+                                     ,[COMPANY_BANNER_PATH]
+                                    ,[IS_SEARCHABLE_IN_MARKETPLACE]
+                                     ,company.PAGE_URL
+                                     ,calendar.IS_FEATURED,calendar.[SEQUENCE],calendar.[PRIORITY],
+                                    ROW_NUMBER() OVER(PARTITION BY calendar.[Id] ORDER BY calendar.[Id]) AS RowNum
+                                ,(select top 1 VALID_TILL from BUSINESS_ORDER_MASTER_1970 bom1 where bom1.IS_ACTIVE = 'Y' and bom1.USER_ID = um.USER_ID order by Id desc) VALID_TILL
+							  ,(select top 1 IS_FREE_PLAN from BUSINESS_ORDER_MASTER_1970 bom1 where bom1.IS_ACTIVE = 'Y' and bom1.USER_ID = um.USER_ID order by Id desc) IS_FREE_PLAN
+                                FROM[dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
+                               left join  CALENDAR_SUB_CATEGORY_MASTER_1930  subCategory on EXISTS(SELECT * FROM split_string(calendar.[CALENDAR_SUB_CATEGORY_ID] , ',') where tuple=subCategory.[Id]) 
+                                join CALENDAR_COMMON_CATEGORY_1978 category on category.Id = calendar.CALENDAR_COMMON_CATEGORY_ID
+                                join DISTRICT_MASTER_1928 district on district.Id = calendar.DISTRICT_ID
+                                join BUSINESS_COMPANY_MASTER_1924 company on company.COMPANY_CODE = calendar.COMPANY_CODE
+                                join BUSINESS_ASSIGNED_USERS_1964 bau on bau.COMPANY_ID = company.Id and bau.ROLE_TYPE = 'SUPERUSER'
+								join USER_MASTER_1915 um on um.Id = bau.ASSIGNED_USER
+                                where company.IS_ACTIVE = 'Y' and company.IS_TEMPLATE = 'N' and company.IS_SEARCHABLE_IN_MARKETPLACE='Y' and calendar.CALENDAR_USE_TYPE = 'PUBLIC' and [STATUS]='PUBLISH' {(!string.IsNullOrEmpty(filter) ? filter : "")}  
+                                       )Select COUNT(*) OVER() total_records,@PageSize size, @PageNumber as 'page',* 
+						from formdata 
+						where  RowNum = 1  
+						and   (
+							((cast(DATEADD(day, 2, VALID_TILL) as datetime) > '{DateTimeUtility.Now().ToString("yyyy-MM-dd HH:mm")}') and IS_FREE_PLAN = 'N')
+							or
+							((cast(DATEADD(month, 3, VALID_TILL) as datetime) > '{DateTimeUtility.Now().ToString("yyyy-MM-dd HH:mm")}') and IS_FREE_PLAN = 'Y')
+						 )
+						 {Short} OFFSET  @PageSize * (@PageNumber - 1) ROWS   FETCH NEXT @PageSize ROWS ONLY OPTION(RECOMPILE);";
+
+                List<IDictionary<string, object>> companySubCategoryResult = await sqlFunction.ExecuteSqlQuery(query);
+
+                if (companySubCategoryResult.Count > 0)
+                {
+                    //List<IDictionary<string, object>> distinctCompanySubCategoryResult = RemoveDuplicates(companySubCategoryResult, "Id");
+
+                    return new AddUpdateDelete() { Status = true, Message = AppMessage.Success, Data = companySubCategoryResult.ToList() };
+                }
+                else
+                {
+                    return new AddUpdateDelete() { Status = false, Message = AppMessage.NotFound };
+                }
+            }
+            catch (Exception ex)
+            {
+                return new AddUpdateDelete() { Status = false, Message = AppMessage.NotFound };
+            }
+
+        }
+
+
+        public async Task<AddUpdateDelete> GetCalanderSubcategoryListbyCategory(string CategoryId)
+        {
+            try
+            {
+                string sqlQuery = $@"select Id,CALENDAR_SUB_CATEGORY_NAME from CALENDAR_SUB_CATEGORY_MASTER_1930 where CALENDAR_CATEGORY_ID='{CategoryId}'";
+                var result = await sqlFunction.ExecuteSqlQuery(sqlQuery);
+                return new AddUpdateDelete() { Status = true, Data = result };
+            }
+            catch (Exception ex)
+            {
+                return new AddUpdateDelete() { Status = false, Message = ex.Message };
+            }
+        }
+
+
         public static List<IDictionary<string, object>> RemoveDuplicates(List<IDictionary<string, object>> list, string key)
         {
             

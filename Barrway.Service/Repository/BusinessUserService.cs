@@ -468,6 +468,28 @@ namespace Barrway.Service.Repository
             }
         }
 
+        public async Task<AddUpdateDelete> GetCompanyPackages(string Id)
+        {
+            string query = $@"select cp.Id,cp.CALENDAR_CODE,cp.COMPANY_CODE,cp.PACKAGE_NAME,cp.PACKAGE_PRICE,cp.PRICE_PER_SLOT,cp.PACKAGE_COIN,PACKAGE_SEQUENCE,
+                                cp.PACKAGE_DESCRIPTION,cp.IS_ACTIVE,cp.CREDIT_EXPIRE_DATE,cp.VALIDITY_IN_MONTHS,(select CALENDAR_NAME from BUSINESS_CALENDAR_MASTER_1925 WHERE CALENDAR_CODE=cp.CALENDAR_CODE) AS CALENDAR_NAME 
+                                from CALENDAR_PACKAGE_MASTER_1952  cp 
+                                where cp.COMPANY_CODE = (select COMPANY_CODE from BUSINESS_COMPANY_MASTER_1924 where Id='{Id}') ";
+
+            List<IDictionary<string, object>> CompanyPackages = await sqlFunction.ExecuteSqlQuery(query);
+
+            if (CompanyPackages.Count > 0)
+            {
+                
+                return new AddUpdateDelete() { Status = true, Message = AppMessage.Success, Data = CompanyPackages };
+            }
+            else
+            {
+                return new AddUpdateDelete() { Status = false, Message = AppMessage.NotFound };
+            }
+        }
+
+
+
         public async Task<AddUpdateDelete> getCompanyDashboardData(string CompanyCode, string UserId)
         {
             string query = $@"select COUNT(calendars.Id) as 'Calendars' from BUSINESS_CALENDAR_MASTER_1925 calendars where calendars.COMPANY_CODE = '{CompanyCode}'";
@@ -1749,10 +1771,7 @@ FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
 
         public async Task<AddUpdateDelete> GetSingleCompanyByCompanyCode(string CompanyCode)
         {
-            string query = $@"SELECT company.[Id], company.[IS_TEMPLATE], company.TEMPLATE_ID,company.Latitude,company.Longitude, company.PALETTE_ID, country.COUNTRY_NAME as 'COMPANY_COUNTRY_NAME', city.CITY_NAME as 'COMPANY_CITY_NAME', district.DISTRICT_NAME as 'COMPANY_DISTRICT_NAME'     ,company.[created_at]      ,company.[updated_at]      ,company.[created_by]      ,company.[updated_by]      ,[BUSINESS_ACCOUNT_ID]      ,[COMPANY_CODE]      ,[COMPANY_NAME_ENGLISH]      ,[COMPANY_NAME_CHINESE]      ,[COMPANY_LOGO_NAME]      ,[COMPANY_LOGO_PATH]      ,[COMPANY_BANNER_NAME]      ,[COMPANY_BANNER_PATH]      ,[COMPANY_PHONE]      ,[COMPANY_ADDRESS]      ,[FACEBOOK_URL]      ,[INSTAGRAM_URL]      ,[WECHAT_URL]      ,[TWITTER_URL]      ,[PAGE_URL]      ,[COMPANY_DESCRIPTION]      ,[COMPANY_SERVICE]      ,[TAGS]      ,[IS_SEARCHABLE_IN_MARKETPLACE]      ,company.[COMPANY_CATEGORY_ID]      ,[COMPANY_SUB_CATEGORY_ID],     [COMPANY_EMAIL]      ,company.[COUNTRY_ID]      ,company.[CITY_ID]      ,[DISTRICT_ID]      ,[TOTAL_WEBSITE_VISITS]      ,[IS_ACTIVE]  ,
-                                company.CARD_NUMBER,
-                                company.CARD_EXPIRY_DATE,
-                                company.CARD_CVV, company.CARD_TYPE
+            string query = $@"SELECT company.*,country.COUNTRY_NAME as 'COMPANY_COUNTRY_NAME', city.CITY_NAME as 'COMPANY_CITY_NAME', district.DISTRICT_NAME as 'COMPANY_DISTRICT_NAME'
                                 FROM [dbo].[BUSINESS_COMPANY_MASTER_1924] company
                                 left join COUNTRY_MASTER_1926 country on country.Id = company.COUNTRY_ID
                                 left join CITY_MASTER_1927 city on city.Id = company.CITY_ID

@@ -18,20 +18,29 @@
             else {
                 submitTemplate();
             }
-
-
-            
         } else {
             $(".slider label[data-check-value=Y]").addClass("active");
             $(".slider label[data-check-value=N]").removeClass("active");
-            Unpublish();
+
+
+            Swal.fire({
+                icon: "info",
+                title:"Once you unpublish, your website won't be visible to visitors. You can always publish it again by clicking [Publish] button.",
+                showConfirmButton: true,
+                showCancelButton: true,
+            }).then(function (check) {
+                if (check.isConfirmed) {
+                    Unpublish();
+                } else {
+                    $('#Is_Published').prop('checked', true);
+                    //$(".slider label[data-check-value=N]").addClass("active");
+                    //$(".slider label[data-check-value=Y]").removeClass("active");
+                }
+            });
+
+            
         }
     })
-
-   
-    
-
-
 
    // $("input[name=Is_Published]").trigger("change");
 
@@ -102,29 +111,49 @@
   
 
     SetCompanyDetails(companyId);
+    SetCompanyPackageDetails(companyId);
 
     SetColorPalettes();
 });
 
+
+
+function SetCompanyPackageDetails(companyId) {
+    $.ajax({
+        url: '/BusinessAdmin/GetCompanyPackages',
+        type: 'POST',
+        data: { CompanyId: companyId },
+        dataType: 'json',
+        success: function (response) {
+            if (response.Status) {                
+                console.log('Success:', response.Data);                
+            } else {                
+                console.log('Error:', response.Message);                
+            }
+        },
+        error: function (xhr, status, error) {            
+            console.error('Server Error:', error);
+            
+        }
+    });
+}
+
+
+
+
 function setSliderState() {
-
-     
     if (IsPulished === "Y") {
-
         const checkbox = document.getElementById("Is_Published");
         checkbox.checked = true;
-       
+        $('#btn_preview').hide();
         $(".slider label[data-check-value=Y]").addClass("active");
         $(".slider label[data-check-value=N]").removeClass("active");
-
     } else if (IsPulished === "N") {
         const checkbox = document.getElementById("Is_Published");
         checkbox.checked = false;       
+        $('#btn_preview').show();
         $(".slider label[data-check-value=N]").addClass("active");
         $(".slider label[data-check-value=Y]").removeClass("active");
-
-
-        
     }
 }
 
@@ -145,15 +174,19 @@ function submitTemplate() {
                 }
             },
             success: function (response) {
+                var page_url = $('#basic-addon3').text() + $('#PAGE_URL').val();
+                debugger;
                 if (response != null) {
-                    swal({
+                    Swal.fire({
                         icon: (response.Status) ? "success" : "error",
                         title: (response.Status) ? "Success" : "Error",
-                        /*text: (response.Status) ? "Template Updated Successfully" : "Something went wong",*/
-                        text: (response.Status) ? "Published Successfully" : "Something went wong",
+                        html: `<h3>You site is published and live online.</p>
+                               <input type="text" id="customInput" class="swal2-input" value="${page_url}">
+                               <button class="swal2-confirm swal2-styled" onclick="copyText(${response.Status})">Copy</button>`,
+                        showConfirmButton: false
                     }).then(function (check) {
                         if (response.Status == true) {
-                            showComapanyWebsiteDetails(1);
+                            //showComapanyWebsiteDetails(1);
                         }
                     });
                 }
@@ -163,6 +196,28 @@ function submitTemplate() {
     } else {
         alert("Please choose and template and color palette.");
     }
+}
+
+function copyText(status) {
+    var input = document.getElementById("customInput");
+    input.select();
+    input.setSelectionRange(0, 99999); // For mobile devices
+
+    // Copy the text inside the input
+    document.execCommand("copy");
+
+    // Notify the user
+    Swal.fire({
+        icon: 'success',
+        title: 'Copied!',
+        text: 'Page url has been copied to clipboard.',
+        timer: 1500,
+        showConfirmButton: false
+    }).then(function (check) {
+        if (status == true) {
+            showComapanyWebsiteDetails(1);
+        }
+    });
 }
 
 function Unpublish() {
@@ -182,8 +237,8 @@ function Unpublish() {
                 }
             },
             success: function (response) {
-                if (response != null) {
-                    swal({
+                if (response != null && !response.Status) {
+                    Swal.fire({
                         icon: (response.Status) ? "success" : "error",
                         title: (response.Status) ? "Success" : "Error",
                         text: (response.Status) ? "Unpublished" : "Something went wong",
@@ -192,6 +247,8 @@ function Unpublish() {
                             showComapanyWebsiteDetails(1);
                         }
                     });
+                } else {
+                    showComapanyWebsiteDetails(1);
                 }
 
             }
@@ -416,6 +473,7 @@ function renderPage(pageName) {
 function SetCompanyDetails(companyId) {
     var data = getSingleCompanyByCompanyId(companyId);
 
+    console.log(companyId,"companyId");
     console.log(data);
 
     $("#COMPANY_NAME_ENGLISH").val(data.Data.COMPANY_NAME_ENGLISH);

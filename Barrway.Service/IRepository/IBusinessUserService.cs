@@ -181,9 +181,6 @@ namespace Barrway.Service.IRepository
         Task<AddUpdateDelete> PublishCalander(string Id);
 
 
-
-
-
         #region chat & Messaging
 
         Task<AddUpdateDelete> CreateInbox(InboxModel model);
@@ -191,5 +188,8 @@ namespace Barrway.Service.IRepository
         Task<AddUpdateDelete> GetInboxList(string CompanyCode);
 
         #endregion
+
+        Task<AddUpdateDelete> GetCompanyPackages(string Id);
+
     }
 }

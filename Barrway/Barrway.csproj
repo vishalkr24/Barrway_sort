@@ -3424,6 +3424,7 @@
     <Content Include="Scripts\jquery.validate.min.js" />
     <Content Include="Scripts\jquery.validate.unobtrusive.js" />
     <Content Include="Scripts\jquery.validate.unobtrusive.min.js" />
+    <Content Include="Scripts\MarketplaceScripts\SubcategorywiseCalanders.js" />
     <Content Include="Scripts\MarketplaceScripts\AllCalanders.js" />
     <Content Include="Scripts\MarketplaceScripts\BusinessSite.js" />
     <Content Include="Scripts\MarketplaceScripts\BussinessMarketPlace.js" />
@@ -3685,7 +3686,9 @@
     <Content Include="Views\Shared\_BusinessCommonHeader.cshtml" />
     <Content Include="Views\Account\ResendvarificationCode.cshtml" />
     <Content Include="Views\BusinessAdmin\ChangePaymentMethodView.cshtml" />
+    <Content Include="Views\MarketPlace\SubcategorywiseCalanders.cshtml" />
     <Content Include="Views\BusinessAdmin\Inbox.cshtml" />
+    <Content Include="Views\BusinessAdmin\_CompanyPcakage.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\TempFileUploads\" />
