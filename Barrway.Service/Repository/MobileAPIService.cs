@@ -28,6 +28,9 @@ using System.IO;
 using System.Web.Hosting;
 using System.ComponentModel;
 using System.Web.UI.WebControls;
+using Barrway.DTO.APIModels.ChatModels;
+using System.Reflection;
+using Twilio.Rest.Video.V1.Room.Participant;
 
 namespace Barrway.Service.Repository
 {
@@ -1277,7 +1280,7 @@ namespace Barrway.Service.Repository
         /// </summary>
         /// <param name="calendarRequest"></param>
         /// <returns></returns>
-        public async Task<List<IDictionary<string, object>>> GetEvents(CalendarRequestModel calendarRequest)
+        public async Task<List<IDictionary<string, object>>> GetEvents(CalendarRequestModel calendarRequest, string userName)
         {
             GenerateDynamicFormData data = new GenerateDynamicFormData()
             {
@@ -1371,13 +1374,13 @@ namespace Barrway.Service.Repository
             {
                 if (result.data != null && result.data.Count() > 0)
                 {
-                    result.data = await SplitResourceValues(result.data);
+                    result = await commonService.CheckAlreadyEnrolledEvents(data, result, userName);
                 }
             }
 
             if (result != null && result.data != null)
             {
-                return result.data;
+                return await SplitResourceValues(result.data);
             }
             return new List<IDictionary<string, object>>();
         }
@@ -1420,17 +1423,36 @@ namespace Barrway.Service.Repository
                         LocationFormId = locationForm;
                     }
 
-                    e.Add("ServiceId", ServiceId);
-                    e.Add("ServiceName", ServiceName);
-                    e.Add("ServiceFormId", ServiceFormId);
+                    if (e.ContainsKey("ServiceId") && e.ContainsKey("ServiceName") && e.ContainsKey("ServiceFormId"))
+                    {
+                        e["ServiceId"] = ServiceId;
+                        e["ServiceName"] = ServiceName;
+                        e["ServiceFormId"] = ServiceFormId;
 
-                    e.Add("LocationId", LocationId);
-                    e.Add("LocationName", LocationName);
-                    e.Add("LocationFormId", LocationFormId);
+                        e["LocationId"] = LocationId;
+                        e["LocationName"] = LocationName;
+                        e["LocationFormId"] = LocationFormId;
 
-                    e.Add("ServiceProviderId", ServiceProviderId);
-                    e.Add("ServiceProviderName", ServiceProviderName);
-                    e.Add("ServiceProviderFormId", ServiceProviderFormId);
+                        e["ServiceProviderId"] = ServiceProviderId;
+                        e["ServiceProviderName"] = ServiceProviderName;
+                        e["ServiceProviderFormId"] = ServiceProviderFormId;
+                    }
+                    else
+                    {
+                        e.Add("ServiceId", ServiceId);
+                        e.Add("ServiceName", ServiceName);
+                        e.Add("ServiceFormId", ServiceFormId);
+
+                        e.Add("LocationId", LocationId);
+                        e.Add("LocationName", LocationName);
+                        e.Add("LocationFormId", LocationFormId);
+
+                        e.Add("ServiceProviderId", ServiceProviderId);
+                        e.Add("ServiceProviderName", ServiceProviderName);
+                        e.Add("ServiceProviderFormId", ServiceProviderFormId);
+                    }
+
+                    
 
                     if (e.ContainsKey("start") && e["start"] != null)
                     {
@@ -2604,7 +2626,7 @@ namespace Barrway.Service.Repository
         }
 
 
-        public async Task<EventDetails> GetSingleEventDetails(string EventId)
+        public async Task<EventDetails> GetSingleEventDetails(string EventId, string Username)
         {
             string query = $@"DECLARE @retval nvarchar(max);       DECLARE @sQuery nvarchar(max); DECLARE @ParmDefinition nvarchar(max);                        
                             DECLARE @customTitleQuery nvarchar(max);                          
@@ -2661,6 +2683,21 @@ namespace Barrway.Service.Repository
 
                 result.eventFormDatas = eventFormDatas;
 
+                if (!string.IsNullOrEmpty(Username))
+                {
+                    var updatedResult = await commonService.CheckAlreadyEnrolledEvents(
+                                        new GenerateDynamicFormData() { COMPANY_CODE = result.COMPANY_CODE, CALENDAR_CODE = result.CALENDAR_CODE, filter = new FilterDTO() { field = "start", value = "f.Id = " + result.Id } },
+                                        new GetFormRecordListResponseModel() { last_page = 1, data = new List<IDictionary<string, object>>() { JsonConvert.DeserializeObject<IDictionary<string, object>>(JsonConvert.SerializeObject(result)) } },
+                                        Username
+                                    );
+
+                    result = JsonConvert.DeserializeObject<EventDetails>(JsonConvert.SerializeObject(updatedResult.data.FirstOrDefault()));
+                }
+
+                var temp = new List<IDictionary<string, object>>() { JsonConvert.DeserializeObject<IDictionary<string, object>>(JsonConvert.SerializeObject(result)) };
+                var tempResult = await SplitResourceValues(temp);
+
+                result = JsonConvert.DeserializeObject<EventDetails>(JsonConvert.SerializeObject(tempResult.FirstOrDefault())); ;
 
                 return result;
             }
@@ -2738,7 +2775,7 @@ namespace Barrway.Service.Repository
 
                         EVENT_LIST = JsonConvert.DeserializeObject<List<EventDetails>>((JsonConvert.SerializeObject(result.data.Where(z => z["ServiceProviderId"]?.ToString() == x["ServiceProviderId"]?.ToString() && z["LocationId"]?.ToString() == x["LocationId"]?.ToString()).ToList())))
                     };
-                    
+
                     finalResult.GROUPS.Add(temp);
                 }
             });
@@ -2849,6 +2886,29 @@ namespace Barrway.Service.Repository
             }
         }
 
+        public async Task<AddUpdateDelete> GetSingleOrderDetails(string OrderNo)
+        {
+            try
+            {
+                var query = $@"select * from ORDER_MASTER_1969 where ORDER_NO = '{OrderNo}'";
+                var result = await sqlFunction.ExecuteSqlQuery(query);
+
+                if (result.Count > 0)
+                {
+                    return new AddUpdateDelete() { Message = AppMessage.Success, Status = true, Data = result.FirstOrDefault() };
+                }
+                else
+                {
+                    return new AddUpdateDelete() { Message = "Order not found", Status = false };
+                }
+
+            }
+            catch (Exception ex)
+            {
+                return new AddUpdateDelete() { Status = false, Message = ex.Message.ToString() };
+            }
+        }
+
         public async Task<AddUpdateDelete> CreateOrder(OrderModel model)
         {
             try
@@ -2881,6 +2941,105 @@ namespace Barrway.Service.Repository
         }
         #endregion
 
+        public async Task<AddUpdateDelete> GetBarrwayAdminAccount()
+        {
+            string query = $@"select * from USER_MASTER_1915 where USER_ID = 'BarrwayAdmin'";
+
+            List<IDictionary<string, object>> Result = await sqlFunction.ExecuteSqlQuery(query);
+
+            if (Result.Count > 0)
+            {
+                var userResult = Result.FirstOrDefault();
+                return new AddUpdateDelete() { Status = true, Message = AppMessage.Success, Data = userResult };
+            }
+            else
+            {
+                return new AddUpdateDelete() { Status = false, Message = AppMessage.NotFound };
+            }
+        }
+
+        public async Task<AddUpdateDelete> GetUserActiveSubscriptionDetails(string Username)
+        {
+
+            string query = $@"-- for company code OR basic details
+                                declare @CompanySuperadminUserId nvarchar(50) = '{Username}';
+                                IF OBJECT_ID(N'tempdb..#temptable') IS NOT NULL  BEGIN DROP TABLE #temptable END;
+                                with cte as (
+                                select top 1 bom.*, plans.YEARLY_PRICE as 'ORIGINAL_YEARA_PRICE', plans.PLAN_PRICE as 'ORIGINAL_MONTHLY_PRICE' from BUSINESS_ORDER_MASTER_1970 bom
+                                join BUSINESS_PLAN_MASTER_1966 plans on plans.Id = bom.PACKAGE_ID
+                                where bom.USER_ID = @CompanySuperadminUserId and bom.IS_ACTIVE = 'Y'
+                                order by bom.Id desc
+                                )
+                                select * into #temptable from cte
+
+                            select 
+                        subs.Id as 'SUBS_ID', subs.Id, subs.PACKAGE_ID, subs.ORDER_PRICE, subs.TRANSACTION_FEE, subs.IS_MONTHLY,
+                        subs.CALENDAR_AVAILABLE as 'ASSIGNED_CALENDARS',
+                        subs.BOOKING_SESSION_COMPANY as 'ASSIGNED_BOOKINGS',
+                        subs.SESSION_MONTH_COMPANY as 'ASSIGNED_SESSIONS',
+                        subs.ADMIN_AVAILABLE as 'ASSIGNED_ADMIN',
+                        subs.COMPANY_AVAILABLE as 'ASSIGNED_COMPANY',
+                        (select isNUll(subs.COMPANY_AVAILABLE, 0) - cast((select isNull(count(*), 0) from BUSINESS_ASSIGNED_USERS_1964 bau join BUSINESS_COMPANY_MASTER_1924 bcm on bcm.Id = bau.COMPANY_ID where bau.ASSIGNED_USER = (select Id from USER_MASTER_1915 um where um.USER_ID = subs.USER_ID) and bau.ROLE_TYPE = 'SUPERUSER') as integer)) as 'AVAILABLE_COMPANY',
+                        (select isNull(count(*), 0) from BUSINESS_ASSIGNED_USERS_1964 bau join BUSINESS_COMPANY_MASTER_1924 bcm on bcm.Id = bau.COMPANY_ID where bau.ASSIGNED_USER = (select Id from USER_MASTER_1915 um where um.USER_ID = subs.USER_ID) and bau.ROLE_TYPE = 'SUPERUSER') as 'COMPANY_CREATED',
+                        subs.PAYMENT_DATE as 'ACTIVATION_DATE',
+                        subs.VALID_TILL as 'EXPIRY_DATE',
+                        subs.VALID_TILL as 'BUFFER_EXPIRY_DATE',
+                        subs.ORIGINAL_YEARA_PRICE,
+                        subs.ORIGINAL_MONTHLY_PRICE,
+                        subs.PLAN_NAME,
+                        subs.PLAN_DESCRIPTION,
+                        subs.USER_ID
+                        from #temptable subs;";
+
+            var result = await sqlFunction.ExecuteSqlQuery(query);
+
+            if (result.Count > 0)
+            {
+                try
+                {
+                    result.FirstOrDefault()["BUFFER_EXPIRY_DATE"] = Convert.ToDateTime(result.FirstOrDefault()["BUFFER_EXPIRY_DATE"]?.ToString()).AddDays(2).ToString("yyyy-MM-dd HH:mm");
+
+                    var validTill = Convert.ToDateTime(result[0]["EXPIRY_DATE"]?.ToString());
+                    if (validTill < DateTimeUtility.Now())
+                    {
+                        return new AddUpdateDelete() { Status = false, Message = "Your Subscription Plan is Expired", Data = result.FirstOrDefault() };
+                    }
+                    else
+                    {
+                        return new AddUpdateDelete() { Status = true, Message = AppMessage.Success, Data = result.FirstOrDefault() };
+                    }
+                }
+                catch (Exception ex)
+                {
+                    return new AddUpdateDelete() { Status = false, Message = "No Active Subscription Plan" };
+                }
+            }
+            else
+            {
+                return new AddUpdateDelete() { Status = false, Message = "Activate a subscription plan to continue." };
+            }
+
+        }
+
+        public async Task<AddUpdateDelete> GetCompanySuperUserByCompanyCode(string CompanyCode)
+        {
+            string query = $@"select um.* from BUSINESS_ASSIGNED_USERS_1964 bau
+                                join BUSINESS_COMPANY_MASTER_1924 company on company.Id = bau.COMPANY_ID
+                                join USER_MASTER_1915 um on um.Id = bau.ASSIGNED_USER
+                                where company.COMPANY_CODE = '{CompanyCode}' and bau.ROLE_TYPE = 'SUPERUSER'";
+
+            List<IDictionary<string, object>> Result = await sqlFunction.ExecuteSqlQuery(query);
+
+            if (Result.Count > 0)
+            {
+                var userResult = Result.FirstOrDefault();
+                return new AddUpdateDelete() { Status = true, Message = AppMessage.Success, Data = userResult };
+            }
+            else
+            {
+                return new AddUpdateDelete() { Status = false, Message = AppMessage.NotFound };
+            }
+        }
 
         public async Task<AddUpdateDelete> UpdateUserProfileData(UpdateUserProfileModel model)
         {
@@ -3228,7 +3387,11 @@ namespace Barrway.Service.Repository
                 {
                     // Participant already exist so no need to check if it is enrolled with the selected activity and resource
                     StudentId = participantCheckResult.FirstOrDefault()["Id"].ToString();
-                    List<IDictionary<string, object>> transactionCheckResult = await sqlFunction.ExecuteSqlQuery($@"select * from TRANSACTION_MASTER_1942 where COMPANY_CODE = '{model.transaction.COMPANY_CODE}' and CALENDAR_CODE = '{model.transaction.CALENDAR_CODE}' and RESOURCE = '{result[0]["resources"].ToString()}' and ACTIVITY = '{model.transaction.ACTIVITY}' and student='{StudentId}'");
+                    List<IDictionary<string, object>> transactionCheckResult = await sqlFunction.ExecuteSqlQuery($@"
+                                        select * from TRANSACTION_MASTER_1942 t
+                                        join CALENDAR_FORM_1935 cf on cf.Id = t.SLOT
+                                        where t.COMPANY_CODE = '{model.transaction.COMPANY_CODE}' and t.CALENDAR_CODE = '{model.transaction.CALENDAR_CODE}' and ACTIVITY = '{model.transaction.ACTIVITY}' and student='{StudentId}' and cf.[start] >= cast('{DateTimeUtility.Now().ToString("yyyy-MM-dd HH:mm")}' as datetime)
+                    ");
 
                     if (transactionCheckResult.Count > 0)
                     {
@@ -3816,6 +3979,100 @@ namespace Barrway.Service.Repository
             }
 
         }
+
+        #region chat & Messaging
+        public async Task<AddUpdateDelete> CreateInbox(InboxModel model)
+        {
+            try
+            {
+
+                string query = $@"select * from INBOX_1986 where USER_ID = '{model.USER_ID}' and CHAT_USER_ID = '{model.CHAT_USER_ID}'";
+
+                var checkResult = await sqlFunction.ExecuteSqlQuery(query);
+
+                if (checkResult.Count > 0)
+                {
+                    // update the existing record
+
+                    query = $@"update INBOX_1986 set LAST_MESSAGE = '{SQLUtility.TreatSingleQuoteForQuery(model.LAST_MESSAGE)}' and MESSAGE_TIME = '{model.MESSAGE_TIME}' where USER_ID = '{model.USER_ID}' and CHAT_USER_ID = '{model.CHAT_USER_ID}'
+                               update INBOX_1986 set LAST_MESSAGE = '{SQLUtility.TreatSingleQuoteForQuery(model.LAST_MESSAGE)}' and MESSAGE_TIME = '{model.MESSAGE_TIME}' where USER_ID = '{model.CHAT_USER_ID}' and CHAT_USER_ID = '{model.USER_ID}'";
+                    var updateResult = await sqlFunction.ExecuteSqlCommandQuery(query);
+
+                    if (updateResult > 0)
+                    {
+                        return new AddUpdateDelete() { Status = true, Message = "Success" };
+                    }
+                    else
+                    {
+                        return new AddUpdateDelete() { Status = false, Message = "Inbox not updated!" };
+                    }
+
+                }
+                else
+                {
+                    // create a new inbox record
+                    Form_DataTable data = new Form_DataTable();
+                    data.action = (int)FormAction.Save;
+                    data.formId = (int)FormSetting.INBOX;
+
+                    data.formfieldDataListTemp = CustomMethods.ConvertDicToNameValuePair(model.ToDictionary());
+                    data.formGroupKey = Guid.NewGuid().ToString();
+                    var formResult = (await formAPIRepository.GeneratedFormData(data)).Data;
+
+                    var temp = model.USER_ID;
+                    model.USER_ID = model.CHAT_USER_ID;
+                    model.CHAT_USER_ID = temp;
+
+                    data.formfieldDataListTemp = CustomMethods.ConvertDicToNameValuePair(model.ToDictionary());
+                    data.formGroupKey = Guid.NewGuid().ToString();
+                    formResult = (await formAPIRepository.GeneratedFormData(data)).Data;
+
+                    if (formResult.res > 0)
+                    {
+                        return new AddUpdateDelete() { Status = true, Message = "Success" };
+                    }
+                    else
+                    {
+                        return new AddUpdateDelete() { Status = false, Message = "Inbox not updated!" };
+                    }
+                }
+
+
+            }
+            catch (Exception ex)
+            {
+                return new AddUpdateDelete() { Status = false, Message = ex.Message };
+            }
+        }
+
+        public async Task<AddUpdateDelete> GetInboxList(string Username)
+        {
+            try
+            {
+                string query = $@"select inb.Id, inb.USER_ID, company.COMPANY_NAME_ENGLISH, inb.CHAT_USER_ID, um.FIRST_NAME + ' ' + um.LAST_NAME as FULL_NAME, um.PROFILE_PHOTO_PATH as PROFILE_PHOTO,
+                                    inb.READ_STATUS, inb.LAST_MESSAGE, inb.MESSAGE_TIME 
+                                    from INBOX_1986 inb
+                                    join BUSINESS_COMPANY_MASTER_1924 company on company.COMPANY_CODE = inb.CHAT_USER_ID
+                                    join PUBLIC_USER_ACCOUNT_1943 um on um.USER_ID = inb.[USER_ID]
+                                    where inb.USER_ID = '{Username}'";
+                var checkResult = await sqlFunction.ExecuteSqlQuery<InboxViewModel>(query);
+
+                if (checkResult.Count() > 0)
+                {
+                    return new AddUpdateDelete() { Status = true, Message = "Success", Data = checkResult };
+                }
+                else
+                {
+                    return new AddUpdateDelete() { Status = true, Message = "Success", Data = new List<InboxViewModel>() };
+                }
+            }
+            catch (Exception ex)
+            {
+                return new AddUpdateDelete() { Status = false, Message = ex.Message };
+            }
+        }
+
+        #endregion
 
     }
 }

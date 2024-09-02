@@ -1560,21 +1560,15 @@
                 </div>
                 <div class="modal-body pt-0">
                     <div>
-                        <label class="lbl-already-booked" ng-if="courseEventsList[(courseEventsList.length-1)].Value[0].IsBooked == 'Y'">You have already booked this course!</label>
+                        <label class="lbl-already-booked" ng-if="IsCourseBooked == 'Y'">You have already booked this course!</label>
                     </div>
                     <div class="event-detail div-flex">
                         <div class="div-flex">
                             <div class="title">
 
-                                <div class="temp" ng-repeat="d in selectEventDetails.dropdownList">
+                                <div class="temp">
                                     <div style="display:block" class="titleContainer">
-                                        @*<p class="title1" style="font-size:16px;font-weight:600">
-                                                {{d.dropdownListData.title}}
-                                                <img ng-if="d.formId=='2303'" ng-src="/assets/marketplace/image/Group 811540.png" />
-                                                <img ng-if="d.formId=='2306'" ng-src="/assets/marketplace/image/Real_State_Icons.png" />
-                                                <img ng-if="d.formId=='2304'" ng-src="/assets/marketplace/image/Group 811536.png" />
-                                            </p>*@
-                                        <p class="title1" style="font-weight:bold; font-size: 16px;"> {{d.formTitle}}</p>
+                                        <p class="title1" style="font-weight:bold; font-size: 16px;"> {{courseEventsList.SERVICE_NAME}}</p>
                                     </div>
                                 </div>
 
@@ -1590,30 +1584,35 @@
                             <hr />
 
                             <div class="form-group mt-2 p-0">
-
-                                <label style="font-size: 16px;">Events:</label>
-                                <br />
-                                <div class="events-list-container" id="events-list-container">
-                                    <div class="events-list-block" ng-repeat="item in courseEventsList track by $index" ng-class="{'old-session': item.Value[0].IsPreviousSession == 'Y'}" id="{{'event_' + (item.Value[0].IsPreviousSession)}}">
-                                        <div class="event-tracker">
-                                            <i ng-if="item.Value[0].IsPreviousSession == 'N'" class="fa fa-circle-o" aria-hidden="true"></i>
-                                            <i ng-if="item.Value[0].IsPreviousSession == 'Y'" style="color:grey;" class="fa fa-circle-o" aria-hidden="true"></i>
-                                        </div>
-                                        <div class="event-tracker-line"><div></div></div>
-                                        <div class="event-detail">
-                                            <label>{{item.Key}}</label>
-                                            <ul>
-                                                <li ng-repeat="event in item.Value">
-                                                    <div>{{event.start}} - {{event.end}}</div>
-                                                    <div style="margin-top: 12px; text-align:left;">
-                                                        <button class="btn btn-primary public-primary" style="border-radius: 50px;" ng-if="event.ATTEND == 'Y'" ng-click="AttendSession(event.Id, 'NORMAL')">Attend</button>
-                                                        <img src="~/assets/img/QR_CODE_LOGO.png" ng-if="event.ATTEND == 'Y'" ng-click="AttendSession(event.TransactionId, 'QR')" style="height: 32px; width: 32px;" />
-                                                    </div>
-                                                </li>
-                                            </ul>
+                                <div ng-repeat="group in courseEventsList.GROUPS">
+                                    <label style="font-size: 16px;">{{group.LOCATION_NAME}}</label> <br />
+                                    <label style="font-size: 16px;">{{group.SERVICE_PROVIDER_NAME}}</label>
+                                    <br />
+                                    <div class="events-list-container" id="events-list-container">
+                                        <div class="events-list-block" ng-repeat="item in group.EVENT_LIST track by $index" ng-class="{'old-session': item.IsPreviousSession == 'Y'}" id="{{'event_' + (item.IsPreviousSession)}}">
+                                            <div class="event-tracker">
+                                                <i ng-if="item.IsPreviousSession == 'N'" class="fa fa-circle-o" aria-hidden="true"></i>
+                                                <i ng-if="item.IsPreviousSession == 'Y'" style="color:grey;" class="fa fa-circle-o" aria-hidden="true"></i>
+                                            </div>
+                                            <div class="event-tracker-line">
+                                                <div></div>
+                                            </div>
+                                            <div class="event-detail">
+                                                <label>{{item.date}}</label>
+                                                <ul>
+                                                    <li>
+                                                        <div>{{item.start}} - {{item.end}}</div>
+                                                        <div style="margin-top: 12px; text-align:left;">
+                                                            <button class="btn btn-primary public-primary" style="border-radius: 50px;" ng-if="item.ATTEND == 'Y'" ng-click="AttendSession(item.Id, 'NORMAL')">Attend</button>
+                                                            <img src="~/assets/img/QR_CODE_LOGO.png" ng-if="item.ATTEND == 'Y'" ng-click="AttendSession(item.TransactionId, 'QR')" style="height: 32px; width: 32px;" />
+                                                        </div>
+                                                    </li>
+                                                </ul>
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
+                                
                             </div>
 
                             <hr />
@@ -1676,7 +1675,7 @@
                     <br />
                     <div class="div-flex div-list">
                         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" data-dismiss="modal">Close</button>
-                        <button type="button" class="btn btn-primary public-primary" ng-if="courseEventsList[(courseEventsList.length-1)].Value[0].IsBooked == 'N'" ng-click="enrollCourse()">Buy Course</button>
+                        <button type="button" class="btn btn-primary public-primary" ng-if="IsCourseBooked == 'N'" ng-click="enrollCourse()">Buy Course</button>
                     </div>
                 </div>
                 @*<div class="modal-footer">

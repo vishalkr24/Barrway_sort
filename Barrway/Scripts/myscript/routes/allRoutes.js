@@ -2228,7 +2228,7 @@
                 }
             })
             .state('company_inbox_chat', {
-                url: '/company/inbox/:inboxId',
+                url: '/company/inbox/:Username',
                 onEnter: function ($window) { $window.document.title = "Company Inbox"; },
                 views: {
                     'content': {

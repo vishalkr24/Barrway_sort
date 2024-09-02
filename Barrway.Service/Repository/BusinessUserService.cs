@@ -22,6 +22,7 @@ using System.ComponentModel;
 using NLog.LayoutRenderers.Wrappers;
 using Barrway.DTO.FormAPI;
 using Barrway.DTO.APIModels.Dashboard;
+using System.Reflection;
 
 namespace Barrway.Service.Repository
 {
@@ -1195,7 +1196,7 @@ from BUSINESS_CALENDAR_MASTER_1925 calendar
             {
                 var companyData = await GetSingleCompanyById(CompanyId);
                 BusinessSubscriptionDashboardViewModel model = new BusinessSubscriptionDashboardViewModel();
-                
+
                 if (companyData.Data != null)
                 {
                     IDictionary<string, object> data = companyData.Data;
@@ -1209,7 +1210,7 @@ from BUSINESS_CALENDAR_MASTER_1925 calendar
 
                 }
 
-                return new AddUpdateDelete() { Status = true, Message = "Success", Data = model};
+                return new AddUpdateDelete() { Status = true, Message = "Success", Data = model };
             }
             catch (Exception ex)
             {
@@ -1521,52 +1522,228 @@ FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
 
         public async Task<AddUpdateDelete> GetCourseEvents(string ServiceId, string userName)
         {
-            string sqlQuery = $@"select 
+            string query = $@"select * from SERVICE_MASTER_1933 where Id = '{ServiceId}'";
+
+            var serviceResult = (await sqlFunction.ExecuteSqlQuery(query)).FirstOrDefault();
+
+            GenerateDynamicFormData data = new GenerateDynamicFormData()
+            {
+                action = 29,
+                IsMarketplaceRequest = true,
+                formId = 2305,
+                created_by = 30314,
+                updated_by = 30314,
+                formTableName = "CALENDAR_FORM_1935",
+                CALENDAR_CODE = serviceResult["CALENDAR_CODE"]?.ToString(),
+                COMPANY_CODE = serviceResult["COMPANY_CODE"]?.ToString(),
+                CustomFilters = new List<CustomFilter>()
+                {
+                    new CustomFilter()
+                    {
+                        FieldName = "f.COMPANY_CODE",
+                        Value = serviceResult["COMPANY_CODE"]?.ToString()
+                    },
+                    new CustomFilter()
+                    {
+                        FieldName = "f.CALENDAR_CODE",
+                        Value = serviceResult["CALENDAR_CODE"]?.ToString()
+                    },
+                    new CustomFilter()
+                    {
+                        FieldName = "f.IS_COURSE_EVENT",
+                        Value = "Y"
+                    },
+                    new CustomFilter()
+                    {
+                        FieldName = "f.activities",
+                        Value = ServiceId
+                    }
+                },
+                IsCustomFilter = true
+            };
+
+            var result = (await formAPIRepository.GetFormRecordList(data)).Data;
+            if (data.formId == (int)FormSetting.CALENDAR_FORM)
+            {
+                if (result.data != null && result.data.Count() > 0)
+                {
+                    result.data = await SplitResourceValues(result.data);
+                }
+            }
+            
+
+            string sqlQuery2 = $@"select 
                                     distinct f.*,case when (t.Id is not null and p.Id is not null) then 'Y' else 'N' end as 'IsBooked'
                                     , (select case when ((cast('{DateTimeUtility.Now().ToString("yyyy-MM-dd HH:mm")}' as datetime) >= cast((DATEADD(minute, -30, f.[start])) as datetime) and cast('{DateTimeUtility.Now().ToString("yyyy-MM-dd HH:mm")}' as datetime) <= cast(f.[end] as datetime) ) and t.ATTENDANCE != 'PRESENT' and (t.Id is not null and p.Id is not null)) then 'Y' else 'N' end) as 'ATTEND'
                                     ,(select case when (f.[start] < '{DateTimeUtility.Now().ToString("yyyy-MM-dd")}') then 'Y' else 'N' end) as 'IsPreviousSession' from CALENDAR_FORM_1935 f 
-                                    left join TRANSACTION_MASTER_1942 t on f.Id = t.SLOT
-                                    left join (select * from PARTICIPANT_MASTER_1940 where STUDENT_ID = N'{userName}') p on p.Id = t.STUDENT
+                                    join TRANSACTION_MASTER_1942 t on f.Id = t.SLOT
+                                    join PARTICIPANT_MASTER_1940 p on p.Id = t.STUDENT and p.STUDENT_ID = N'{userName}'
                                     where f.IS_COURSE_EVENT = 'Y' and f.activities = '{ServiceId}'";
 
-            var result = await sqlFunction.ExecuteSqlQuery(sqlQuery);
+            var result2 = await sqlFunction.ExecuteSqlQuery(sqlQuery2);
 
-            sqlQuery = $@"select distinct substring(f.[start], 1, 10) as 'start' from CALENDAR_FORM_1935 f 
-                                    left join TRANSACTION_MASTER_1942 t on f.Id = t.SLOT
-                                    left join (select * from PARTICIPANT_MASTER_1940 where STUDENT_ID = '{userName}') p on p.Id = t.STUDENT
-                                    where f.IS_COURSE_EVENT = 'Y' and f.activities = '{ServiceId}'";
-
-            var Dates = await sqlFunction.ExecuteSqlQuery(sqlQuery);
-
-            Dictionary<string, List<IDictionary<string, object>>> finalData = new Dictionary<string, List<IDictionary<string, object>>>();
-
-            Dates.ForEach(date =>
+            if (result2.Count > 0)
             {
-                finalData.Add(Convert.ToDateTime(date["start"]?.ToString()).ToString("dddd - dd MMMM yyyy"), new List<IDictionary<string, object>>());
-            });
-            try
+                result2.ForEach(x => {
+                    if (result.data.Any(y=> y["Id"]?.ToString() == x["Id"]?.ToString()))
+                    {
+                        result.data.FirstOrDefault(y => y["Id"]?.ToString() == x["Id"]?.ToString()).Add("IsBooked", x["IsBooked"]?.ToString());
+                        result.data.FirstOrDefault(y => y["Id"]?.ToString() == x["Id"]?.ToString()).Add("ATTEND", x["ATTEND"]?.ToString());
+                        result.data.FirstOrDefault(y => y["Id"]?.ToString() == x["Id"]?.ToString()).Add("IsPreviousSession", x["IsPreviousSession"]?.ToString());
+                    }
+                });
+            }
+
+            CourseEventViewModel finalResult = new CourseEventViewModel()
             {
-                foreach (var element in Dates)
+                SERVICE_ID = result.data.FirstOrDefault()["ServiceId"]?.ToString(),
+                SERVICE_NAME = result.data.FirstOrDefault()["ServiceName"]?.ToString(),
+                GROUPS = new List<ResourceAndEventListModel>()
+            };
+
+            result.data.ForEach(x =>
+            {
+                if (!finalResult.GROUPS.Any(y => y.SERVICE_PROVIDER_ID == x["ServiceProviderId"]?.ToString() && y.LOCATION_ID == x["LocationId"]?.ToString()))
                 {
-                    var key = Convert.ToDateTime(element["start"]?.ToString()).ToString("dddd - dd MMMM yyyy");
-                    var data = result.Where(x => Convert.ToDateTime(x["start"]?.ToString()).ToString("dddd - dd MMMM yyyy") == key).ToList();
+                    ResourceAndEventListModel temp = new ResourceAndEventListModel()
+                    {
+                        LOCATION_NAME = x["LocationName"]?.ToString(),
+                        LOCATION_ID = x["LocationId"]?.ToString(),
 
-                    finalData[key] = data;
+                        SERVICE_PROVIDER_ID = x["ServiceProviderId"]?.ToString(),
+                        SERVICE_PROVIDER_NAME = x["ServiceProviderName"]?.ToString(),
+
+                        EVENT_LIST = JsonConvert.DeserializeObject<List<EventDetails>>((JsonConvert.SerializeObject(result.data.Where(z => z["ServiceProviderId"]?.ToString() == x["ServiceProviderId"]?.ToString() && z["LocationId"]?.ToString() == x["LocationId"]?.ToString()).ToList())))
+                    };
+
+                    finalResult.GROUPS.Add(temp);
                 }
-            }
-            catch (Exception ex)
+            });
+
+            //string sqlQuery = $@"select distinct substring(f.[start], 1, 10) as 'start' from CALENDAR_FORM_1935 f 
+            //                        left join TRANSACTION_MASTER_1942 t on f.Id = t.SLOT
+            //                        left join (select * from PARTICIPANT_MASTER_1940 where STUDENT_ID = '{userName}') p on p.Id = t.STUDENT
+            //                        where f.IS_COURSE_EVENT = 'Y' and f.activities = '{ServiceId}'";
+
+            //var Dates = await sqlFunction.ExecuteSqlQuery(sqlQuery);
+
+            //Dictionary<string, List<IDictionary<string, object>>> finalData = new Dictionary<string, List<IDictionary<string, object>>>();
+
+            //Dates.ForEach(date =>
+            //{
+            //    finalData.Add(Convert.ToDateTime(date["start"]?.ToString()).ToString("dddd - dd MMMM yyyy"), new List<IDictionary<string, object>>());
+            //});
+
+            //try
+            //{
+            //    foreach (var element in Dates)
+            //    {
+            //        var key = Convert.ToDateTime(element["start"]?.ToString()).ToString("dddd - dd MMMM yyyy");
+            //        var data = result.Where(x => Convert.ToDateTime(x["start"]?.ToString()).ToString("dddd - dd MMMM yyyy") == key).ToList();
+
+            //        finalData[key] = data;
+            //    }
+            //}
+            //catch (Exception ex)
+            //{
+
+            //}
+
+
+            if (result.data.Count > 0)
             {
-
-            }
-
-
-            if (result.Count > 0)
-            {
-                return new AddUpdateDelete() { Status = true, Message = AppMessage.Success, Data = finalData.ToList() };
+                return new AddUpdateDelete() { Status = true, Message = AppMessage.Success, Data = finalResult };
             }
             else
             {
                 return new AddUpdateDelete() { Status = false, Message = AppMessage.NotFound };
+            }
+        }
+
+        private async Task<List<IDictionary<string, object>>> SplitResourceValues(List<IDictionary<string, object>> result)
+        {
+            try
+            {
+                result.ForEach(e =>
+                {
+                    var customFormSplit = e["customForms"].ToString().Split(',');
+                    var customTitleSplit = e["customTitle"].ToString().Split(',');
+                    var customFormIdSplit = e["customFormIds"].ToString().Split(',');
+
+                    string ServiceId = "", ServiceName = "", ServiceFormId = "";
+                    string LocationId = "", LocationName = "", LocationFormId = "";
+                    string ServiceProviderId = "", ServiceProviderName = "", ServiceProviderFormId = "";
+
+                    string serviceForm = ((int)FormSetting.SERVICE_MASTER).ToString();
+                    if (customFormSplit.Contains(serviceForm))
+                    {
+                        ServiceId = customFormIdSplit[Array.IndexOf(customFormSplit, serviceForm)];
+                        ServiceName = customTitleSplit[Array.IndexOf(customFormSplit, serviceForm)];
+                        ServiceFormId = serviceForm;
+                    }
+
+                    string serviceProviderForm = ((int)FormSetting.SERVICE_PROVIDER_MASTER).ToString();
+                    if (customFormSplit.Contains(serviceProviderForm))
+                    {
+                        ServiceProviderId = customFormIdSplit[Array.IndexOf(customFormSplit, serviceProviderForm)];
+                        ServiceProviderName = customTitleSplit[Array.IndexOf(customFormSplit, serviceProviderForm)];
+                        ServiceProviderFormId = serviceProviderForm;
+                    }
+
+                    string locationForm = ((int)FormSetting.LOCATION_MASTER).ToString();
+                    if (customFormSplit.Contains(locationForm))
+                    {
+                        LocationId = customFormIdSplit[Array.IndexOf(customFormSplit, locationForm)];
+                        LocationName = customTitleSplit[Array.IndexOf(customFormSplit, locationForm)];
+                        LocationFormId = locationForm;
+                    }
+
+                    if (e.ContainsKey("ServiceId") && e.ContainsKey("ServiceName") && e.ContainsKey("ServiceFormId"))
+                    {
+                        e["ServiceId"] = ServiceId;
+                        e["ServiceName"] = ServiceName;
+                        e["ServiceFormId"] = ServiceFormId;
+
+                        e["LocationId"] = LocationId;
+                        e["LocationName"] = LocationName;
+                        e["LocationFormId"] = LocationFormId;
+
+                        e["ServiceProviderId"] = ServiceProviderId;
+                        e["ServiceProviderName"] = ServiceProviderName;
+                        e["ServiceProviderFormId"] = ServiceProviderFormId;
+                    }
+                    else
+                    {
+                        e.Add("ServiceId", ServiceId);
+                        e.Add("ServiceName", ServiceName);
+                        e.Add("ServiceFormId", ServiceFormId);
+
+                        e.Add("LocationId", LocationId);
+                        e.Add("LocationName", LocationName);
+                        e.Add("LocationFormId", LocationFormId);
+
+                        e.Add("ServiceProviderId", ServiceProviderId);
+                        e.Add("ServiceProviderName", ServiceProviderName);
+                        e.Add("ServiceProviderFormId", ServiceProviderFormId);
+                    }
+
+
+
+                    if (e.ContainsKey("start") && e["start"] != null)
+                    {
+                        e["start"] = Convert.ToDateTime(e["start"]).ToString("yyyy-MM-ddTHH:mm:ss");
+                    }
+                    if (e.ContainsKey("end") && e["end"] != null)
+                    {
+                        e["end"] = Convert.ToDateTime(e["end"]).ToString("yyyy-MM-ddTHH:mm:ss");
+                    }
+                });
+
+                return result;
+            }
+            catch (Exception ex)
+            {
+                return result;
             }
         }
 
@@ -3282,7 +3459,7 @@ FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
                                       join BUSINESS_PLAN_MASTER_1966 subscriptionPlan on subscriptionPlan.Id = history.PLAN_ID
                                       where company.IS_ACTIVE = 'Y' 
 and company.Id = '{CompanyId}' 
-{((StartDate != null)? $" and history.created_at >= '{StartDate?.ToString("yyyy-MM-dd")}'": "")}
+{((StartDate != null) ? $" and history.created_at >= '{StartDate?.ToString("yyyy-MM-dd")}'" : "")}
 {((EndDate != null) ? $" and history.created_at <= '{EndDate?.ToString("yyyy-MM-dd")}'" : "")}
 {(!string.IsNullOrEmpty(applyFilterQuery) ? " and " + applyFilterQuery : "")}
                                     )
@@ -4312,6 +4489,100 @@ and company.Id = '{CompanyId}'
             var result = await sqlFunction.ExecuteSqlQuery(sqlQuery);
             return result.Count() > 0;
         }
+        #endregion
+
+        #region chat & Messaging
+        public async Task<AddUpdateDelete> CreateInbox(InboxModel model)
+        {
+            try
+            {
+
+                string query = $@"select * from INBOX_1986 where USER_ID = '{model.USER_ID}' and CHAT_USER_ID = '{model.CHAT_USER_ID}'";
+
+                var checkResult = await sqlFunction.ExecuteSqlQuery(query);
+
+                if (checkResult.Count > 0)
+                {
+                    // update the existing record
+
+                    query = $@"update INBOX_1986 set LAST_MESSAGE = '{SQLUtility.TreatSingleQuoteForQuery(model.LAST_MESSAGE)}', MESSAGE_TIME = '{model.MESSAGE_TIME}' where USER_ID = '{model.USER_ID}' and CHAT_USER_ID = '{model.CHAT_USER_ID}'
+                               update INBOX_1986 set LAST_MESSAGE = '{SQLUtility.TreatSingleQuoteForQuery(model.LAST_MESSAGE)}', MESSAGE_TIME = '{model.MESSAGE_TIME}' where USER_ID = '{model.CHAT_USER_ID}' and CHAT_USER_ID = '{model.USER_ID}'";
+                    var updateResult = await sqlFunction.ExecuteSqlCommandQuery(query);
+
+                    if (updateResult > 0)
+                    {
+                        return new AddUpdateDelete() { Status = true, Message = "Success" };
+                    }
+                    else
+                    {
+                        return new AddUpdateDelete() { Status = false, Message = "Inbox not updated!" };
+                    }
+
+                }
+                else
+                {
+                    // create a new inbox record
+                    Form_DataTable data = new Form_DataTable();
+                    data.action = (int)FormAction.Save;
+                    data.formId = (int)FormSetting.INBOX;
+
+                    data.formfieldDataListTemp = CustomMethods.ConvertDicToNameValuePair(model.ToDictionary());
+                    data.formGroupKey = Guid.NewGuid().ToString();
+                    var formResult = (await formAPIRepository.GeneratedFormData(data)).Data;
+
+                    var temp = model.USER_ID;
+                    model.USER_ID = model.CHAT_USER_ID;
+                    model.CHAT_USER_ID = temp;
+
+                    data.formfieldDataListTemp = CustomMethods.ConvertDicToNameValuePair(model.ToDictionary());
+                    data.formGroupKey = Guid.NewGuid().ToString();
+                    formResult = (await formAPIRepository.GeneratedFormData(data)).Data;
+
+                    if (formResult.res > 0)
+                    {
+                        return new AddUpdateDelete() { Status = true, Message = "Success" };
+                    }
+                    else
+                    {
+                        return new AddUpdateDelete() { Status = false, Message = "Inbox not updated!" };
+                    }
+                }
+
+
+            }
+            catch (Exception ex)
+            {
+                return new AddUpdateDelete() { Status = false, Message = ex.Message };
+            }
+        }
+
+        public async Task<AddUpdateDelete> GetInboxList(string CompanyCode)
+        {
+            try
+            {
+                string query = $@"select inb.Id, inb.USER_ID, company.COMPANY_NAME_ENGLISH, inb.CHAT_USER_ID, um.FIRST_NAME + ' ' + um.LAST_NAME as FULL_NAME, um.PROFILE_PHOTO_PATH as PROFILE_PHOTO,
+                                    inb.READ_STATUS, inb.LAST_MESSAGE, inb.MESSAGE_TIME 
+                                    from INBOX_1986 inb
+                                    join BUSINESS_COMPANY_MASTER_1924 company on company.COMPANY_CODE = inb.[USER_ID]
+                                    join PUBLIC_USER_ACCOUNT_1943 um on um.USER_ID = inb.CHAT_USER_ID
+                                    where inb.USER_ID = '{CompanyCode}'";
+                var checkResult = await sqlFunction.ExecuteSqlQuery<InboxViewModel>(query);
+
+                if (checkResult.Count() > 0)
+                {
+                    return new AddUpdateDelete() { Status = true, Message = "Success", Data = checkResult };
+                }
+                else
+                {
+                    return new AddUpdateDelete() { Status = true, Message = "Success", Data = new List<InboxViewModel>() };
+                }
+            }
+            catch (Exception ex)
+            {
+                return new AddUpdateDelete() { Status = false, Message = ex.Message };
+            }
+        }
+
         #endregion
     }
 }

@@ -12,7 +12,12 @@
     //    $("#nav-schedular-form").attr("href", "/calendar/index#/calendar/schedular-form-table/2311")
     //};
 
-    $(document).ajaxStart(function () {
+    $(document).ajaxStart(function (event, xhr, options) {
+        debugger;
+        if (xhr && xhr.ignoreGlobal) {
+            // Skip the global handler if 'ignoreGlobal' flag is set
+            return;
+        }
         ajaxStart();
     });
 

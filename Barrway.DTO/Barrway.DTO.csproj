@@ -82,6 +82,7 @@
     <Compile Include="APIModels\Calendar\CalendarFormModel.cs" />
     <Compile Include="APIModels\Calendar\CalendarRequestModel.cs" />
     <Compile Include="APIModels\Calendar\MyWalletClanderApiModel.cs" />
+    <Compile Include="APIModels\ChatModels - Copy\InboxModel.cs" />
     <Compile Include="APIModels\Company\ComapnyDetailsApi.cs" />
     <Compile Include="APIModels\Company\Company.cs" />
     <Compile Include="APIModels\Company\PhotoGalleryModel.cs" />
@@ -109,8 +110,10 @@
     <Compile Include="AuthViewModel\GoogleLoginViewModel.cs" />
     <Compile Include="AuthViewModel\PhoenSignUpViewModel.cs" />
     <Compile Include="AuthViewModel\UserToken.cs" />
+    <Compile Include="APIModels\ChatModels\InboxModel.cs" />
     <Compile Include="BusinessModels\BusinessSubscriptionDashboardModel.cs" />
     <Compile Include="BusinessModels\CalendaLocationMasterModel.cs" />
+    <Compile Include="BusinessModels\CourseEventViewModel.cs" />
     <Compile Include="BusinessModels\IndividualEventModel.cs" />
     <Compile Include="BusinessModels\SessionReviewModel.cs" />
     <Compile Include="BusinessModels\TicketMasterModel.cs" />
