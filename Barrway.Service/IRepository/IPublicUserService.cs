@@ -24,6 +24,8 @@ namespace Barrway.Service.IRepository
         Task<AddUpdateDelete> GetLatestEventByServiceId(string ServiceId);
         Task<AddUpdateDelete> GetSingleServiceDetails(string EventId);
         Task<AddUpdateDelete> GetSinglePublicUserAccount(string UserId);
+        Task<AddUpdateDelete> GetSinglePublicUserAccountById(string UserId);
+        Task<AddUpdateDelete> GetListOfPublicUserAccount(List<string> UserId);
         Task<AddUpdateDelete> UpdatePublicUserProfilePic(PublicAccountModel model);
         Task<AddUpdateDelete> UpdatePublicUserProfileData(PublicUserProfileModel model, bool updatePassword = false);
         Task<AddUpdateDelete> EnrollPublicUserForCalendar(CalendarEnrollModel model, bool isServiceType = false, string PaymentId = null);

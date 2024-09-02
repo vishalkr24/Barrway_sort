@@ -1128,6 +1128,8 @@ function marcketplaceCalendar(calenderType, calenderData, resourceData, resColum
 
                 if (calEvent.IS_COURSE_EVENT == 'Y') {
 
+                    $scope.IsCourseBooked = '0';
+
                     $.ajax({
                         url: "/Marketplace/GetCourseEvents",
                         type: "GET",
@@ -1136,19 +1138,37 @@ function marcketplaceCalendar(calenderType, calenderData, resourceData, resColum
                         },
                         success: function (response) {
                             if (response.Status) {
-                                response.Data.forEach(x => {
-                                    x.Value.forEach(y => {
-                                        y.start = moment(y.start).format("hh:mm a")
-                                        y.end = moment(y.end).format("hh:mm a")
-                                    });
+                                response.Data.GROUPS.forEach(group => {
+
+                                    group.EVENT_LIST.forEach(x => {
+
+                                        let date1 = moment(x.start, 'YYYY-MM-DDTHH:mm:ss');
+                                        let date2 = moment(new Date());
+
+                                        date1 = date1.startOf('day');
+                                        date2 = date2.startOf('day');
+
+                                        if (date1.isSameOrAfter(date2) && $scope.IsCourseBooked == '0') {
+                                            debugger;
+                                            $scope.IsCourseBooked = x.IsBooked;
+                                        }
+
+                                        x.date = moment(x.start).format("dddd - DD MMMM, YYYY")
+
+                                        x.start = moment(x.start).format("hh:mm a")
+                                        x.end = moment(x.end).format("hh:mm a")
+  
+                                    })
+
+                                    
                                 });
 
                                 $scope.courseEventsList = response.Data;
-
-                                setTimeout(function () {
-                                    let height = document.getElementById("event_N").scrollHeight;
-                                    document.getElementById("events-list-container").scrollTop = height + 300;
-                                }, 500);
+                                
+                                //setTimeout(function () {
+                                //    let height = document.getElementById("event_N").scrollHeight;
+                                //    document.getElementById("events-list-container").scrollTop = height + 300;
+                                //}, 500);
 
                                 CourseDetailsModal.modal('show');
                                 CourseDetailsModal.css({ "z-index": "9999" });

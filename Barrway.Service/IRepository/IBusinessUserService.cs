@@ -69,7 +69,7 @@ namespace Barrway.Service.IRepository
 
         Task<AddUpdateDelete> GetSingleCalendarById(string Id);
         Task<AddUpdateDelete> UpdateCalendarType(string CalendarCode, string CalendarType);
-
+        
         Task<AddUpdateDelete> PublishCalendar(string CalendarCode, string UserId);
         Task<AddUpdateDelete> UpdateStaffServiceMapping(List<StaffServiceMappingModel> model);
         Task<AddUpdateDelete> GetStaffServiceMappingData(string CalendarCode);
@@ -106,6 +106,7 @@ namespace Barrway.Service.IRepository
 
         Task<AddUpdateDelete> UpdateTransactionAttendance(List<BulkAttendanceModel> BulkAttendance, string userId);
         #endregion
+
 
 
         #region Company Suscription
@@ -178,5 +179,17 @@ namespace Barrway.Service.IRepository
 
         Task<AddUpdateDelete> DraftCalander(string Id);
         Task<AddUpdateDelete> PublishCalander(string Id);
+
+
+
+
+
+        #region chat & Messaging
+
+        Task<AddUpdateDelete> CreateInbox(InboxModel model);
+
+        Task<AddUpdateDelete> GetInboxList(string CompanyCode);
+
+        #endregion
     }
 }

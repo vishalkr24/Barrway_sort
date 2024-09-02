@@ -86,14 +86,36 @@
     .inbox-counter {
         height: 24px;
         width: 24px;
-        display:inline-flex;
-        align-items:center;
-        justify-content:center;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
         border-radius: 50px;
         background: #ed4c78;
-        color:white;
+        color: white;
         margin-left: 8px;
         font-size: 12px;
+    }
+
+    .inb-plg-footer {
+        position: relative;
+    }
+    /*indicator*/
+    .progress-container {
+        width: 100%;
+        background-color: #f3f3f3;
+        border-radius: 5px;
+        overflow: hidden;
+        /* margin: 20px 0; */
+        position: absolute;
+        top: 0;
+    }
+
+
+    .progress-bar {
+        height: 5px;
+        width: 0;
+        transition: width 0.4s ease;
+        background: linear-gradient(to right, #ed4c78, #72328a);
     }
 </style>
 
@@ -128,21 +150,23 @@
 
                 <div class="inb-user-list-container">
                     <div style="padding: 16px;">
-                        <label style="color: #a3a3a3;">Inbox <span class="inbox-counter">{{inboxList.length}}</span></label>
+                        <label style="color: #a3a3a3;">Inbox <span class="inbox-counter">{{inboxUnreadCounter}}</span></label>
                     </div>
                     <div>
                         <ul>
                             <li ng-repeat="inboxItem in inboxList">
-                                <div class="d-flex gap-3 justify-content-between user-wrapper" ng-class="{seen: inboxItem.READ_STATUS}" ui-sref="company_inbox_chat({inboxId:{{inboxItem.Id}}})">
+                                <!--<div class="d-flex gap-3 justify-content-between user-wrapper" ng-class="{seen: inboxItem.READ_STATUS}" ui-sref="company_inbox_chat({Username:{{inboxItem.CHAT_USER_ID}}})">-->
+                                <div class="d-flex gap-3 justify-content-between user-wrapper" ui-sref="company_inbox_chat({Username:'{{inboxItem.CHAT_USER_ID}}'})">
                                     <div class="d-flex gap-3">
                                         <div class="profile-photo-cover">
-                                            <img src="{{inboxItem.PROFILE_PHOTO}}" onerror="this.src='/assets/img/160x160/img1.jpg'" />
+                                            <img src="{{inboxItem.PROFILE_PHOTO.replace('~', '')}}" onerror="this.src='/assets/img/160x160/img1.jpg'" />
                                         </div>
                                         <div class="profile-details">
-                                            <div class="det-username">{{inboxItem.USERNAME}}</div>
+                                            <div class="det-username">{{inboxItem.FULL_NAME}}</div>
                                             <div class="det-user-msg">{{inboxItem.LAST_MESSAGE}}</div>
                                         </div>
                                     </div>
+
                                     <div class="d-flex align-items-center justify-content-center">
                                         <button class="btn send-chat-btn">
                                             <i class="fa fa-ellipsis-v" aria-hidden="true"></i>
@@ -165,18 +189,18 @@
         </div>
 
         <div id="inbox-playground-container" class="inbox-playground-container">
-            <div class="inbox-playground-sub-container d-flex h-100 flex-column justify-content-between" ng-if="InboxId > 0">
-                <div>
+            <div class="inbox-playground-sub-container d-flex h-100 flex-column justify-content-between" ng-if="Username != ''">
+                <div class="d-flex flex-column" style="height: calc(100% - 60px);">
                     <div class="inb-plg-header d-flex align-items-center justify-content-between">
                         <div class="d-flex gap-3">
                             <div class="chat-list-btn-container">
                                 <button class="btn send-chat-btn" ng-click="showInboxList()"><i class="fa fa-arrow-left" aria-hidden="true"></i></button>
                             </div>
                             <div class="profile-photo-cover">
-                                <img src="{{currentChat.PROFILE_PHOTO}}" onerror="this.src='/assets/img/160x160/img1.jpg'" />
+                                <img src="{{currentChat.PROFILE_PHOTO.replace('~', '')}}" onerror="this.src='/assets/img/160x160/img1.jpg'" />
                             </div>
                             <div class="profile-details">
-                                <div class="det-username">{{currentChat.USERNAME}}</div>
+                                <div class="det-username">{{currentChat.FULL_NAME}}</div>
                                 <div class="det-user-status online">Online</div>
                             </div>
                         </div>
@@ -187,24 +211,129 @@
                         </div>
                     </div>
 
-                    <div class="inb-plg-message-container">
+                    <div class="d-flex justify-content-center w-100" style="height: calc(100% - 60px); overflow-y: auto;" id="msgs-overlay-scroll">
+                        <div class="inb-plg-message-container">
+                            <div class="d-flex flex-column" ng-repeat="chatItem in chatList">
+                                <div class="inb-plg-date-tag">
+                                    {{chatItem.date}}
+                                </div>
+                                <div ng-repeat="chat in chatItem.chats" ng-class="{'inb-plg-sent-msg': chat.myMessage,'inb-plg-rcvd-msg': !chat.myMessage}">
+                                    <div class="msg-text" ng-if="chat.message_type=='text'">
+                                        {{chat.message}}
+                                    </div>
+                                    <div class="msg-attachment" ng-if="chat.message_type=='attachment'">
+                                        <img src="{{chat.attachment_url}}" onerror="this.src='/assets/img/160x160/img1.jpg'" />
+                                    </div>
+                                    <div class="msg-timestamp">
+                                        {{chat.time}}
+                                    </div>
+                                </div>
+                            </div>
 
+                        </div>
                     </div>
                 </div>
-                <div>
-                    <div class="inb-plg-footer d-flex align-items-center justify-content-between">
+                <style>
+                    .attachment-input-block {
+                        /* position: absolute; */
+                        display: flex;
+                        /* width: 100%; */
+                        align-items: center;
+                        justify-content: center;
+                        z-index: 2;
+                        background: white;
+                        border-radius: 4px;
+                        border: 1px solid lightgrey;
+                        margin-top: -94px;
+                    }
+
+                        .attachment-input-block .attachment-elements {
+                            display: flex;
+                            justify-content: flex-start;
+                            gap: 10px;
+                            width: 100%;
+                            padding: 12px;
+                        }
+
+                            .attachment-input-block .attachment-elements .attachment-element {
+                                height: 70px;
+                                width: 70px;
+                                background-size: contain;
+                                border: 1px solid lightgrey;
+                                border-radius: 4px;
+                                background-repeat: no-repeat;
+                                background-position: center;
+                                text-align:center;
+                            }
+
+                                .attachment-input-block .attachment-elements .attachment-element .no-img {
+                                    height: 30px;
+                                    width:auto;
+                                }
+
+                                .attachment-input-block .attachment-elements .attachment-element .no-img-label {
+                                    font-size: 11px;
+                                    text-overflow: ellipsis;
+                                    height: 20px;
+                                    width: 100%;
+                                    overflow: hidden;
+                                }
+
+
+                                .attachment-input-block .attachment-elements .attachment-element.add-new {
+                                    border: none;
+                                }
+
+                                    .attachment-input-block .attachment-elements .attachment-element.add-new label {
+                                        border: 1px dashed lightgrey;
+                                        display: flex;
+                                        align-items: center;
+                                        justify-content: center;
+                                        height: 100%;
+                                    }
+
+                                    .attachment-input-block .attachment-elements .attachment-element.add-new i {
+                                        font-size: 24px;
+                                        font-weight: bold;
+                                    }
+                </style>
+                <div style="height: 55px;">
+                    <div class="attachment-input-block" ng-class="{'d-flex': chatFileSelectorDisplay,'d-none': !chatFileSelectorDisplay}">
+                        <div class="attachment-elements">
+                            <div class="attachment-element" ng-repeat="file in selectedFiles" style="background-image: url({{file.file_url}}) ">
+                                <img class="no-img" src="/assets/css/images/attachment-img.PNG" ng-if="!file.type.includes('image')" style="margin-top: 10px;"/>
+                                <label ng-if="!file.type.includes('image')" class="no-img-label">{{file.name}}</label>
+                            </div>
+                            <div class="attachment-element add-new">
+                                <label for="attachment-input">
+                                    <i class="fa fa-plus" aria-hidden="true"></i>
+                                    <input name="attachment-input" id="attachment-input" type="file" style="display:none;" />
+                                </label>
+                            </div>
+                        </div>
+
+                    </div>
+                    <form class="inb-plg-footer d-flex align-items-center justify-content-between" ng-submit="SendMessage()">
+                        <div class="progress-container">
+                            <div class="progress-bar" id="progress-bar"></div>
+                        </div>
+                        <div class="chat-input-attachment-container">
+                            <button class="btn send-chat-btn" ng-click="showFileSelector()">
+                                <i class="fa fa-paperclip" aria-hidden="true"></i>
+                            </button>
+                        </div>
                         <div class="chat-input-container" style="">
-                            <input class="form-control" type="text" placeholder="type your message here..." />
+                            <input class="form-control" type="text" placeholder="type your message here..." ng-model="currentMessage.text" />
                         </div>
                         <div style="width: 50px;">
-                            <button class="send-chat-btn">
+                            <button type="button" class="send-chat-btn" ng-click="SendMessage()">
                                 <img src="/assets/img/send-btn.svg" style="width: 100%; height: 100%; border-radius: 50px;" />
                             </button>
                         </div>
-                    </div>
+                    </form>
                 </div>
             </div>
-            <div class="h-100 d-flex justify-content-center align-items-center" ng-if="InboxId <= 0">
+            <div class="h-100 d-flex justify-content-center align-items-center" ng-if="!(Username != '')">
                 <div style="font-size: x-large; color: #ed4c788c; font-weight:bold; text-align:center;">
                     Barrway<br /> Messaging <i class="fa fa-heart" aria-hidden="true"></i>
                 </div>
@@ -216,6 +345,79 @@
 
     </div>
 </div>
+
+<style>
+    .inb-plg-message-container {
+        /*background: red;*/
+        display: flex;
+        align-self: center;
+        padding: 0px 20px;
+        flex-flow: column;
+        height: calc(100% - 60px);
+        width: 100%;
+        max-width: 1000px;
+    }
+
+        .inb-plg-message-container .msg-attachment img {
+            height: 100px;
+            width: auto;
+            max-width: 100%;
+            border-radius: 4px;
+        }
+
+        .inb-plg-message-container .inb-plg-date-tag {
+            display: flex;
+            height: 50px;
+            align-items: center;
+            justify-content: center;
+            color: #999999;
+            font-size: 14px;
+        }
+
+        .inb-plg-message-container .inb-plg-rcvd-msg {
+            border-radius: 6px;
+            display: flex;
+            background: white;
+            align-self: flex-start;
+            color: #2b2b2b;
+            flex-flow: column;
+            box-shadow: 0px 3px 4px -1px #c7c7c7;
+            padding: 8px;
+            max-width: 320px;
+            border: 1px solid lightgrey;
+            margin-top: 6px;
+        }
+
+            .inb-plg-message-container .inb-plg-rcvd-msg .msg-text {
+                display: flex;
+                justify-items: flex-start;
+            }
+
+        .inb-plg-message-container .inb-plg-sent-msg {
+            border-radius: 6px;
+            display: flex;
+            background: #e35c7c;
+            align-self: flex-end;
+            color: #ffffff;
+            flex-flow: column;
+            box-shadow: 0px 3px 4px -1px #c7c7c7;
+            padding: 8px;
+            max-width: 320px;
+            border: 1px solid lightgrey;
+            margin-top: 6px;
+        }
+
+            .inb-plg-message-container .inb-plg-sent-msg .msg-text {
+                display: flex;
+                justify-items: flex-end;
+            }
+
+        .inb-plg-message-container .msg-timestamp {
+            font-size: 11px;
+            display: flex;
+            justify-content: flex-end;
+        }
+</style>
 
 <style>
 
@@ -231,7 +433,7 @@
         width: 100%;
         max-width: calc(100% - 300px);
         background: #fff3f3;
-        padding: 20px 20px;
+        padding: 0px 0px;
     }
 
     .chat-list-btn-container {
@@ -240,17 +442,17 @@
 
 
     .inbox-playground-container .inbox-playground-sub-container {
-        width: 100%;
-        max-width: 1000px;
-        margin: auto;
+        width: calc(100% - 1px);
+        margin: 0px;
     }
 
         .inbox-playground-container .inbox-playground-sub-container .inb-plg-header {
-            border-radius: 50px;
+            /*border-radius: 50px;*/
             box-shadow: 0px 1px 3px -1px #595959;
             height: 65px;
             background: white;
             width: 100%;
+            z-index: 1;
         }
 
     .profile-photo-cover {
@@ -283,7 +485,7 @@
             font-size: 11px;
             height: 20px;
             text-overflow: ellipsis;
-            overflow:hidden;
+            overflow: hidden;
         }
 
         .profile-details .det-user-status {
@@ -311,16 +513,33 @@
 
 
     .inb-plg-footer {
-        border-radius: 50px;
-        box-shadow: 0px 1px 3px -1px #595959;
+        /*border-radius: 50px;*/
+        /*box-shadow: 0px -1px 2px #595959;*/
+        border-top: 1px solid lightgrey;
         height: auto;
         background: white;
         width: 100%;
     }
 
-        .inb-plg-footer .chat-input-container {
-            width: calc(100% - 50px);
+        .inb-plg-footer .chat-input-attachment-container {
+            width: 50px;
+            margin-right: 0px;
         }
+
+            .inb-plg-footer .chat-input-attachment-container button {
+                margin-right: 0px !important;
+            }
+
+            .inb-plg-footer .chat-input-attachment-container i {
+                color: #2b2b2b;
+                font-size: 20px;
+            }
+
+        .inb-plg-footer .chat-input-container {
+            width: calc(100% - 100px);
+        }
+
+
 
             .inb-plg-footer .chat-input-container input[type=text] {
                 border-radius: 50px;
@@ -368,7 +587,21 @@
     }
 </style>
 
+<!--<script>
+    function startProgress() {
+        const progressBar = document.getElementById('progress-bar');
+        let width = 0;
 
+        const interval = setInterval(() => {
+            if (width >= 100) {
+                clearInterval(interval);
+            } else {
+                width++;
+                progressBar.style.width = width + '%';
+            }
+        }, 50); // Adjust the interval speed as needed
+    }
+</script>-->
 
 <script src="fg-assets/fullcalendar/dist/fullcalendar.min.js"></script>
 <link href="fg-assets/fullcalendar/dist/fullcalendar.min.css" rel="stylesheet" />
@@ -387,11 +620,3 @@
         src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/1.3.5/jspdf.min.js"></script>
 <script type="text/javascript"
         src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.0.5/jspdf.plugin.autotable.js"></script>
-
-<script>
-
-    $(document).ready(function () {
-        $("#nav-transaction-master").addClass("active");
-    })
-
-</script>
