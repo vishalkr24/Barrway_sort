@@ -222,7 +222,7 @@
                                         {{chat.message}}
                                     </div>
                                     <div class="msg-attachment" ng-if="chat.message_type=='attachment'">
-                                        <img src="{{chat.attachment_url}}" onerror="this.src='/assets/img/160x160/img1.jpg'" />
+                                        <img src="{{chat.attachment_url}}" />
                                     </div>
                                     <div class="msg-timestamp">
                                         {{chat.time}}
@@ -318,7 +318,7 @@
                             <div class="progress-bar" id="progress-bar"></div>
                         </div>
                         <div class="chat-input-attachment-container">
-                            <button class="btn send-chat-btn" ng-click="showFileSelector()">
+                            <button class="btn send-chat-btn" ng-click="showFileSelector()" type="button">
                                 <i class="fa fa-paperclip" aria-hidden="true"></i>
                             </button>
                         </div>

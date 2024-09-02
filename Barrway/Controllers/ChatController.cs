@@ -32,6 +32,7 @@ using System.Configuration;
 using System.Runtime.CompilerServices;
 using Firebase.Storage;
 using Microsoft.AspNet.Http;
+using System.Web.Http.Results;
 
 
 namespace Barrway.Controllers
@@ -171,13 +172,15 @@ namespace Barrway.Controllers
         }
 
         [HttpPost]
-        public async Task<ActionResult> SendImages(IEnumerable<HttpPostedFileBase> files)
+        public async Task<ActionResult> SendImages()
         {
             // Validate the file input
-            if (files == null || !files.GetEnumerator().MoveNext())
+            if (Request.Files.Count == 0)
             {
-                return Json(new AddUpdateDelete() { Status = false, Message = "Please upload at least one file." });
+                return Json(new AddUpdateDelete() { Status = false, Message = "No files uploaded." }, JsonRequestBehavior.AllowGet);
             }
+
+            var files = Request.Files;
 
             DateTimeOffset dto = new DateTimeOffset(DateTime.UtcNow);
             string currentTime = dto.ToUnixTimeMilliseconds().ToString();
@@ -190,9 +193,9 @@ namespace Barrway.Controllers
 
             try
             {
-                // Iterate over each file and upload to Firebase
-                foreach (var file in files)
+                for (int i = 0; i < files.Count; i++)
                 {
+                    var file = files[i];
                     if (file != null && file.ContentLength > 0)
                     {
                         var downloadUrl = await UploadFileToFirebaseAsync(file, CompanyCode, Contact);
@@ -222,54 +225,49 @@ namespace Barrway.Controllers
                 await firebaseClient.Child("recent_chat/" + CompanyCode + "/" + Contact).PatchAsync(recentChatFirebaseModel);
                 await firebaseClient.Child("recent_chat/" + Contact + "/" + CompanyCode).PatchAsync(recentChatFirebaseModel);
 
-                uploadResults.ForEach(async result =>
+                for (int i = 0; i < uploadResults.Count; i++)
                 {
+                    var result = uploadResults[i];
                     await firebaseClient.Child("messages/" + CompanyCode + "/" + Contact).PostAsync(result);
                     await firebaseClient.Child("messages/" + Contact + "/" + CompanyCode).PostAsync(result);
-                });
-
-                return Json(new AddUpdateDelete() { Status = true, Message = "Success" });
+                }
+                
+                return Json(new AddUpdateDelete() { Status = true, Message = "Success" }, JsonRequestBehavior.AllowGet);
             }
             catch (Exception ex)
             {
                 // Handle errors and display them in the view
-                return Json(new AddUpdateDelete() { Status = false, Message = "Failed to send files!" });
+                return Json(new AddUpdateDelete() { Status = false, Message = "Failed to send files!" }, JsonRequestBehavior.AllowGet);
             }
         }
 
         // Helper method to upload a file to Firebase Storage
         private async Task<string> UploadFileToFirebaseAsync(HttpPostedFileBase file, string CompanyCode, string Contact)
         {
-            // Initialize Firebase Storage with your Firebase Storage bucket URL
+
             var storage = new FirebaseStorage(
-                "your-firebase-storage-bucket-url", // Replace with your Firebase Storage bucket URL
+                "barrway-b1b6f.appspot.com",
                 new FirebaseStorageOptions
                 {
                     ThrowOnCancel = true
                 });
 
-            // Convert HttpPostedFileBase to a MemoryStream
+            string downloadUrl = "";
+
             using (var stream = new MemoryStream())
             {
                 await file.InputStream.CopyToAsync(stream);
+
                 stream.Position = 0;
 
-                // Upload the file stream to Firebase Storage
-                var uploadTask = storage.Child(CompanyCode)
-                                        .Child(Contact)
+                var uploadTask = storage.Child(CompanyCode + "/" + Contact)
                                         .Child(file.FileName)
                                         .PutAsync(stream);
 
-                // Optional: Track the upload progress
-                uploadTask.Progress.ProgressChanged += (s, e) =>
-                {
-                    Console.WriteLine($"Upload Progress: {e.Percentage}%");
-                };
-
-                // Await the task to get the download URL
-                string downloadUrl = await uploadTask;
-                return downloadUrl;
+                downloadUrl = await uploadTask;    
             }
+
+            return downloadUrl;
         }
 
         [HttpPost]
