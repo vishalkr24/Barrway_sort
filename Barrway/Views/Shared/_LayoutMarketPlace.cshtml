@@ -80,9 +80,32 @@
             overflow-y: auto;
             overflow-x: hidden;
         }
+        /*.megamenu {
+            left: -45vw;
+            width: 70vw;
+        }*/
         .megamenu {
             left: -45vw;
             width: 70vw;
+            position: absolute;
+            top: 95%;
+            z-index: 1000;
+            display: none;
+            float: left;
+            padding: 5px 0;
+            margin: 2px 0 0;
+            font-size: 14px;
+            text-align: left;
+            list-style: none;
+            background-color: #fff;
+            background-clip: padding-box;
+            border: 1px solid rgba(0, 0, 0, .15);
+            border-radius: 4px;
+            -webkit-box-shadow: 0 6px 12px rgba(0, 0, 0, .175);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, .175);
+        }
+        ul.megamenu.active {
+            display: block;
         }
         .megamenu_wrapper {
             display: flex;
@@ -125,6 +148,13 @@
         .mobile {
             display: none !important;
         }
+            .mobile ul.dropdown-menu li.dropdown a {
+                font-weight: 600 !important;
+            }
+
+            .mobile ul.dropdown-menu li.dropdown ul.dropdown-menu li a {
+                font-weight: 400 !important;
+            }
         @@media screen and (max-width:1365px) {
             .cata-list {
                 width: 19vh;
@@ -164,6 +194,9 @@
                 transition: transform 0.3s ease;
             }
         }
+        ul.dropdown-menu.megamenu.active {
+            display: block !important;
+        }
     </style>
     <script>
         function changeLanguage() {
@@ -174,6 +207,10 @@
 
             document.getElementById('langForm').submit()
         }
+
+        $(document).on('click', '.desktop .dropdown-toggle', function() {
+            $(this).closest('.desktop').find('.megamenu').toggleClass('active');
+        });
 
     </script>
     <section class="main-header">
@@ -250,7 +287,7 @@
 
                                         <li class="dropdown desktop">
                                             <a class="dropdown-toggle" data-toggle="dropdown" href="/Marketplace/Subcategory">@Resource.Subcategory<span class="caret"></span></a>
-                                            <ul class="dropdown-menu megamenu">
+                                            <ul class="megamenu">
                                                 @*<li><a href="javascript:void(0)">Page 1-1</a></li>*@
                                                 <li class="parent-list-item">
                                                     <div class="megamenu_wrapper">
