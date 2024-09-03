@@ -1177,40 +1177,8 @@ namespace Barrway.Service.Repository
         }
 
 
-        public async Task<AddUpdateDelete> sendBookingConfermationEmail(string userID, string Email,string ClanderCode,string CompanyCode)
-        {
+      
 
-
-            var userToken = new UserToken()
-            {
-                EMAIL = Email,
-                USER_ID = userID,
-                TOKEN = Guid.NewGuid().ToString(),
-                TOKEN_TIME = DateTimeUtility.Now().ToString("yyyy-MM-dd HH:mm:ss"),
-                IS_ACTIVE = "Y"
-            };
-            var userTokeDic = userToken.ToDictionary();
-
-            Form_DataTable request = new Form_DataTable();
-            request.formId = (int)FormSetting.USER_TOKEN;
-            request.action = (int)FormAction.Save;
-            request.formGroupKey = Guid.NewGuid().ToString();
-            request.formfieldDataListTemp = CustomMethods.ConvertDicToNameValuePair(userTokeDic);
-
-            var result = (await formAPIRepository.GeneratedFormData(request)).Data;
-            var userDetails = await GetSinglePublicUserAccount(userToken.USER_ID);
-
-            if (result.res == 1)
-            {
-                var result2 = SendActivationLink.sendvarificationLink(userToken, userDetails.Data);
-                if (result2.Status)
-                {
-                    return new AddUpdateDelete() { Status = true, Message = "User Activation Link send!" };
-                }
-                return new AddUpdateDelete() { Status = false, Message = result2.Message };
-            }
-            return new AddUpdateDelete() { Status = false, Message = "User Activation Link not generate!" };
-        }
 
     }
 }

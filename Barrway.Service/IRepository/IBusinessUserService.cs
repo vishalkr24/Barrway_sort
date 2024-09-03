@@ -191,5 +191,7 @@ namespace Barrway.Service.IRepository
 
         Task<AddUpdateDelete> GetCompanyPackages(string Id);
 
+        Task<List<IDictionary<string, object>>> SplitResourceValues(List<IDictionary<string, object>> result);
+
     }
 }
