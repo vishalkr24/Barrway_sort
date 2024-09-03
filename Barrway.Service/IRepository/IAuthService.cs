@@ -60,6 +60,6 @@ namespace Barrway.Service.IRepository
         Task<AddUpdateDelete> GetOtpTime(string MobileNo);
         Task<AddUpdateDelete> UpdateOtpTimeAntAttempt(string MobileNo);
 
-        Task<AddUpdateDelete> sendBookingConfermationEmail(string userID, string Email, string ClanderCode, string CompanyCode);
+        
     }
 }

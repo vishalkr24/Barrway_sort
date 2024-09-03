@@ -218,9 +218,26 @@ namespace Barrway.Controllers
 
                     if (PreferredLanguage.Status == true)
                     {
-                        //var linkResult = await authService.sendBookingConfermationEmail(model.USER_ID, model.USER_EMAIL, "ClanderCode", "ClanderCode");
+                        var linkResult = await publicUserService.GetSingleEventDetails(model.transaction.SLOT);
+                        string prefferedLanguage = PreferredLanguage.Data["Preferred_language"];
+                        string name = linkResult.Data["customFourthTitle"];
+                        string CmpanyName = linkResult.Data["COMPANY_NAME"].Split('|')[0];
+                        string ServiceName = linkResult.Data["ServiceName"];
+                        string serviceProviderName = linkResult.Data["ServiceProviderName"];
+                        string Location = linkResult.Data["ServiceProviderName"];                        
+                        string statTime = linkResult.Data["start"];
+                        string Endtime = linkResult.Data["end"];
+                        string calanderLink = "company/calander/"+linkResult.Data["COMPANY_CODE"] +"/"+linkResult.Data["CALENDAR_CODE"];
+                        DateTime statTimedateTime = DateTime.Parse(linkResult.Data["start"]);
+                        string formattedstartDateTime = $"{statTimedateTime:MMMM d, yyyy (dddd)\n h:mm tt} - {statTimedateTime.AddHours(1):h:mm tt}";
 
-                       
+                        DateTime EndtimedateTime = DateTime.Parse(linkResult.Data["end"]);
+                        string formattedEndDateTime = $"{EndtimedateTime:MMMM d, yyyy (dddd)\n h:mm tt} - {EndtimedateTime.AddHours(1):h:mm tt}";
+
+                        string time = formattedstartDateTime+ " To " + formattedEndDateTime;
+                        var result2 = SendActivationLink.sendBookingConfermationEmail( prefferedLanguage, model.USER_EMAIL, name,  CmpanyName,  ServiceName,  serviceProviderName,  Location,  time, calanderLink);
+
+
                     }
 
 

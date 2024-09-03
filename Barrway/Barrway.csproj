@@ -2364,6 +2364,8 @@
     <Content Include="Content\underscore.js\underscore-umd.min.js" />
     <Content Include="Content\underscore.js\underscore.js" />
     <Content Include="Content\underscore.js\underscore.min.js" />
+    <Content Include="EmailTemplates\BookingConfermationEmailTemplate_Chinese.html" />
+    <Content Include="EmailTemplates\BookingConfermationEmailTemplate_English.html" />
     <Content Include="EmailTemplates\InvitationTemplate.html" />
     <Content Include="EmailTemplates\ResetPasswordTemplate.html" />
     <Content Include="EmailTemplates\EmailVerificationTemplate.html" />

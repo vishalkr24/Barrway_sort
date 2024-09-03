@@ -1660,7 +1660,7 @@ FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
             }
         }
 
-        private async Task<List<IDictionary<string, object>>> SplitResourceValues(List<IDictionary<string, object>> result)
+        public async Task<List<IDictionary<string, object>>> SplitResourceValues(List<IDictionary<string, object>> result)
         {
             try
             {

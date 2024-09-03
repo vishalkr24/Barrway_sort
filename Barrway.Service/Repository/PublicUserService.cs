@@ -338,7 +338,7 @@ namespace Barrway.Service.Repository
                             from TRANSACTION_MASTER_1942 inner join PARTICIPANT_MASTER_1940 on TRANSACTION_MASTER_1942.STUDENT = PARTICIPANT_MASTER_1940.Id where TRANSACTION_MASTER_1942.formGroupKey = f.formGroupKey         FOR XML PATH('')), 1, 1, '') customFourthTitle
                             , (dbo.[GetSubQueryCalender](f.formGroupKey)) customTitle,   (  select STUFF((SELECT ',' + convert(nvarchar, f2.referrenceFormId) from form_calenderreferrence f2     
                             where f2.formgroupkey = f.formGroupKey  FOR XML PATH('')), 1, 1, '')   ) customForms  , (  select STUFF((SELECT ',' + convert(nvarchar, f2.referrenceId) from form_calenderreferrence f2    
-                            where f2.formgroupkey = f.formGroupKey   FOR XML PATH('')), 1, 1, '')   ) customFormIds,  '' referrences_1,  '' referrences_2,  '' referrences_3 , service_m.fees_1
+                            where f2.formgroupkey = f.formGroupKey   FOR XML PATH('')), 1, 1, '')   ) customFormIds,  '' referrences_1,  '' referrences_2,  '' referrences_3 , service_m.fees_1,(SELECT COMPANY_NAME_ENGLISH+'|'+COMPANY_NAME_CHINESE FROM BUSINESS_COMPANY_MASTER_1924 WHERE COMPANY_CODE=f.COMPANY_CODE)as COMPANY_NAME 
                             from CALENDAR_FORM_1935 f   
                             join SERVICE_MASTER_1933 service_m on service_m.Id = f.activities
                             where f.Id = {EventId} and f.formid=2305   ) ,
@@ -352,8 +352,9 @@ namespace Barrway.Service.Repository
 
             if (result.Count > 0)
             {
-               
-                return new AddUpdateDelete() { Data = result.FirstOrDefault(), Message = AppMessage.Success, Status = true };
+                //var resultData = result.FirstOrDefault();
+                var data = businessUserService.SplitResourceValues(result);
+                return new AddUpdateDelete() { Data = data.Result.FirstOrDefault(), Message = AppMessage.Success, Status = true };
             }
             else
             {
@@ -412,7 +413,7 @@ namespace Barrway.Service.Repository
 
         public async Task<AddUpdateDelete> GetUserPrefferedLanguage(string userid)
         {
-            string query = $@"select isnull(Preferred_language,'Traditional Chinese') from PUBLIC_USER_ACCOUNT_1943 where USER_ID = N'{userid}'";
+            string query = $@"select isnull(Preferred_language,'Traditional Chinese') as Preferred_language  from PUBLIC_USER_ACCOUNT_1943 where USER_ID = N'{userid}'";
 
             var result = await sqlFunction.ExecuteSqlQuery(query);
 
@@ -501,49 +502,49 @@ namespace Barrway.Service.Repository
             }
         }
 
-        public async Task<AddUpdateDelete> GetListOfPublicUserAccount(List<string> UserIds)
-        {
-            if (UserIds.Count > 0)
-            {
-                string query = $@"SELECT publicUser.[Id]
-                              ,publicUser.[USER_ID]
-                              ,publicUser.[USER_EMAIL]
-                              ,publicUser.[USER_PASSWORD]
-                              ,publicUser.[Country_Code]
-                              ,publicUser.[USER_PHONE]
-                              ,publicUser.[IS_EXTERNAL_SIGNUP]
-                              ,publicUser.[IS_EMAIL_VERIFIED]
-                              ,publicUser.[IS_PHONE_VERIFIED]
-                              ,publicUser.[created_at]
-                              ,publicUser.[updated_at]
-                              ,publicUser.[created_by]
-                              ,publicUser.[updated_by]
-                              ,publicUser.[IS_ACTIVE]
-                              ,publicUser.[PROFILE_STATUS]
-                              ,publicUser.[ROLE_ID]
-                              ,publicUser.[SIGNUP_TYPE], publicUser.[Id]      ,publicUser.[created_at]      ,publicUser.[updated_at]      ,publicUser.[created_by]      ,publicUser.[updated_by]      ,publicUser.[USER_ID]      ,[SUBSCRIPTION_PLAN_ID]     ,[FIRST_NAME]      ,[LAST_NAME]      ,[PROFILE_PHOTO_PATH]      ,[PROFILE_PHOTO_NAME]      ,[CHINESE_NAME]      ,[NICK_NAME]      ,[GENDER]      ,[DATE_OF_BIRTH]  
-                        FROM[dbo].[PUBLIC_USER_ACCOUNT_1943] account 
-                        join USER_MASTER_1915 publicUser on publicUser.USER_ID = account.USER_ID
-                        where publicUser.Id in (" + String.Join("," + UserIds) + ")";
+        //public async Task<AddUpdateDelete> GetListOfPublicUserAccount(List<string> UserIds)
+        //{
+        //    if (UserIds.Count > 0)
+        //    {
+        //        string query = $@"SELECT publicUser.[Id]
+        //                      ,publicUser.[USER_ID]
+        //                      ,publicUser.[USER_EMAIL]
+        //                      ,publicUser.[USER_PASSWORD]
+        //                      ,publicUser.[Country_Code]
+        //                      ,publicUser.[USER_PHONE]
+        //                      ,publicUser.[IS_EXTERNAL_SIGNUP]
+        //                      ,publicUser.[IS_EMAIL_VERIFIED]
+        //                      ,publicUser.[IS_PHONE_VERIFIED]
+        //                      ,publicUser.[created_at]
+        //                      ,publicUser.[updated_at]
+        //                      ,publicUser.[created_by]
+        //                      ,publicUser.[updated_by]
+        //                      ,publicUser.[IS_ACTIVE]
+        //                      ,publicUser.[PROFILE_STATUS]
+        //                      ,publicUser.[ROLE_ID]
+        //                      ,publicUser.[SIGNUP_TYPE], publicUser.[Id]      ,publicUser.[created_at]      ,publicUser.[updated_at]      ,publicUser.[created_by]      ,publicUser.[updated_by]      ,publicUser.[USER_ID]      ,[SUBSCRIPTION_PLAN_ID]     ,[FIRST_NAME]      ,[LAST_NAME]      ,[PROFILE_PHOTO_PATH]      ,[PROFILE_PHOTO_NAME]      ,[CHINESE_NAME]      ,[NICK_NAME]      ,[GENDER]      ,[DATE_OF_BIRTH]  
+        //                FROM[dbo].[PUBLIC_USER_ACCOUNT_1943] account 
+        //                join USER_MASTER_1915 publicUser on publicUser.USER_ID = account.USER_ID
+        //                where publicUser.Id in (" + String.Join("," + UserIds) + ")";
 
-                List<IDictionary<string, object>> userAccounts = await sqlFunction.ExecuteSqlQuery(query);
+        //        List<IDictionary<string, object>> userAccounts = await sqlFunction.ExecuteSqlQuery(query);
 
-                if (userAccounts.Count > 0)
-                {
-                    return new AddUpdateDelete() { Status = true, Message = AppMessage.Success, Data = userAccounts.ToList() };
-                }
-                else
-                {
-                    return new AddUpdateDelete() { Status = false, Message = AppMessage.NotFound };
-                }
+        //        if (userAccounts.Count > 0)
+        //        {
+        //            return new AddUpdateDelete() { Status = true, Message = AppMessage.Success, Data = userAccounts.ToList() };
+        //        }
+        //        else
+        //        {
+        //            return new AddUpdateDelete() { Status = false, Message = AppMessage.NotFound };
+        //        }
 
-            }
-            else
-            {
-                return new AddUpdateDelete() { Status = false, Message = AppMessage.NotFound };
-            }
+        //    }
+        //    else
+        //    {
+        //        return new AddUpdateDelete() { Status = false, Message = AppMessage.NotFound };
+        //    }
 
-        }
+        //}
 
         public async Task<AddUpdateDelete> UpdatePublicUserProfilePic(PublicAccountModel model)
         {
