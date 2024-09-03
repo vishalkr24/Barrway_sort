@@ -916,7 +916,8 @@ namespace Barrway.Controllers
                     USER_ID = model.USER_NAME,
                     DATE_OF_BIRTH = null,
                     FIRST_NAME = model.FIRST_NAME,
-                    LAST_NAME = model.LAST_NAME
+                    LAST_NAME = model.LAST_NAME,
+                    Preferred_language = "Traditional Chinese",
                 };
 
                 AddUpdateDelete publicResult = await publicUserService.CreatePublicUserAccount(businessModel);
@@ -1064,6 +1065,7 @@ namespace Barrway.Controllers
                     DATE_OF_BIRTH = null,
                     FIRST_NAME = model.FIRST_NAME,
                     LAST_NAME = model.LAST_NAME,
+                    Preferred_language= "Traditional Chinese",
                 };
 
                 AddUpdateDelete publicResult = await publicUserService.CreatePublicUserAccount(businessModel);

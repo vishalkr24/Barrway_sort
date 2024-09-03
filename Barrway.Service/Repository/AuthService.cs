@@ -363,7 +363,7 @@ namespace Barrway.Service.Repository
         {
             try
             {
-                string sqlQuery = $@"select user_m.*, role_m.ROLE_NAME, pua.FIRST_NAME, pua.LAST_NAME,pua.PROFILE_PHOTO_PATH,pua.GENDER,pua.DATE_OF_BIRTH from USER_MASTER_1915 user_m
+                string sqlQuery = $@"select user_m.*, role_m.ROLE_NAME, pua.FIRST_NAME, pua.LAST_NAME,pua.PROFILE_PHOTO_PATH,pua.GENDER,pua.DATE_OF_BIRTH,isnull(pua.Preferred_language,'Traditional Chinese')as Preferred_language from USER_MASTER_1915 user_m
                                      join ROLE_MASTER_1917 role_m on role_m.Id = user_m.ROLE_ID
                                      join PUBLIC_USER_ACCOUNT_1943 pua on pua.USER_ID = user_m.USER_ID
                                     where user_m.[USER_ID]='{userID}'";
@@ -1174,6 +1174,42 @@ namespace Barrway.Service.Repository
                 return new AddUpdateDelete() { Status = false, Message = formResult.Message };
 
             }
+        }
+
+
+        public async Task<AddUpdateDelete> sendBookingConfermationEmail(string userID, string Email,string ClanderCode,string CompanyCode)
+        {
+
+
+            var userToken = new UserToken()
+            {
+                EMAIL = Email,
+                USER_ID = userID,
+                TOKEN = Guid.NewGuid().ToString(),
+                TOKEN_TIME = DateTimeUtility.Now().ToString("yyyy-MM-dd HH:mm:ss"),
+                IS_ACTIVE = "Y"
+            };
+            var userTokeDic = userToken.ToDictionary();
+
+            Form_DataTable request = new Form_DataTable();
+            request.formId = (int)FormSetting.USER_TOKEN;
+            request.action = (int)FormAction.Save;
+            request.formGroupKey = Guid.NewGuid().ToString();
+            request.formfieldDataListTemp = CustomMethods.ConvertDicToNameValuePair(userTokeDic);
+
+            var result = (await formAPIRepository.GeneratedFormData(request)).Data;
+            var userDetails = await GetSinglePublicUserAccount(userToken.USER_ID);
+
+            if (result.res == 1)
+            {
+                var result2 = SendActivationLink.sendvarificationLink(userToken, userDetails.Data);
+                if (result2.Status)
+                {
+                    return new AddUpdateDelete() { Status = true, Message = "User Activation Link send!" };
+                }
+                return new AddUpdateDelete() { Status = false, Message = result2.Message };
+            }
+            return new AddUpdateDelete() { Status = false, Message = "User Activation Link not generate!" };
         }
 
     }

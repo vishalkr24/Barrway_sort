@@ -18406,9 +18406,10 @@
                 //res.data.data.Data.DATE_OF_BIRTH =  res.data.data.Data.DATE_OF_BIRTH.substring(0, 10);
                 $("#DATE_OF_BIRTH").val(formattedDate);
                 $('#countryCode').val(userData.Country_Code).trigger('change');
+                $('#Preferred_language').val(userData.Preferred_language);
 
                 $("#gender-" + userData.GENDER.toLowerCase()).attr("checked", true);
-
+                console.log(userData,"userData");
                 $scope.userData = userData;
             }
 
@@ -18461,6 +18462,7 @@
                 USER_PHONE: $("#USER_PHONE").val(),
                 GENDER: $("input[name=gender-selector]:checked").val(),
                 DATE_OF_BIRTH: moment($("#DATE_OF_BIRTH").val(), "DD-MM-YYYY").format("YYYY-MM-DD"),
+                Preferred_language: $("#Preferred_language").val(),
             }
 
             if (validateMyProfileForm(postData)) {

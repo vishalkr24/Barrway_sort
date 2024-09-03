@@ -56,5 +56,7 @@ namespace Barrway.Service.IRepository
         Task<AddUpdateDelete> MarkPresentByCompany(string TransactionId, string EventId);
         Task<AddUpdateDelete> GetAllEnrolledCalendars(string userName,string cmpCode);
         Task<List<IDictionary<string, object>>> GetAddtionalFormRecordsList(GenerateDynamicFormData data);
+
+        Task<AddUpdateDelete> GetUserPrefferedLanguage(string userid);
     }
 }
