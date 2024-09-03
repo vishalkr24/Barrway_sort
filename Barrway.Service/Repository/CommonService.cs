@@ -43,7 +43,7 @@ namespace Barrway.Service.Repository
             }
 
 
-            var alreadyEnrolledEvents = (await publicUserService.GetAlreadyEnrolledEvents(data.COMPANY_CODE, userName, data.filter.value)).Data as List<IDictionary<string, object>>;
+            var alreadyEnrolledEvents = (await publicUserService.GetAlreadyEnrolledEvents(data.COMPANY_CODE, userName, data.filter.value,data.IsCustomInFilter)).Data as List<IDictionary<string, object>>;
             if (alreadyEnrolledEvents != null)
             {
                 if (result != null)

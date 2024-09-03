@@ -44,7 +44,7 @@ namespace Barrway.Service.IRepository
         Task<AddUpdateDelete> GetUserCoinBalance(string UserId, string CompanyCode, string CalendarCode);
         Task<AddUpdateDelete> GetCurrentPackageDetails(string UserId, string CompanyCode, string CalendarCode, string ServiceId, CommonTimeObject TimeRange);
         Task<AddUpdateDelete> GetAllEnrolledCalendarsData(string CompanyCode, string userName, string filterDate = null, bool IsCustomInFilter = false);
-        Task<AddUpdateDelete> GetAlreadyEnrolledEvents(string CompanyCode, string userName, string filterDate);
+        Task<AddUpdateDelete> GetAlreadyEnrolledEvents(string CompanyCode, string userName, string filterDate, bool IsCustomInFilter = false);
         Task<AddUpdateDelete> GetFullCalendarEvents(string StartDate, string EndDate, string userName);
         Task<AddUpdateDelete> GetMyUpcomingBookings(string userName);
         Task<AddUpdateDelete> BookingServiceEvent(RequestEventViewModel eventModal, string userName, string PaymentId = null);
