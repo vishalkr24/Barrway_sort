@@ -3203,10 +3203,20 @@ where led.LEDGER_TYPE = 'COIN' and ord.ORDER_TYPE = 'PACKAGE' and led.USER_ID = 
 
 
 
-        public async Task<AddUpdateDelete> GetAlreadyEnrolledEvents(string CompanyCode, string userName, string FilterDate)
+        public async Task<AddUpdateDelete> GetAlreadyEnrolledEvents(string CompanyCode, string userName, string FilterDate, bool IsCustomInFilter = false)
         {
             try
             {
+                string companyCodeQuery = "";
+                if (IsCustomInFilter)
+                {
+                    companyCodeQuery = "f.COMPANY_CODE in (" + CompanyCode + ")";
+                }
+                else
+                {
+                    companyCodeQuery = $"f.COMPANY_CODE = '{CompanyCode}'";
+                }
+
                 string query = $@"
                                 DECLARE @retval nvarchar(max);       DECLARE @sQuery nvarchar(max); DECLARE @ParmDefinition nvarchar(max);                        
                                 DECLARE @customTitleQuery nvarchar(max);                          
@@ -3220,7 +3230,7 @@ where led.LEDGER_TYPE = 'COIN' and ord.ORDER_TYPE = 'PACKAGE' and led.USER_ID = 
                                   join BUSINESS_COMPANY_MASTER_1924 company on company.COMPANY_CODE = f.COMPANY_CODE
 								  join BUSINESS_CALENDAR_MASTER_1925 calendar on calendar.CALENDAR_CODE = f.CALENDAR_CODE
                                 where
-                                f.formid=2305 and
+                                f.formid=2305 and {companyCodeQuery} and
                                 {FilterDate} ),
                                 cte2 as ( select ROW_NUMBER() OVER(ORDER BY Id) ROWNUMBER , * from cte1	 where len(customtitle)>0) 
                                 select* into #temptable from cte2  where len(customtitle)>0;    declare @counter int= 0, @c int= 1;   
@@ -3240,7 +3250,7 @@ where led.LEDGER_TYPE = 'COIN' and ord.ORDER_TYPE = 'PACKAGE' and led.USER_ID = 
                         join CALENDAR_FORM_1935 f on f.Id = transaction_m.SLOT
                         join PARTICIPANT_MASTER_1940 participant on participant.Id = transaction_m.STUDENT
                         left join SESSION_REVIEWS_1983 review on review.EVENT_ID = transaction_m.SLOT and review.USER_ID = participant.STUDENT_ID
-                        where participant.STUDENT_ID = N'{userName}' and transaction_m.COMPANY_CODE = '{CompanyCode}'";
+                        where participant.STUDENT_ID = N'{userName}' and {companyCodeQuery}";
 
                 var alreadyEnrolledEvents = await sqlFunction.ExecuteSqlQuery(query);
 

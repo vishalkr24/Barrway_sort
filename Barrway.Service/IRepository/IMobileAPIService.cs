@@ -85,7 +85,7 @@ namespace Barrway.Service.IRepository
 
         Task<AddUpdateDelete> GetBookingsForThisMonth(string CompanyCode, string SlotId);
 
-        Task<List<IDictionary<string, object>>> GetUserEvents(UserEventsViewmodel model, string userEmail);
+        Task<List<IDictionary<string, object>>> GetUserEvents(UserEventsViewmodel model, string userName);
 
         Task<AddUpdateDelete> GetCalendarFilters(string CompanyCode, string CalendarCode);
         Task<AddUpdateDelete> getCalendarList(string CompanyCode);

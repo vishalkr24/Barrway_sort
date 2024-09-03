@@ -1643,7 +1643,7 @@ namespace Barrway.Service.Repository
             public string COMPANY_CODE { get; set; }
         }
 
-        public async Task<List<IDictionary<string, object>>> GetUserEvents(UserEventsViewmodel model, string userEmail)
+        public async Task<List<IDictionary<string, object>>> GetUserEvents(UserEventsViewmodel model, string userName)
         {
 
             string sqlString = $@"SELECT distinct calendar.[COMPANY_CODE]
@@ -1653,7 +1653,7 @@ namespace Barrway.Service.Repository
                                   join USER_MASTER_1915 um on um.[USER_ID]=participant.STUDENT_ID
                                   join BUSINESS_CALENDAR_MASTER_1925 c on c.CALENDAR_CODE=calendar.CALENDAR_CODE
 								  join BUSINESS_COMPANY_MASTER_1924 company on company.COMPANY_CODE = calendar.COMPANY_CODE
-                                  where um.USER_EMAIL = '{userEmail}'";
+                                  where um.USER_ID = '{userName}'";
             var result = (await sqlFunction.ExecuteSqlQuery<companyList>(sqlString)).ToList();
             string companycode = "'" + string.Join("','", result.Select(x => x.COMPANY_CODE)) + "'";
 
@@ -1677,7 +1677,7 @@ namespace Barrway.Service.Repository
 
             if (result != null && eventsResult.events != null)
             {
-                await commonService.ModifyEventsData(data, eventsResult, userEmail);
+                await commonService.ModifyEventsData(data, eventsResult, userName);
                 return eventsResult.events;
             }
             return new List<IDictionary<string, object>>();

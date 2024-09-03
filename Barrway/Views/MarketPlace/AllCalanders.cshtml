@@ -221,7 +221,14 @@ div#myModal_c .modal-header {
             </div>
             <div class="col-md-3">
                 <div class="filter mt-25">
-                    <button id="myBtn" class="filter-btn"><img src="~/assets/marketplace/image/filter2.png" /> @Resource.Filter <span class="filter_count">0</span></button>
+                    @if (ViewBag.subcategory != null)
+                    {
+
+                    }
+                    else
+                    {
+                        <button id="myBtn" class="filter-btn"><img src="~/assets/marketplace/image/filter2.png" /> @Resource.Filter <span class="filter_count">0</span></button>
+                    }
                 </div>
                 <!-- Trigger/Open The Modal -->
                
