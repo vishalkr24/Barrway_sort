@@ -23,6 +23,7 @@ namespace Barrway.DTO.PublicModels
         public string NICK_NAME { get; set; } = string.Empty;
         public string GENDER { get; set; } = string.Empty;
         public string DATE_OF_BIRTH { get; set; } = DateTime.Now.ToString("yyyy-MM-dd");
+        public string Preferred_language { get; set; }
 
     }
 

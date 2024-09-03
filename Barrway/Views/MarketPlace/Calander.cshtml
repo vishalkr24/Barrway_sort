@@ -2056,7 +2056,7 @@
             };
 
             $scope.enrollPublicUser = function () {
-
+                debugger;
                 console.log($scope.selectEventDetails);
                 showLoader();
                 $.ajax({
@@ -2081,7 +2081,7 @@
                             });
                         } else {
                             var eventData = $scope.selectEventDetails;
-
+                            debugger;
                             if (moment($scope.selectEventDetails.BOOKING_DEADLINE) < moment()) {
 
                                 swal({

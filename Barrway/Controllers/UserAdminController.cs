@@ -213,8 +213,19 @@ namespace Barrway.Controllers
 
                 if (result.Status)
                 {
-                    // send email to user
-                    //var resultEmail = await masterService.SendCalendarFile(UserIdentity.UserEmail, result.Data?.ToString());
+
+                    var PreferredLanguage = await publicUserService.GetUserPrefferedLanguage(model.USER_ID);
+
+                    if (PreferredLanguage.Status == true)
+                    {
+                        //var linkResult = await authService.sendBookingConfermationEmail(model.USER_ID, model.USER_EMAIL, "ClanderCode", "ClanderCode");
+
+                       
+                    }
+
+
+
+
                 }
 
                 return Json(result, JsonRequestBehavior.AllowGet);
