@@ -217,8 +217,10 @@ namespace Barrway.Controllers
 
 
 
-        public async Task<ActionResult> AllCalanders()
+        public async Task<ActionResult> AllCalanders(string category,string subcategory)
         {
+            ViewBag.category = category;
+            ViewBag.subcategory = subcategory;
             return View();
         }
 
@@ -286,8 +288,23 @@ namespace Barrway.Controllers
         {
             try
             {
-                var transactionData = await masterService.GetAllSubcategory();
-                return Json(new { data = transactionData }, JsonRequestBehavior.AllowGet);
+                var subCategoryList = await masterService.GetAllSubcategory();
+
+                if (subCategoryList.Status)
+                {
+                    var _subCategoryList = subCategoryList.Data as List<IDictionary<string, object>>;
+                    if(_subCategoryList!=null && _subCategoryList.Count() > 0)
+                    {
+                        subCategoryList.Data= _subCategoryList.Where(x => x["CATEGORY_ID"]!=null).GroupBy(x => x["CATEGORY_ID"]).
+                            Select(x => new { 
+                                CATEGORY_ID=x.Key, 
+                                CMN_CATEGORY_NAME = x.FirstOrDefault()["CMN_CATEGORY_NAME"],
+                                SUB_CATEGORY_LIST=x.Select(y=>new { Id = y["Id"], 
+                                CALENDAR_SUB_CATEGORY_NAME = y["CALENDAR_SUB_CATEGORY_NAME"] }).ToList() 
+                            }).ToList();
+                    }
+                }
+                return Json(subCategoryList, JsonRequestBehavior.AllowGet);
             }
             catch (Exception ex)
             {

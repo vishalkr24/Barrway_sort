@@ -274,7 +274,7 @@ namespace Barrway.Service.Repository
 
                                 bool bookingFlag = true;
                                 // check list of events which are booked of same day at [item] event
-                                if (alreadyEnrolledEvents.Any(x => !TimeSlotCompare(new CommonTimeObject() { start = eventStartTime.ToString(), end = eventEndTime.ToString() }, new CommonTimeObject() { start = x["start"]?.ToString() , end = x["end"]?.ToString() }) && x["STUDENT"]?.ToString() == item["Id"]?.ToString()))
+                                if (alreadyEnrolledEvents.Any(x => !TimeSlotCompare(new CommonTimeObject() { start = eventStartTime.ToString(), end = eventEndTime.ToString() }, new CommonTimeObject() { start = x["start"]?.ToString(), end = x["end"]?.ToString() }) && x["STUDENT"]?.ToString() == item["Id"]?.ToString()))
                                 {
                                     // there are enrolled events of current day
 
@@ -299,7 +299,7 @@ namespace Barrway.Service.Repository
 
                                 if (bookingFlag)
                                 {
-                                    partcipantList.FirstOrDefault(x=> x["STUDENT_ID"]?.ToString() == item["STUDENT_ID"]?.ToString()).Add("OverlapBookingFlag", "Y");
+                                    partcipantList.FirstOrDefault(x => x["STUDENT_ID"]?.ToString() == item["STUDENT_ID"]?.ToString()).Add("OverlapBookingFlag", "Y");
                                 }
                                 else
                                 {
@@ -338,7 +338,7 @@ namespace Barrway.Service.Repository
                             from TRANSACTION_MASTER_1942 inner join PARTICIPANT_MASTER_1940 on TRANSACTION_MASTER_1942.STUDENT = PARTICIPANT_MASTER_1940.Id where TRANSACTION_MASTER_1942.formGroupKey = f.formGroupKey         FOR XML PATH('')), 1, 1, '') customFourthTitle
                             , (dbo.[GetSubQueryCalender](f.formGroupKey)) customTitle,   (  select STUFF((SELECT ',' + convert(nvarchar, f2.referrenceFormId) from form_calenderreferrence f2     
                             where f2.formgroupkey = f.formGroupKey  FOR XML PATH('')), 1, 1, '')   ) customForms  , (  select STUFF((SELECT ',' + convert(nvarchar, f2.referrenceId) from form_calenderreferrence f2    
-                            where f2.formgroupkey = f.formGroupKey   FOR XML PATH('')), 1, 1, '')   ) customFormIds,  '' referrences_1,  '' referrences_2,  '' referrences_3 , service_m.fees_1
+                            where f2.formgroupkey = f.formGroupKey   FOR XML PATH('')), 1, 1, '')   ) customFormIds,  '' referrences_1,  '' referrences_2,  '' referrences_3 , service_m.fees_1,(SELECT COMPANY_NAME_ENGLISH+'|'+COMPANY_NAME_CHINESE FROM BUSINESS_COMPANY_MASTER_1924 WHERE COMPANY_CODE=f.COMPANY_CODE)as COMPANY_NAME 
                             from CALENDAR_FORM_1935 f   
                             join SERVICE_MASTER_1933 service_m on service_m.Id = f.activities
                             where f.Id = {EventId} and f.formid=2305   ) ,
@@ -352,7 +352,9 @@ namespace Barrway.Service.Repository
 
             if (result.Count > 0)
             {
-                return new AddUpdateDelete() { Data = result.FirstOrDefault(), Message = AppMessage.Success, Status = true };
+                //var resultData = result.FirstOrDefault();
+                var data = businessUserService.SplitResourceValues(result);
+                return new AddUpdateDelete() { Data = data.Result.FirstOrDefault(), Message = AppMessage.Success, Status = true };
             }
             else
             {
@@ -409,6 +411,25 @@ namespace Barrway.Service.Repository
 
         }
 
+        public async Task<AddUpdateDelete> GetUserPrefferedLanguage(string userid)
+        {
+            string query = $@"select isnull(Preferred_language,'Traditional Chinese') as Preferred_language  from PUBLIC_USER_ACCOUNT_1943 where USER_ID = N'{userid}'";
+
+            var result = await sqlFunction.ExecuteSqlQuery(query);
+
+            if (result.Count > 0)
+            {
+                return new AddUpdateDelete() { Data = result.FirstOrDefault(), Message = AppMessage.Success, Status = true };
+            }
+            else
+            {
+                return new AddUpdateDelete() { Status = false };
+            }
+
+        }
+
+
+
         public async Task<AddUpdateDelete> GetSinglePublicUserAccount(string UserId)
         {
             string query = $@"SELECT publicUser.[Id]
@@ -444,6 +465,86 @@ namespace Barrway.Service.Repository
                 return new AddUpdateDelete() { Status = false, Message = AppMessage.NotFound };
             }
         }
+
+        public async Task<AddUpdateDelete> GetSinglePublicUserAccountById(string UserId)
+        {
+            string query = $@"SELECT publicUser.[Id]
+                              ,publicUser.[USER_ID]
+                              ,publicUser.[USER_EMAIL]
+                              ,publicUser.[USER_PASSWORD]
+                              ,publicUser.[Country_Code]
+                              ,publicUser.[USER_PHONE]
+                              ,publicUser.[IS_EXTERNAL_SIGNUP]
+                              ,publicUser.[IS_EMAIL_VERIFIED]
+                              ,publicUser.[IS_PHONE_VERIFIED]
+                              ,publicUser.[created_at]
+                              ,publicUser.[updated_at]
+                              ,publicUser.[created_by]
+                              ,publicUser.[updated_by]
+                              ,publicUser.[IS_ACTIVE]
+                              ,publicUser.[PROFILE_STATUS]
+                              ,publicUser.[ROLE_ID]
+                              ,publicUser.[SIGNUP_TYPE], publicUser.[Id]      ,publicUser.[created_at]      ,publicUser.[updated_at]      ,publicUser.[created_by]      ,publicUser.[updated_by]      ,publicUser.[USER_ID]      ,[SUBSCRIPTION_PLAN_ID]     ,[FIRST_NAME]      ,[LAST_NAME]      ,[PROFILE_PHOTO_PATH]      ,[PROFILE_PHOTO_NAME]      ,[CHINESE_NAME]      ,[NICK_NAME]      ,[GENDER]      ,[DATE_OF_BIRTH]  
+                        FROM[dbo].[PUBLIC_USER_ACCOUNT_1943] account 
+                        join USER_MASTER_1915 publicUser on publicUser.USER_ID = account.USER_ID
+                        where publicUser.Id = N'" + UserId + "'";
+
+            List<IDictionary<string, object>> businessWebsiteResult = await sqlFunction.ExecuteSqlQuery(query);
+
+            if (businessWebsiteResult.Count > 0)
+            {
+                var businessWebsite = businessWebsiteResult.FirstOrDefault();
+                return new AddUpdateDelete() { Status = true, Message = AppMessage.Success, Data = businessWebsite };
+            }
+            else
+            {
+                return new AddUpdateDelete() { Status = false, Message = AppMessage.NotFound };
+            }
+        }
+
+        //public async Task<AddUpdateDelete> GetListOfPublicUserAccount(List<string> UserIds)
+        //{
+        //    if (UserIds.Count > 0)
+        //    {
+        //        string query = $@"SELECT publicUser.[Id]
+        //                      ,publicUser.[USER_ID]
+        //                      ,publicUser.[USER_EMAIL]
+        //                      ,publicUser.[USER_PASSWORD]
+        //                      ,publicUser.[Country_Code]
+        //                      ,publicUser.[USER_PHONE]
+        //                      ,publicUser.[IS_EXTERNAL_SIGNUP]
+        //                      ,publicUser.[IS_EMAIL_VERIFIED]
+        //                      ,publicUser.[IS_PHONE_VERIFIED]
+        //                      ,publicUser.[created_at]
+        //                      ,publicUser.[updated_at]
+        //                      ,publicUser.[created_by]
+        //                      ,publicUser.[updated_by]
+        //                      ,publicUser.[IS_ACTIVE]
+        //                      ,publicUser.[PROFILE_STATUS]
+        //                      ,publicUser.[ROLE_ID]
+        //                      ,publicUser.[SIGNUP_TYPE], publicUser.[Id]      ,publicUser.[created_at]      ,publicUser.[updated_at]      ,publicUser.[created_by]      ,publicUser.[updated_by]      ,publicUser.[USER_ID]      ,[SUBSCRIPTION_PLAN_ID]     ,[FIRST_NAME]      ,[LAST_NAME]      ,[PROFILE_PHOTO_PATH]      ,[PROFILE_PHOTO_NAME]      ,[CHINESE_NAME]      ,[NICK_NAME]      ,[GENDER]      ,[DATE_OF_BIRTH]  
+        //                FROM[dbo].[PUBLIC_USER_ACCOUNT_1943] account 
+        //                join USER_MASTER_1915 publicUser on publicUser.USER_ID = account.USER_ID
+        //                where publicUser.Id in (" + String.Join("," + UserIds) + ")";
+
+        //        List<IDictionary<string, object>> userAccounts = await sqlFunction.ExecuteSqlQuery(query);
+
+        //        if (userAccounts.Count > 0)
+        //        {
+        //            return new AddUpdateDelete() { Status = true, Message = AppMessage.Success, Data = userAccounts.ToList() };
+        //        }
+        //        else
+        //        {
+        //            return new AddUpdateDelete() { Status = false, Message = AppMessage.NotFound };
+        //        }
+
+        //    }
+        //    else
+        //    {
+        //        return new AddUpdateDelete() { Status = false, Message = AppMessage.NotFound };
+        //    }
+
+        //}
 
         public async Task<AddUpdateDelete> UpdatePublicUserProfilePic(PublicAccountModel model)
         {
@@ -502,7 +603,7 @@ namespace Barrway.Service.Repository
                     dateofbirth = "'" + model.DATE_OF_BIRTH.Value.ToString("yyyy-MM-dd") + "'";
                 }
 
-                string query = $@"update PUBLIC_USER_ACCOUNT_1943 set FIRST_NAME = N'{SQLUtility.TreatSingleQuoteForQuery(model.FIRST_NAME)}', LAST_NAME = N'{SQLUtility.TreatSingleQuoteForQuery(model.LAST_NAME)}', CHINESE_NAME = N'{SQLUtility.TreatSingleQuoteForQuery(model.CHINESE_NAME)}', NICK_NAME = N'{SQLUtility.TreatSingleQuoteForQuery(model.NICK_NAME)}', GENDER = '{model.GENDER}', DATE_OF_BIRTH = {dateofbirth} where USER_ID = N'{model.USER_ID}'
+                string query = $@"update PUBLIC_USER_ACCOUNT_1943 set FIRST_NAME = N'{SQLUtility.TreatSingleQuoteForQuery(model.FIRST_NAME)}', LAST_NAME = N'{SQLUtility.TreatSingleQuoteForQuery(model.LAST_NAME)}', CHINESE_NAME = N'{SQLUtility.TreatSingleQuoteForQuery(model.CHINESE_NAME)}', NICK_NAME = N'{SQLUtility.TreatSingleQuoteForQuery(model.NICK_NAME)}', GENDER = '{model.GENDER}', DATE_OF_BIRTH = {dateofbirth},Preferred_language='{model.Preferred_language}' where USER_ID = N'{model.USER_ID}'
                               update USER_MASTER_1915 set {subQuery}  USER_PHONE = '{model.USER_PHONE}',Country_Code='{model.Country_Code}' where USER_ID = N'{model.USER_ID}' ";
 
                 int result = await sqlFunction.ExecuteSqlCommandQuery(query);
@@ -600,7 +701,7 @@ namespace Barrway.Service.Repository
             }
             else
             {
-                
+
 
                 // add entry in participant master table
                 var publicUser = await GetSinglePublicUserAccount(model.USER_ID);
@@ -746,7 +847,7 @@ namespace Barrway.Service.Repository
                     {
                         if (Convert.ToInt32(result["Balance"]) >= ServiceFees)
                         {
-                            balanceList.Add(new LedgerModel() { DEBIT_COIN = ServiceFees - balanceList.Sum(x=> x.DEBIT_COIN), REFERENCE_ORDER_NO = result["ORDER_NO"]?.ToString() });
+                            balanceList.Add(new LedgerModel() { DEBIT_COIN = ServiceFees - balanceList.Sum(x => x.DEBIT_COIN), REFERENCE_ORDER_NO = result["ORDER_NO"]?.ToString() });
                             break;
                         }
                         else
@@ -755,7 +856,7 @@ namespace Barrway.Service.Repository
                         }
                     }
 
-                    
+
                     foreach (var balance in balanceList)
                     {
                         OrderModel order = new OrderModel()
@@ -830,7 +931,7 @@ namespace Barrway.Service.Repository
                 }
 
                 // add entry in ledger
-                
+
             }
 
             try
@@ -986,7 +1087,13 @@ namespace Barrway.Service.Repository
                 {
                     // Participant already exist so no need to check if it is enrolled with the selected activity and resource
                     StudentId = participantCheckResult.FirstOrDefault()["Id"].ToString();
-                    List<IDictionary<string, object>> transactionCheckResult = await sqlFunction.ExecuteSqlQuery($@"select * from TRANSACTION_MASTER_1942 where COMPANY_CODE = '{model.transaction.COMPANY_CODE}' and CALENDAR_CODE = '{model.transaction.CALENDAR_CODE}' and RESOURCE = '{result[0]["resources"].ToString()}' and ACTIVITY = '{model.transaction.ACTIVITY}' and student='{StudentId}'");
+                    //List<IDictionary<string, object>> transactionCheckResult = await sqlFunction.ExecuteSqlQuery($@"select * from TRANSACTION_MASTER_1942 where COMPANY_CODE = '{model.transaction.COMPANY_CODE}' and CALENDAR_CODE = '{model.transaction.CALENDAR_CODE}' and RESOURCE = '{result[0]["resources"].ToString()}' and ACTIVITY = '{model.transaction.ACTIVITY}' and student='{StudentId}'");
+
+                    List<IDictionary<string, object>> transactionCheckResult = await sqlFunction.ExecuteSqlQuery($@"
+                                        select * from TRANSACTION_MASTER_1942 t
+                                        join CALENDAR_FORM_1935 cf on cf.Id = t.SLOT
+                                        where t.COMPANY_CODE = '{model.transaction.COMPANY_CODE}' and t.CALENDAR_CODE = '{model.transaction.CALENDAR_CODE}' and ACTIVITY = '{model.transaction.ACTIVITY}' and student='{StudentId}' and cf.[start] >= cast('{DateTimeUtility.Now().ToString("yyyy-MM-dd HH:mm")}' as datetime)
+                    ");
 
                     if (transactionCheckResult.Count > 0)
                     {
@@ -996,7 +1103,7 @@ namespace Barrway.Service.Repository
                 }
                 else
                 {
-                    
+
 
                     // add entry in participant master table
                     var publicUser = await GetSinglePublicUserAccount(model.USER_ID);
@@ -1352,7 +1459,7 @@ namespace Barrway.Service.Repository
 
         }
 
-        public async Task<AddUpdateDelete> EnrollParticipantForCalendar(CalendarFormModel model, string UserId,string userEmail)
+        public async Task<AddUpdateDelete> EnrollParticipantForCalendar(CalendarFormModel model, string UserId, string userEmail)
         {
             // Check if the user already exist in the participant master
 
@@ -1831,7 +1938,7 @@ namespace Barrway.Service.Repository
 
                 List<string> requestList = new List<string>();
                 List<string> formGroupKeyListTemp = new List<string>();
-                
+
 
                 Form_DataTable data = new Form_DataTable();
                 data.action = (int)FormAction.Save;
@@ -1881,21 +1988,22 @@ namespace Barrway.Service.Repository
         }
 
 
-        public async Task<AddUpdateDelete<GenerateDynamicFormData>> CreateDynamicFormEntry(Form_DataTable data,string companyCode, string calendarCode, string userId)
+        public async Task<AddUpdateDelete<GenerateDynamicFormData>> CreateDynamicFormEntry(Form_DataTable data, string companyCode, string calendarCode, string userId)
         {
             try
             {
                 string sqlString = $@"select *from USER_MASTER_1915 where USER_ID=N'{userId}'";
                 var userResult = await sqlFunction.ExecuteSqlQuery(sqlString);
-                if (userResult.Count() == 0) {
+                if (userResult.Count() == 0)
+                {
                     return new AddUpdateDelete<GenerateDynamicFormData>() { Status = false, Message = "user id not found!" };
                 }
                 var user = userResult.FirstOrDefault();
-                if (user["USER_EMAIL"]==null || string.IsNullOrEmpty(user["USER_EMAIL"].ToString()))
+                if (user["USER_EMAIL"] == null || string.IsNullOrEmpty(user["USER_EMAIL"].ToString()))
                 {
                     return new AddUpdateDelete<GenerateDynamicFormData>() { Status = false, Message = "user email empty!" };
                 }
-                if (string.IsNullOrEmpty(user["IS_ACTIVE"]?.ToString()) ||  user["IS_ACTIVE"].ToString()=="N")
+                if (string.IsNullOrEmpty(user["IS_ACTIVE"]?.ToString()) || user["IS_ACTIVE"].ToString() == "N")
                 {
                     return new AddUpdateDelete<GenerateDynamicFormData>() { Status = false, Message = "user not active!" };
                 }
@@ -1913,14 +2021,14 @@ namespace Barrway.Service.Repository
                 {
                     return new AddUpdateDelete<GenerateDynamicFormData>() { Status = false, Message = "Our records indicate that you have already completed this form." };
                 }
-                
+
                 var formResult = (await formAPIRepository.GeneratedFormData(data)).Data;
 
                 if (formResult.res > 0)
                 {
                     string tableName = (await CheckAdditionalFormDetails(calendarCode, userId)).Data;
 
-                    string recordId = companyCode+"-";
+                    string recordId = companyCode + "-";
 
 
                     recordId += formResult.Id.ToString().PadLeft(5, '0');
@@ -1985,7 +2093,7 @@ namespace Barrway.Service.Repository
                 }
                 else
                 {
-                    return new AddUpdateDelete<GenerateDynamicFormData>() { Status = false, Message = "Form not saved. Please try again!",Data= formResult };
+                    return new AddUpdateDelete<GenerateDynamicFormData>() { Status = false, Message = "Form not saved. Please try again!", Data = formResult };
                 }
             }
             catch (Exception ex)
@@ -1994,7 +2102,7 @@ namespace Barrway.Service.Repository
             }
         }
 
-        private async Task<bool> CheckAddtionalFormUserEntry(int formId, string userName,string companyCode)
+        private async Task<bool> CheckAddtionalFormUserEntry(int formId, string userName, string companyCode)
         {
             try
             {
@@ -2919,7 +3027,7 @@ where led.LEDGER_TYPE = 'COIN' and ord.ORDER_TYPE = 'PACKAGE' and led.USER_ID = 
                 {
                     return new AddUpdateDelete() { Status = false, Message = "You can't book this session.", Data = new { fees = 0, company = "", hasPackages = false }, Code = (int)CodeList.ACTION_NOT_ALLOWED };
                 }
-                
+
 
             }
             catch (Exception ex)
@@ -3116,10 +3224,20 @@ where led.LEDGER_TYPE = 'COIN' and ord.ORDER_TYPE = 'PACKAGE' and led.USER_ID = 
 
 
 
-        public async Task<AddUpdateDelete> GetAlreadyEnrolledEvents(string CompanyCode, string userName, string FilterDate)
+        public async Task<AddUpdateDelete> GetAlreadyEnrolledEvents(string CompanyCode, string userName, string FilterDate, bool IsCustomInFilter = false)
         {
             try
             {
+                string companyCodeQuery = "";
+                if (IsCustomInFilter)
+                {
+                    companyCodeQuery = "f.COMPANY_CODE in (" + CompanyCode + ")";
+                }
+                else
+                {
+                    companyCodeQuery = $"f.COMPANY_CODE = '{CompanyCode}'";
+                }
+
                 string query = $@"
                                 DECLARE @retval nvarchar(max);       DECLARE @sQuery nvarchar(max); DECLARE @ParmDefinition nvarchar(max);                        
                                 DECLARE @customTitleQuery nvarchar(max);                          
@@ -3133,7 +3251,7 @@ where led.LEDGER_TYPE = 'COIN' and ord.ORDER_TYPE = 'PACKAGE' and led.USER_ID = 
                                   join BUSINESS_COMPANY_MASTER_1924 company on company.COMPANY_CODE = f.COMPANY_CODE
 								  join BUSINESS_CALENDAR_MASTER_1925 calendar on calendar.CALENDAR_CODE = f.CALENDAR_CODE
                                 where
-                                f.formid=2305 and
+                                f.formid=2305 and {companyCodeQuery} and
                                 {FilterDate} ),
                                 cte2 as ( select ROW_NUMBER() OVER(ORDER BY Id) ROWNUMBER , * from cte1	 where len(customtitle)>0) 
                                 select* into #temptable from cte2  where len(customtitle)>0;    declare @counter int= 0, @c int= 1;   
@@ -3153,7 +3271,7 @@ where led.LEDGER_TYPE = 'COIN' and ord.ORDER_TYPE = 'PACKAGE' and led.USER_ID = 
                         join CALENDAR_FORM_1935 f on f.Id = transaction_m.SLOT
                         join PARTICIPANT_MASTER_1940 participant on participant.Id = transaction_m.STUDENT
                         left join SESSION_REVIEWS_1983 review on review.EVENT_ID = transaction_m.SLOT and review.USER_ID = participant.STUDENT_ID
-                        where participant.STUDENT_ID = N'{userName}' and transaction_m.COMPANY_CODE = '{CompanyCode}'";
+                        where participant.STUDENT_ID = N'{userName}' and {companyCodeQuery}";
 
                 var alreadyEnrolledEvents = await sqlFunction.ExecuteSqlQuery(query);
 

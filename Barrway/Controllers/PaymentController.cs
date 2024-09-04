@@ -970,8 +970,6 @@ namespace Barrway.Controllers
             {
                 return RedirectToAction("Index", "Marketplace");
             }
-
-
         }
 
         public async Task<ActionResult> EventCancel(string SessionId)

@@ -31,7 +31,7 @@ namespace Barrway.Controllers.API.v1
         {
             try
             {
-                return Ok(await mobileAPIService.GetEvents(model));
+                return Ok(await mobileAPIService.GetEvents(model, APIUserIdentity.UserName));
             }
             catch (Exception ex)
             {
@@ -47,7 +47,7 @@ namespace Barrway.Controllers.API.v1
             try
             {
 
-                return Ok(await mobileAPIService.GetUserEvents(model,APIUserIdentity.UserEmail));
+                return Ok(await mobileAPIService.GetUserEvents(model,APIUserIdentity.UserName));
             }
             catch (Exception ex)
             {
@@ -209,7 +209,7 @@ namespace Barrway.Controllers.API.v1
         {
             try
             {
-                return Ok(await mobileAPIService.GetSingleEventDetails(EventId));
+                return Ok(await mobileAPIService.GetSingleEventDetails(EventId, APIUserIdentity.UserName));
             }
             catch (Exception ex)
             {
