@@ -251,6 +251,10 @@ namespace Barrway.Controllers
                     };
 
 
+                    string query = $@"update ORDER_MASTER_1969 set PAYMENT_TYPE = 'PAYPAL' where ORDER_NO = '{OrderNo}' ";
+                    var updateResult = await sqlFunction.ExecuteSqlCommandQuery(query);
+
+
                     PaymentTrackerModel tracker = new PaymentTrackerModel()
                     {
                         ORDER_NO = OrderNo,
@@ -457,7 +461,7 @@ namespace Barrway.Controllers
                     COMPANY_CODE = PackageData["COMPANY_CODE"].ToString(),
                     CLIENT_PAID_HKD = Convert.ToDouble(PackageData["fees_1"]),
                     PAID_DATE = DateTimeUtility.Now(),
-                    METHOD = "Card",
+                    METHOD = "Paypal",
                     PAYMENT_ID = EventData["OrderNo"].ToString(),
                     PLAN_ID = "0",
                     STATUS = "complete",
@@ -1374,7 +1378,7 @@ namespace Barrway.Controllers
                         COMPANY_CODE = PackageData["COMPANY_CODE"].ToString(),
                         CLIENT_PAID_HKD = Convert.ToDouble(PackageData["PACKAGE_PRICE"]),
                         PAID_DATE = DateTimeUtility.Now(),
-                        METHOD = "Card",
+                        METHOD = "PayPal",
                         PAYMENT_ID = PackageData["OrderNo"].ToString(),
                         PLAN_ID = (PackageData["Id"]).ToString(),
                         STATUS = "complete",
@@ -1843,6 +1847,9 @@ namespace Barrway.Controllers
             PackageData.Data.Add("OrderNo", OrderNo);
             PackageData.Data.Add("CompanyId", model.COMPANY_ID);
 
+            orderData.Data["PAYMENT_TYPE"] = model.PAYMENT_TYPE;
+
+
             try
             {
                 var temp = JsonConvert.SerializeObject(PackageData.Data);
@@ -1891,7 +1898,7 @@ namespace Barrway.Controllers
                 else
                 {
                     // implement payment module
-                    string query = $@"update BUSINESS_ORDER_MASTER_1970 set VALID_TILL = '{DateTimeUtility.Now().AddMonths(model.VALIDITY_MONTHS).ToString("yyyy-MM-dd HH:mm")}', VALIDITY_MONTHS = {model.VALIDITY_MONTHS}, ORDER_PRICE = '{originalOrderPrice}' where ORDER_NO = '{OrderNo}'";
+                    string query = $@"update BUSINESS_ORDER_MASTER_1970 set VALID_TILL = '{DateTimeUtility.Now().AddMonths(model.VALIDITY_MONTHS).ToString("yyyy-MM-dd HH:mm")}', VALIDITY_MONTHS = {model.VALIDITY_MONTHS},PAYMENT_TYPE='{model.PAYMENT_TYPE}', ORDER_PRICE = '{originalOrderPrice}' where ORDER_NO = '{OrderNo}'";
 
                     var updateOrderResult = await sqlFunction.ExecuteSqlCommandQuery(query);
 
@@ -1942,7 +1949,7 @@ namespace Barrway.Controllers
 
                     if (model.PAYMENT_TYPE == "PAYPAL")
                     {
-                        var service = new SessionService();
+                        //var service = new SessionService();
 
                         PaymentTrackerModel tracker = new PaymentTrackerModel()
                         {

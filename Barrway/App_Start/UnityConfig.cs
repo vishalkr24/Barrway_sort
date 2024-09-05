@@ -71,6 +71,7 @@ namespace Barrway
             container.RegisterSingleton<IQueueService, QueueService>();
             container.RegisterSingleton<IMobileAPIService, MobileAPIService>();
             container.RegisterSingleton<ICommonService, CommonService>();
+            container.RegisterSingleton<INotificationService, NotificationService>();
 
             GlobalConfiguration.Configuration.DependencyResolver = new UnityDependencyResolver(container);
 
