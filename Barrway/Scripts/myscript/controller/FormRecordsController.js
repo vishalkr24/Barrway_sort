@@ -2736,6 +2736,7 @@
             } else if ($stateParams.formId == 2305 || $stateParams.formId == 2312 || $stateParams.formId == 2326 || $stateParams.formId == 2304 || $stateParams.formId == 2311) {
 
             } else {
+                if ($scope.currentFormId != 2295 && $scope.currentFormId != 2287 && $scope.currentFormId != 2296)
                 $scope.filterFieldsList.push({ title: $scope.translation.Calendar + " " + $scope.translation.Name, field: "CALENDAR_NAME", headerFilter: "input" });
             }
 
@@ -4229,7 +4230,9 @@
             } else if ($stateParams.formId == 2305 || $stateParams.formId == 2312 || $stateParams.formId == 2326 || $stateParams.formId == 2304 || $stateParams.formId == 2311) {
                 $scope.filterBy.groupByRecord = "";
             } else {
-                $scope.filterBy.groupByRecord = "CALENDAR_NAME";
+                if ($stateParams.formId != 2295 && $stateParams.formId != 2287 && $stateParams.formId != 2296) {
+                    $scope.filterBy.groupByRecord = "CALENDAR_NAME";
+                }
             }
 
             if (localStorage.getItem("records_" + $stateParams.formId)) {
@@ -4628,7 +4631,6 @@
                                 item.updated_at = $scope.ToCustomDateTime(item.updated_at);
                             });
                             var temp = _.filter(result, function (item) { return (checkDeleteEditAccessRight(2, item)) });
-                            debugger;
                             response.data = temp;
                             if (!DataService.isEmpty(response.data)) {
                                 return response;
