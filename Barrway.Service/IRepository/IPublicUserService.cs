@@ -25,7 +25,7 @@ namespace Barrway.Service.IRepository
         Task<AddUpdateDelete> GetSingleServiceDetails(string EventId);
         Task<AddUpdateDelete> GetSinglePublicUserAccount(string UserId);
         Task<AddUpdateDelete> GetSinglePublicUserAccountById(string UserId);
-        Task<AddUpdateDelete> GetListOfPublicUserAccount(List<string> UserId);
+        //Task<AddUpdateDelete> GetListOfPublicUserAccount(List<string> UserId);
         Task<AddUpdateDelete> UpdatePublicUserProfilePic(PublicAccountModel model);
         Task<AddUpdateDelete> UpdatePublicUserProfileData(PublicUserProfileModel model, bool updatePassword = false);
         Task<AddUpdateDelete> EnrollPublicUserForCalendar(CalendarEnrollModel model, bool isServiceType = false, string PaymentId = null);
@@ -56,5 +56,7 @@ namespace Barrway.Service.IRepository
         Task<AddUpdateDelete> MarkPresentByCompany(string TransactionId, string EventId);
         Task<AddUpdateDelete> GetAllEnrolledCalendars(string userName,string cmpCode);
         Task<List<IDictionary<string, object>>> GetAddtionalFormRecordsList(GenerateDynamicFormData data);
+
+        Task<AddUpdateDelete> GetUserPrefferedLanguage(string userid);
     }
 }
