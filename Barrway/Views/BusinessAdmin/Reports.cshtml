@@ -5,77 +5,139 @@
 }
 
 <style>
-    .setup {
-        min-height: auto !important;
-        max-width: 624px !important;
-        display:flex;
-        align-items: center !important;
-        justify-content: space-between !important;
+    .setup-card {
+        min-width: max-content;
+        max-width: 320px;
     }
 
-        .startbusiness .setup a {
-            padding: 10px 44px;
+    .card-icon {
+        font-size: 2rem;
+    }
+
+    .card-text {
+        margin-top: 1rem;
+    }
+
+    .bg-colo-grey {
+        background-color: #f7f4ff;
+    }
+
+    .quick_guide_wrap {
+        width: 100%;
+        float: left;
+    }
+
+    .quick_guide_inner {
+        max-width: 90%;
+        margin: 0 auto;
+        display: flex;
+        justify-content: flex-start;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+        .quick_guide_inner a {
+            width: 19%;
+            margin-bottom: 30px;
         }
 
-    .startbusiness .setup h3 {
-        align-self: flex-end;
+            .quick_guide_inner a .card {
+                margin-bottom: 0px;
+                height: 100%;
+            }
+
+    @@media screen and (max-width:1365px) {
+        .quick_guide_inner a {
+            width: 24%;
+        }
     }
 
-    @@media screen and (max-width: 480px){
-        .setup {
-            display: block;
+    @@media screen and (max-width:1024px) {
+        .quick_guide_inner a {
+            width: 32%;
+        }
+    }
+
+    @@media screen and (max-width:767px) {
+        .quick_guide_inner a {
+            width: 100%;
+        }
+
+        .quick_guide_inner a {
+            margin-bottom: 15px;
+        }
+
+        .quick_guide_inner {
+            max-width: 100%;
         }
     }
 </style>
 
-<main id="content" role="main" class="main">
+
+<main id="content-3" class="main">
     <!-- Content -->
-    <div class="content container-fluid">
-        
+    <div class="content">
         <div class="row">
             <div class="col-md-12">
                 <div class="bredcrump">
-                    <span><a class="lbl-company-name" href="javascript:void(0)">Company name</a> / <a href="javascript:void(0)">@Resource.Reports</a> </span>
+                    <span><a class="lbl-company-name" href="javascript:void(0)">Company name</a> / <a href="javascript:void(0)">@Resource.Dashboard</a> </span>
                 </div>
             </div>
         </div>
-        
-        <div class="row">
-            <div class="col-lg-12">
-                <div class="row">
 
-                    <div class="startbusiness" style="max-width: 100%; margin-left:0px;">
-                        <div class="setup">
-                            <h3>@Resource.Service_provider_work_record</h3>
-                            <span id="CompanyProfileSetupBtn" onclick="location.href = '/BusinessAdmin/SetupCompanyProfile?IsNew=true'">
-                                <a href="javascript:void(0)" class="purple">@Resource.Go</a>
-                            </span>
-                        </div>
-
-                        <div class="setup">
-                            <h3>@Resource.Client_payment_history</h3>
-                            <span  ui-sref="client_payment_history()">
-                                <a href="javascript:void(0)" class="purple">@Resource.Go</a>
-                            </span>
-                        </div>
-
-                        <div class="setup">
-                            <h3>Client booking activity</h3>
-                            <span id="CalendarSetupBtn">
-                                <a href="javascript:void(0)" class="purple">@Resource.Go</a>
-                            </span>
+        <div class="quick_guide_wrap">
+            <div class="quick_guide_inner">
+                <a href="/calendar/index#/admin/report/settlementfromcompany">
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="card-icon">
+                                <img src="/assets/marketplace/image/graph.png" alt="" class="hns" />
+                            </div>
+                            <h5 class="card-title">Settlement from company</h5>
+                            <p class="card-text">Provides a history of all client payment summaries via the Barrway platform, including commission fees, net amounts paid to your company, and the payment status to your company.</p>
                         </div>
                     </div>
-                </div>
+                </a>
+                <a  href="/calendar/index#/admin/report/serviceproworkrecord">
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="card-icon">
+                                <img src="/assets/marketplace/image/graph.png" alt="" class="hns">
+                            </div>
+                            <h5 class="card-title">Service provider work record </h5>
+                            <p class="card-text">Summarizes the tasks completed by service providers, along with corresponding dates and compensation details.</p>
+                        </div>
+                    </div>
+                </a>
+                <a href="/calendar/index#/admin/report/clientbookingactivity">
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="card-icon">
+                                <img src="/assets/marketplace/image/graph.png" alt="" class="hns">
+                            </div>
+                            <h5 class="card-title">Client booking activity</h5>
+                            <p class="card-text">Lists client bookings, showing appointment dates, service types and attendance</p>
+                        </div>
+                    </div>
+                </a>
+                <a href="/calendar/index#/admin/report/clientpaymenthistory">
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="card-icon">
+                                <img src="/assets/marketplace/image/graph.png" alt="" class="hns">
+                            </div>
+                            <h5 class="card-title">Client payment history</h5>
+                            <p class="card-text">Provides a history of all client payments processed, including all the payment types, payment dates and status.</p>
+                        </div>
+                    </div>
+                </a>
             </div>
-
         </div>
-        <!-- End Content -->
     </div>
 </main>
 
 @section scripts{
     <script>
         $("#reportsMegaMenu").addClass("active");
-    </script>    
+    </script>
 }
