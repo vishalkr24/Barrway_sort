@@ -529,6 +529,7 @@
     <Compile Include="Controllers\API\v1\AccountController.cs" />
     <Compile Include="Controllers\API\v1\ChatController.cs" />
     <Compile Include="Controllers\API\v1\EventCalanderController.cs" />
+    <Compile Include="Controllers\API\v1\NotificationController.cs" />
     <Compile Include="Controllers\API\v1\UserProfileController.cs" />
     <Compile Include="Controllers\API\v1\CalendarController.cs" />
     <Compile Include="Controllers\API\v1\BookingController.cs" />
@@ -539,6 +540,7 @@
     <Compile Include="Controllers\BaseController.cs" />
     <Compile Include="Controllers\ChatController.cs" />
     <Compile Include="Controllers\BusinessMarketplaceController.cs" />
+    <Compile Include="Controllers\NotificationController.cs" />
     <Compile Include="Controllers\PaymentController.cs" />
     <Compile Include="Controllers\PublicCalendarController.cs" />
     <Compile Include="Controllers\PublicController.cs" />
@@ -3714,7 +3716,11 @@
     <Folder Include="UploadPublicUser\ProfilePhoto\" />
     <Folder Include="Views\Base\" />
     <Folder Include="Views\BusinessCalendar\" />
+
+    <Folder Include="Views\Notification\" />
+
     <Folder Include="Views\Report\" />
+
   </ItemGroup>
   <ItemGroup>
     <Content Include="fonts\glyphicons-halflings-regular.woff2" />

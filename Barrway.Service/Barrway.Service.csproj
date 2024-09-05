@@ -133,6 +133,7 @@
     <Compile Include="IRepository\ICommonService.cs" />
     <Compile Include="IRepository\IMessageRepository.cs" />
     <Compile Include="IRepository\IMobileAPIService.cs" />
+    <Compile Include="IRepository\INotificationService.cs" />
     <Compile Include="IRepository\IQueueService.cs" />
     <Compile Include="IRepository\IReportService.cs" />
     <Compile Include="IRepository\ISqlFunction.cs" />
@@ -142,6 +143,7 @@
     <Compile Include="Repository\CommonService.cs" />
     <Compile Include="Repository\MessageRepository.cs" />
     <Compile Include="Repository\MobileAPIService.cs" />
+    <Compile Include="Repository\NotificationService.cs" />
     <Compile Include="Repository\QueueService.cs" />
     <Compile Include="Repository\ReportService.cs" />
     <Compile Include="Repository\SuperAdminUserService.cs" />

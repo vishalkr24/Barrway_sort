@@ -1,0 +1,39 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace Barrway.DTO.Notification
+{
+    public class NotificationBody
+    {
+        public string Title { get; set; }
+        public string Body { get; set; }
+    }
+
+    public class Message
+    {
+        public  string Token { get; set; }
+        public  data Data { get; set; }
+        public NotificationBody Notification { get; set; }
+    }
+    public class data
+    {
+        public string Body { get; set; }
+        public string title { get; set; }
+        public string Key1 { get; set; }
+        public string Key2 { get; set; }
+    }
+
+    public class Notification
+    {
+        public Message message { get; set; }
+    }
+
+    public class FbTocken
+    {
+        public string FB_TOCKEN { get; set; }
+    }
+
+}
