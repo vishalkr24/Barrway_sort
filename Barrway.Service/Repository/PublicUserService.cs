@@ -1,12 +1,9 @@
-﻿using Dapper;
-using Barrway.Service.IRepository;
+﻿using Barrway.Service.IRepository;
 using System;
 using System.Collections.Generic;
 using System.Configuration;
 using System.Data;
-using System.Data.SqlClient;
 using System.Linq;
-using System.Text;
 using System.Threading.Tasks;
 using Barrway.DTO.Common;
 using Barrway.DTO.BusinessModels;
@@ -15,12 +12,6 @@ using Barrway.Utility.Common;
 using Barrway.DTO.PublicModels;
 using Barrway.DTO.UserAdminModels;
 using Barrway.DTO.MarketplaceModels;
-using System.Reflection;
-using System.Diagnostics;
-using Newtonsoft.Json;
-using System.IO;
-using System.Web;
-using Twilio.TwiML.Voice;
 
 namespace Barrway.Service.Repository
 {
@@ -504,7 +495,7 @@ namespace Barrway.Service.Repository
                               ,publicUser.[SIGNUP_TYPE], publicUser.[Id]      ,publicUser.[created_at]      ,publicUser.[updated_at]      ,publicUser.[created_by]      ,publicUser.[updated_by]      ,publicUser.[USER_ID]      ,[SUBSCRIPTION_PLAN_ID]     ,[FIRST_NAME]      ,[LAST_NAME]      ,[PROFILE_PHOTO_PATH]      ,[PROFILE_PHOTO_NAME]      ,[CHINESE_NAME]      ,[NICK_NAME]      ,[GENDER]      ,[DATE_OF_BIRTH]  
                         FROM[dbo].[PUBLIC_USER_ACCOUNT_1943] account 
                         join USER_MASTER_1915 publicUser on publicUser.USER_ID = account.USER_ID
-                        where publicUser.Id in (" + String.Join("," + UserIds) + ")";
+                        where publicUser.Id in (" + string.Join(",",UserIds) + ")";
 
                 List<IDictionary<string, object>> userAccounts = await sqlFunction.ExecuteSqlQuery(query);
 

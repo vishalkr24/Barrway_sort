@@ -15506,6 +15506,8 @@ function removeColumns(formid,columns) {
 
     var removeColumnName = ['COMPANY CODE', 'CALENDAR CODE', 'COMPANY_CODE', 'CALENDAR_CODE'];
 
+    columns = columns.filter(x => x.title && !x.title.toLowerCase().includes("password"));
+
     if (formid != 2295 && formid != 2296 && formid != 2322) {
         columns = columns.filter(x => !removeColumnName.find(y => x.title && x.title.split('|').find(z => z == y)));
     }
@@ -15546,7 +15548,6 @@ function addNewColumns(formid, columns) {
     formid = parseInt(formid);
     formidList = [2295, 2296, 2303, 2304, 2306, 2305, 2311];
     //columns.find(x => x.title == "Edit").frozen = true;
-
     switch (formid) {
         case 2240: {
             columns.unshift({
@@ -15629,7 +15630,7 @@ function addNewColumns(formid, columns) {
     }
 
 
-    if (formidList.find(x => x == formid && x != 2305) != null) {
+    if (formidList.find(x => x == formid && x != 2305 && x != 2295 && x != 2296) != null) {
         columns.unshift({
             title: "COMPANY NAME", formatter: function (cell, formatter) {
                 return cell.getData().COMPANY_NAME_ENGLISH

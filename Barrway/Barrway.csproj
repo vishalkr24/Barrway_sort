@@ -548,6 +548,7 @@
     <Compile Include="Controllers\FormAPIController.cs" />
     <Compile Include="Controllers\HomeController.cs" />
     <Compile Include="Controllers\MarketPlaceController.cs" />
+    <Compile Include="Controllers\ReportController.cs" />
     <Compile Include="Controllers\SuperAdminController.cs" />
     <Compile Include="Controllers\UserAdminController.cs" />
     <Compile Include="Global.asax.cs">
@@ -3454,6 +3455,7 @@
     <Content Include="Scripts\myscript\controller\ApplicationListController.js" />
     <Content Include="Scripts\myscript\controller\approvalController.js" />
     <Content Include="Scripts\myscript\controller\BarrwayChatController.js" />
+    <Content Include="Scripts\myscript\controller\reportController.js" />
     <Content Include="Scripts\myscript\controller\userBookEventController.js" />
     <Content Include="Scripts\myscript\controller\SessionSchedularFormController.js" />
     <Content Include="Scripts\myscript\controller\NewSchedularFormController.js" />
@@ -3496,6 +3498,8 @@
     <Content Include="Scripts\UserAdminScripts\myCalendar.js" />
     <Content Include="Templates\admin\admin-users.html" />
     <Content Include="Templates\admin\article-details.html" />
+    <Content Include="Templates\admin\clientbookingactivity.html" />
+    <Content Include="Templates\admin\clientpaymenthistory.html" />
     <Content Include="Templates\admin\cllractivity.html" />
     <Content Include="Templates\admin\counsellor.html" />
     <Content Include="Templates\admin\forum-details.html" />
@@ -3503,6 +3507,8 @@
     <Content Include="Templates\admin\general-user.html" />
     <Content Include="Templates\admin\payment-history.html" />
     <Content Include="Templates\admin\schedule.html" />
+    <Content Include="Templates\admin\serviceproworkrecord.html" />
+    <Content Include="Templates\admin\settlementfromcompany.html" />
     <Content Include="Templates\admin\transaction.html" />
     <Content Include="Templates\breadcrumbs.html" />
     <Content Include="Templates\calendar-master\queue-manager.html" />
@@ -3706,6 +3712,7 @@
     <Folder Include="UploadPublicUser\ProfilePhoto\" />
     <Folder Include="Views\Base\" />
     <Folder Include="Views\BusinessCalendar\" />
+    <Folder Include="Views\Report\" />
   </ItemGroup>
   <ItemGroup>
     <Content Include="fonts\glyphicons-halflings-regular.woff2" />
