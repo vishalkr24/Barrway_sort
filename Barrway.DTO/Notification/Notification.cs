@@ -31,9 +31,9 @@ namespace Barrway.DTO.Notification
         public Message message { get; set; }
     }
 
-    public class FbTocken
+    public class FbToken
     {
-        public string FB_TOCKEN { get; set; }
+        public string FB_TOKEN { get; set; }
     }
 
 }

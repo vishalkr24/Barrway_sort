@@ -1,6 +1,7 @@
 ﻿using Barrway.DTO.APIModels.Calendar;
 using Barrway.DTO.APIModels.SearchAPI;
 using Barrway.DTO.Common;
+using Barrway.DTO.Notification;
 using Barrway.Security;
 using Barrway.Service.IRepository;
 using System;
@@ -25,9 +26,6 @@ namespace Barrway.Controllers.API.v1
             this.NotificationService = NotificationService;
         }
 
-
-
-
         [HttpGet]
         [Route("api/user/GetFBtoken")]       
         public async Task<IHttpActionResult> GetFBtoken()
@@ -45,11 +43,11 @@ namespace Barrway.Controllers.API.v1
 
         [HttpPost]
         [Route("api/user/updateFBToken/{FBTocken}")]
-        public async Task<IHttpActionResult> UpdateFBtoken(string FBTocken)
+        public async Task<IHttpActionResult> UpdateFBtoken(FbToken data)
         {
             try
             {
-                var result = await NotificationService.UpdateFBtoken(APIUserIdentity.UserName, FBTocken);
+                var result = await NotificationService.UpdateFBtoken(APIUserIdentity.UserName, data.FB_TOKEN);
                
                 return Ok(result);
             }

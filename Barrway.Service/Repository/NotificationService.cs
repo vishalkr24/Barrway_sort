@@ -21,16 +21,16 @@ namespace Barrway.Service.Repository
 
        
 
-        public async Task<FbTocken> GetuserFBtoken(string userId)
+        public async Task<FbToken> GetuserFBtoken(string userId)
         {
-            string query = $@"select FB_TOCKEN from PUBLIC_USER_ACCOUNT_1943 where USER_ID='{userId}'";
-            var result = (await sqlFunction.ExecuteSqlQuery<FbTocken>(query)).FirstOrDefault();            
+            string query = $@"select FB_TOKEN from PUBLIC_USER_ACCOUNT_1943 where USER_ID='{userId}'";
+            var result = (await sqlFunction.ExecuteSqlQuery<FbToken>(query)).FirstOrDefault();            
             return result;
         }
 
         public async Task<AddUpdateDelete> UpdateFBtoken(string userId,string token)
         {
-            string query = $@"update PUBLIC_USER_ACCOUNT_1943 set  FB_TOCKEN ='{token}'  where USER_ID='{userId}'";
+            string query = $@"update PUBLIC_USER_ACCOUNT_1943 set  FB_TOKEN ='{token}'  where USER_ID='{userId}'";
 
             var result = await sqlFunction.ExecuteSqlCommandQuery(query);
 
