@@ -115,6 +115,7 @@
     <Compile Include="BusinessModels\CalendaLocationMasterModel.cs" />
     <Compile Include="BusinessModels\CourseEventViewModel.cs" />
     <Compile Include="BusinessModels\IndividualEventModel.cs" />
+    <Compile Include="BusinessModels\SattlementCompanyModel.cs" />
     <Compile Include="BusinessModels\SessionReviewModel.cs" />
     <Compile Include="BusinessModels\TicketMasterModel.cs" />
     <Compile Include="BusinessModels\QueueSessionMappingModel.cs" />
