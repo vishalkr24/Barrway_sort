@@ -25,7 +25,7 @@ namespace Barrway.Service.IRepository
         Task<AddUpdateDelete> GetSingleServiceDetails(string EventId);
         Task<AddUpdateDelete> GetSinglePublicUserAccount(string UserId);
         Task<AddUpdateDelete> GetSinglePublicUserAccountById(string UserId);
-        Task<AddUpdateDelete> GetListOfPublicUserAccount(List<string> UserId);
+        //Task<AddUpdateDelete> GetListOfPublicUserAccount(List<string> UserId);
         Task<AddUpdateDelete> UpdatePublicUserProfilePic(PublicAccountModel model);
         Task<AddUpdateDelete> UpdatePublicUserProfileData(PublicUserProfileModel model, bool updatePassword = false);
         Task<AddUpdateDelete> EnrollPublicUserForCalendar(CalendarEnrollModel model, bool isServiceType = false, string PaymentId = null);
@@ -46,7 +46,7 @@ namespace Barrway.Service.IRepository
         Task<AddUpdateDelete> GetUserCoinBalance(string UserId, string CompanyCode, string CalendarCode);
         Task<AddUpdateDelete> GetCurrentPackageDetails(string UserId, string CompanyCode, string CalendarCode, string ServiceId, CommonTimeObject TimeRange);
         Task<AddUpdateDelete> GetAllEnrolledCalendarsData(string CompanyCode, string userName, string filterDate = null, bool IsCustomInFilter = false);
-        Task<AddUpdateDelete> GetAlreadyEnrolledEvents(string CompanyCode, string userName, string filterDate);
+        Task<AddUpdateDelete> GetAlreadyEnrolledEvents(string CompanyCode, string userName, string filterDate, bool IsCustomInFilter = false);
         Task<AddUpdateDelete> GetFullCalendarEvents(string StartDate, string EndDate, string userName);
         Task<AddUpdateDelete> GetMyUpcomingBookings(string userName);
         Task<AddUpdateDelete> BookingServiceEvent(RequestEventViewModel eventModal, string userName, string PaymentId = null);
@@ -56,5 +56,7 @@ namespace Barrway.Service.IRepository
         Task<AddUpdateDelete> MarkPresentByCompany(string TransactionId, string EventId);
         Task<AddUpdateDelete> GetAllEnrolledCalendars(string userName,string cmpCode);
         Task<List<IDictionary<string, object>>> GetAddtionalFormRecordsList(GenerateDynamicFormData data);
+
+        Task<AddUpdateDelete> GetUserPrefferedLanguage(string userid);
     }
 }

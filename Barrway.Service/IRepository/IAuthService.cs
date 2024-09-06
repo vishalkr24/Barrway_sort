@@ -59,5 +59,7 @@ namespace Barrway.Service.IRepository
         Task<AddUpdateDelete> SaveOtpTime(string MobileNo);
         Task<AddUpdateDelete> GetOtpTime(string MobileNo);
         Task<AddUpdateDelete> UpdateOtpTimeAntAttempt(string MobileNo);
+
+        
     }
 }

@@ -551,6 +551,7 @@
     <Compile Include="Controllers\API\v1\AccountController.cs" />
     <Compile Include="Controllers\API\v1\ChatController.cs" />
     <Compile Include="Controllers\API\v1\EventCalanderController.cs" />
+    <Compile Include="Controllers\API\v1\NotificationController.cs" />
     <Compile Include="Controllers\API\v1\UserProfileController.cs" />
     <Compile Include="Controllers\API\v1\CalendarController.cs" />
     <Compile Include="Controllers\API\v1\BookingController.cs" />
@@ -561,6 +562,7 @@
     <Compile Include="Controllers\BaseController.cs" />
     <Compile Include="Controllers\ChatController.cs" />
     <Compile Include="Controllers\BusinessMarketplaceController.cs" />
+    <Compile Include="Controllers\NotificationController.cs" />
     <Compile Include="Controllers\PaymentController.cs" />
     <Compile Include="Controllers\PublicCalendarController.cs" />
     <Compile Include="Controllers\PublicController.cs" />
@@ -570,6 +572,7 @@
     <Compile Include="Controllers\FormAPIController.cs" />
     <Compile Include="Controllers\HomeController.cs" />
     <Compile Include="Controllers\MarketPlaceController.cs" />
+    <Compile Include="Controllers\ReportController.cs" />
     <Compile Include="Controllers\SuperAdminController.cs" />
     <Compile Include="Controllers\UserAdminController.cs" />
     <Compile Include="Global.asax.cs">
@@ -2387,6 +2390,8 @@
     <Content Include="Content\underscore.js\underscore-umd.min.js" />
     <Content Include="Content\underscore.js\underscore.js" />
     <Content Include="Content\underscore.js\underscore.min.js" />
+    <Content Include="EmailTemplates\BookingConfermationEmailTemplate_Chinese.html" />
+    <Content Include="EmailTemplates\BookingConfermationEmailTemplate_English.html" />
     <Content Include="EmailTemplates\InvitationTemplate.html" />
     <Content Include="EmailTemplates\ResetPasswordTemplate.html" />
     <Content Include="EmailTemplates\EmailVerificationTemplate.html" />
@@ -3478,6 +3483,7 @@
     <Content Include="Scripts\myscript\controller\approvalController.js" />
     <Content Include="Scripts\myscript\controller\BarrwayUserChatController.js" />
     <Content Include="Scripts\myscript\controller\BarrwayChatController.js" />
+    <Content Include="Scripts\myscript\controller\reportController.js" />
     <Content Include="Scripts\myscript\controller\userBookEventController.js" />
     <Content Include="Scripts\myscript\controller\SessionSchedularFormController.js" />
     <Content Include="Scripts\myscript\controller\NewSchedularFormController.js" />
@@ -3520,6 +3526,8 @@
     <Content Include="Scripts\UserAdminScripts\myCalendar.js" />
     <Content Include="Templates\admin\admin-users.html" />
     <Content Include="Templates\admin\article-details.html" />
+    <Content Include="Templates\admin\clientbookingactivity.html" />
+    <Content Include="Templates\admin\clientpaymenthistory.html" />
     <Content Include="Templates\admin\cllractivity.html" />
     <Content Include="Templates\admin\counsellor.html" />
     <Content Include="Templates\admin\forum-details.html" />
@@ -3527,6 +3535,8 @@
     <Content Include="Templates\admin\general-user.html" />
     <Content Include="Templates\admin\payment-history.html" />
     <Content Include="Templates\admin\schedule.html" />
+    <Content Include="Templates\admin\serviceproworkrecord.html" />
+    <Content Include="Templates\admin\settlementfromcompany.html" />
     <Content Include="Templates\admin\transaction.html" />
     <Content Include="Templates\breadcrumbs.html" />
     <Content Include="Templates\calendar-master\queue-manager.html" />
@@ -3577,6 +3587,7 @@
     <Content Include="Templates\superadmin\PublicUserList.html" />
     <Content Include="Templates\superadmin\dashboard.html" />
     <Content Include="Templates\superadmin\BusinessUserList.html" />
+    <Content Include="Templates\superadmin\settlement.html" />
     <Content Include="Templates\user-admin\dashboard.html" />
     <Content Include="Templates\user-admin\my-b-coin-balance.html" />
     <Content Include="Templates\user-admin\blogs.html" />
@@ -3731,6 +3742,11 @@
     <Folder Include="UploadPublicUser\ProfilePhoto\" />
     <Folder Include="Views\Base\" />
     <Folder Include="Views\BusinessCalendar\" />
+
+    <Folder Include="Views\Notification\" />
+
+    <Folder Include="Views\Report\" />
+
   </ItemGroup>
   <ItemGroup>
     <Content Include="fonts\glyphicons-halflings-regular.woff2" />

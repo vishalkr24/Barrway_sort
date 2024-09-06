@@ -115,6 +115,7 @@
     <Compile Include="BusinessModels\CalendaLocationMasterModel.cs" />
     <Compile Include="BusinessModels\CourseEventViewModel.cs" />
     <Compile Include="BusinessModels\IndividualEventModel.cs" />
+    <Compile Include="BusinessModels\SattlementCompanyModel.cs" />
     <Compile Include="BusinessModels\SessionReviewModel.cs" />
     <Compile Include="BusinessModels\TicketMasterModel.cs" />
     <Compile Include="BusinessModels\QueueSessionMappingModel.cs" />
@@ -175,6 +176,7 @@
     <Compile Include="MarketplaceModels\SearchResultViewModel.cs" />
     <Compile Include="MarketplaceModels\SearchResultModel.cs" />
     <Compile Include="MarketplaceModels\Service.cs" />
+    <Compile Include="Notification\Notification.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="PublicModels\CalendarParticipantModel.cs" />
     <Compile Include="PublicModels\FeaturedCompany.cs" />

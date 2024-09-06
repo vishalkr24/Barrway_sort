@@ -1,12 +1,9 @@
-﻿using Dapper;
-using Barrway.Service.IRepository;
+﻿using Barrway.Service.IRepository;
 using System;
 using System.Collections.Generic;
 using System.Configuration;
 using System.Data;
-using System.Data.SqlClient;
 using System.Linq;
-using System.Text;
 using System.Threading.Tasks;
 using Barrway.DTO.Common;
 using Barrway.DTO.BusinessModels;
@@ -15,12 +12,6 @@ using Barrway.Utility.Common;
 using Barrway.DTO.PublicModels;
 using Barrway.DTO.UserAdminModels;
 using Barrway.DTO.MarketplaceModels;
-using System.Reflection;
-using System.Diagnostics;
-using Newtonsoft.Json;
-using System.IO;
-using System.Web;
-using Twilio.TwiML.Voice;
 
 namespace Barrway.Service.Repository
 {
@@ -338,7 +329,7 @@ namespace Barrway.Service.Repository
                             from TRANSACTION_MASTER_1942 inner join PARTICIPANT_MASTER_1940 on TRANSACTION_MASTER_1942.STUDENT = PARTICIPANT_MASTER_1940.Id where TRANSACTION_MASTER_1942.formGroupKey = f.formGroupKey         FOR XML PATH('')), 1, 1, '') customFourthTitle
                             , (dbo.[GetSubQueryCalender](f.formGroupKey)) customTitle,   (  select STUFF((SELECT ',' + convert(nvarchar, f2.referrenceFormId) from form_calenderreferrence f2     
                             where f2.formgroupkey = f.formGroupKey  FOR XML PATH('')), 1, 1, '')   ) customForms  , (  select STUFF((SELECT ',' + convert(nvarchar, f2.referrenceId) from form_calenderreferrence f2    
-                            where f2.formgroupkey = f.formGroupKey   FOR XML PATH('')), 1, 1, '')   ) customFormIds,  '' referrences_1,  '' referrences_2,  '' referrences_3 , service_m.fees_1
+                            where f2.formgroupkey = f.formGroupKey   FOR XML PATH('')), 1, 1, '')   ) customFormIds,  '' referrences_1,  '' referrences_2,  '' referrences_3 , service_m.fees_1,(SELECT COMPANY_NAME_ENGLISH+'|'+COMPANY_NAME_CHINESE FROM BUSINESS_COMPANY_MASTER_1924 WHERE COMPANY_CODE=f.COMPANY_CODE)as COMPANY_NAME 
                             from CALENDAR_FORM_1935 f   
                             join SERVICE_MASTER_1933 service_m on service_m.Id = f.activities
                             where f.Id = {EventId} and f.formid=2305   ) ,
@@ -352,7 +343,9 @@ namespace Barrway.Service.Repository
 
             if (result.Count > 0)
             {
-                return new AddUpdateDelete() { Data = result.FirstOrDefault(), Message = AppMessage.Success, Status = true };
+                //var resultData = result.FirstOrDefault();
+                var data = businessUserService.SplitResourceValues(result);
+                return new AddUpdateDelete() { Data = data.Result.FirstOrDefault(), Message = AppMessage.Success, Status = true };
             }
             else
             {
@@ -408,6 +401,25 @@ namespace Barrway.Service.Repository
             }
 
         }
+
+        public async Task<AddUpdateDelete> GetUserPrefferedLanguage(string userid)
+        {
+            string query = $@"select isnull(Preferred_language,'Traditional Chinese') as Preferred_language  from PUBLIC_USER_ACCOUNT_1943 where USER_ID = N'{userid}'";
+
+            var result = await sqlFunction.ExecuteSqlQuery(query);
+
+            if (result.Count > 0)
+            {
+                return new AddUpdateDelete() { Data = result.FirstOrDefault(), Message = AppMessage.Success, Status = true };
+            }
+            else
+            {
+                return new AddUpdateDelete() { Status = false };
+            }
+
+        }
+
+
 
         public async Task<AddUpdateDelete> GetSinglePublicUserAccount(string UserId)
         {
@@ -481,6 +493,7 @@ namespace Barrway.Service.Repository
             }
         }
 
+
         public async Task<AddUpdateDelete> GetListOfPublicUserAccount(List<string> UserIds)
         {
             if (UserIds.Count > 0)
@@ -504,7 +517,7 @@ namespace Barrway.Service.Repository
                               ,publicUser.[SIGNUP_TYPE], publicUser.[Id]      ,publicUser.[created_at]      ,publicUser.[updated_at]      ,publicUser.[created_by]      ,publicUser.[updated_by]      ,publicUser.[USER_ID]      ,[SUBSCRIPTION_PLAN_ID]     ,[FIRST_NAME]      ,[LAST_NAME]      ,[PROFILE_PHOTO_PATH]      ,[PROFILE_PHOTO_NAME]      ,[CHINESE_NAME]      ,[NICK_NAME]      ,[GENDER]      ,[DATE_OF_BIRTH]  
                         FROM[dbo].[PUBLIC_USER_ACCOUNT_1943] account 
                         join USER_MASTER_1915 publicUser on publicUser.USER_ID = account.USER_ID
-                        where publicUser.Id in (" + String.Join("," + UserIds) + ")";
+                        where publicUser.Id in (" + string.Join(",",UserIds) + ")";
 
                 List<IDictionary<string, object>> userAccounts = await sqlFunction.ExecuteSqlQuery(query);
 
@@ -582,7 +595,7 @@ namespace Barrway.Service.Repository
                     dateofbirth = "'" + model.DATE_OF_BIRTH.Value.ToString("yyyy-MM-dd") + "'";
                 }
 
-                string query = $@"update PUBLIC_USER_ACCOUNT_1943 set FIRST_NAME = N'{SQLUtility.TreatSingleQuoteForQuery(model.FIRST_NAME)}', LAST_NAME = N'{SQLUtility.TreatSingleQuoteForQuery(model.LAST_NAME)}', CHINESE_NAME = N'{SQLUtility.TreatSingleQuoteForQuery(model.CHINESE_NAME)}', NICK_NAME = N'{SQLUtility.TreatSingleQuoteForQuery(model.NICK_NAME)}', GENDER = '{model.GENDER}', DATE_OF_BIRTH = {dateofbirth} where USER_ID = N'{model.USER_ID}'
+                string query = $@"update PUBLIC_USER_ACCOUNT_1943 set FIRST_NAME = N'{SQLUtility.TreatSingleQuoteForQuery(model.FIRST_NAME)}', LAST_NAME = N'{SQLUtility.TreatSingleQuoteForQuery(model.LAST_NAME)}', CHINESE_NAME = N'{SQLUtility.TreatSingleQuoteForQuery(model.CHINESE_NAME)}', NICK_NAME = N'{SQLUtility.TreatSingleQuoteForQuery(model.NICK_NAME)}', GENDER = '{model.GENDER}', DATE_OF_BIRTH = {dateofbirth},Preferred_language='{model.Preferred_language}' where USER_ID = N'{model.USER_ID}'
                               update USER_MASTER_1915 set {subQuery}  USER_PHONE = '{model.USER_PHONE}',Country_Code='{model.Country_Code}' where USER_ID = N'{model.USER_ID}' ";
 
                 int result = await sqlFunction.ExecuteSqlCommandQuery(query);
@@ -3211,10 +3224,20 @@ where led.LEDGER_TYPE = 'COIN' and ord.ORDER_TYPE = 'PACKAGE' and led.USER_ID = 
 
 
 
-        public async Task<AddUpdateDelete> GetAlreadyEnrolledEvents(string CompanyCode, string userName, string FilterDate)
+        public async Task<AddUpdateDelete> GetAlreadyEnrolledEvents(string CompanyCode, string userName, string FilterDate, bool IsCustomInFilter = false)
         {
             try
             {
+                string companyCodeQuery = "";
+                if (IsCustomInFilter)
+                {
+                    companyCodeQuery = "f.COMPANY_CODE in (" + CompanyCode + ")";
+                }
+                else
+                {
+                    companyCodeQuery = $"f.COMPANY_CODE = '{CompanyCode}'";
+                }
+
                 string query = $@"
                                 DECLARE @retval nvarchar(max);       DECLARE @sQuery nvarchar(max); DECLARE @ParmDefinition nvarchar(max);                        
                                 DECLARE @customTitleQuery nvarchar(max);                          
@@ -3228,7 +3251,7 @@ where led.LEDGER_TYPE = 'COIN' and ord.ORDER_TYPE = 'PACKAGE' and led.USER_ID = 
                                   join BUSINESS_COMPANY_MASTER_1924 company on company.COMPANY_CODE = f.COMPANY_CODE
 								  join BUSINESS_CALENDAR_MASTER_1925 calendar on calendar.CALENDAR_CODE = f.CALENDAR_CODE
                                 where
-                                f.formid=2305 and
+                                f.formid=2305 and {companyCodeQuery} and
                                 {FilterDate} ),
                                 cte2 as ( select ROW_NUMBER() OVER(ORDER BY Id) ROWNUMBER , * from cte1	 where len(customtitle)>0) 
                                 select* into #temptable from cte2  where len(customtitle)>0;    declare @counter int= 0, @c int= 1;   
@@ -3248,7 +3271,7 @@ where led.LEDGER_TYPE = 'COIN' and ord.ORDER_TYPE = 'PACKAGE' and led.USER_ID = 
                         join CALENDAR_FORM_1935 f on f.Id = transaction_m.SLOT
                         join PARTICIPANT_MASTER_1940 participant on participant.Id = transaction_m.STUDENT
                         left join SESSION_REVIEWS_1983 review on review.EVENT_ID = transaction_m.SLOT and review.USER_ID = participant.STUDENT_ID
-                        where participant.STUDENT_ID = N'{userName}' and transaction_m.COMPANY_CODE = '{CompanyCode}'";
+                        where participant.STUDENT_ID = N'{userName}' and {companyCodeQuery}";
 
                 var alreadyEnrolledEvents = await sqlFunction.ExecuteSqlQuery(query);
 

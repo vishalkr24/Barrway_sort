@@ -65,7 +65,6 @@
 </head>
 <body>
     <style>
-
         .sparcle-div {
             position: absolute;
             border-radius: 50%;
@@ -80,6 +79,7 @@
             overflow-y: auto;
             overflow-x: hidden;
         }
+
         /*.megamenu {
             left: -45vw;
             width: 70vw;
@@ -124,43 +124,37 @@
         li.parent-list-item {
             padding: 15px;
         }
-
         .cata-list p {
             color: #e3476c;
             font-size: 14px;
             font-weight: 700;
         }
-
         .cata-list ul {
             padding-left: 0px;
         }
-
         .cata-list ul li {
             list-style-type: none;
         }
-
-            .cata-list ul li a {
-                font-size: 14px !important;
-            }
-            .cata-list ul li a:hover {
-                text-decoration:none;
-            }
+        .cata-list ul li a {
+            font-size: 14px !important;
+        }
+        .cata-list ul li a:hover {
+            text-decoration:none;
+        }
         .mobile {
             display: none !important;
         }
-            .mobile ul.dropdown-menu li.dropdown a {
-                font-weight: 600 !important;
-            }
-
-            .mobile ul.dropdown-menu li.dropdown ul.dropdown-menu li a {
-                font-weight: 400 !important;
-            }
+        .mobile ul.dropdown-menu li.dropdown a {
+            font-weight: 600 !important;
+        }
+        .mobile ul.dropdown-menu li.dropdown ul.dropdown-menu li a {
+            font-weight: 400 !important;
+        }
         @@media screen and (max-width:1365px) {
             .cata-list {
                 width: 19vh;
             }
-        }
-        
+        }        
         @@media screen and (max-width:1024px) {
             .cata-list {
                 width: 21vh;
@@ -179,16 +173,18 @@
                 margin-top: 10px;
             }
 
-            li.dropdown.mobile ul.dropdown-menu a {
+            /*li.dropdown.mobile ul.dropdown-menu a {
                 border-bottom: 1px solid #ddd;
-            }
+            }*/
 
             li.dropdown.mobile ul li:last-child {
                 border-bottom: none !important;
             }
-/*            li.dropdown.mobile ul.dropdown-menu li.dropdown:last-child > a,  {
+
+            /*  li.dropdown.mobile ul.dropdown-menu li.dropdown:last-child > a,  {
                 border-bottom: none;
             }*/
+
             a.dropdown-toggle[aria-expanded="true"] span, a.dropdown-toggle.active span {
                 transform: rotate(180deg);
                 transition: transform 0.3s ease;
@@ -200,6 +196,7 @@
     </style>
     <script>
         function changeLanguage() {
+
             localStorage.setItem("globalLang", $("select[name=langId] option:selected").val())
             localStorage.setItem("globalLangForm", $("select[name=langId] option:selected").val())
 
@@ -208,10 +205,25 @@
             document.getElementById('langForm').submit()
         }
 
-        $(document).on('click', '.desktop .dropdown-toggle', function() {
-            $(this).closest('.desktop').find('.megamenu').toggleClass('active');
+        //$(document).on('click', '.desktop .dropdown-toggle', function() {
+        //    $(this).closest('.desktop').find('.megamenu').toggleClass('active');
+        //});
+        // Toggle 'active' class on mega menu when .dropdown-toggle is clicked
+        $(document).on('click', '.desktop .dropdown-toggle', function (event) {
+            const $megaMenu = $(this).closest('.desktop').find('.megamenu');
+            $megaMenu.toggleClass('active');
+
+            // Stop the event from propagating to the document
+            event.stopPropagation();
         });
 
+        // Remove 'active' class when clicking outside the mega menu
+        $(document).on('click', function (event) {
+            // Check if the clicked element is not inside the .megamenu or .dropdown-toggle
+            if (!$(event.target).closest('.megamenu, .dropdown-toggle').length) {
+                $('.desktop .megamenu').removeClass('active');
+            }
+        });
     </script>
     <section class="main-header">
         <div class="container">
@@ -379,7 +391,7 @@
                                         </li>*@
                                         <li class="dropdown mobile">
                                             <a class="dropdown-toggle" data-toggle="dropdown" href="/Marketplace/Subcategory">@Resource.Subcategory<span class="caret"></span></a>
-                                            <ul class="dropdown-menu">
+                                            <ul class="dropdown-menu" id="sub_cat_mobile">
                                                 <li class="dropdown">
                                                     <a class="dropdown-toggle" data-toggle="dropdown" href="javascript:void(0)">Clinics <span class="caret"></span></a>
                                                     <ul class="dropdown-menu">
@@ -610,6 +622,10 @@
         </script>*@
 
     <script>
+       
+
+
+
         $(document).ready(function () {
             fetch('https://api.geoapify.com/v1/ipinfo?apiKey=4006c325508045ae973962551e377999')
                 .then(response => response.json())
@@ -635,7 +651,7 @@
                     // Handle successful response
 
                     // Access the returned data, for example:
-                    var subcategories = response.data.Data;
+                    var subcategories = response.Data;
                     //console.log(subcategories, "subcategories");
                     populateDropdownMenu(subcategories);
 
@@ -650,25 +666,48 @@
 
 
         function populateDropdownMenu(data) {
-            var dropdownMenu = $('.dropdown-menu.subcatageory');
-            dropdownMenu.empty(); // Clear existing items
+            var dropdownMenu = $('.megamenu_wrapper');
+            var dropdownMenu2 = $('#sub_cat_mobile');
 
+            dropdownMenu.empty(); // Clear existing items
+            dropdownMenu2.empty(); // Clear existing items
             // Loop through the JSON data and create dropdown menu items
             $.each(data, function (index, item) {
-                var listItem = $('<li>');
-                var anchor = $('<a>').attr('href', '/Marketplace/SubcategorywiseCalanders?subcategory=' + item.Id +'').text(item.CALENDAR_SUB_CATEGORY_NAME);
-                listItem.append(anchor);
-                dropdownMenu.append(listItem);
+                let tmp = `<div class="cata-list">
+                                    <p class="cata-head">${item.CMN_CATEGORY_NAME}</p>
+                                    <ul class="chil_megamenu">`;
+                let tmp2 = `<li class="dropdown">
+                            <a class="dropdown-toggle" data-toggle="dropdown" href="javascript:void(0)">${item.CMN_CATEGORY_NAME} <span class="caret"></span></a>
+                            <ul class="dropdown-menu">`;
+                $.each(item.SUB_CATEGORY_LIST, function (index2, item2) {
+                    tmp += `<li><a href="/Marketplace/AllCalanders?subcategory=${item2.Id}">${item2.CALENDAR_SUB_CATEGORY_NAME}</a></li>`;
+                    tmp2 += `<li><a href="/Marketplace/AllCalanders?subcategory=${item2.Id}">${item2.CALENDAR_SUB_CATEGORY_NAME}</a></li>`;
+                });
+                tmp += `</ul></div>`;
+                tmp2 += `</ul></li>`;
+                dropdownMenu.append(tmp);
+                dropdownMenu2.append(tmp2);
+            });
+
+            $('.dropdown-menu .dropdown .dropdown-toggle').on('click', function (event) {
+                if ($(this).next('.dropdown-menu').length) {
+                    $(this).next('.dropdown-menu').toggle();
+                    $(this).toggleClass('active');
+                }
+                event.stopPropagation();
             });
         }
+
+
         //menu code
-        $('.dropdown-menu .dropdown-toggle').on('click', function (event) {
+        $('.dropdown-menu .dropdown .dropdown-toggle').on('click', function (event) {
             if ($(this).next('.dropdown-menu').length) {
                 $(this).next('.dropdown-menu').toggle();
-                $(this).toggleClass('active'); 
+                $(this).toggleClass('active');
             }
             event.stopPropagation();
         });
+      
     </script>
 </body>
 </html>

@@ -1473,13 +1473,11 @@ join BUSINESS_COMPANY_MASTER_1924 company on company.COMPANY_CODE = f.COMPANY_CO
         {
             try
             {
-
-
-                string sqlQuery = $@"select Id,CALENDAR_SUB_CATEGORY_NAME from CALENDAR_SUB_CATEGORY_MASTER_1930";
+                string sqlQuery = $@"select sub.Id,sub.CALENDAR_SUB_CATEGORY_NAME,cat.Id CATEGORY_ID,cat.CMN_CATEGORY_NAME from 
+                                     CALENDAR_SUB_CATEGORY_MASTER_1930 sub
+                                     join CALENDAR_COMMON_CATEGORY_1978 cat on cat.Id=sub.CALENDAR_CATEGORY_ID";
                 var result = await sqlFunction.ExecuteSqlQuery(sqlQuery);
-
                 return new AddUpdateDelete() { Status = true, Data = result };
-
             }
             catch (Exception ex)
             {
