@@ -493,7 +493,8 @@ namespace Barrway.Controllers
                             USER_ID = User.Identity.Name,
                             TRANSACTION_TYPE = "Purchase",
                             LEDGER_TYPE = "PRICE",
-                            REFERENCE_ORDER_NO = tracker.ORDER_NO
+                            REFERENCE_ORDER_NO = tracker.ORDER_NO,
+                            TRANSACTION_USER_TYPE = "USER"
                         };
 
                         resultLedger = await masterService.CreateLedgerEntry(ledgerModel);
@@ -522,7 +523,8 @@ namespace Barrway.Controllers
                             USER_ID = "BarrwayAdmin",
                             TRANSACTION_TYPE = "Purchase",
                             LEDGER_TYPE = "PRICE",
-                            REFERENCE_ORDER_NO = tracker.ORDER_NO
+                            REFERENCE_ORDER_NO = tracker.ORDER_NO,
+                            TRANSACTION_USER_TYPE = "BARRWAY_ADMIN"
                         };
 
                         resultLedger = await masterService.CreateLedgerEntry(ledgerModel);
@@ -539,7 +541,8 @@ namespace Barrway.Controllers
                             USER_ID = companySuperUser.Data["USER_ID"]?.ToString(),
                             TRANSACTION_TYPE = "Purchase",
                             LEDGER_TYPE = "PRICE",
-                            REFERENCE_ORDER_NO = tracker.ORDER_NO
+                            REFERENCE_ORDER_NO = tracker.ORDER_NO,
+                            TRANSACTION_USER_TYPE = "COMPANY_ADMIN"
                         };
 
                         resultLedger = await masterService.CreateLedgerEntry(ledgerModel);
@@ -556,7 +559,8 @@ namespace Barrway.Controllers
                         USER_ID = User.Identity.Name,
                         TRANSACTION_TYPE = "Purchase",
                         LEDGER_TYPE = "COIN",
-                        REFERENCE_ORDER_NO = tracker.ORDER_NO
+                        REFERENCE_ORDER_NO = tracker.ORDER_NO,
+                        TRANSACTION_USER_TYPE = "USER"
                     };
 
                     resultLedger = await masterService.CreateLedgerEntry(ledgerModel);
@@ -805,7 +809,8 @@ namespace Barrway.Controllers
                             USER_ID = User.Identity.Name,
                             TRANSACTION_TYPE = "Purchase",
                             LEDGER_TYPE = "PRICE",
-                            REFERENCE_ORDER_NO = tracker.ORDER_NO
+                            REFERENCE_ORDER_NO = tracker.ORDER_NO,
+                            TRANSACTION_USER_TYPE = "USER"
                         };
 
                         resultLedger = await masterService.CreateLedgerEntry(ledgerModel);
@@ -834,7 +839,8 @@ namespace Barrway.Controllers
                             USER_ID = "BarrwayAdmin",
                             TRANSACTION_TYPE = "Purchase",
                             LEDGER_TYPE = "PRICE",
-                            REFERENCE_ORDER_NO = tracker.ORDER_NO
+                            REFERENCE_ORDER_NO = tracker.ORDER_NO,
+                            TRANSACTION_USER_TYPE = "BARRWAY_ADMIN"
                         };
 
                         resultLedger = await masterService.CreateLedgerEntry(ledgerModel);
@@ -851,7 +857,8 @@ namespace Barrway.Controllers
                             USER_ID = companySuperUser.Data["USER_ID"]?.ToString(),
                             TRANSACTION_TYPE = "Purchase",
                             LEDGER_TYPE = "PRICE",
-                            REFERENCE_ORDER_NO = tracker.ORDER_NO
+                            REFERENCE_ORDER_NO = tracker.ORDER_NO,
+                            TRANSACTION_USER_TYPE = "COMPANY_ADMIN"
                         };
 
                         resultLedger = await masterService.CreateLedgerEntry(ledgerModel);
@@ -868,7 +875,8 @@ namespace Barrway.Controllers
                         USER_ID = User.Identity.Name,
                         TRANSACTION_TYPE = "Purchase",
                         LEDGER_TYPE = "COIN",
-                        REFERENCE_ORDER_NO = tracker.ORDER_NO
+                        REFERENCE_ORDER_NO = tracker.ORDER_NO,
+                        TRANSACTION_USER_TYPE = "USER"
                     };
 
                     resultLedger = await masterService.CreateLedgerEntry(ledgerModel);
@@ -1410,7 +1418,8 @@ namespace Barrway.Controllers
                                 USER_ID = User.Identity.Name,
                                 TRANSACTION_TYPE = "Purchase",
                                 LEDGER_TYPE = "PRICE",
-                                REFERENCE_ORDER_NO = tracker.ORDER_NO
+                                REFERENCE_ORDER_NO = tracker.ORDER_NO,
+                                TRANSACTION_USER_TYPE = "USER"
                             };
 
                             resultLedger = await masterService.CreateLedgerEntry(ledgerModel);
@@ -1438,7 +1447,8 @@ namespace Barrway.Controllers
                                 USER_ID = "BarrwayAdmin",
                                 TRANSACTION_TYPE = "Purchase",
                                 LEDGER_TYPE = "PRICE",
-                                REFERENCE_ORDER_NO = tracker.ORDER_NO
+                                REFERENCE_ORDER_NO = tracker.ORDER_NO,
+                                TRANSACTION_USER_TYPE = "BARRWAY_ADMIN"
                             };
 
                             resultLedger = await masterService.CreateLedgerEntry(ledgerModel);
@@ -1455,7 +1465,8 @@ namespace Barrway.Controllers
                                 USER_ID = companySuperUser.Data["USER_ID"]?.ToString(),
                                 TRANSACTION_TYPE = "Purchase",
                                 LEDGER_TYPE = "PRICE",
-                                REFERENCE_ORDER_NO = tracker.ORDER_NO
+                                REFERENCE_ORDER_NO = tracker.ORDER_NO,
+                                TRANSACTION_USER_TYPE = "COMPANY_ADMIN"
                             };
 
                             resultLedger = await masterService.CreateLedgerEntry(ledgerModel);
@@ -1472,7 +1483,8 @@ namespace Barrway.Controllers
                             USER_ID = User.Identity.Name,
                             TRANSACTION_TYPE = "Purchase",
                             LEDGER_TYPE = "COIN",
-                            REFERENCE_ORDER_NO = tracker.ORDER_NO
+                            REFERENCE_ORDER_NO = tracker.ORDER_NO,
+                            TRANSACTION_USER_TYPE = "USER"
                         };
 
                         resultLedger = await masterService.CreateLedgerEntry(ledgerModel);
@@ -1611,7 +1623,8 @@ namespace Barrway.Controllers
                             USER_ID = User.Identity.Name,
                             TRANSACTION_TYPE = "Purchase",
                             LEDGER_TYPE = "PRICE",
-                            REFERENCE_ORDER_NO = tracker.ORDER_NO
+                            REFERENCE_ORDER_NO = tracker.ORDER_NO,
+                            TRANSACTION_USER_TYPE = "USER"
                         };
 
                         resultLedger = await masterService.CreateLedgerEntry(ledgerModel);
@@ -1634,7 +1647,8 @@ namespace Barrway.Controllers
                             USER_ID = "BarrwayAdmin",
                             TRANSACTION_TYPE = "Purchase",
                             LEDGER_TYPE = "PRICE",
-                            REFERENCE_ORDER_NO = tracker.ORDER_NO
+                            REFERENCE_ORDER_NO = tracker.ORDER_NO,
+                            TRANSACTION_USER_TYPE = "BARRWAY_ADMIN"
                         };
 
                         resultLedger = await masterService.CreateLedgerEntry(ledgerModel);
@@ -1651,7 +1665,8 @@ namespace Barrway.Controllers
                             USER_ID = companySuperUser.Data["USER_ID"]?.ToString(),
                             TRANSACTION_TYPE = "Purchase",
                             LEDGER_TYPE = "PRICE",
-                            REFERENCE_ORDER_NO = tracker.ORDER_NO
+                            REFERENCE_ORDER_NO = tracker.ORDER_NO,
+                            TRANSACTION_USER_TYPE = "COMPANY_ADMIN"
                         };
 
                         resultLedger = await masterService.CreateLedgerEntry(ledgerModel);
@@ -1668,7 +1683,8 @@ namespace Barrway.Controllers
                         USER_ID = User.Identity.Name,
                         TRANSACTION_TYPE = "Purchase",
                         LEDGER_TYPE = "COIN",
-                        REFERENCE_ORDER_NO = tracker.ORDER_NO
+                        REFERENCE_ORDER_NO = tracker.ORDER_NO,
+                        TRANSACTION_USER_TYPE = "USER"
                     };
 
                     resultLedger = await masterService.CreateLedgerEntry(ledgerModel);

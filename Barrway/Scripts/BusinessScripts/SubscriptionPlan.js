@@ -36,7 +36,7 @@ $(document).ready(function () {
             var ele_id = parseInt($ele.attr("id").split("-")[1]);
 
             if ($ele.val().length >= 4) {
-                if (ele_id < 3) {
+                if (ele_id < 4) {
                     $("#CARD_NUMBER-" + (ele_id + 1)).focus();
                 } else {
                     $("#CARD_EXPIRY_DATE").focus();
@@ -49,13 +49,13 @@ $(document).ready(function () {
     });
 
     document.getElementById("card-details-form").addEventListener("submit", function (event) {
-        
+
         if (!this.checkValidity()) {
-            
+
             event.preventDefault();
-            
+
             alert("Please fill out the card details correctly.");
-            
+
             this.reportValidity();
         } else {
 
@@ -71,7 +71,7 @@ $(document).ready(function () {
                 }
             }
 
-            if (!(formData["CARD_NUMBER-1"].length == 4 && formData["CARD_NUMBER-2"].length == 4 && formData["CARD_NUMBER-3"].length == 4)) {
+            if (!(formData["CARD_NUMBER-1"].length == 4 && formData["CARD_NUMBER-2"].length == 4 && formData["CARD_NUMBER-3"].length == 4 && formData["CARD_NUMBER-4"].length == 4)) {
                 alert("Enter a valid card number");
             }
 
@@ -79,10 +79,63 @@ $(document).ready(function () {
                 alert("Enter a valid cvv");
             }
 
+            $.ajax({
+                url: "/BusinessAdmin/UpdatePaymentDetails",
+                type: "POST",
+                data: {
+                    COMPANY_CODE: localStorage.getItem("COMPANY_CODE"),
+                    CARD_EXPIRY_DATE: formData["CARD_EXPIRY_DATE"],
+                    CARD_CVV: formData["CARD_CVV"],
+                    CARD_NUMBER: formData["CARD_NUMBER-1"] + formData["CARD_NUMBER-2"] + formData["CARD_NUMBER-3"] + formData["CARD_NUMBER-4"],
+                    CARD_TYPE: formData["CARD_TYPE"]
+                },
+                success: function (response) {
+                    if (response.Status) {
+                        setSubscriptionDashboardData();
+                        closePaymentMethodModal();
+                        swal({
+                            icon: "success",
+                            title: "Card Saved",
+                            text: "Your card details have been saved successfully!"
+                        })
+                    } else {
+
+                        if (response.Message.includes(",")) {
+
+                            var errlst = response.Message.split(",")
+                            var errMsg = "";
+
+                            for (let i = 0; i < errlst.length; i++) {
+                                errMsg += `${i + 1}.) ${errlst[i]}\n`;
+                            }
+
+                            swal({
+                                icon: "info",
+                                title: "Warning",
+                                text: `${errMsg}`
+                            });
+
+                        } else {
+
+                            swal({
+                                icon: "info",
+                                title: "Warning",
+                                text: response.Message
+                            });
+
+                        }
+
+                    }
+                },
+                error: function (error) {
+
+                }
+            });
+
             console.log("Form is valid!");
         }
     });
-    
+
 });
 
 function validateCardNumberLength(ele, event) {
@@ -99,7 +152,7 @@ function validateCardNumberLength(ele, event) {
     } else {
         return true;
     }
-    
+
 
 }
 
@@ -229,14 +282,24 @@ function setSubscriptionDashboardData() {
             $("#lblCompanyAddress").text(dashboardData.Data.COMPANY_ADDRESS);
 
             if (dashboardData.Data.CARD_EXPIRY_DATE != null) {
-                $("#lblCardExpiryDate").text(moment(dashboardData.Data.CARD_EXPIRY_DATE).format("YYYY/MM"));
-            }
-
-            if (dashboardData.Data.CARD_TYPE != null && dashboardData.Data.CARD_NUMBER != null) {
-                $("#lblPaymentMethodAbbr").text(dashboardData.Data.CARD_TYPE + " " + dashboardData.Data.CARD_NUMBER);
+                $("#lblCardExpiryDate").text(moment(dashboardData.Data.CARD_EXPIRY_DATE, "MM/YYYY").format("YYYY/MM"));
             }
             
+            if (dashboardData.Data.CARD_TYPE != null && dashboardData.Data.CARD_NUMBER != null) {
+                $("#lblPaymentMethodAbbr").text(dashboardData.Data.CARD_TYPE + " " + dashboardData.Data.CARD_NUMBER);
+                $("#changePaymentbtn").text("Change");
+            } else {
+                $("#crd-wraper").hide();
+                $("#changePaymentbtn").text("Add Payment Details");
+            }
+
         }
+    }
+
+    if (localStorage.getItem("COMPANY_ROLE") == "SUPERUSER") {
+
+    } else {
+        $(".subCard-superuser-action").empty();
     }
 
     $("#lblCompanyName").text(localStorage.getItem("COMPANY_NAME_ENGLISH"));
@@ -245,12 +308,16 @@ function setSubscriptionDashboardData() {
     $("#lblSubscriptionExiryDate").text(moment(currentPlanData.Data.EXPIRY_DATE).format("YYYY-MM-DD"));
     let ele = ((currentPlanData.Data.IS_MONTHLY == "Y") ? parseFloat(currentPlanData.Data.ORIGINAL_MONTHLY_PRICE).toFixed(2) + "/ month" : parseFloat(currentPlanData.Data.ORIGINAL_YEARA_PRICE * 12).toFixed(2) + "/ year");
     $("#lblSubscriptionYearlyPrice").text(ele);
-    
+
     bindPaymentHistoryTabulator();
 
 }
 
 function changePaymentMethod() {
+
+    if (localStorage.getItem("COMPANY_ROLE") == "ADMIN") {
+        return;
+    }
 
     $.ajax({
         url: "/BusinessAdmin/GetCompanyPaymentMethod",
@@ -270,17 +337,17 @@ function changePaymentMethod() {
 
             $("#CARD_TYPE").val(response.Card_Type);
 
-            if (response.Card_Number != null && response.Card_Number.length == 12) {
+            if (response.Card_Number != null && response.Card_Number.length == 16) {
                 $("#CARD_NUMBER-1").val(response.Card_Number.substring(0, 4));
                 $("#CARD_NUMBER-2").val(response.Card_Number.substring(4, 8));
                 $("#CARD_NUMBER-3").val(response.Card_Number.substring(8, 12));
+                $("#CARD_NUMBER-4").val(response.Card_Number.substring(12, 16));
             }
-            
+
             $("#PaymentMethodModal").modal("show");
         }
     })
 
-    
 }
 
 function closePaymentMethodModal() {
@@ -289,7 +356,7 @@ function closePaymentMethodModal() {
 
 
 function bindPaymentHistoryTabulator() {
-    
+
     let startDate = $("#pay-his-start-date").val();
     let endDate = $("#pay-his-end-date").val();
 
@@ -383,7 +450,6 @@ function bindPaymentHistoryTabulator() {
                 ajaxConfig: "POST", //ajax HTTP request type
                 ajaxContentType: "json",
                 ajaxParams: { //ajax parameters
-                    CompanyId: companyId,
                     StartDate: startDate,
                     EndDate: endDate
                 },
@@ -592,7 +658,8 @@ function generateButtonSection(planData, isUnilimitedPlan, isFreePlan, currentPl
 
     if (currentPlan != null) {
         if (planData.Id == currentPlan.PACKAGE_ID) {
-            str = `<div class="price-btn"><button class="payment" onclick="window.location.href = '/BusinessAdmin/PaymentHistory'">Payment history</button></div>`;
+            //str = `<div class="price-btn"><button class="payment" onclick="window.location.href = '/BusinessAdmin/PaymentHistory'">Payment history</button></div>`;
+            str = `<div class="price-btn" style="height: 70px;"></div>`;
         }
     }
 

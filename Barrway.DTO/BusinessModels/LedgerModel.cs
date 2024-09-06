@@ -17,5 +17,6 @@ namespace Barrway.DTO.BusinessModels
         public string TRANSACTION_TYPE { get; set; }
         public string LEDGER_TYPE { get; set; }
         public string REFERENCE_ORDER_NO { get; set; }
+        public string TRANSACTION_USER_TYPE { get; set; } // COMPANY_ADMIN, BARRWAY_ADMIN, USER
     }
 }

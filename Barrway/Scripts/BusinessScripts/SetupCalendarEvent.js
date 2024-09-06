@@ -1455,11 +1455,9 @@ function addMoreRow(dataItem, isRemovable, isNew) {
                 if (b == 'N') {
                     $("input[name^=fees_1" + a + "]").val("0");
                     $("input[name^=fees_1" + a + "]").trigger("change");
-                    $("input[name^=fees_1" + a + "]").attr("disabled", true)
                     $("input[name^=fees_1" + a + "]").attr("readonly", true)
                     $("input[name^=fees_1" + a + "]").addClass("disabled")
                 } else {
-                    $("input[name^=fees_1" + a + "]").attr("disabled", false)
                     $("input[name^=fees_1" + a + "]").attr("readonly", false)
                     $("input[name^=fees_1" + a + "]").removeClass("disabled")
                 }
