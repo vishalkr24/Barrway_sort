@@ -3562,6 +3562,7 @@
     <Content Include="Templates\superadmin\PublicUserList.html" />
     <Content Include="Templates\superadmin\dashboard.html" />
     <Content Include="Templates\superadmin\BusinessUserList.html" />
+    <Content Include="Templates\superadmin\settlement.html" />
     <Content Include="Templates\user-admin\dashboard.html" />
     <Content Include="Templates\user-admin\my-b-coin-balance.html" />
     <Content Include="Templates\user-admin\blogs.html" />

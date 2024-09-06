@@ -2399,6 +2399,20 @@
                     parent: 'home'
                 }
             })
+            .state('superadmin_settlement', {
+                url: '/superadmin/settlement',
+                onEnter: function ($window) { $window.document.title = "Settlement from company"; },
+                views: {
+                    'content': {
+                        templateUrl: '/Templates/superadmin/settlement.html?token=' + uuid,
+                        controller: 'SettlementController'
+                    }
+                },
+                ncyBreadcrumb: {
+                    label: 'admin-users',
+                    parent: 'home'
+                }
+            })
 
     }]);
 }(FormGeneratorApp));
