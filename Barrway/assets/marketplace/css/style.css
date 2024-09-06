@@ -168,7 +168,7 @@ div#myNavbar .navbar-nav li ul li a:hover {
 }
 
 @media screen and (min-width:769px) {
-    .navbar-collapse.collapse {
+    div#myNavbar {
         display: flex !important;
         justify-content: right;
     }
