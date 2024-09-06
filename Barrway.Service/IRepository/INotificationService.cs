@@ -10,11 +10,17 @@ namespace Barrway.Service.IRepository
 {
     public interface INotificationService
     {
-        Task<List<IDictionary<string, object>>> ParticiepentPerCalendar(string CalanderCode);
-        Task<List<IDictionary<string, object>>> ParticiepenPerService(string CalanderCode);
-        Task<List<IDictionary<string, object>>> ParticiepenPerClassORcourse(string CompanyCode, string CalanderCode);
-
+       
         Task<FbToken> GetuserFBtoken(string userId);
         Task<AddUpdateDelete> UpdateFBtoken(string userId, string token);
+        Task<List<IDictionary<string, object>>> GetCalendarList(string userId);
+        Task<List<IDictionary<string, object>>> GetSessionList(string userId);
+        Task<List<IDictionary<string, object>>> GetClientList(string userId);
+        //
+        Task<List<IDictionary<string, object>>> ParticiepentPerCalendar(string CalanderCode);
+        Task<List<IDictionary<string, object>>> ParticiepentPerService(string ActivityId);
+        Task<List<IDictionary<string, object>>> ParticiepenPerClassORcourse(string EventID);
+
+       
     }
 }

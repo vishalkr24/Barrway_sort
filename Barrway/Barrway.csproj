@@ -3725,6 +3725,7 @@
     <Content Include="Views\MarketPlace\SubcategorywiseCalanders.cshtml" />
     <Content Include="Views\BusinessAdmin\Inbox.cshtml" />
     <Content Include="Views\BusinessAdmin\_CompanyPcakage.cshtml" />
+    <Content Include="Views\Notification\Index.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\TempFileUploads\" />
@@ -3742,11 +3743,7 @@
     <Folder Include="UploadPublicUser\ProfilePhoto\" />
     <Folder Include="Views\Base\" />
     <Folder Include="Views\BusinessCalendar\" />
-
-    <Folder Include="Views\Notification\" />
-
     <Folder Include="Views\Report\" />
-
   </ItemGroup>
   <ItemGroup>
     <Content Include="fonts\glyphicons-halflings-regular.woff2" />
