@@ -1,0 +1,65 @@
+﻿
+@{
+   
+    ViewBag.Title = "Notification";
+    Layout = "~/Views/Shared/_BusinessAdminLayout.cshtml";
+}
+
+<div class="container ">
+    <div>
+        <input id="SERVICE_ID" value="" readonly="" style="display:none;">
+        <input id="SESSION_ID" value="" readonly="" style="display:none;">
+        <input id="CLIENT_USER_ID" value="" readonly="" style="display:none;">    
+        <section class="container">
+            <div class="container mt-3">
+                <form>
+                    <div class="row jumbotron box8">
+
+                        <div class="col-sm-6 form-group">
+                            <label for="sex">Calander</label>
+                            <select id="sex" class="form-control browser-default custom-select">
+                                <option value="male">Male</option>
+                                <option value="female">Female</option>
+                                <option value="unspesified">Unspecified</option>
+                            </select>
+                        </div>
+                        <div class="col-sm-6 form-group">
+                            <label for="cod">Service</label>
+                            <select class="form-control browser-default custom-select">
+                                <option data-countryCode="US" value="1" selected>USA (+1)</option>
+                                <option data-countryCode="GB" value="44">UK (+44)</option>                               
+                            </select>
+                        </div>
+
+                        <div class="col-sm-6 form-group">
+                            <label for="cod">Session</label>
+                            <select class="form-control browser-default custom-select">
+                                <option data-countryCode="US" value="1" selected>USA (+1)</option>
+                                <option data-countryCode="GB" value="44">UK (+44)</option>
+                            </select>
+                        </div>
+                        <div class="col-sm-6 form-group">
+                            <label for="cod">Client</label>
+                            <select class="form-control browser-default custom-select">
+                                <option data-countryCode="US" value="1" selected>USA (+1)</option>
+                                <option data-countryCode="GB" value="44">UK (+44)</option>
+                            </select>
+                        </div>
+
+
+                        <div class="col-sm-12 form-group mb-0">
+                            <button class="btn btn-primary float-right">Submit</button>
+                        </div>
+
+                    </div>
+                </form>
+            </div>
+        </section>
+    </div>
+    
+
+    
+
+
+
+</div>
