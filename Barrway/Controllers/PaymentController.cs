@@ -441,7 +441,7 @@ namespace Barrway.Controllers
                 var calendarDetails = await businessUserService.GetCalendarDetails(PackageData["CALENDAR_CODE"].ToString());
 
                 //string query = $@"update ORDER_MASTER_1969 set PAYMENT_STATUS = 'Complete', PAYMENT_ID = '{session.PaymentIntentId}' where ORDER_NO = '{eventData["OrderNo"].ToString()}' ";
-                string query = $@"update ORDER_MASTER_1969 set PAYMENT_STATUS = 'complete' where ORDER_NO = '{EventData["OrderNo"].ToString()}' ";
+                string query = $@"update ORDER_MASTER_1969 set PAYMENT_STATUS = 'complete', PAYMENT_DATE = '{DateTimeUtility.Now().ToString("yyyy-MM-dd HH:mm")}' where ORDER_NO = '{EventData["OrderNo"].ToString()}' ";
                 var updateResult = await sqlFunction.ExecuteSqlCommandQuery(query);
 
                 PaymentTrackerModel tracker = new PaymentTrackerModel()
@@ -679,7 +679,7 @@ namespace Barrway.Controllers
                 var PackageData = JsonConvert.DeserializeObject<IDictionary<string, object>>(EnentSessionData.Metadata["Data"]);
 
                 //string query = $@"update ORDER_MASTER_1969 set PAYMENT_STATUS = 'open',PAYMENT_ID = '{session.PaymentIntentId}' where ORDER_NO = '{PackageData["OrderNo"].ToString()}' ";
-                string query = $@"update ORDER_MASTER_1969 set PAYMENT_STATUS = 'open' where ORDER_NO = '{PackageData["OrderNo"].ToString()}' ";
+                string query = $@"update ORDER_MASTER_1969 set PAYMENT_STATUS = 'open', PAYMENT_DATE = '{DateTimeUtility.Now().ToString("yyyy-MM-dd HH:mm")}' where ORDER_NO = '{PackageData["OrderNo"].ToString()}' ";
                 var updateResult = await sqlFunction.ExecuteSqlCommandQuery(query);
 
                 PaymentTrackerModel tracker = new PaymentTrackerModel()
@@ -757,7 +757,7 @@ namespace Barrway.Controllers
 
                 var calendarDetails = await businessUserService.GetCalendarDetails(PackageData["CALENDAR_CODE"].ToString());
 
-                string query = $@"update ORDER_MASTER_1969 set PAYMENT_STATUS = '{session.Status}', PAYMENT_ID = '{session.PaymentIntentId}' where ORDER_NO = '{eventData["OrderNo"].ToString()}' ";
+                string query = $@"update ORDER_MASTER_1969 set PAYMENT_STATUS = '{session.Status}', PAYMENT_ID = '{session.PaymentIntentId}', PAYMENT_DATE = '{DateTimeUtility.Now().ToString("yyyy-MM-dd HH:mm")}' where ORDER_NO = '{eventData["OrderNo"].ToString()}' ";
                 var updateResult = await sqlFunction.ExecuteSqlCommandQuery(query);
 
                 PaymentTrackerModel tracker = new PaymentTrackerModel()
@@ -992,7 +992,7 @@ namespace Barrway.Controllers
                 var session = service.Get(SessionId);
                 var PackageData = JsonConvert.DeserializeObject<IDictionary<string, object>>(session.Metadata["Data"]);
 
-                string query = $@"update ORDER_MASTER_1969 set PAYMENT_STATUS = '{session.Status}',PAYMENT_ID = '{session.PaymentIntentId}' where ORDER_NO = '{PackageData["OrderNo"].ToString()}' ";
+                string query = $@"update ORDER_MASTER_1969 set PAYMENT_STATUS = '{session.Status}',PAYMENT_ID = '{session.PaymentIntentId}', PAYMENT_DATE = '{DateTimeUtility.Now().ToString("yyyy-MM-dd HH:mm")}' where ORDER_NO = '{PackageData["OrderNo"].ToString()}' ";
                 var updateResult = await sqlFunction.ExecuteSqlCommandQuery(query);
 
                 PaymentTrackerModel tracker = new PaymentTrackerModel()
@@ -1366,7 +1366,7 @@ namespace Barrway.Controllers
 
 
                     //string query = $@"update ORDER_MASTER_1969 set PAYMENT_STATUS = 'Complete',PAYMENT_ID = '{session.PaymentIntentId}' where ORDER_NO = '{PackageData["OrderNo"].ToString()}' ";
-                    string query = $@"update ORDER_MASTER_1969 set PAYMENT_STATUS = 'complete' where ORDER_NO = '{PackageData["OrderNo"].ToString()}' ";
+                    string query = $@"update ORDER_MASTER_1969 set PAYMENT_STATUS = 'complete', PAYMENT_DATE = '{DateTimeUtility.Now().ToString("yyyy-MM-dd HH:mm")}' where ORDER_NO = '{PackageData["OrderNo"].ToString()}' ";
                     var updateResult = await sqlFunction.ExecuteSqlCommandQuery(query);
 
                     PaymentTrackerModel tracker = new PaymentTrackerModel()
@@ -1518,7 +1518,7 @@ namespace Barrway.Controllers
                 var PackageData = JsonConvert.DeserializeObject<IDictionary<string, object>>(plan.Metadata["Data"]);
 
                 //string query = $@"update ORDER_MASTER_1969 set PAYMENT_STATUS = 'Open',PAYMENT_ID = '{session.PaymentIntentId}' where ORDER_NO = '{PackageData["OrderNo"].ToString()}' ";
-                string query = $@"update ORDER_MASTER_1969 set PAYMENT_STATUS = 'Open' where ORDER_NO = '{PackageData["OrderNo"].ToString()}' ";
+                string query = $@"update ORDER_MASTER_1969 set PAYMENT_STATUS = 'Open', PAYMENT_DATE = '{DateTimeUtility.Now().ToString("yyyy-MM-dd HH:mm")}' where ORDER_NO = '{PackageData["OrderNo"].ToString()}' ";
                 var updateResult = await sqlFunction.ExecuteSqlCommandQuery(query);
 
                 PaymentTrackerModel tracker = new PaymentTrackerModel()
@@ -1571,7 +1571,7 @@ namespace Barrway.Controllers
                 var session = service.Get(SessionId);
                 var PackageData = JsonConvert.DeserializeObject<IDictionary<string, object>>(session.Metadata["Data"]);
 
-                string query = $@"update ORDER_MASTER_1969 set PAYMENT_STATUS = '{session.Status}',PAYMENT_ID = '{session.PaymentIntentId}' where ORDER_NO = '{PackageData["OrderNo"].ToString()}' ";
+                string query = $@"update ORDER_MASTER_1969 set PAYMENT_STATUS = '{session.Status}',PAYMENT_ID = '{session.PaymentIntentId}', PAYMENT_DATE = '{DateTimeUtility.Now().ToString("yyyy-MM-dd HH:mm")}' where ORDER_NO = '{PackageData["OrderNo"].ToString()}' ";
                 var updateResult = await sqlFunction.ExecuteSqlCommandQuery(query);
 
                 PaymentTrackerModel tracker = new PaymentTrackerModel()
@@ -1710,7 +1710,7 @@ namespace Barrway.Controllers
                 var session = service.Get(SessionId);
                 var PackageData = JsonConvert.DeserializeObject<IDictionary<string, object>>(session.Metadata["Data"]);
 
-                string query = $@"update ORDER_MASTER_1969 set PAYMENT_STATUS = '{session.Status}',PAYMENT_ID = '{session.PaymentIntentId}' where ORDER_NO = '{PackageData["OrderNo"].ToString()}' ";
+                string query = $@"update ORDER_MASTER_1969 set PAYMENT_STATUS = '{session.Status}',PAYMENT_ID = '{session.PaymentIntentId}', PAYMENT_DATE = '{DateTimeUtility.Now().ToString("yyyy-MM-dd HH:mm")}' where ORDER_NO = '{PackageData["OrderNo"].ToString()}' ";
                 var updateResult = await sqlFunction.ExecuteSqlCommandQuery(query);
 
                 PaymentTrackerModel tracker = new PaymentTrackerModel()
