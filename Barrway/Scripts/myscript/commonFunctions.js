@@ -15677,11 +15677,9 @@ function NewformEntryfunctionality(formid, isEdit) {
 
             if (b == 'N') {
                 $("input[name^=fees_1]").val("0");
-                $("input[name^=fees_1]").attr("disabled", true)
                 $("input[name^=fees_1]").addClass("disabled")
                 $("input[name^=fees_1]").attr("readonly", true)
             } else {
-                $("input[name^=fees_1]").attr("disabled", false)
                 $("input[name^=fees_1]").removeClass("disabled")
                 $("input[name^=fees_1]").attr("readonly", false)
             }
@@ -15723,11 +15721,9 @@ function NewformEntryfunctionality(formid, isEdit) {
         setTimeout(function () {
             if ($("input[name^=IS_SERVICE_PAID]:checked").val() == 'N') {
                 $("input[name^=fees_1]").val("0");
-                $("input[name^=fees_1]").attr("disabled", true)
                 $("input[name^=fees_1]").attr("readonly", true)
                 $("input[name^=fees_1]").addClass("disabled")
             } else {
-                $("input[name^=fees_1]").attr("disabled", false)
                 $("input[name^=fees_1]").attr("readonly", false)
                 $("input[name^=fees_1]").removeClass("disabled")
             }

@@ -130,14 +130,5 @@ namespace Barrway.Service.IRepository
         Task<AddUpdateDelete> GetCompanySuperUserByCompanyCode(string CompanyCode);
         Task<AddUpdateDelete> GetBarrwayAdminAccount();
 
-
-        #region chat & Messaging
-
-        Task<AddUpdateDelete> CreateInbox(InboxModel model);
-
-        Task<AddUpdateDelete> GetInboxList(string Username);
-
-        #endregion
-
     }
 }

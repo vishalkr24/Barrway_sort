@@ -90,7 +90,6 @@ function setSubscriptionHistoryMaster() {
                 ajaxConfig: "POST", //ajax HTTP request type
                 ajaxContentType: "json",
                 ajaxParams: { //ajax parameters
-                    CompanyId: companyId
                 }, 
                 ajaxProgressiveLoad: "scroll",
                 ajaxProgressiveLoadScrollMargin: 75,

@@ -130,11 +130,11 @@
                         <a href="@(string.IsNullOrEmpty(Model.WECHAT_URL)? "#": Model.WECHAT_URL)"><img src="~/assets/marketplace/image/whatsapp.png"></a>
                         <a href="@(string.IsNullOrEmpty(Model.INSTAGRAM_URL)? "#": Model.INSTAGRAM_URL)"><img src="~/assets/marketplace/image/insta.png"></a>
                         <a href="@(string.IsNullOrEmpty(Model.FACEBOOK_URL)? "#": Model.FACEBOOK_URL)"><img src="~/assets/marketplace/image/facebook.png"></a>
-                        <a href="@(string.IsNullOrEmpty(Model.WECHAT_URL)? "#": Model.WECHAT_URL)"><img src="~/assets/marketplace/image/chat.png"></a>
+                        <a href="javascript:void(0)"><img src="~/assets/marketplace/image/chat.png"></a>
                     </p>
                 </div>
                 <div class="chat-button">
-                    <button><img src="~/assets/marketplace/image/cahe-button.png" /><span>Chat</span></button>
+                    <button onclick="openCompanyChat()"><img src="~/assets/marketplace/image/cahe-button.png" /><span>Chat</span></button>
                 </div>
             </div>
 

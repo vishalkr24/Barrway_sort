@@ -1,4 +1,19 @@
-﻿
+﻿<style>
+    .message {
+        /*background-color: #ed4c78;*/
+        border-radius: 28px;
+        cursor: pointer;
+    }
+
+        .message i {
+            transition: color 0.2s ease-in-out;
+        }
+
+        .message i:hover {
+            color: #E2476C;
+            transition: color 0.2s ease-in-out;
+        }
+</style>
 <header id="header" class="navbar navbar-expand-lg navbar-bordered navbar-spacer-y-0 flex-lg-column grey-back">
     <div class="navbar-dark custtome-navbar-dark white-back w-100">
         <div class="pl-3 pr-3">
@@ -53,6 +68,11 @@
                         <!-- End Account -->
                         @*</li>*@
                         <!-- grid-->
+                        <li class="nav-item">
+                            <div class="message" onclick="window.location.href = '/calendar/index#/company/inbox/'">
+                                <i class="bi bi-chat-left-text" style="font-size: 23px;"></i>
+                            </div>
+                        </li>
                         <li class="nav-item d-sm-inline-block b_a_dashbord">
                             <!-- Account -->
                             <div class="dropdown">
@@ -161,18 +181,18 @@
                                     @*<div class="dropdown-divider hide-for-superadmin"></div>*@
 
                                     @*<a class="dropdown-item hide-for-superadmin" href="javascript:void(0)">
-                                        <div class="d-flex align-items-center">
-                                            <div class="flex-shrink-0">
-                                                <div class="avatar avatar-sm avatar-dark avatar-circle">
-                                                    <span class="avatar-initials company-prefix">HS</span>
+                                            <div class="d-flex align-items-center">
+                                                <div class="flex-shrink-0">
+                                                    <div class="avatar avatar-sm avatar-dark avatar-circle">
+                                                        <span class="avatar-initials company-prefix">HS</span>
+                                                    </div>
+                                                </div>
+                                                <div class="flex-grow-1 ms-2">
+                                                    <h5 class="mb-0 company-name">Htmlstream <span class="badge bg-primary rounded-pill text-uppercase ms-1">PRO</span></h5>
+                                                    <span class="card-text company-email">hs.example.com</span>
                                                 </div>
                                             </div>
-                                            <div class="flex-grow-1 ms-2">
-                                                <h5 class="mb-0 company-name">Htmlstream <span class="badge bg-primary rounded-pill text-uppercase ms-1">PRO</span></h5>
-                                                <span class="card-text company-email">hs.example.com</span>
-                                            </div>
-                                        </div>
-                                    </a>*@
+                                        </a>*@
 
                                     <!-- Dropdown -->
                                     @*<div class="dropdown">
@@ -329,15 +349,6 @@
                                     <img src="~/assets/marketplace/image/Business_Icons_2.png" alt="" class="hns" />
                                     <img src="~/assets/marketplace/image/Business_Icons_white.png" alt="" class="hs" />
                                     <span class="tooltiptext tooltip-bottom">@Resource.Reports   </span>
-                                </div>
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a id="businessInboxMegaMenu" class="hs-mega-menu-invoker nav-link" href="/BusinessAdmin/Inbox" role="button">
-                                <div class="tooltip_cust">
-                                    <img src="~/assets/marketplace/image/Business_Icons_2.png" alt="" class="hns" />
-                                    <img src="~/assets/marketplace/image/Business_Icons_white.png" alt="" class="hs" />
-                                    <span class="tooltiptext tooltip-bottom">Inbox</span>
                                 </div>
                             </a>
                         </li>
@@ -615,7 +626,7 @@
 </style>
 
 <div class="on-screen-notifications hide" id="header-noti" ng-show="onScreenNotifcationList && onScreenNotifcationList.length>0">
-    <div class="danger-notifications" >
+    <div class="danger-notifications">
         <div class="brw-nsc-notification" ng-repeat="ntfcn in onScreenNotifcationList" ng-if="ntfcn.type == 'danger'">
             <span style="font-style: italic; margin-right: 8px;" ng-bind="ntfcn.text"></span> <a ng-if="ntfcn.link != null" href="{{ntfcn.link}}" ng-bind="ntfcn.linkText"></a>
         </div>
