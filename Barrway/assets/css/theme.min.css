@@ -10787,6 +10787,7 @@ h5#exampleModalLabel {
     .d-sm-inline-block {
         display: inline-block !important;
     }
+    
 
     .d-sm-block {
         display: block !important;
@@ -36022,15 +36023,19 @@ input:checked + .switch {
     }
 }
 
-@media screen and (min-width:769px) {
+@media screen and (min-width:991px) {
     .desktop-none {
         display: none;
     }
+    
 }
 
-@media screen and (max-width:767px) {
+@media screen and (max-width:991px) {
     .mobile-none {
         display: none;
+    }
+    .d-none {
+        display: none !important;
     }
 
     .notification-count {
