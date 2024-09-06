@@ -740,6 +740,9 @@
                 let newMessage = snapshot.val();
                 newMessage["id"] = snapshot.key;
                 $scope.pushInboxItem(newMessage);
+                if ($scope.currentChat != null) {
+                    $(`.user-wrapper[data-unb-uid=${$scope.currentChat.user_id}]`).addClass("inb-active-chat")
+                }
                 //$scope.bindInboxList();
             });
 
@@ -782,8 +785,12 @@
                     $scope.currentChat = $scope.companyList.find(x => x.user_id == $scope.CompanyCode);
                 }
 
+                
+
                 if ($scope.currentChat == null) {
                     $state.go("user_inbox")
+                } else {
+                                        
                 }
 
 
@@ -823,6 +830,8 @@
 
                 setTimeout(function () {
                     $scope.initializeSearching();
+                    $(`.user-wrapper`).removeClass("inb-active-chat")
+                    $(`.user-wrapper[data-unb-uid=${$scope.currentChat.user_id}]`).addClass("inb-active-chat")
                 }, 1000)
 
             }

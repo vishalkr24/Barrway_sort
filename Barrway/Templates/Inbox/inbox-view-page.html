@@ -281,6 +281,10 @@
             opacity: 1;
         }
     }
+
+    .inb-active-chat {
+        background: #e35c7c3b !important;
+    }
 </style>
 
 <div class="modal fade" id="messageOptionsModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-hidden="true">
@@ -355,7 +359,7 @@
                         <ul class="inb-ul">
                             <li ng-repeat="inboxItem in inboxList">
                                 <!--<div class="d-flex gap-3 justify-content-between user-wrapper" ng-class="{seen: inboxItem.READ_STATUS}" ui-sref="company_inbox_chat({Username:{{inboxItem.CHAT_USER_ID}}})">-->
-                                <div class="d-flex gap-3 justify-content-between user-wrapper" ui-sref="company_inbox_chat({Username:'{{inboxItem.user_id}}'})" data-unb-nm="{{inboxItem.name}}">
+                                <div class="d-flex gap-3 justify-content-between user-wrapper" ui-sref="company_inbox_chat({Username:'{{inboxItem.user_id}}'})" data-unb-nm="{{inboxItem.name}}" data-unb-uid="{{inboxItem.user_id}}">
                                     <div class="d-flex gap-3 w-100">
                                         <div class="profile-photo-cover">
                                             <img src="{{inboxItem.image.replace('~', '')}}" onerror="this.src='/assets/img/160x160/img1.jpg'" />

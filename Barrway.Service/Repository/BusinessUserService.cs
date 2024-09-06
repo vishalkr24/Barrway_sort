@@ -23,6 +23,7 @@ using NLog.LayoutRenderers.Wrappers;
 using Barrway.DTO.FormAPI;
 using Barrway.DTO.APIModels.Dashboard;
 using System.Reflection;
+using Firebase.Auth;
 
 namespace Barrway.Service.Repository
 {
@@ -1041,6 +1042,51 @@ from BUSINESS_CALENDAR_MASTER_1925 calendar
                 else
                 {
                     return new AddUpdateDelete() { Status = false, Message = "Transaction Not Allowed." };
+                }
+
+            }
+            catch (Exception ex)
+            {
+                return new AddUpdateDelete() { Status = false, Message = ex.Message };
+            }
+        }
+
+        public async Task<AddUpdateDelete> DeleteCalendar(string CalendarCode)
+        {
+            try
+            {
+                string query = $@"select * from TRANSACTION_MASTER_1942 where CALENDAR_CODE = '{CalendarCode}'";
+
+                var result = await sqlFunction.ExecuteSqlQuery(query);
+
+                string query2 = $@"select * from ORDER_MASTER_1969 ord
+                                    join PAYMENT_HISTORY_MASTER_1956 his on his.PAYMENT_ID = ord.ORDER_NO
+                                    where 1=1
+                                    and ORDER_TYPE = 'PACKAGE'
+                                    and PAYMENT_STATUS = 'complete'
+                                    and ord.CALENDAR_CODE = '{CalendarCode}'
+                                    and cast(his.CREDIT_EXPIRE_DATE as datetime) > cast(getdate() as datetime)";
+
+                var result2 = await sqlFunction.ExecuteSqlQuery(query2);
+                if (result.Count > 0 && result2.Count > 0)
+                {
+                    return new AddUpdateDelete() { Status = false, Message = "Users have already booked sessions and packages of this calendar." };
+                }
+                else if (result.Count > 0)
+                {
+                    return new AddUpdateDelete() { Status = false, Message = "Users have already booked sessions of this calendar." };
+                }
+                else if (result2.Count > 0)
+                {
+                    return new AddUpdateDelete() { Status = false, Message = "Users have already booked the packages of this calendar." };
+                }
+                else
+                {
+                    query = $@"update BUSINESS_CALENDAR_MASTER_1925 set STATUS = 'DELETED' where CALENDAR_CODE = '{CalendarCode}'";
+                    
+                    var result3 = await sqlFunction.ExecuteSqlCommandQuery(query);
+
+                    return new AddUpdateDelete() { Status = true, Message = "Calendar deleted successfully!" };
                 }
 
             }

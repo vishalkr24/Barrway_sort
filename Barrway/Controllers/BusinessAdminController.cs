@@ -2026,6 +2026,21 @@ namespace Barrway.Controllers
         }
 
         [HttpPost]
+        public async Task<ActionResult> DeleteCalendar(string CalendarCode)
+        {
+            try
+            {
+                var Data = await businessUserService.DeleteCalendar(CalendarCode);
+
+                return Json(Data, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                return Json(new AddUpdateDelete() { Status = false, Message = ex.ToString() }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+        [HttpPost]
         public async Task<ActionResult> AddCompanyPhotoAlbum()
         {
             if (Request.Files.Count > 0)

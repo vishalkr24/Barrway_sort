@@ -751,6 +751,8 @@
 
                     setTimeout(function () {
                         $scope.initializeSearching();
+                        $(`.user-wrapper`).removeClass("inb-active-chat")
+                        $(`.user-wrapper[data-unb-uid=${$scope.currentChat.user_id}]`).addClass("inb-active-chat")
                     }, 1000)
                 }
 

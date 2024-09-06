@@ -426,7 +426,6 @@ namespace Barrway.Controllers
                 IDictionary<string, object> EventData;
                 EventData = JsonConvert.DeserializeObject<IDictionary<string, object>>(EnentSessionData.Metadata["Data"]);
 
-
                 dynamic PackageData;
                 if (EventData["OrderType"].ToString() == "COURSE")
                 {
