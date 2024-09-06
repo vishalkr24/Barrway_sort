@@ -82,15 +82,15 @@ namespace Barrway.Controllers
         }
 
         [HttpPost]
-        public async Task<ActionResult> GetInboxList(string CompanyCode)
+        public async Task<ActionResult> GetInboxList(string UserId)
         {
             try
             {
-                var companyResult = await businessUserService.GetSingleCompanyByCompanyCode(CompanyCode);
+                var companyResult = await businessUserService.GetSingleCompanyByCompanyCode(UserId);
 
                 var dbSendertoRecieverChats = await firebaseClient
                       .Child("recent_chat")
-                      .Child(CompanyCode).OnceAsync<RecentChatFirebaseModel>();
+                      .Child(UserId).OnceAsync<RecentChatFirebaseModel>();
 
                 List<InboxViewModel> messages = new List<InboxViewModel>();
 
@@ -99,13 +99,13 @@ namespace Barrway.Controllers
                     messages.Add(new InboxViewModel()
                     {
                         CHAT_USER_ID = item.Object.user_id,
-                        COMPANY_NAME = companyResult.Data["COMPANY_NAME_ENGLISH"]?.ToString(),
+                        COMPANY_NAME = "",
                         FULL_NAME = item.Object.name,
                         LAST_MESSAGE = item.Object.message,
                         MESSAGE_TIME = UnixSecondsToDateTime(long.Parse(item.Object.time.ToString())).ToString("dd MMM - hh:mm tt"),
                         READ_STATUS = item.Object.seen ? "Y" : "N",
                         PROFILE_PHOTO = item.Object.image,
-                        USER_ID = CompanyCode,
+                        USER_ID = UserId,
                         Id = item.Object.user_id
                     });
                 }
@@ -119,7 +119,39 @@ namespace Barrway.Controllers
         }
 
         [HttpPost]
-        public async Task<JsonResult> SendMessage(string Message, string Contact, string CompanyCode, string CompanyName)
+        public async Task<ActionResult> GetCompanyList()
+        {
+            try
+            {
+                var companyResult = await businessUserService.GetAllActiveCompanies();
+
+                var companyListData = companyResult.Data as List<IDictionary<string, object>>;
+
+                List<RecentChatFirebaseModel> messages = new List<RecentChatFirebaseModel>();
+
+                foreach (var item in companyListData)
+                {
+                    messages.Add(new RecentChatFirebaseModel()
+                    {
+                        user_id = item["COMPANY_CODE"]?.ToString(),
+                        name = item["COMPANY_NAME_ENGLISH"]?.ToString(),
+                        message = "",
+                        time = 0,
+                        seen = false,
+                        image = ConfigurationManager.AppSettings["baseurl"]  + item["COMPANY_LOGO_PATH"]?.ToString()?.Replace("~", "")
+                    });
+                }
+
+                return Json(new AddUpdateDelete() { Status = true, Message = "Success", Data = messages }, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                return Json(new AddUpdateDelete());
+            }
+        }
+
+        [HttpPost]
+        public async Task<JsonResult> SendMessage(string Message, string Contact, string UserId, string CompanyName)
         {
             try
             {
@@ -131,14 +163,12 @@ namespace Barrway.Controllers
                 DateTimeOffset dto = new DateTimeOffset(DateTime.UtcNow);
                 string currentTime = dto.ToUnixTimeMilliseconds().ToString();
 
-                var user = await publicUserService.GetSinglePublicUserAccountById(Contact);
-
                 var sendMessageData = new MessageDataModel()
                 {
                     message = Message,
                     time = long.Parse(currentTime),
                     username = CompanyName,
-                    user_id = CompanyCode,
+                    user_id = UserId,
                     attachment_type = "",
                     attachment_name = "",
                     attachment_size = 0,
@@ -147,20 +177,166 @@ namespace Barrway.Controllers
                     seen = false
                 };
 
-                var recentChatFirebaseModel = new UpdateRecentChatFirebaseModel()
-                {
-                    message = Message,
-                    seen = false,
-                    time = long.Parse(currentTime)
-                };
-
                 if (!string.IsNullOrEmpty(Message))
                 {
-                    await firebaseClient.Child("recent_chat/" + CompanyCode + "/" + Contact).PatchAsync(recentChatFirebaseModel);
-                    await firebaseClient.Child("recent_chat/" + Contact + "/" + CompanyCode).PatchAsync(recentChatFirebaseModel);
+                    
+                    var checkResult = await firebaseClient.Child("recent_chat/" + UserId).OnceAsync<RecentChatFirebaseModel>();
+                    bool checkStatus = false;
 
-                    await firebaseClient.Child("messages/" + CompanyCode + "/" + Contact).PostAsync(sendMessageData);
-                    await firebaseClient.Child("messages/" + Contact + "/" + CompanyCode).PostAsync(sendMessageData);
+                    foreach (var item in checkResult)
+                    {
+                        if (item.Key == Contact)
+                        {
+                            checkStatus = true;
+                            break;
+                        }
+                    }
+
+                    if (checkStatus)
+                    {
+                        var recentChatFirebaseModel = new UpdateRecentChatFirebaseModel()
+                        {
+                            message = Message,
+                            seen = false,
+                            time = long.Parse(currentTime)
+                        };
+
+                        firebaseClient.Child("recent_chat/" + UserId + "/" + Contact).PatchAsync(recentChatFirebaseModel);
+                        firebaseClient.Child("recent_chat/" + Contact + "/" + UserId).PatchAsync(recentChatFirebaseModel);
+                    }
+                    else
+                    {
+                        AddUpdateDelete MyUser, ContactUser;
+                        string name = "", image = "", user_id = "";
+
+                        if (UserId == UserIdentity.UserID)
+                        {
+                            // public user
+                            MyUser = await publicUserService.GetSinglePublicUserAccountById(UserId);
+                            ContactUser = await businessUserService.GetSingleCompanyByCompanyCode(Contact);
+
+                            name = MyUser.Data["FIRST_NAME"]?.ToString() + " " + MyUser.Data["LAST_NAME"]?.ToString();
+                            image = ConfigurationManager.AppSettings["baseurl"]?.ToString() + MyUser.Data["PROFILE_PHOTO_PATH"]?.ToString()?.Replace("~", "");
+                            user_id = UserId;
+
+                            var recentChatFirebaseModel = new RecentChatFirebaseModel()
+                            {
+                                message = Message,
+                                seen = false,
+                                time = long.Parse(currentTime),
+                                image = image,
+                                user_id = user_id,
+                                name = name,
+                            };
+
+                            firebaseClient.Child("recent_chat/" + Contact + "/" + UserId).PatchAsync(recentChatFirebaseModel);
+
+
+
+                            name = ContactUser.Data["COMPANY_NAME_ENGLISH"]?.ToString();
+                            image = ConfigurationManager.AppSettings["baseurl"]?.ToString() + ContactUser.Data["COMPANY_LOGO_PATH"]?.ToString()?.Replace("~", "");
+                            user_id = Contact;
+
+                            recentChatFirebaseModel = new RecentChatFirebaseModel()
+                            {
+                                message = Message,
+                                seen = false,
+                                time = long.Parse(currentTime),
+                                image = image,
+                                user_id = user_id,
+                                name = name,
+                            };
+
+                            firebaseClient.Child("recent_chat/" + UserId + "/" + Contact).PatchAsync(recentChatFirebaseModel);
+
+
+
+                        }
+                        else
+                        {
+                            // company user
+                            MyUser = await publicUserService.GetSinglePublicUserAccountById(Contact);
+                            ContactUser = await businessUserService.GetSingleCompanyByCompanyCode(UserId);
+
+                            name = MyUser.Data["FIRST_NAME"]?.ToString() + " " + MyUser.Data["LAST_NAME"]?.ToString();
+                            image = ConfigurationManager.AppSettings["baseurl"]?.ToString() + MyUser.Data["PROFILE_PHOTO_PATH"]?.ToString()?.Replace("~", "");
+                            user_id = Contact;
+
+                            var recentChatFirebaseModel = new RecentChatFirebaseModel()
+                            {
+                                message = Message,
+                                seen = false,
+                                time = long.Parse(currentTime),
+                                image = image,
+                                user_id = user_id,
+                                name = name,
+                            };
+
+                            firebaseClient.Child("recent_chat/" + UserId + "/" + Contact).PatchAsync(recentChatFirebaseModel);
+
+
+
+                            name = ContactUser.Data["COMPANY_NAME_ENGLISH"]?.ToString();
+                            image = ConfigurationManager.AppSettings["baseurl"]?.ToString() + ContactUser.Data["COMPANY_LOGO_PATH"]?.ToString()?.Replace("~", "");
+                            user_id = Contact;
+
+                            recentChatFirebaseModel = new RecentChatFirebaseModel()
+                            {
+                                message = Message,
+                                seen = false,
+                                time = long.Parse(currentTime),
+                                image = image,
+                                user_id = user_id,
+                                name = name,
+                            };
+
+                            firebaseClient.Child("recent_chat/" + Contact + "/" + UserId).PatchAsync(recentChatFirebaseModel);
+                        }
+
+                        
+                    }
+
+                    firebaseClient.Child("messages/" + UserId + "/" + Contact).PostAsync(sendMessageData);
+                    firebaseClient.Child("messages/" + Contact + "/" + UserId).PostAsync(sendMessageData);
+                }
+
+                return Json("success");
+            }
+            catch (Exception ex)
+            {
+                return null;
+            }
+        }
+
+        [HttpPost]
+        public async Task<JsonResult> UpdateMessageSeenStatus(string Contact, string UserId, string MessageId)
+        {
+            try
+            {
+                var identity = (ClaimsIdentity)User.Identity;
+                IEnumerable<Claim> claims = identity.Claims;
+                string myUID = APIUserIdentity.UserID;
+                string userName = APIUserIdentity.UserName;
+
+                DateTimeOffset dto = new DateTimeOffset(DateTime.UtcNow);
+                string currentTime = dto.ToUnixTimeMilliseconds().ToString();
+
+                var messages = await firebaseClient
+                                     .Child($"messages/{Contact}/{UserId}")
+                                     .OnceAsync<MessageDataModel>();
+
+                foreach (var message in messages)
+                {
+                    if (message.Key == MessageId)
+                    {
+                        message.Object.seen_time = long.Parse(currentTime);
+
+                        firebaseClient
+                            .Child($"recent_chat/{Contact}/{UserId}/{message.Key}")
+                            .PatchAsync(message.Object);
+
+                        break;
+                    }   
                 }
 
                 return Json("success");
@@ -185,9 +361,10 @@ namespace Barrway.Controllers
             DateTimeOffset dto = new DateTimeOffset(DateTime.UtcNow);
             string currentTime = dto.ToUnixTimeMilliseconds().ToString();
 
-            string CompanyCode = Request.Form["CompanyCode"]?.ToString();
+            string UserId = Request.Form["UserId"]?.ToString();
             string CompanyName = Request.Form["CompanyName"]?.ToString();
             string Contact = Request.Form["Contact"]?.ToString();
+            string Message = Request.Form["Message"]?.ToString();
 
             var uploadResults = new List<MessageDataModel>();
 
@@ -198,7 +375,7 @@ namespace Barrway.Controllers
                     var file = files[i];
                     if (file != null && file.ContentLength > 0)
                     {
-                        var downloadUrl = await UploadFileToFirebaseAsync(file, CompanyCode, Contact);
+                        var downloadUrl = await UploadFileToFirebaseAsync(file, UserId, Contact);
                         uploadResults.Add(new MessageDataModel()
                         {
                             attachment_url = downloadUrl,
@@ -210,7 +387,7 @@ namespace Barrway.Controllers
                             message_type = "attachment",
                             time = long.Parse(currentTime),
                             username = CompanyName,
-                            user_id = CompanyCode
+                            user_id = UserId
                         });
                     }
                 }
@@ -222,16 +399,22 @@ namespace Barrway.Controllers
                     time = long.Parse(currentTime)
                 };
 
-                await firebaseClient.Child("recent_chat/" + CompanyCode + "/" + Contact).PatchAsync(recentChatFirebaseModel);
-                await firebaseClient.Child("recent_chat/" + Contact + "/" + CompanyCode).PatchAsync(recentChatFirebaseModel);
+                firebaseClient.Child("recent_chat/" + UserId + "/" + Contact).PatchAsync(recentChatFirebaseModel);
+                firebaseClient.Child("recent_chat/" + Contact + "/" + UserId).PatchAsync(recentChatFirebaseModel);
 
                 for (int i = 0; i < uploadResults.Count; i++)
                 {
                     var result = uploadResults[i];
-                    await firebaseClient.Child("messages/" + CompanyCode + "/" + Contact).PostAsync(result);
-                    await firebaseClient.Child("messages/" + Contact + "/" + CompanyCode).PostAsync(result);
+                    firebaseClient.Child("messages/" + UserId + "/" + Contact).PostAsync(result);
+                    firebaseClient.Child("messages/" + Contact + "/" + UserId).PostAsync(result);
                 }
-                
+
+                if (!string.IsNullOrEmpty(Message))
+                {
+                    var sendMessageResult = SendMessage(Message, Contact, UserId, CompanyName);
+                }
+
+
                 return Json(new AddUpdateDelete() { Status = true, Message = "Success" }, JsonRequestBehavior.AllowGet);
             }
             catch (Exception ex)
@@ -242,7 +425,7 @@ namespace Barrway.Controllers
         }
 
         // Helper method to upload a file to Firebase Storage
-        private async Task<string> UploadFileToFirebaseAsync(HttpPostedFileBase file, string CompanyCode, string Contact)
+        private async Task<string> UploadFileToFirebaseAsync(HttpPostedFileBase file, string UserId, string Contact)
         {
 
             var storage = new FirebaseStorage(
@@ -260,18 +443,18 @@ namespace Barrway.Controllers
 
                 stream.Position = 0;
 
-                var uploadTask = storage.Child(CompanyCode + "/" + Contact)
+                var uploadTask = storage.Child(UserId + "/" + Contact)
                                         .Child(file.FileName)
                                         .PutAsync(stream);
 
-                downloadUrl = await uploadTask;    
+                downloadUrl = await uploadTask;
             }
 
             return downloadUrl;
         }
 
         [HttpPost]
-        public async Task<JsonResult> DeleteMessage(string MessageId, string Contact, string CompanyCode)
+        public async Task<JsonResult> DeleteMessage(string MessageId, string Contact, string UserId)
         {
             try
             {
@@ -282,12 +465,16 @@ namespace Barrway.Controllers
 
                 if (!string.IsNullOrEmpty(MessageId))
                 {
-                    var message = await firebaseClient.Child("messages/" + CompanyCode + "/" + Contact + "/" + MessageId).OnceAsync<RecentChatFirebaseModel>();
+                    var messageData = await firebaseClient.Child("messages/" + UserId + "/" + Contact + "/").OnceAsync<MessageDataModel>();
 
-                    if (message.FirstOrDefault().Object.user_id == CompanyCode)
+                    foreach (var item in messageData)
                     {
-                        await firebaseClient.Child("messages/" + CompanyCode + "/" + Contact + "/" + MessageId).DeleteAsync();
-                        await firebaseClient.Child("messages/" + Contact + "/" + CompanyCode + "/" + MessageId).DeleteAsync();
+                        if (item.Key == MessageId)
+                        {
+                            firebaseClient.Child("messages/" + UserId + "/" + Contact + "/" + MessageId).DeleteAsync();
+                            firebaseClient.Child("messages/" + Contact + "/" + UserId + "/" + MessageId).DeleteAsync();
+                            break;
+                        }
                     }
 
                     //await firebaseClient.Child("recent_chat/" + CompanyCode + "/" + Contact).PatchAsync(recentChatFirebaseModel);
@@ -321,6 +508,12 @@ namespace Barrway.Controllers
         public double time { get; set; }
     }
 
+    public class UpdateSeenStatusModel
+    {
+        public bool seen { get; set; }
+        public double seen_time { get; set; }
+    }
+
     public class RecentChatFirebaseModel
     {
         public string image { get; set; }
@@ -352,6 +545,7 @@ namespace Barrway.Controllers
         public string attachment_url { get; set; }
         public string message_type { get; set; }
         public bool seen { get; set; }
+        public double seen_time { get; set; }
     }
 
 }

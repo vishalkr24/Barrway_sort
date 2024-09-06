@@ -426,7 +426,6 @@ namespace Barrway.Controllers
                 IDictionary<string, object> EventData;
                 EventData = JsonConvert.DeserializeObject<IDictionary<string, object>>(EnentSessionData.Metadata["Data"]);
 
-
                 dynamic PackageData;
                 if (EventData["OrderType"].ToString() == "COURSE")
                 {
@@ -441,7 +440,7 @@ namespace Barrway.Controllers
                 var calendarDetails = await businessUserService.GetCalendarDetails(PackageData["CALENDAR_CODE"].ToString());
 
                 //string query = $@"update ORDER_MASTER_1969 set PAYMENT_STATUS = 'Complete', PAYMENT_ID = '{session.PaymentIntentId}' where ORDER_NO = '{eventData["OrderNo"].ToString()}' ";
-                string query = $@"update ORDER_MASTER_1969 set PAYMENT_STATUS = 'complete' where ORDER_NO = '{EventData["OrderNo"].ToString()}' ";
+                string query = $@"update ORDER_MASTER_1969 set PAYMENT_STATUS = 'complete', PAYMENT_DATE = '{DateTimeUtility.Now().ToString("yyyy-MM-dd HH:mm")}' where ORDER_NO = '{EventData["OrderNo"].ToString()}' ";
                 var updateResult = await sqlFunction.ExecuteSqlCommandQuery(query);
 
                 PaymentTrackerModel tracker = new PaymentTrackerModel()
@@ -493,7 +492,8 @@ namespace Barrway.Controllers
                             USER_ID = User.Identity.Name,
                             TRANSACTION_TYPE = "Purchase",
                             LEDGER_TYPE = "PRICE",
-                            REFERENCE_ORDER_NO = tracker.ORDER_NO
+                            REFERENCE_ORDER_NO = tracker.ORDER_NO,
+                            TRANSACTION_USER_TYPE = "USER"
                         };
 
                         resultLedger = await masterService.CreateLedgerEntry(ledgerModel);
@@ -522,7 +522,8 @@ namespace Barrway.Controllers
                             USER_ID = "BarrwayAdmin",
                             TRANSACTION_TYPE = "Purchase",
                             LEDGER_TYPE = "PRICE",
-                            REFERENCE_ORDER_NO = tracker.ORDER_NO
+                            REFERENCE_ORDER_NO = tracker.ORDER_NO,
+                            TRANSACTION_USER_TYPE = "BARRWAY_ADMIN"
                         };
 
                         resultLedger = await masterService.CreateLedgerEntry(ledgerModel);
@@ -539,7 +540,8 @@ namespace Barrway.Controllers
                             USER_ID = companySuperUser.Data["USER_ID"]?.ToString(),
                             TRANSACTION_TYPE = "Purchase",
                             LEDGER_TYPE = "PRICE",
-                            REFERENCE_ORDER_NO = tracker.ORDER_NO
+                            REFERENCE_ORDER_NO = tracker.ORDER_NO,
+                            TRANSACTION_USER_TYPE = "COMPANY_ADMIN"
                         };
 
                         resultLedger = await masterService.CreateLedgerEntry(ledgerModel);
@@ -556,7 +558,8 @@ namespace Barrway.Controllers
                         USER_ID = User.Identity.Name,
                         TRANSACTION_TYPE = "Purchase",
                         LEDGER_TYPE = "COIN",
-                        REFERENCE_ORDER_NO = tracker.ORDER_NO
+                        REFERENCE_ORDER_NO = tracker.ORDER_NO,
+                        TRANSACTION_USER_TYPE = "USER"
                     };
 
                     resultLedger = await masterService.CreateLedgerEntry(ledgerModel);
@@ -675,7 +678,7 @@ namespace Barrway.Controllers
                 var PackageData = JsonConvert.DeserializeObject<IDictionary<string, object>>(EnentSessionData.Metadata["Data"]);
 
                 //string query = $@"update ORDER_MASTER_1969 set PAYMENT_STATUS = 'open',PAYMENT_ID = '{session.PaymentIntentId}' where ORDER_NO = '{PackageData["OrderNo"].ToString()}' ";
-                string query = $@"update ORDER_MASTER_1969 set PAYMENT_STATUS = 'open' where ORDER_NO = '{PackageData["OrderNo"].ToString()}' ";
+                string query = $@"update ORDER_MASTER_1969 set PAYMENT_STATUS = 'open', PAYMENT_DATE = '{DateTimeUtility.Now().ToString("yyyy-MM-dd HH:mm")}' where ORDER_NO = '{PackageData["OrderNo"].ToString()}' ";
                 var updateResult = await sqlFunction.ExecuteSqlCommandQuery(query);
 
                 PaymentTrackerModel tracker = new PaymentTrackerModel()
@@ -753,7 +756,7 @@ namespace Barrway.Controllers
 
                 var calendarDetails = await businessUserService.GetCalendarDetails(PackageData["CALENDAR_CODE"].ToString());
 
-                string query = $@"update ORDER_MASTER_1969 set PAYMENT_STATUS = '{session.Status}', PAYMENT_ID = '{session.PaymentIntentId}' where ORDER_NO = '{eventData["OrderNo"].ToString()}' ";
+                string query = $@"update ORDER_MASTER_1969 set PAYMENT_STATUS = '{session.Status}', PAYMENT_ID = '{session.PaymentIntentId}', PAYMENT_DATE = '{DateTimeUtility.Now().ToString("yyyy-MM-dd HH:mm")}' where ORDER_NO = '{eventData["OrderNo"].ToString()}' ";
                 var updateResult = await sqlFunction.ExecuteSqlCommandQuery(query);
 
                 PaymentTrackerModel tracker = new PaymentTrackerModel()
@@ -805,7 +808,8 @@ namespace Barrway.Controllers
                             USER_ID = User.Identity.Name,
                             TRANSACTION_TYPE = "Purchase",
                             LEDGER_TYPE = "PRICE",
-                            REFERENCE_ORDER_NO = tracker.ORDER_NO
+                            REFERENCE_ORDER_NO = tracker.ORDER_NO,
+                            TRANSACTION_USER_TYPE = "USER"
                         };
 
                         resultLedger = await masterService.CreateLedgerEntry(ledgerModel);
@@ -834,7 +838,8 @@ namespace Barrway.Controllers
                             USER_ID = "BarrwayAdmin",
                             TRANSACTION_TYPE = "Purchase",
                             LEDGER_TYPE = "PRICE",
-                            REFERENCE_ORDER_NO = tracker.ORDER_NO
+                            REFERENCE_ORDER_NO = tracker.ORDER_NO,
+                            TRANSACTION_USER_TYPE = "BARRWAY_ADMIN"
                         };
 
                         resultLedger = await masterService.CreateLedgerEntry(ledgerModel);
@@ -851,7 +856,8 @@ namespace Barrway.Controllers
                             USER_ID = companySuperUser.Data["USER_ID"]?.ToString(),
                             TRANSACTION_TYPE = "Purchase",
                             LEDGER_TYPE = "PRICE",
-                            REFERENCE_ORDER_NO = tracker.ORDER_NO
+                            REFERENCE_ORDER_NO = tracker.ORDER_NO,
+                            TRANSACTION_USER_TYPE = "COMPANY_ADMIN"
                         };
 
                         resultLedger = await masterService.CreateLedgerEntry(ledgerModel);
@@ -868,7 +874,8 @@ namespace Barrway.Controllers
                         USER_ID = User.Identity.Name,
                         TRANSACTION_TYPE = "Purchase",
                         LEDGER_TYPE = "COIN",
-                        REFERENCE_ORDER_NO = tracker.ORDER_NO
+                        REFERENCE_ORDER_NO = tracker.ORDER_NO,
+                        TRANSACTION_USER_TYPE = "USER"
                     };
 
                     resultLedger = await masterService.CreateLedgerEntry(ledgerModel);
@@ -984,7 +991,7 @@ namespace Barrway.Controllers
                 var session = service.Get(SessionId);
                 var PackageData = JsonConvert.DeserializeObject<IDictionary<string, object>>(session.Metadata["Data"]);
 
-                string query = $@"update ORDER_MASTER_1969 set PAYMENT_STATUS = '{session.Status}',PAYMENT_ID = '{session.PaymentIntentId}' where ORDER_NO = '{PackageData["OrderNo"].ToString()}' ";
+                string query = $@"update ORDER_MASTER_1969 set PAYMENT_STATUS = '{session.Status}',PAYMENT_ID = '{session.PaymentIntentId}', PAYMENT_DATE = '{DateTimeUtility.Now().ToString("yyyy-MM-dd HH:mm")}' where ORDER_NO = '{PackageData["OrderNo"].ToString()}' ";
                 var updateResult = await sqlFunction.ExecuteSqlCommandQuery(query);
 
                 PaymentTrackerModel tracker = new PaymentTrackerModel()
@@ -1358,7 +1365,7 @@ namespace Barrway.Controllers
 
 
                     //string query = $@"update ORDER_MASTER_1969 set PAYMENT_STATUS = 'Complete',PAYMENT_ID = '{session.PaymentIntentId}' where ORDER_NO = '{PackageData["OrderNo"].ToString()}' ";
-                    string query = $@"update ORDER_MASTER_1969 set PAYMENT_STATUS = 'complete' where ORDER_NO = '{PackageData["OrderNo"].ToString()}' ";
+                    string query = $@"update ORDER_MASTER_1969 set PAYMENT_STATUS = 'complete', PAYMENT_DATE = '{DateTimeUtility.Now().ToString("yyyy-MM-dd HH:mm")}' where ORDER_NO = '{PackageData["OrderNo"].ToString()}' ";
                     var updateResult = await sqlFunction.ExecuteSqlCommandQuery(query);
 
                     PaymentTrackerModel tracker = new PaymentTrackerModel()
@@ -1410,7 +1417,8 @@ namespace Barrway.Controllers
                                 USER_ID = User.Identity.Name,
                                 TRANSACTION_TYPE = "Purchase",
                                 LEDGER_TYPE = "PRICE",
-                                REFERENCE_ORDER_NO = tracker.ORDER_NO
+                                REFERENCE_ORDER_NO = tracker.ORDER_NO,
+                                TRANSACTION_USER_TYPE = "USER"
                             };
 
                             resultLedger = await masterService.CreateLedgerEntry(ledgerModel);
@@ -1438,7 +1446,8 @@ namespace Barrway.Controllers
                                 USER_ID = "BarrwayAdmin",
                                 TRANSACTION_TYPE = "Purchase",
                                 LEDGER_TYPE = "PRICE",
-                                REFERENCE_ORDER_NO = tracker.ORDER_NO
+                                REFERENCE_ORDER_NO = tracker.ORDER_NO,
+                                TRANSACTION_USER_TYPE = "BARRWAY_ADMIN"
                             };
 
                             resultLedger = await masterService.CreateLedgerEntry(ledgerModel);
@@ -1455,7 +1464,8 @@ namespace Barrway.Controllers
                                 USER_ID = companySuperUser.Data["USER_ID"]?.ToString(),
                                 TRANSACTION_TYPE = "Purchase",
                                 LEDGER_TYPE = "PRICE",
-                                REFERENCE_ORDER_NO = tracker.ORDER_NO
+                                REFERENCE_ORDER_NO = tracker.ORDER_NO,
+                                TRANSACTION_USER_TYPE = "COMPANY_ADMIN"
                             };
 
                             resultLedger = await masterService.CreateLedgerEntry(ledgerModel);
@@ -1472,7 +1482,8 @@ namespace Barrway.Controllers
                             USER_ID = User.Identity.Name,
                             TRANSACTION_TYPE = "Purchase",
                             LEDGER_TYPE = "COIN",
-                            REFERENCE_ORDER_NO = tracker.ORDER_NO
+                            REFERENCE_ORDER_NO = tracker.ORDER_NO,
+                            TRANSACTION_USER_TYPE = "USER"
                         };
 
                         resultLedger = await masterService.CreateLedgerEntry(ledgerModel);
@@ -1506,7 +1517,7 @@ namespace Barrway.Controllers
                 var PackageData = JsonConvert.DeserializeObject<IDictionary<string, object>>(plan.Metadata["Data"]);
 
                 //string query = $@"update ORDER_MASTER_1969 set PAYMENT_STATUS = 'Open',PAYMENT_ID = '{session.PaymentIntentId}' where ORDER_NO = '{PackageData["OrderNo"].ToString()}' ";
-                string query = $@"update ORDER_MASTER_1969 set PAYMENT_STATUS = 'Open' where ORDER_NO = '{PackageData["OrderNo"].ToString()}' ";
+                string query = $@"update ORDER_MASTER_1969 set PAYMENT_STATUS = 'Open', PAYMENT_DATE = '{DateTimeUtility.Now().ToString("yyyy-MM-dd HH:mm")}' where ORDER_NO = '{PackageData["OrderNo"].ToString()}' ";
                 var updateResult = await sqlFunction.ExecuteSqlCommandQuery(query);
 
                 PaymentTrackerModel tracker = new PaymentTrackerModel()
@@ -1559,7 +1570,7 @@ namespace Barrway.Controllers
                 var session = service.Get(SessionId);
                 var PackageData = JsonConvert.DeserializeObject<IDictionary<string, object>>(session.Metadata["Data"]);
 
-                string query = $@"update ORDER_MASTER_1969 set PAYMENT_STATUS = '{session.Status}',PAYMENT_ID = '{session.PaymentIntentId}' where ORDER_NO = '{PackageData["OrderNo"].ToString()}' ";
+                string query = $@"update ORDER_MASTER_1969 set PAYMENT_STATUS = '{session.Status}',PAYMENT_ID = '{session.PaymentIntentId}', PAYMENT_DATE = '{DateTimeUtility.Now().ToString("yyyy-MM-dd HH:mm")}' where ORDER_NO = '{PackageData["OrderNo"].ToString()}' ";
                 var updateResult = await sqlFunction.ExecuteSqlCommandQuery(query);
 
                 PaymentTrackerModel tracker = new PaymentTrackerModel()
@@ -1611,7 +1622,8 @@ namespace Barrway.Controllers
                             USER_ID = User.Identity.Name,
                             TRANSACTION_TYPE = "Purchase",
                             LEDGER_TYPE = "PRICE",
-                            REFERENCE_ORDER_NO = tracker.ORDER_NO
+                            REFERENCE_ORDER_NO = tracker.ORDER_NO,
+                            TRANSACTION_USER_TYPE = "USER"
                         };
 
                         resultLedger = await masterService.CreateLedgerEntry(ledgerModel);
@@ -1634,7 +1646,8 @@ namespace Barrway.Controllers
                             USER_ID = "BarrwayAdmin",
                             TRANSACTION_TYPE = "Purchase",
                             LEDGER_TYPE = "PRICE",
-                            REFERENCE_ORDER_NO = tracker.ORDER_NO
+                            REFERENCE_ORDER_NO = tracker.ORDER_NO,
+                            TRANSACTION_USER_TYPE = "BARRWAY_ADMIN"
                         };
 
                         resultLedger = await masterService.CreateLedgerEntry(ledgerModel);
@@ -1651,7 +1664,8 @@ namespace Barrway.Controllers
                             USER_ID = companySuperUser.Data["USER_ID"]?.ToString(),
                             TRANSACTION_TYPE = "Purchase",
                             LEDGER_TYPE = "PRICE",
-                            REFERENCE_ORDER_NO = tracker.ORDER_NO
+                            REFERENCE_ORDER_NO = tracker.ORDER_NO,
+                            TRANSACTION_USER_TYPE = "COMPANY_ADMIN"
                         };
 
                         resultLedger = await masterService.CreateLedgerEntry(ledgerModel);
@@ -1668,7 +1682,8 @@ namespace Barrway.Controllers
                         USER_ID = User.Identity.Name,
                         TRANSACTION_TYPE = "Purchase",
                         LEDGER_TYPE = "COIN",
-                        REFERENCE_ORDER_NO = tracker.ORDER_NO
+                        REFERENCE_ORDER_NO = tracker.ORDER_NO,
+                        TRANSACTION_USER_TYPE = "USER"
                     };
 
                     resultLedger = await masterService.CreateLedgerEntry(ledgerModel);
@@ -1694,7 +1709,7 @@ namespace Barrway.Controllers
                 var session = service.Get(SessionId);
                 var PackageData = JsonConvert.DeserializeObject<IDictionary<string, object>>(session.Metadata["Data"]);
 
-                string query = $@"update ORDER_MASTER_1969 set PAYMENT_STATUS = '{session.Status}',PAYMENT_ID = '{session.PaymentIntentId}' where ORDER_NO = '{PackageData["OrderNo"].ToString()}' ";
+                string query = $@"update ORDER_MASTER_1969 set PAYMENT_STATUS = '{session.Status}',PAYMENT_ID = '{session.PaymentIntentId}', PAYMENT_DATE = '{DateTimeUtility.Now().ToString("yyyy-MM-dd HH:mm")}' where ORDER_NO = '{PackageData["OrderNo"].ToString()}' ";
                 var updateResult = await sqlFunction.ExecuteSqlCommandQuery(query);
 
                 PaymentTrackerModel tracker = new PaymentTrackerModel()

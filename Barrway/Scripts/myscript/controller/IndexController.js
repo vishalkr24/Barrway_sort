@@ -421,7 +421,7 @@
                 }
                 $scope.getCalendarDetails($scope.CALENDAR_CODE);
             } else {
-                if (window.location.href.includes("/calendar/index")) {
+                if (window.location.href.includes("/calendar/index") && !window.location.href.includes("inbox")) {
                     swal({
                         icon: "warning",
                         title: "No Calendar",

@@ -45,12 +45,15 @@ namespace Barrway.Service.IRepository
         #region Business Company
         Task<AddUpdateDelete> GetSingleCompanyById(string Id);
         Task<AddUpdateDelete> GetAllCompaniesByUserId(string UserId);
+        Task<AddUpdateDelete> GetAllActiveCompanies();
         Task<AddUpdateDelete> GetAllCompaniesMasterByUserId(GenerateDynamicFormData data, string UserId);
         Task<AddUpdateDelete> GetAllBusinessAssignedUsers(GenerateDynamicFormData data, string CompanyId);
         Task<AddUpdateDelete> GetSingleBusinessUserMaster(GenerateDynamicFormData data, string UserId);
         Task<AddUpdateDelete> AddCompany(BusinessCompanyModel model, string UserName, string UserId, bool IsDefault = false);
         Task<AddUpdateDelete> UpdateCompanyService(BusinessCompanyModel model);
         Task<AddUpdateDelete> UpdateTemplatePalette(BusinessCompanyModel model);
+        Task<AddUpdateDelete> UpdatePaymentDetails(BusinessCompanyModel model);
+        
         Task<AddUpdateDelete> GetSingleCompanyByCompanyCode(string CompanyCode);
         Task<AddUpdateDelete> GetDefaultCompanyByUserId(string UserId);
         Task<AddUpdateDelete> UpdateBusinessCompanyProfileStatusByUserId(string userId, bool isActive);
@@ -71,6 +74,7 @@ namespace Barrway.Service.IRepository
         Task<AddUpdateDelete> UpdateCalendarType(string CalendarCode, string CalendarType);
         
         Task<AddUpdateDelete> PublishCalendar(string CalendarCode, string UserId);
+        Task<AddUpdateDelete> DeleteCalendar(string CalendarCode);
         Task<AddUpdateDelete> UpdateStaffServiceMapping(List<StaffServiceMappingModel> model);
         Task<AddUpdateDelete> GetStaffServiceMappingData(string CalendarCode);
         Task<AddUpdateDelete> GetCompanyCalendarByCompanyId(string CompanyId);
@@ -115,7 +119,7 @@ namespace Barrway.Service.IRepository
 
         Task<AddUpdateDelete> GetSubscriptionDashboardData(string Username, string CompanyId);
 
-        Task<AddUpdateDelete> GetCompanyPaymentHistory(GenerateDynamicFormData data, string CompanyId, DateTime? StartDate, DateTime? EndDate);
+        Task<AddUpdateDelete> GetCompanyPaymentHistory(GenerateDynamicFormData data, string Username, DateTime? StartDate, DateTime? EndDate);
 
         //Task<AddUpdateDelete> GetCompanyFreeSubscriptionDetails(string CompanyId);
 

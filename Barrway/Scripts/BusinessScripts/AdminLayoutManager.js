@@ -13,7 +13,6 @@
     //};
 
     $(document).ajaxStart(function (event, xhr, options) {
-        debugger;
         if (xhr && xhr.ignoreGlobal) {
             // Skip the global handler if 'ignoreGlobal' flag is set
             return;

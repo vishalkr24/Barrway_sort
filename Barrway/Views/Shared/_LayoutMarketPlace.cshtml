@@ -208,7 +208,8 @@
         //$(document).on('click', '.desktop .dropdown-toggle', function() {
         //    $(this).closest('.desktop').find('.megamenu').toggleClass('active');
         //});
-        // Toggle 'active' class on mega menu when .dropdown-toggle is clicked
+
+
         $(document).on('click', '.desktop .dropdown-toggle', function (event) {
             const $megaMenu = $(this).closest('.desktop').find('.megamenu');
             $megaMenu.toggleClass('active');
@@ -217,7 +218,6 @@
             event.stopPropagation();
         });
 
-        // Remove 'active' class when clicking outside the mega menu
         $(document).on('click', function (event) {
             // Check if the clicked element is not inside the .megamenu or .dropdown-toggle
             if (!$(event.target).closest('.megamenu, .dropdown-toggle').length) {

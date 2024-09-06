@@ -1,18 +1,23 @@
 ﻿$(document).ready(function () {
-   
+
     setUserDetails();
     setCompanyDetails();
+
+    if (window.location.href.includes("inbox")) {
+        $("#content #inner-content").css("padding", "0px!important;")
+    }
+
 });
 
 function setCompanyDetails() {
-    
+
     var allCompanies = getAllCompanies();
     var user = getSingleUserDetailsByUserId().Data;
-    debugger;
+
     if (allCompanies.Status) {
         var data = allCompanies.Data;
         $("#user-admin-layout-all-company").empty();
-        
+
         for (var i = 0; i < data.length; i++) {
 
             if (data[i].IS_DEFAULT == "Y") {
@@ -61,7 +66,7 @@ function setCompanyDetails() {
         $("#subscription-master-nav").hide();
     }
 
-    
+
     $("#disp-navbar-company-selector").append(`<a href="/BusinessAdmin/CompanyMaster" style="padding-right: 8px;" class="selectable-calendar-item">See all companies</a>`);
     $("#disp-navbar-company-selector").append(`<div class="add-company">
                                             <a href="/BusinessAdmin/CompanyMaster"><button>+ Add new company</button></a>
@@ -76,18 +81,19 @@ function openCompanyDashboard(companyId) {
 function setUserDetails() {
     var user = getSingleUserDetailsByUserId();
     var coinBalance = getUserCoinBalance();
-    debugger;
+
     $(".user-total-coin-balance").text(coinBalance.Data);
     if (user.Status) {
 
         var data = user.Data;
 
         if (localStorage.getItem("USER_ID") == null || localStorage.getItem("USER_ID") == undefined) {
-            
+
             localStorage.setItem("USER_ID", data.USER_EMAIL);
             localStorage.setItem("USER_EMAIL", data.USER_EMAIL);
             localStorage.setItem("USER_GENDER", data.GENDER);
             localStorage.setItem("USER_FIRST_NAME", data.FIRST_NAME);
+            localStorage.setItem("USER_LAST_NAME", data.LAST_NAME);
             localStorage.setItem("USER_NICK_NAME", data.NICK_NAME);
         }
 
@@ -96,7 +102,7 @@ function setUserDetails() {
             $(".layout-user-image").show();
         }
 
-        
+
         $(".layout-first-name").text(data.FIRST_NAME);
         $(".layout-last-name").text(data.LAST_NAME);
         $(".layout-email").text(data.USER_EMAIL);

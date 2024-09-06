@@ -917,7 +917,6 @@ namespace Barrway.Controllers
             }
         }
 
-
         public async Task<ActionResult> UnpublishCompany(BusinessCompanyModel model)
         {
             try
@@ -1384,7 +1383,7 @@ namespace Barrway.Controllers
             try
             {
 
-                var _validation = await businessUserService.GetCompanyActiveSubscriptionDetails(model.COMPANY_ID);
+                var _validation = await businessUserService.GetCompanyActiveSubscriptionDetails(model.Id, true);
 
                 if (!_validation.Status)
                 {
@@ -2027,6 +2026,21 @@ namespace Barrway.Controllers
         }
 
         [HttpPost]
+        public async Task<ActionResult> DeleteCalendar(string CalendarCode)
+        {
+            try
+            {
+                var Data = await businessUserService.DeleteCalendar(CalendarCode);
+
+                return Json(Data, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                return Json(new AddUpdateDelete() { Status = false, Message = ex.ToString() }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+        [HttpPost]
         public async Task<ActionResult> AddCompanyPhotoAlbum()
         {
             if (Request.Files.Count > 0)
@@ -2255,6 +2269,20 @@ namespace Barrway.Controllers
             }
         }
 
+        [HttpPost]
+        public async Task<ActionResult> UpdatePaymentDetails(BusinessCompanyModel model)
+        {
+            try
+            {
+                var data = await businessUserService.UpdatePaymentDetails(model);
+
+                return Json(data, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                return Json(new AddUpdateDelete() { Status = false, Message = ex.ToString() }, JsonRequestBehavior.AllowGet);
+            }
+        }
 
         public async Task<ActionResult> DraftCalander(string Id)
         {
@@ -2377,7 +2405,7 @@ namespace Barrway.Controllers
             }
         }
 
-        public async Task<ActionResult> GetCompanyPaymentHistory(GenerateDynamicFormData data, string CompanyId, string StartDate, string EndDate)
+        public async Task<ActionResult> GetCompanyPaymentHistory(GenerateDynamicFormData data, string StartDate, string EndDate)
         {
             try
             {
@@ -2403,7 +2431,7 @@ namespace Barrway.Controllers
 
                 }
 
-                var transactionData = await businessUserService.GetCompanyPaymentHistory(data, CompanyId, startDate, endDate);
+                var transactionData = await businessUserService.GetCompanyPaymentHistory(data, UserIdentity.UserName, startDate, endDate);
                 var transactionList = transactionData.Data;
                 double last_page = 0;
                 if (transactionList != null && transactionList.Count > 0)
