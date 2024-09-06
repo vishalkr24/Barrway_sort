@@ -13,7 +13,7 @@
 
     .inb-lst-header a.nav-link {
         color: unset;
-        border:none;
+        border: none;
     }
 
         .inb-lst-header a.nav-link.active {
@@ -282,6 +282,10 @@
             opacity: 1;
         }
     }
+
+    .inb-active-chat {
+        background: #e35c7c3b!important;
+    }
 </style>
 
 <div class="modal fade" id="messageOptionsModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-hidden="true">
@@ -316,7 +320,7 @@
     </div>
 </div>
 
-<div class="d-flex align-items-center" style="margin: -28px 0px -30px -25px;">
+<div class="d-flex align-items-center" style="margin: -28px -24px -30px -25px;">
     <div class="w-100 d-flex" style="height: calc(100vh - 62px)">
 
         <div id="inbox-list-container" class="d-flex h-100 inbox-list-container flex-column justify-content-between">
@@ -356,7 +360,7 @@
                         <ul class="inb-ul">
                             <li ng-repeat="inboxItem in inboxList">
                                 <!--<div class="d-flex gap-3 justify-content-between user-wrapper" ng-class="{seen: inboxItem.READ_STATUS}" ui-sref="company_inbox_chat({Username:{{inboxItem.user_id}}})">-->
-                                <div class="d-flex gap-3 justify-content-between user-wrapper" ui-sref="user_inbox_chat({CompanyCode:'{{inboxItem.user_id}}'})" data-unb-nm="{{inboxItem.name}}">
+                                <div class="d-flex gap-3 justify-content-between user-wrapper" ui-sref="user_inbox_chat({CompanyCode:'{{inboxItem.user_id}}'})" data-unb-nm="{{inboxItem.name}}" data-unb-uid="{{inboxItem.user_id}}">
                                     <div class="d-flex gap-3 w-100">
                                         <div class="profile-photo-cover">
                                             <img src="{{inboxItem.image.replace('~', '')}}" onerror="this.src='/assets/img/160x160/img1.jpg'" />
@@ -562,71 +566,71 @@
             gap: 12px;
         }
 
-        .current-search-msg {
-            background: #72328a !important;
-            color: white !important;
-        }
+    .current-search-msg {
+        background: #72328a !important;
+        color: white !important;
+    }
 
-        .inb-plg-message-container .inb-plg-rcvd-msg {
-            border-radius: 6px;
+    .inb-plg-message-container .inb-plg-rcvd-msg {
+        border-radius: 6px;
+        display: flex;
+        background: white;
+        align-self: flex-start;
+        color: #2b2b2b;
+        flex-flow: column;
+        box-shadow: 0px 3px 4px -1px #c7c7c7;
+        padding: 8px;
+        max-width: 320px;
+        border: 1px solid lightgrey;
+        margin-top: 6px;
+    }
+
+
+        .inb-plg-message-container .inb-plg-rcvd-msg .msg-text {
             display: flex;
-            background: white;
-            align-self: flex-start;
-            color: #2b2b2b;
-            flex-flow: column;
-            box-shadow: 0px 3px 4px -1px #c7c7c7;
-            padding: 8px;
-            max-width: 320px;
-            border: 1px solid lightgrey;
-            margin-top: 6px;
+            justify-content: flex-start;
+            justify-items: flex-start;
         }
 
+    .inb-plg-message-container .inb-plg-sent-msg {
+        border-radius: 6px;
+        display: flex;
+        background: #e35c7c;
+        align-self: flex-end;
+        color: #ffffff;
+        flex-flow: column;
+        box-shadow: 0px 3px 4px -1px #c7c7c7;
+        padding: 8px;
+        max-width: 320px;
+        border: 1px solid lightgrey;
+        margin-top: 6px;
+    }
 
-            .inb-plg-message-container .inb-plg-rcvd-msg .msg-text {
-                display: flex;
-                justify-content: flex-start;
-                justify-items: flex-start;
-            }
-
-        .inb-plg-message-container .inb-plg-sent-msg {
-            border-radius: 6px;
-            display: flex;
-            background: #e35c7c;
-            align-self: flex-end;
-            color: #ffffff;
-            flex-flow: column;
-            box-shadow: 0px 3px 4px -1px #c7c7c7;
-            padding: 8px;
-            max-width: 320px;
-            border: 1px solid lightgrey;
-            margin-top: 6px;
-        }
-
-            .inb-plg-message-container .inb-plg-sent-msg .msg-text {
-                display: flex;
-                justify-content: flex-end;
-                justify-items: flex-end;
-            }
-
-        .inb-plg-message-container .msg-timestamp {
-            font-size: 11px;
-            padding-top: 6px;
+        .inb-plg-message-container .inb-plg-sent-msg .msg-text {
             display: flex;
             justify-content: flex-end;
+            justify-items: flex-end;
         }
 
-            .inb-plg-message-container .msg-timestamp .msg-seen-status {
-                padding-left: 8px;
-                font-size: 13px;
+    .inb-plg-message-container .msg-timestamp {
+        font-size: 11px;
+        padding-top: 6px;
+        display: flex;
+        justify-content: flex-end;
+    }
+
+        .inb-plg-message-container .msg-timestamp .msg-seen-status {
+            padding-left: 8px;
+            font-size: 13px;
+        }
+
+            .inb-plg-message-container .msg-timestamp .msg-seen-status .fa-check {
+                font-weight: 100 !important;
             }
 
-                .inb-plg-message-container .msg-timestamp .msg-seen-status .fa-check {
-                    font-weight: 100 !important;
-                }
-
-                .inb-plg-message-container .msg-timestamp .msg-seen-status .fa-check-circle-o {
-                    font-weight: 100 !important;
-                }
+            .inb-plg-message-container .msg-timestamp .msg-seen-status .fa-check-circle-o {
+                font-weight: 100 !important;
+            }
 </style>
 
 <style>
@@ -669,7 +673,7 @@
         padding: 2px;
         border: 1px solid lightgrey;
         width: 50px;
-        background:white;
+        background: white;
         height: 50px;
         text-align: center;
         border-radius: 100%;
