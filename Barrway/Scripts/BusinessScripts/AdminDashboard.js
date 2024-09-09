@@ -55,7 +55,7 @@ function setDashboardData() {
 
                         let session20perc = (parseInt(sessionData[i].ASSIGNED_SESSIONS) * 20) / 100;
 
-                        if (parseInt(session20perc) <= parseInt(sessionData[i].SESSIONS_CREATED)) {
+                        if (parseInt(sessionData[i].ASSIGNED_SESSIONS) - parseInt(session20perc) <= parseInt(sessionData[i].SESSIONS_CREATED)) {
                             tr += `<tr>
                                                     <td>${sessionData[i].CALENDAR_NAME}</td>
                                                     <td class=""><span class="warning">${sessionData[i].SESSIONS_CREATED}/${sessionData[i].ASSIGNED_SESSIONS}</span></td>
