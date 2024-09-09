@@ -217,12 +217,14 @@ function DeleteCalendar(calendarCode) {
                 },
                 success: function (response) {
                     if (response.Status) {
+                        localStorage.removeItem("CALENDAR_CODE");
                         swal({
                             icon: "success",
                             title: "Calendar Deleted",
                             text: "Calendar deleted successfully!"
                         });
-                        setCalendarMaster();
+                        window.location.reload();
+                        /*setCalendarMaster();*/
                     } else {
                         swal({
                             icon: "info",

@@ -2451,9 +2451,6 @@ FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
 
         }
 
-
-
-
         public async Task<AddUpdateDelete> GetCompanyActiveSubscriptionDetails(string CompanyCode, bool IsCompanyId = false)
         {
 
@@ -2473,8 +2470,8 @@ FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
                             select 
                         subs.Id as 'SUBS_ID', subs.Id, subs.PACKAGE_ID, subs.ORDER_PRICE, subs.TRANSACTION_FEE,
                         subs.CALENDAR_AVAILABLE as 'ASSIGNED_CALENDARS',
-                        (select isNUll(subs.CALENDAR_AVAILABLE, 0) - cast((select isNull(count(*), 0) from BUSINESS_CALENDAR_MASTER_1925 cal where cal.COMPANY_CODE = @CompanyCode) as integer)) as 'AVAILABLE_CALENDARS',
-                        (select isNull(count(*), 0) from BUSINESS_CALENDAR_MASTER_1925 cal where cal.COMPANY_CODE = @CompanyCode) as 'CALENDARS_CREATED',
+                        (select isNUll(subs.CALENDAR_AVAILABLE, 0) - cast((select isNull(count(*), 0) from BUSINESS_CALENDAR_MASTER_1925 cal where cal.COMPANY_CODE = @CompanyCode and cal.STATUS != 'DELETED') as integer)) as 'AVAILABLE_CALENDARS',
+                        (select isNull(count(*), 0) from BUSINESS_CALENDAR_MASTER_1925 cal where cal.COMPANY_CODE = @CompanyCode and cal.STATUS != 'DELETED') as 'CALENDARS_CREATED',
                         subs.BOOKING_SESSION_COMPANY as 'ASSIGNED_BOOKINGS',
                         subs.SESSION_MONTH_COMPANY as 'ASSIGNED_SESSIONS',
                         subs.ADMIN_AVAILABLE as 'ASSIGNED_ADMIN',
@@ -3008,7 +3005,7 @@ FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
 											(select count(*) from CALENDAR_FORM_1935 cf where CALENDAR_CODE = f.CALENDAR_CODE and cf.[start] >= @StartDate and cf.[start] <= @EndDate) as 'SESSIONS_CREATED'
                                             from BUSINESS_CALENDAR_MASTER_1925 f
 											JOIN BUSINESS_COMPANY_MASTER_1924 CMP ON CMP.COMPANY_CODE = F.COMPANY_CODE
-		                                     where f.COMPANY_CODE = @CompanyCode and f.IS_VISIBLE = 'Y')
+		                                     where f.COMPANY_CODE = @CompanyCode and f.IS_VISIBLE = 'Y' and f.STATUS!='DELETED')
 		                                    select * from cte2 ORDER BY created_at DESC
 	                                else 
 		                                select null as 'result'
@@ -3333,7 +3330,7 @@ FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
 
                 if (package.Status)
                 {
-                    if (Convert.ToInt32(package.Data["ASSIGNED_CALENDARS"]?.ToString()) > 0)
+                    if (Convert.ToInt32(package.Data["AVAILABLE_CALENDARS"]?.ToString()) > 0)
                     {
 
                         model.IS_VISIBLE_ON_MARKETPLACE_HOME = "Y";
