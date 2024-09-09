@@ -68,6 +68,28 @@ function goToCompanyAdminMaster() {
     
 }
 
+function goToCompanyNotificationsMaster() {
+    if (localStorage.getItem("COMPANY_ID") != null && localStorage.getItem("COMPANY_ID") != "" && localStorage.getItem("COMPANY_ID") != undefined && localStorage.getItem("COMPANY_ID") != "null") {
+        if (localStorage.getItem("COMPANY_ROLE") == "SUPERUSER") {
+            window.location.href = "/BusinessAdmin/Notifications?CompanyId=" + localStorage.getItem("COMPANY_ID");
+        } else {
+            swal({
+                icon: "error",
+                title: "Access Denied",
+                text: "You are not authorized for this request."
+            });
+        }
+    } else {
+        swal({
+            icon: "error",
+            title: "Error",
+            text: "Please select a Company."
+        });
+        return;
+    }
+
+}
+
 function copyLinkToClipboard(event) {
     let copyText = BASE_URL + "Useradmin/BookEvent/" + event.attributes["data-eventid"].value
     navigator.clipboard.writeText(copyText);

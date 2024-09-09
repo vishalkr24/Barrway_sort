@@ -222,8 +222,10 @@ function DeleteCalendar(calendarCode) {
                             icon: "success",
                             title: "Calendar Deleted",
                             text: "Calendar deleted successfully!"
+                        }).then(function (check) {
+                            window.location.reload();
                         });
-                        window.location.reload();
+                        
                         /*setCalendarMaster();*/
                     } else {
                         swal({

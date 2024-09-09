@@ -1,0 +1,169 @@
+﻿
+@{
+    ViewBag.Title = "Notifications";
+    Layout = "~/Views/Shared/_BusinessAdminLayout.cshtml";
+}
+
+<link href="~/fg-assets/tabulator/css/tabulator_site.min.css" rel="stylesheet" />
+<link href="~/fg-newAssets/css/style.css" rel="stylesheet" />
+<link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css" integrity="sha384-wvfXpqpZZVQGK6TAh5PVlGOfQNHSoD2xbE+QkPxCAFlNEevoEH3Sl0sibVcOQVnN" crossorigin="anonymous">
+<main id="content" role="main" class="main">
+    
+    <div class="content container-fluid">
+        <div class="row">
+            <div class="col-md-12">
+                <div class="bredcrump">
+                    <span><a class="" href="javascript:void(0)">@Resource.Barrway_business</a> / <a href="javascript:void(0)">@Resource.Notifications</a> </span>
+                </div>
+            </div>
+        </div>
+
+        <style>
+            .input-holder {
+                border: 1px solid lightgrey;
+                border-radius: 3px;
+                width: calc(100%);
+                float: left;
+            }
+
+                .input-holder input {
+                    outline: none;
+                    border: none;
+                    width: calc(100% - 50px);
+                    display: inline;
+                }
+
+                .input-holder select {
+                    width: 250px;
+                    float: left;
+                    border: none;
+                    border-bottom: 0px solid #e4daff;
+                    /*border-right: 1px solid #8171B0;*/
+                    border-radius: 0px;
+                    border-bottom-right-radius: 0px;
+                }
+
+                .input-holder button {
+                    outline: none;
+                    border: none;
+                    width: 45px;
+                    border-radius: 4px;
+                    height: 42px;
+                    max-width: 130px !important;
+                    border-top-left-radius: 0px;
+                    border-bottom-left-radius: 0px;
+                }
+
+            @@media screen and (max-width: 800px) {
+
+                .input-holder input {
+                    outline: none;
+                    border: none;
+                    width: calc(100% - 50px);
+                    display: inline;
+                }
+
+                .input-holder select {
+                    width: 100%;
+                    float: left;
+                    border: none;
+                    border-bottom: 1px solid #e4daff;
+                    /*border-right: 1px solid #8171B0;*/
+                    border-radius: 0px;
+                    border-bottom-right-radius: 0px;
+                }
+            }
+
+            .invitation-btn {
+                background: white !important;
+                color: black !important;
+                border: 2px solid #88579a !important;
+                border-radius: 4px !important;
+            }
+        </style>
+
+        <div class="row mb-2">
+            <div class="col-md-12 form-inner" style="max-width:100%;">
+                <h2><b>@Resource.Admin Push @Resource.Notifications</b></h2>
+            </div>
+            <div class="col-md-12 form-inner" style="max-width:100%;">
+                <div style="">
+
+
+                    <div class="d-flex" style="align-items:end; justify-content:space-between;">
+                        <div class="d-flex align-items-end">
+                            @*<div>
+                                <label>Group Records By:</label>
+                                <select id="filter-admin-records" class="form-control" onchange="groupAdminRecords(this.value)" style="max-width: 150px;">
+                                    <option value="USER_EMAIL">Email</option>
+                                    <option value="USER_ID">User Id</option>
+                                    <option selected value="ROLE_TYPE">Role</option>
+                                </select>
+                            </div>
+                            <div>
+                                <button style=" margin-left: 8px;" title="View Invitations" class="btn btn-primary invitation-btn" onclick="setInvitationHistoryMaster()">History</button>
+                            </div>*@
+
+                        </div>
+                        <div>
+                            <button style="margin-top:-40px;" class="btn btn-primary" onclick="openSendNotificationsModal()"><i class="fa fa-plus" aria-hidden="true"></i> Add</button>
+                        </div>
+
+
+                    </div>
+
+                </div>
+
+
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-12">
+                <div class="tabulator-section">
+                    <div class="form-builder-loader text-center">
+                        <div class="loader">
+                            <i class="fa fa-spinner fa-pulse fa-fw"> </i>
+                            <div>
+                                Loading Form Tabulator...
+                            </div>
+                        </div>
+                    </div>
+                    <div id="form-records"></div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+</main>
+
+<div class="modal modal-m" id="SendNotificationsModal" role="dialog">
+
+    <div class="modal-dialog" role="document" style="margin: 0px; margin-left: auto;">
+        <div class="modal-content" style="height: 100vh;">
+            @*<div class="modal-header" style="text-align:right;">
+
+                </div>*@
+            <span type="button" onclick="closeSendNotificationsMethodModal()" style=" position: absolute; font-size: 30px; right: 20px; top: 16px; font-weight: bold; z-index: 999;">&times;</span>
+
+            <div class="modal-body">
+                <div class="form-horizontal">
+                    <h3 style="font-size: 24px; color: #4b4b4b;">Create Notification</h3>
+                    
+                </div>
+            </div>
+            <div class="modal-footer">
+
+            </div>
+
+        </div>
+    </div>
+</div>
+
+@section scripts{
+    <script src="~/Scripts/jquery.blockUI/jquery.blockUI.min.js"></script>
+    <script src="/fg-assets/tabulator/js/tabulator.js"></script>
+    <script src="/Scripts/BusinessScripts/NotificationsMaster.js"></script>
+}
+

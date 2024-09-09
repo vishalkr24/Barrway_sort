@@ -3424,6 +3424,7 @@
     <Content Include="assets\intl-tel-input\css\sprite.scss" />
     <None Include="Scripts\jquery-3.4.1.intellisense.js" />
     <Content Include="Scripts\BusinessScripts\AdminDashboard.js" />
+    <Content Include="Scripts\BusinessScripts\NotificationsMaster.js" />
     <Content Include="Scripts\BusinessScripts\AdminMaster.js" />
     <Content Include="Scripts\BusinessScripts\SetupCalendarEvent.js" />
     <Content Include="Scripts\BusinessScripts\SuperAdminLayoutManager.js" />
@@ -3726,6 +3727,7 @@
     <Content Include="Views\BusinessAdmin\Inbox.cshtml" />
     <Content Include="Views\BusinessAdmin\_CompanyPcakage.cshtml" />
     <Content Include="Views\Notification\Index.cshtml" />
+    <Content Include="Views\BusinessAdmin\Notifications.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\TempFileUploads\" />

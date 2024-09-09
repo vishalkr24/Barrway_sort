@@ -713,6 +713,52 @@ namespace Barrway.Controllers
 
         }
 
+        public async Task<ActionResult> Notifications(string CompanyId = null)
+        {
+            if (string.IsNullOrEmpty(CompanyId))
+            {
+                return RedirectToAction("Dashboard");
+            }
+
+            var result = await businessUserService.GetAllCompaniesByUserId(UserIdentity.UserID);
+
+            if (result.Status)
+            {
+                if (result.Data != null)
+                {
+                    List<IDictionary<string, object>> data = result.Data;
+
+                    if (data.Count > 0)
+                    {
+                        if (data.Any(x => x["ROLE_TYPE"]?.ToString() == "SUPERUSER" && x["Id"]?.ToString() == CompanyId))
+                        {
+                            return View();
+                        }
+                        else
+                        {
+                            TempData["ErrorMessage"] = "Access Denied!";
+                            return RedirectToAction("Dashboard");
+                        }
+                    }
+                    else
+                    {
+                        TempData["ErrorMessage"] = "Access Denied!";
+                        return RedirectToAction("Dashboard");
+                    }
+                }
+                else
+                {
+                    TempData["ErrorMessage"] = "Access Denied!";
+                    return RedirectToAction("Dashboard");
+                }
+            }
+            else
+            {
+                TempData["ErrorMessage"] = "Access Denied!";
+                return RedirectToAction("Dashboard");
+            }
+
+        }
 
         public async Task<ActionResult> CalendarTemplateMaster()
         {

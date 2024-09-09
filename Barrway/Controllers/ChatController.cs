@@ -1,5 +1,4 @@
-﻿using Firebase.Auth;
-using Firebase.Database;
+﻿using Firebase.Database;
 using Firebase.Database.Query;
 using Barrway.Service.IRepository;
 using Barrway.DTO.BusinessModels;
@@ -8,39 +7,20 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Web;
 using System.Web.Mvc;
-using Newtonsoft.Json;
 using System.Threading.Tasks;
 using Barrway.DTO.Common;
 using System.IO;
 using Barrway.Security;
-using FormGeneratorDTOs.DTOs;
-using System.Text;
-using System.Net.Http.Headers;
-using System.Net.Http;
-using Barrway.Utility.Common;
-using Microsoft.AspNet.SignalR;
-using Barrway.WebSocket;
-using Microsoft.IdentityModel.Tokens;
-using DocumentFormat.OpenXml.Office2010.Excel;
-
-using Barrway.DTO.MarketplaceModels;
-
-using DocumentFormat.OpenXml.EMMA;
 using System.Security.Claims;
-using System.Net.Sockets;
 using System.Configuration;
-using System.Runtime.CompilerServices;
 using Firebase.Storage;
 using Microsoft.AspNet.Http;
-using System.Web.Http.Results;
-
 
 namespace Barrway.Controllers
 {
     [BusinessAuthorize(Roles = "BUSINESS_USER,SUPERADMIN_USER,GENERAL_USER")]
     public class ChatController : BaseController
     {
-
         private readonly IBusinessUserService businessUserService;
         private readonly IGlobalMasterService globalMasterService;
         private readonly IPublicUserService publicUserService;
