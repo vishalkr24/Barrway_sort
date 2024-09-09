@@ -2375,8 +2375,8 @@ namespace Barrway.Service.Repository
                             select 
                         subs.Id as 'SUBS_ID', subs.Id, subs.PACKAGE_ID, subs.ORDER_PRICE, subs.TRANSACTION_FEE,
                         subs.CALENDAR_AVAILABLE as 'ASSIGNED_CALENDARS',
-                        (select isNUll(subs.CALENDAR_AVAILABLE, 0) - cast((select isNull(count(*), 0) from BUSINESS_CALENDAR_MASTER_1925 cal where cal.COMPANY_CODE = @CompanyCode) as integer)) as 'AVAILABLE_CALENDARS',
-                        (select isNull(count(*), 0) from BUSINESS_CALENDAR_MASTER_1925 cal where cal.COMPANY_CODE = @CompanyCode) as 'CALENDARS_CREATED',
+                        (select isNUll(subs.CALENDAR_AVAILABLE, 0) - cast((select isNull(count(*), 0) from BUSINESS_CALENDAR_MASTER_1925 cal where cal.COMPANY_CODE = @CompanyCode and cal.STATUS != 'DELETED') as integer)) as 'AVAILABLE_CALENDARS',
+                        (select isNull(count(*), 0) from BUSINESS_CALENDAR_MASTER_1925 cal where cal.COMPANY_CODE = @CompanyCode and cal.STATUS != 'DELETED) as 'CALENDARS_CREATED',
                         subs.BOOKING_SESSION_COMPANY as 'ASSIGNED_BOOKINGS',
                         subs.SESSION_MONTH_COMPANY as 'ASSIGNED_SESSIONS',
                         subs.ADMIN_AVAILABLE as 'ASSIGNED_ADMIN',

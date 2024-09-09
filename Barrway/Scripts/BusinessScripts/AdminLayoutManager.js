@@ -623,9 +623,12 @@ function setTop5Calendars() {
         //} else {
         //    len = 5;
         //}
-
+        
         for (var i = 0; i < calendars.length; i++) {
-            $("#calendarsSubMenu").append(`<a class="dropdown-item" onclick="GoToCalendarLayout(${calendars[i].Id}, '${calendars[i].CALENDAR_CODE}')" href="#" data-placement="left">${calendars[i].CALENDAR_NAME}</a>`);
+            if (calendars[i].STATUS != 'DELETED') {
+                $("#calendarsSubMenu").append(`<a class="dropdown-item" onclick="GoToCalendarLayout(${calendars[i].Id}, '${calendars[i].CALENDAR_CODE}')" href="#" data-placement="left">${calendars[i].CALENDAR_NAME}</a>`);
+            }
+            
         }
 
     } else {
