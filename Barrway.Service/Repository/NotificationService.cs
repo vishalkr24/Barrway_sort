@@ -47,58 +47,7 @@ namespace Barrway.Service.Repository
 
 
 
-        public async Task<List<IDictionary<string, object>>> GetCalendarList(string userId)
-        {            
-
-            string sqlString = $@"select DISTINCT BCL.Id,BCL.COMPANY_CODE,BCL.CALENDAR_CODE,BCL.CALENDAR_NAME from BUSINESS_CALENDAR_MASTER_1925 BCL 
-                                inner join  BUSINESS_COMPANY_MASTER_1924 BCM  on BCM.COMPANY_CODE=BCL.COMPANY_CODE
-                                where BCM.CREATED_USER_ID=(select Id from USER_MASTER_1915 where USER_ID='{userId}')";
-
-            var result = await sqlFunction.ExecuteSqlQuery(sqlString);
-            return result;
-        }
-
-
-        public async Task<List<IDictionary<string, object>>> GetServiceList(string userId)
-        {
-                      
-            string sqlString = $@"SELECT DISTINCT Sr.Id,Sr.CALENDAR_CODE,Sr.ACTIVITY_CODE,Sr.ACTIVITY_NAME FROM SERVICE_MASTER_1933 Sr
-                             inner join  BUSINESS_CALENDAR_MASTER_1925 BCL  on BCL.COMPANY_CODE=sr.COMPANY_CODE
-		                     inner join  BUSINESS_COMPANY_MASTER_1924 BCM  on BCM.COMPANY_CODE=BCL.COMPANY_CODE
-		                     inner join BUSINESS_ASSIGNED_USERS_1964 BAU   on BAU.COMPANY_ID=BCM.Id
-			                    where BAU.ASSIGNED_USER=(select Id from USER_MASTER_1915 where USER_ID='{userId}')";
-
-            var result = await sqlFunction.ExecuteSqlQuery(sqlString);
-            return result;
-        }
-
-
-        public async Task<List<IDictionary<string, object>>> GetSessionList(string userId)
-        {
-            ////need to write
-            string sqlString = $@"SELECT DISTINCT Sr.Id,Sr.CALENDAR_CODE,Sr.ACTIVITY_CODE,Sr.ACTIVITY_NAME FROM SERVICE_MASTER_1933 Sr
-                             inner join  BUSINESS_CALENDAR_MASTER_1925 BCL  on BCL.COMPANY_CODE=sr.COMPANY_CODE
-		                     inner join  BUSINESS_COMPANY_MASTER_1924 BCM  on BCM.COMPANY_CODE=BCL.COMPANY_CODE
-		                     inner join BUSINESS_ASSIGNED_USERS_1964 BAU   on BAU.COMPANY_ID=BCM.Id
-			                    where BAU.ASSIGNED_USER=(select Id from USER_MASTER_1915 where USER_ID='{userId}')";
-
-            var result = await sqlFunction.ExecuteSqlQuery(sqlString);
-            return result;
-        }
-
         
-        public async Task<List<IDictionary<string, object>>> GetClientList(string userId)
-        {
-            ////need to write
-            string sqlString = $@"SELECT DISTINCT Sr.Id,Sr.CALENDAR_CODE,Sr.ACTIVITY_CODE,Sr.ACTIVITY_NAME FROM SERVICE_MASTER_1933 Sr
-                             inner join  BUSINESS_CALENDAR_MASTER_1925 BCL  on BCL.COMPANY_CODE=sr.COMPANY_CODE
-		                     inner join  BUSINESS_COMPANY_MASTER_1924 BCM  on BCM.COMPANY_CODE=BCL.COMPANY_CODE
-		                     inner join BUSINESS_ASSIGNED_USERS_1964 BAU   on BAU.COMPANY_ID=BCM.Id
-			                    where BAU.ASSIGNED_USER=(select Id from USER_MASTER_1915 where USER_ID='{userId}')";
-
-            var result = await sqlFunction.ExecuteSqlQuery(sqlString);
-            return result;
-        }
 
 
 
@@ -113,14 +62,23 @@ namespace Barrway.Service.Repository
             //                inner join TRANSACTION_MASTER_1942 tm ON TM.STUDENT=PM.Id
             //                where tm.CALENDAR_CODE='{CalanderCode}'";
 
-            string sqlString = $@"SELECT um.USER_ID, 
-                           MAX(um.USER_EMAIL) AS USER_EMAIL, 
-                           MAX(um.FB_MESSAGE_TOKEN) AS FB_MESSAGE_TOKEN
-                    FROM USER_MASTER_1915 um
-                    INNER JOIN PARTICIPANT_MASTER_1940 PM ON PM.STUDENT_ID = um.USER_ID
-                    INNER JOIN TRANSACTION_MASTER_1942 tm ON tm.STUDENT = PM.Id
-                    WHERE tm.CALENDAR_CODE = '{CalanderCode}'
-                    GROUP BY um.USER_ID";
+            //string sqlString = $@"SELECT um.USER_ID, 
+            //                       MAX(um.USER_EMAIL) AS USER_EMAIL, 
+            //                       MAX(um.FB_MESSAGE_TOKEN) AS FB_MESSAGE_TOKEN
+            //                            FROM USER_MASTER_1915 um
+            //                    INNER JOIN PARTICIPANT_MASTER_1940 PM ON PM.STUDENT_ID = um.USER_ID
+            //                    INNER JOIN TRANSACTION_MASTER_1942 tm ON tm.STUDENT = PM.Id
+            //                    WHERE tm.CALENDAR_CODE = '{CalanderCode}'
+            //                    GROUP BY um.USER_ID";
+
+            string sqlString = $@"select DISTINCT UM.USER_ID,UM.FB_MESSAGE_TOKEN from TRANSACTION_MASTER_1942 TM         
+                                     inner join PARTICIPANT_MASTER_1940 PM ON   TM.STUDENT=PM.Id
+		                             INNER JOIN CALENDAR_FORM_1935  CF on CF.formGroupKey=TM.formGroupKey
+		                             INNER JOIN USER_MASTER_1915 UM ON   UM.USER_ID=PM.STUDENT_ID
+		                             WHERE TM.CALENDAR_CODE='{CalanderCode}'";
+
+
+
 
             var result = await sqlFunction.ExecuteSqlQuery(sqlString);
             return result;
@@ -132,24 +90,53 @@ namespace Barrway.Service.Repository
 
         public async Task<List<IDictionary<string, object>>> ParticiepentPerService(string ActivityId)
         {
-            string sqlString = $@"select DISTINCT pm.STUDENT_ID,um.FB_MESSAGE_TOKEN from CALENDAR_FORM_1935 CM
-                     inner join TRANSACTION_MASTER_1942 TM on TM.SLOT=CM.Id
-                     join PARTICIPANT_MASTER_1940 PM on TM.STUDENT=Pm.Id 
-                     inner join USER_MASTER_1915 um on um.USER_ID=PM.STUDENT_ID
-                     where CM.activities='{ActivityId}' ";//129
+
+            //string sqlString = $@"select distinct um.USER_ID, um.FB_MESSAGE_TOKEN from SERVICE_MASTER_1933 s
+            //                    join TRANSACTION_MASTER_1942 t on t.ACTIVITY = s.Id
+            //                    join PARTICIPANT_MASTER_1940 p on p.Id = t.STUDENT
+            //                    join USER_MASTER_1915 um on um.USER_ID = p.STUDENT_ID
+            //                    where s.Id = '{ActivityId}'";
+
+            string sqlString = $@"SELECT DISTINCT UM.USER_ID,UM.FB_MESSAGE_TOKEN FROM TRANSACTION_MASTER_1942 TM 
+                                 INNER JOIN PARTICIPANT_MASTER_1940 PM ON PM.Id=TM.STUDENT
+		                         INNER JOIN CALENDAR_FORM_1935 CF ON  CF.formGroupKey=TM.formGroupKey
+		                         INNER JOIN form_calenderreferrence  CLR ON CF.formGroupKey =CLR.formGroupKey  AND CLR.referrenceFormId=2303
+		                         INNER JOIN SERVICE_MASTER_1933 SM ON SM.Id=CLR.referrenceId
+		                         INNER JOIN USER_MASTER_1915 UM ON UM.USER_ID=PM.STUDENT_ID WHERE  SM.Id='{ActivityId}'";
 
             var result = await sqlFunction.ExecuteSqlQuery(sqlString);
             return result;
         }
 
-        public async Task<List<IDictionary<string, object>>> ParticiepenPerClassORcourse(string EventID)
+        public async Task<List<IDictionary<string, object>>> ParticiepenPerSession(string EventID)
         {
 
-            string sqlString = $@"select DISTINCT pm.STUDENT_ID,CM.Id,um.FB_MESSAGE_TOKEN from CALENDAR_FORM_1935 CM
-                                 inner join TRANSACTION_MASTER_1942 TM on TM.SLOT=CM.Id
-                                 inner join PARTICIPANT_MASTER_1940 PM on TM.STUDENT=Pm.Id 
-                                 inner join USER_MASTER_1915 um on um.USER_ID=PM.STUDENT_ID
-                                 where CM.Id='{EventID}'";//2845
+         
+
+            //string sqlString = $@"select distinct um.USER_ID, um.FB_MESSAGE_TOKEN 
+            //                        from CALENDAR_FORM_1935 cf
+            //                        join TRANSACTION_MASTER_1942 t on t.SLOT = cf.Id
+            //                        join PARTICIPANT_MASTER_1940 p on p.Id = t.STUDENT
+            //                        join USER_MASTER_1915 um on um.USER_ID = p.STUDENT_ID
+            //                        where cf.Id= '{EventID}'";//2845
+
+            string sqlString = $@"	select UM.USER_ID,UM.FB_MESSAGE_TOKEN from TRANSACTION_MASTER_1942  TM
+		                             INNER JOIN PARTICIPANT_MASTER_1940  PM ON PM.Id=TM.STUDENT
+				                     INNER JOIN CALENDAR_FORM_1935  CF ON CF.formGroupKey =TM.formGroupKey
+				                     INNER JOIN USER_MASTER_1915  UM ON UM.USER_ID=PM.STUDENT_ID 
+				                     WHERE CF.Id='{EventID}'";
+
+            var result = await sqlFunction.ExecuteSqlQuery(sqlString);
+            return result;
+        }
+
+
+        public async Task<List<IDictionary<string, object>>> ParticiepenPerPerson()
+        {        
+
+            string sqlString = $@"select * from  USER_MASTER_1915";//2845
+
+
 
             var result = await sqlFunction.ExecuteSqlQuery(sqlString);
             return result;

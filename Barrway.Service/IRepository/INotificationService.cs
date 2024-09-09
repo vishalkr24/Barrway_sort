@@ -13,14 +13,14 @@ namespace Barrway.Service.IRepository
        
         Task<FbToken> GetuserFBtoken(string userId);
         Task<AddUpdateDelete> UpdateFBtoken(string userId, string token);
-        Task<List<IDictionary<string, object>>> GetCalendarList(string userId);
-        Task<List<IDictionary<string, object>>> GetSessionList(string userId);
-        Task<List<IDictionary<string, object>>> GetClientList(string userId);
+    
         //
         Task<List<IDictionary<string, object>>> ParticiepentPerCalendar(string CalanderCode);
         Task<List<IDictionary<string, object>>> ParticiepentPerService(string ActivityId);
-        Task<List<IDictionary<string, object>>> ParticiepenPerClassORcourse(string EventID);
+        Task<List<IDictionary<string, object>>> ParticiepenPerSession(string EventID);
+        Task<List<IDictionary<string, object>>> ParticiepenPerPerson();
 
-       
+
+
     }
 }
