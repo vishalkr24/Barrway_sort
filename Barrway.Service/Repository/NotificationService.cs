@@ -18,9 +18,6 @@ namespace Barrway.Service.Repository
             this.sqlFunction = sqlFunction;
         }
 
-
-
-
         public async Task<FbToken> GetuserFBtoken(string userId)
         {
             string query = $@"select FB_TOKEN from PUBLIC_USER_ACCOUNT_1943 where USER_ID='{userId}'";
@@ -45,16 +42,7 @@ namespace Barrway.Service.Repository
 
         }
 
-
-
-        
-
-
-
-
-
-
-        public async Task<List<IDictionary<string, object>>> ParticiepentPerCalendar(string CalanderCode)
+        public async Task<List<IDictionary<string, object>>> ParticiepentPerCalendar(string CalendarCode)
         {
 
             //string sqlString = $@"SELECT DISTINCT um.USER_ID,um.USER_EMAIL,um.FB_MESSAGE_TOKEN  FROM USER_MASTER_1915  um
@@ -71,22 +59,26 @@ namespace Barrway.Service.Repository
             //                    WHERE tm.CALENDAR_CODE = '{CalanderCode}'
             //                    GROUP BY um.USER_ID";
 
-            string sqlString = $@"select DISTINCT UM.USER_ID,UM.FB_MESSAGE_TOKEN from TRANSACTION_MASTER_1942 TM         
-                                     inner join PARTICIPANT_MASTER_1940 PM ON   TM.STUDENT=PM.Id
-		                             INNER JOIN CALENDAR_FORM_1935  CF on CF.formGroupKey=TM.formGroupKey
-		                             INNER JOIN USER_MASTER_1915 UM ON   UM.USER_ID=PM.STUDENT_ID
-		                             WHERE TM.CALENDAR_CODE='{CalanderCode}'";
+            string sqlString = $@"declare @CalendarCode nvarchar(max) = '{CalendarCode}';
 
+                                  with cte as (select DISTINCT UM.USER_ID,UM.FB_MESSAGE_TOKEN from TRANSACTION_MASTER_1942 TM         
+                                                                     inner join PARTICIPANT_MASTER_1940 PM ON   TM.STUDENT=PM.Id
+		                                                             INNER JOIN CALENDAR_FORM_1935  CF on CF.formGroupKey=TM.formGroupKey
+		                                                             INNER JOIN USER_MASTER_1915 UM ON   UM.USER_ID=PM.STUDENT_ID
+		                                                             WHERE TM.CALENDAR_CODE=@CalendarCode
 
+									                                 union all
 
+									                                 select distinct um.USER_ID, um.FB_MESSAGE_TOKEN from ORDER_MASTER_1969 ord
+									                                 join USER_MASTER_1915 um on um.USER_ID = ord.USER_ID
+									                                 where ord.ORDER_TYPE = 'PACKAGE' and ord.CALENDAR_CODE = @CalendarCode and ord.PAYMENT_STATUS = 'complete'								 
+                                  )
+
+                                  select distinct * from cte;";
 
             var result = await sqlFunction.ExecuteSqlQuery(sqlString);
             return result;
         }
-
-
-
-
 
         public async Task<List<IDictionary<string, object>>> ParticiepentPerService(string ActivityId)
         {
@@ -97,12 +89,30 @@ namespace Barrway.Service.Repository
             //                    join USER_MASTER_1915 um on um.USER_ID = p.STUDENT_ID
             //                    where s.Id = '{ActivityId}'";
 
-            string sqlString = $@"SELECT DISTINCT UM.USER_ID,UM.FB_MESSAGE_TOKEN FROM TRANSACTION_MASTER_1942 TM 
-                                 INNER JOIN PARTICIPANT_MASTER_1940 PM ON PM.Id=TM.STUDENT
-		                         INNER JOIN CALENDAR_FORM_1935 CF ON  CF.formGroupKey=TM.formGroupKey
-		                         INNER JOIN form_calenderreferrence  CLR ON CF.formGroupKey =CLR.formGroupKey  AND CLR.referrenceFormId=2303
-		                         INNER JOIN SERVICE_MASTER_1933 SM ON SM.Id=CLR.referrenceId
-		                         INNER JOIN USER_MASTER_1915 UM ON UM.USER_ID=PM.STUDENT_ID WHERE  SM.Id='{ActivityId}'";
+            //string sqlString = $@"SELECT DISTINCT UM.USER_ID,UM.FB_MESSAGE_TOKEN FROM TRANSACTION_MASTER_1942 TM 
+            //                      INNER JOIN PARTICIPANT_MASTER_1940 PM ON PM.Id=TM.STUDENT
+		    //                      INNER JOIN CALENDAR_FORM_1935 CF ON  CF.formGroupKey=TM.formGroupKey
+		    //                      INNER JOIN form_calenderreferrence  CLR ON CF.formGroupKey =CLR.formGroupKey  AND CLR.referrenceFormId=2303
+		    //                      INNER JOIN SERVICE_MASTER_1933 SM ON SM.Id=CLR.referrenceId
+		    //                      INNER JOIN USER_MASTER_1915 UM ON UM.USER_ID=PM.STUDENT_ID WHERE  SM.Id='{ActivityId}'";
+
+            string sqlString = $@"declare @CalendarCode nvarchar(max) = (select CALENDAR_CODE from SERVICE_MASTER_1933 sm where sm.Id = '{ActivityId}');
+
+                                  with cte as (SELECT DISTINCT UM.USER_ID,UM.FB_MESSAGE_TOKEN FROM TRANSACTION_MASTER_1942 TM 
+                                                                     INNER JOIN PARTICIPANT_MASTER_1940 PM ON PM.Id=TM.STUDENT
+		                                                             INNER JOIN CALENDAR_FORM_1935 CF ON  CF.formGroupKey=TM.formGroupKey
+		                                                             INNER JOIN form_calenderreferrence  CLR ON CF.formGroupKey =CLR.formGroupKey  AND CLR.referrenceFormId=2303
+		                                                             INNER JOIN SERVICE_MASTER_1933 SM ON SM.Id=CLR.referrenceId
+		                                                             INNER JOIN USER_MASTER_1915 UM ON UM.USER_ID=PM.STUDENT_ID WHERE  SM.Id='{ActivityId}'
+
+									                                 union all
+
+									                                 select distinct um.USER_ID, um.FB_MESSAGE_TOKEN from ORDER_MASTER_1969 ord
+									                                 join USER_MASTER_1915 um on um.USER_ID = ord.USER_ID
+									                                 where ord.ORDER_TYPE = 'PACKAGE' and ord.CALENDAR_CODE = @CalendarCode and ord.PAYMENT_STATUS = 'complete'								 
+                                  )
+
+                                  select distinct * from cte;";
 
             var result = await sqlFunction.ExecuteSqlQuery(sqlString);
             return result;
@@ -120,11 +130,28 @@ namespace Barrway.Service.Repository
             //                        join USER_MASTER_1915 um on um.USER_ID = p.STUDENT_ID
             //                        where cf.Id= '{EventID}'";//2845
 
-            string sqlString = $@"	select UM.USER_ID,UM.FB_MESSAGE_TOKEN from TRANSACTION_MASTER_1942  TM
-		                             INNER JOIN PARTICIPANT_MASTER_1940  PM ON PM.Id=TM.STUDENT
-				                     INNER JOIN CALENDAR_FORM_1935  CF ON CF.formGroupKey =TM.formGroupKey
-				                     INNER JOIN USER_MASTER_1915  UM ON UM.USER_ID=PM.STUDENT_ID 
-				                     WHERE CF.Id='{EventID}'";
+            //string sqlString = $@"	select UM.USER_ID,UM.FB_MESSAGE_TOKEN from TRANSACTION_MASTER_1942  TM
+		          //                   INNER JOIN PARTICIPANT_MASTER_1940  PM ON PM.Id=TM.STUDENT
+				        //             INNER JOIN CALENDAR_FORM_1935  CF ON CF.formGroupKey =TM.formGroupKey
+				        //             INNER JOIN USER_MASTER_1915  UM ON UM.USER_ID=PM.STUDENT_ID 
+				        //             WHERE CF.Id='{EventID}'";
+
+            string sqlString = $@"declare @CalendarCode nvarchar(max) = (select CALENDAR_CODE from CALENDAR_FORM_1935 cf where cf.Id = '{EventID}');
+
+                                  with cte as (select UM.USER_ID,UM.FB_MESSAGE_TOKEN from TRANSACTION_MASTER_1942  TM
+		                                                             INNER JOIN PARTICIPANT_MASTER_1940  PM ON PM.Id=TM.STUDENT
+				                                                     INNER JOIN CALENDAR_FORM_1935  CF ON CF.formGroupKey =TM.formGroupKey
+				                                                     INNER JOIN USER_MASTER_1915  UM ON UM.USER_ID=PM.STUDENT_ID 
+				                                                     WHERE CF.Id='{EventID}'
+
+									                                 union all
+
+									                                 select distinct um.USER_ID, um.FB_MESSAGE_TOKEN from ORDER_MASTER_1969 ord
+									                                 join USER_MASTER_1915 um on um.USER_ID = ord.USER_ID
+									                                 where ord.ORDER_TYPE = 'PACKAGE' and ord.CALENDAR_CODE = @CalendarCode and ord.PAYMENT_STATUS = 'complete'								 
+                                  )
+
+                                  select distinct * from cte;";
 
             var result = await sqlFunction.ExecuteSqlQuery(sqlString);
             return result;

@@ -76,7 +76,7 @@ function setCalendarMaster() {
                     }
 
 
-                }, headerSort: false
+                }, headerFilter: "input"
             },
             { title: 'Status', field: 'STATUS', headerFilter: "input" },
             { title: 'Company Code', field: 'COMPANY_CODE', headerFilter: "input" },
