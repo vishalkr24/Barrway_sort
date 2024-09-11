@@ -75,12 +75,13 @@
             background: white;
         }
 
-            .inb-user-list-container li .user-wrapper:hover, .user-wrapper.seen:hover {
+            .inb-user-list-container li .user-wrapper:hover, .user-wrapper.msg-unseen:hover {
                 background: #ebebeb;
             }
 
-            .inb-user-list-container li .user-wrapper.seen {
+            .inb-user-list-container li .user-wrapper.msg-unseen {
                 background: #efefefff;
+                font-weight: bold !important;
             }
 
     .inbox-counter {
@@ -285,6 +286,52 @@
     .inb-active-chat {
         background: #e35c7c3b !important;
     }
+
+
+    .msg-attachment {
+        display: flex;
+        flex-direction: row-reverse;
+        gap: 10px;
+        align-items: center;
+    }
+
+    .remove_message {
+        text-align: right;
+        width: 100%;
+        flex-direction: column;
+        display: flex;
+    }
+
+    .inb-usr-msg:hover .remove_message {
+        opacity: 1;
+        transition: all 0.2s ease-in-out;
+        transform: translateX(0px);
+    }
+
+    .remove_message {
+        opacity: 0;
+    }
+
+    .msg-inner {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .remove_message {
+        position: absolute;
+        top: 0;
+        left: -31px;
+        color: #e2476c !important;
+        background-color: #ffffff;
+        width: 23px;
+        text-align: center;
+        border-radius: 40px;
+        border: 1px solid #e2476c;
+        padding: 4px 0px;
+        cursor: pointer;
+        transition: all 0.2s ease-in-out;
+        transform: translateX(20px);
+    }
 </style>
 
 <div class="modal fade" id="messageOptionsModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-hidden="true">
@@ -333,7 +380,7 @@
                         <div style="width: 20%;" class="d-flex justify-content-center align-items-center">
                             <button class="inb-lst-filter-btn btn">
                                 <!--<img src="/assets/marketplace/image/filter2.png" style="width: 100%; height: 100%;" />-->
-                                {{searchInboxResults.length}}
+                                {{searchInboxResults.length}} <span ng-if="searchInboxResults.length > 0"><i class="fa fa-angle-down" style="padding-left: 6px;" aria-hidden="true"></i></span>
                             </button>
                         </div>
                     </form>
@@ -353,13 +400,14 @@
 
                 <div class="inb-user-list-container">
                     <div style="padding: 16px;">
-                        <label style="color: #a3a3a3;">Inbox <span class="inbox-counter">{{inboxList.length}}</span></label>
+                        <label style="color: #a3a3a3;">Inbox <span class="inbox-counter">{{inboxUnreadCounter}}</span></label>
                     </div>
                     <div>
                         <ul class="inb-ul">
                             <li ng-repeat="inboxItem in inboxList">
                                 <!--<div class="d-flex gap-3 justify-content-between user-wrapper" ng-class="{seen: inboxItem.READ_STATUS}" ui-sref="company_inbox_chat({Username:{{inboxItem.CHAT_USER_ID}}})">-->
-                                <div class="d-flex gap-3 justify-content-between user-wrapper" ui-sref="company_inbox_chat({Username:'{{inboxItem.user_id}}'})" data-unb-nm="{{inboxItem.name}}" data-unb-uid="{{inboxItem.user_id}}">
+                                
+                                <div class="d-flex gap-3 justify-content-between user-wrapper" ng-class="{'msg-unseen': !inboxItem.seen}" ui-sref="company_inbox_chat({Username:'{{inboxItem.user_id}}'})" data-unb-nm="{{inboxItem.name + inboxItem.user_id}}" data-unb-uid="{{inboxItem.user_id}}">
                                     <div class="d-flex gap-3 w-100">
                                         <div class="profile-photo-cover">
                                             <img src="{{inboxItem.image.replace('~', '')}}" onerror="this.src='/assets/img/160x160/img1.jpg'" />
@@ -434,23 +482,28 @@
                                     {{chatItem.date}}
                                 </div>
                                 <div ng-repeat="chat in chatItem.chats" data-message-id="{{chat.id}}" class="inb-usr-msg" ng-class="{'inb-plg-sent-msg': chat.myMessage,'inb-plg-rcvd-msg': !chat.myMessage, 'short-msg': (chat.message_type == 'text' && chat.message.length < 12)}">
-                                    <div class="msg-text" ng-if="chat.message_type=='text'">
-                                        {{chat.message}}
+                                    <div class="remove_message" ng-if="chat.myMessage" ng-click="showMessageOptionsModal(chat.id)">
+                                        <i class="fa fa-ellipsis-v" aria-hidden="true"></i>
                                     </div>
-                                    <div class="msg-attachment" ng-if="chat.message_type=='attachment'">
-                                        <div style="height: 20px; overflow:hidden; text-overflow: ellipsis; font-size: 12px; color: lightgrey;" ng-if="!chat.attachment_type.includes('image')">
-                                            {{chat.attachment_name}}
+                                    <div class="msg-inner" ng-class="{'short-msg': (chat.message_type == 'text' && chat.message.length < 12)}">
+                                        <div class="msg-text" ng-if="chat.message_type=='text'">
+                                            {{chat.message}}
                                         </div>
-                                        <img src="{{chat.attachment_url}}" ng-if="chat.attachment_type.includes('image')" />
-                                        <img src="/assets/css/images/attachment-img.PNG" ng-if="!chat.attachment_type.includes('image')" />
+                                        <div class="msg-attachment" ng-if="chat.message_type=='attachment'">
+                                            <div style="height: auto; font-size: 14px; overflow-wrap: break-word; max-width: calc(100% - 67px); " ng-if="!chat.attachment_type.includes('image')">
+                                                {{chat.attachment_name}}
+                                            </div>
+                                            <img src="{{chat.attachment_url}}" class="img-2" ng-if="chat.attachment_type.includes('image')" />
+                                            <img src="/assets/css/images/attachment-img.PNG" class="img" ng-if="!chat.attachment_type.includes('image')" />
 
-                                    </div>
-                                    <div class="msg-timestamp">
-                                        {{chat.time}}
-                                        <!--<span class="msg-seen-status" ng-if="chat.myMessage">
-                                            <i class="fa fa-check" aria-hidden="true" ng-if="!chat.seen" title="sent at {{chat.time}}"></i>
-                                            <i class="fa fa-check-circle-o" aria-hidden="true" ng-if="chat.seen" title="seen at {{chat.seen_time}}"></i>
-                                        </span>-->
+                                        </div>
+                                        <div class="msg-timestamp">
+                                            {{chat.time}}
+                                            <span class="msg-seen-status" ng-if="chat.myMessage">
+                                                <i class="fa fa-check" aria-hidden="true" ng-if="!chat.seen" title="sent at {{chat.time}}"></i>
+                                                <i class="fa fa-check-circle-o" aria-hidden="true" ng-if="chat.seen" title="seen at {{chat.seen_time}}"></i>
+                                            </span>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
@@ -520,11 +573,18 @@
         max-width: 1000px;
     }
 
-        .inb-plg-message-container .msg-attachment img {
-            height: 100px;
+        .inb-plg-message-container .msg-attachment .img {
+            height: 50px;
             width: auto;
             max-width: 100%;
-            border-radius: 4px;
+            border-radius: 5px;
+        }
+
+        .inb-plg-message-container .msg-attachment .img-2 {
+            height: 100%;
+            width: auto;
+            max-width: 100%;
+            border-radius: 5px;
         }
 
         .inb-plg-message-container .inb-plg-date-tag {
@@ -541,71 +601,74 @@
             gap: 12px;
         }
 
-        .current-search-msg {
-            background: #72328a !important;
-            color: white !important;
-        }
+    .current-search-msg {
+        background: #72328a !important;
+        color: white !important;
+    }
 
-        .inb-plg-message-container .inb-plg-rcvd-msg {
-            border-radius: 6px;
+    .inb-plg-message-container .inb-plg-rcvd-msg {
+        border-radius: 6px;
+        display: flex;
+        background: white;
+        align-self: flex-start;
+        color: #2b2b2b;
+        flex-flow: column;
+        box-shadow: 0px 3px 4px -1px #c7c7c7;
+        padding: 8px;
+        max-width: 320px;
+        border: 1px solid lightgrey;
+        margin-top: 6px;
+        border-top-left-radius: 0px;
+    }
+
+
+        .inb-plg-message-container .inb-plg-rcvd-msg .msg-text {
             display: flex;
-            background: white;
-            align-self: flex-start;
-            color: #2b2b2b;
-            flex-flow: column;
-            box-shadow: 0px 3px 4px -1px #c7c7c7;
-            padding: 8px;
-            max-width: 320px;
-            border: 1px solid lightgrey;
-            margin-top: 6px;
+            justify-content: flex-start;
+            justify-items: flex-start;
         }
 
+    .inb-plg-message-container .inb-plg-sent-msg {
+        border-radius: 6px;
+        /*display: flex;*/
+        background: #e35c7c;
+        align-self: flex-end;
+        color: #ffffff;
+        flex-flow: column;
+        box-shadow: 0px 3px 4px -1px #c7c7c7;
+        padding: 8px;
+        max-width: 320px;
+        border: 1px solid lightgrey;
+        margin-top: 6px;
+        position: relative;
+        border-bottom-right-radius: 0px;
+    }
 
-            .inb-plg-message-container .inb-plg-rcvd-msg .msg-text {
-                display: flex;
-                justify-content: flex-start;
-                justify-items: flex-start;
-            }
-
-        .inb-plg-message-container .inb-plg-sent-msg {
-            border-radius: 6px;
-            display: flex;
-            background: #e35c7c;
-            align-self: flex-end;
-            color: #ffffff;
-            flex-flow: column;
-            box-shadow: 0px 3px 4px -1px #c7c7c7;
-            padding: 8px;
-            max-width: 320px;
-            border: 1px solid lightgrey;
-            margin-top: 6px;
-        }
-
-            .inb-plg-message-container .inb-plg-sent-msg .msg-text {
-                display: flex;
-                justify-content: flex-end;
-                justify-items: flex-end;
-            }
-
-        .inb-plg-message-container .msg-timestamp {
-            font-size: 11px;
-            padding-top: 6px;
+        .inb-plg-message-container .inb-plg-sent-msg .msg-text {
             display: flex;
             justify-content: flex-end;
+            justify-items: flex-end;
         }
 
-            .inb-plg-message-container .msg-timestamp .msg-seen-status {
-                padding-left: 8px;
-                font-size: 13px;
+    .inb-plg-message-container .msg-timestamp {
+        font-size: 11px;
+        padding-top: 6px;
+        display: flex;
+        justify-content: flex-end;
+    }
+
+        .inb-plg-message-container .msg-timestamp .msg-seen-status {
+            padding-left: 8px;
+            font-size: 13px;
+        }
+
+            .inb-plg-message-container .msg-timestamp .msg-seen-status .fa-check {
+                font-weight: 100 !important;
             }
 
-                .inb-plg-message-container .msg-timestamp .msg-seen-status .fa-check {
-                    font-weight: 100 !important;
-                }
-
-                .inb-plg-message-container .msg-timestamp .msg-seen-status .fa-check-circle-o {
-                    font-weight: 100 !important;
-                }
+            .inb-plg-message-container .msg-timestamp .msg-seen-status .fa-check-circle-o {
+                font-weight: 100 !important;
+            }
 </style>
 
 <style>

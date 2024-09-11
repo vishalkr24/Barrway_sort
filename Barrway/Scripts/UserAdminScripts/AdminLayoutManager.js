@@ -1,4 +1,7 @@
-﻿$(document).ready(function () {
+﻿let inboxList = [];
+var inboxRef = null;
+var database = null;
+$(document).ready(function () {
 
     setUserDetails();
     setCompanyDetails();
@@ -6,8 +9,60 @@
     if (window.location.href.includes("inbox")) {
         $("#content #inner-content").css("padding", "0px!important;")
     }
+    
+    initializeFirebase();
 
 });
+
+function initializeFirebase() {
+
+    let CompanyCode = $("#userUidHidden").val();
+
+    if (CompanyCode == null || CompanyCode == undefined || CompanyCode == "null" || CompanyCode == "")
+        return;
+
+    let config = {
+        apiKey: "AIzaSyDLRGuFaguvrPEKEkNjAYjINEIu3wyj8Nc",
+        authDomain: "barrway-b1b6f.firebaseapp.com",
+        databaseURL: "https://barrway-b1b6f-default-rtdb.firebaseio.com",
+        projectId: "barrway-b1b6f",
+        storageBucket: "barrway-b1b6f.appspot.com",
+        messagingSenderId: "435457852789",
+        appId: "1:435457852789:web:0a90bdc61b79384621bf3c",
+        measurementId: "G-DN7HB9105Y"
+    };
+
+    if (firebase.apps.length === 0) {
+        firebase.initializeApp(config);
+    }
+
+    if (inboxRef != null) {
+        inboxRef.off();
+        inboxRef = null;
+    }
+
+    if (database != null) {
+        database = null;
+    }
+
+    database = firebase.database();
+    inboxRef = database.ref('recent_chat/' + CompanyCode);
+
+    inboxRef.on('child_added', (snapshot) => {
+        let newMessage = snapshot.val();
+        newMessage["id"] = snapshot.key;
+        inboxList.push(newMessage);
+        $(".lyt-inb-unseen-counter").text(inboxList.filter(x => !x.seen).length)
+    });
+
+    inboxRef.on('child_changed', (snapshot) => {
+        let newMessage = snapshot.val();
+        inboxList.find(x => x.user_id == snapshot.key).seen = newMessage.seen;
+        $(".lyt-inb-unseen-counter").text(inboxList.filter(x => !x.seen).length);
+    });
+
+
+}
 
 function setCompanyDetails() {
 

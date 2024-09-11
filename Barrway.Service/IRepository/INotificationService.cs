@@ -9,18 +9,12 @@ using System.Threading.Tasks;
 namespace Barrway.Service.IRepository
 {
     public interface INotificationService
-    {
-       
+    {  
         Task<FbToken> GetuserFBtoken(string userId);
         Task<AddUpdateDelete> UpdateFBtoken(string userId, string token);
-    
-        //
         Task<List<IDictionary<string, object>>> ParticiepentPerCalendar(string CalanderCode);
         Task<List<IDictionary<string, object>>> ParticiepentPerService(string ActivityId);
         Task<List<IDictionary<string, object>>> ParticiepenPerSession(string EventID);
         Task<List<IDictionary<string, object>>> ParticiepenPerPerson();
-
-
-
     }
 }
