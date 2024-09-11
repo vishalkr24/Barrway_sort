@@ -42,7 +42,9 @@ namespace Barrway.Controllers.API.v1
         }
 
         [HttpPost]
-        [Route("api/user/updateFBToken")]
+
+        [Route("api/user/updateFBToken/")]
+
         public async Task<IHttpActionResult> UpdateFBtoken(FbToken data)
         {
             try

@@ -35,6 +35,105 @@ namespace Barrway.Controllers
             return View();
         }
 
+        
+        [HttpPost]
+        public async Task<ActionResult> Sendpushnotification(string Message)
+        {
+            try
+            {
+                //IMobileMessagingClient mobileMessagingClient = DependencyResolver.Current.GetService<MobileMessagingClient>();
+                IPushNotificationFCMService PushmobileMessagingClient = DependencyResolver.Current.GetService<PushNotificationFCMService>();
+                IDictionary<string, string> payload = new Dictionary<string, string>();
+                payload.Add("title", "Test Barrway");
+                payload.Add("message", Message);                
+                List<string> FB_TOKEN = new List<string>();
+                string token = "eE1iBLdlRMK4HeFMAq7zwu:APA91bHQ3HXyl-tHYjhfbMWbDeC5TTVMASvEY6Vq5mflBXeQTfou-9PHzrAQo4v3RgmaIZIyu_bpMU37wjcqiDA1fPkwKFHh4y7BiyOEEeovu7Q-11QLlvPT9YyLUY-EDE3miFLc3x3D";
+                FB_TOKEN.Add(token);
+               // await mobileMessagingClient.SendNotificationAllWebReq(payload, FB_TOKEN);
+
+                string Title = "Barrway notification testing";
+               
+                var i=PushmobileMessagingClient.SendToUsers(FB_TOKEN, Title, Message);
+
+
+                return Json(new { status=true,Message="Success !" }, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                return Json(new AddUpdateDelete() { Status = false, Message = ex.ToString() }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+
+
+
+        //private async Task Sendpushnotification(int id)
+        //{
+        //    var Result = await NotificationService.ParticiepenPerSession("EventID");
+        //    var notification = Result.FirstOrDefault();
+        //    if (notification != null)
+        //    {
+        //        int page = 1;
+        //        int size = 500;
+        //        string sendTo = notification["PNOTI_SENDTO"]?.ToString() ?? "";
+
+        //        IMobileMessagingClient mobileMessagingClient = DependencyResolver.Current.GetService<MobileMessagingClient>();
+        //        if (!string.IsNullOrEmpty(sendTo))
+        //        {
+        //            IDictionary<string, string> payload = new Dictionary<string, string>();
+        //            string PNOTI_ENG = notification["PNOTI_ENG"]?.ToString() ?? "";
+        //            string PNOTI_CHI = notification["PNOTI_CHI"]?.ToString() ?? "";
+        //            string N_CODE = notification["PNOTI_PAGE_LINK"]?.ToString() ?? "";
+        //            string IS_DETAIL = notification["PNOTI_IS_DETAIL"]?.ToString() ?? "";
+        //            string PNOTI_DETAIL_ID = notification["PNOTI_DETAIL_ID"]?.ToString() ?? "";
+
+        //            payload.Add("title", "Moodies Care");
+        //            payload.Add("message", PNOTI_ENG);
+        //            payload.Add("message_chi", PNOTI_CHI);
+        //            payload.Add("N_CODE", N_CODE);
+        //            payload.Add("DETAIL_ID", PNOTI_DETAIL_ID);
+        //            payload.Add("IS_DETAIL", IS_DETAIL);
+
+        //            if (sendTo.ToLower() == "counsellor")
+        //            {
+        //                while (true)
+        //                {
+        //                    var counsellorList = await NotificationService.ParticiepenPerSession("EventID");
+
+        //                    if (counsellorList.Count() == 0)
+        //                    {
+        //                        break;
+        //                    }
+        //                    var counsellorNameList = counsellorList.Where(x => !string.IsNullOrEmpty(x["FIRBASE_REG_ID"]?.ToString())).Select(x => x["FIRBASE_REG_ID"].ToString().Trim()).ToList();
+        //                    await mobileMessagingClient.SendNotificationAllWebReq(payload, counsellorNameList);
+        //                    page++;
+        //                }
+
+        //            }
+        //            if (sendTo.ToLower() == "general user")
+        //            {
+        //                while (true)
+        //                {
+        //                    var generalUserList = await NotificationService.ParticiepenPerSession("EventID");
+
+        //                    if (generalUserList.Count() == 0)
+        //                    {
+        //                        break;
+        //                    }
+        //                    var generalUserNameList = generalUserList.Where(x => !string.IsNullOrEmpty(x["FIRBASE_REG_ID"]?.ToString())).Select(x => x["FIRBASE_REG_ID"].ToString().Trim()).ToList();
+        //                    await mobileMessagingClient.SendNotificationAllWebReq(payload, generalUserNameList);
+
+        //                    page++;
+        //                }
+        //            }
+        //        }
+        //    }
+
+        //}
+
+
+
+
         public ActionResult GetNotifications()
         {
             return View();
