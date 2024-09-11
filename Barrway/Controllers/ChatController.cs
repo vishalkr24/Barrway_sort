@@ -15,6 +15,7 @@ using System.Security.Claims;
 using System.Configuration;
 using Firebase.Storage;
 using Microsoft.AspNet.Http;
+using Newtonsoft.Json;
 
 namespace Barrway.Controllers
 {
@@ -177,11 +178,14 @@ namespace Barrway.Controllers
                         var recentChatFirebaseModel = new UpdateRecentChatFirebaseModel()
                         {
                             message = Message,
-                            seen = false,
+                            seen = true,
                             time = long.Parse(currentTime)
                         };
 
                         firebaseClient.Child("recent_chat/" + UserId + "/" + Contact).PatchAsync(recentChatFirebaseModel);
+
+                        recentChatFirebaseModel.seen = false;
+
                         firebaseClient.Child("recent_chat/" + Contact + "/" + UserId).PatchAsync(recentChatFirebaseModel);
                     }
                     else
@@ -220,7 +224,7 @@ namespace Barrway.Controllers
                             recentChatFirebaseModel = new RecentChatFirebaseModel()
                             {
                                 message = Message,
-                                seen = false,
+                                seen = true,
                                 time = long.Parse(currentTime),
                                 image = image,
                                 user_id = user_id,
@@ -245,7 +249,7 @@ namespace Barrway.Controllers
                             var recentChatFirebaseModel = new RecentChatFirebaseModel()
                             {
                                 message = Message,
-                                seen = false,
+                                seen = true,
                                 time = long.Parse(currentTime),
                                 image = image,
                                 user_id = user_id,
@@ -276,47 +280,13 @@ namespace Barrway.Controllers
                         
                     }
 
-                    firebaseClient.Child("messages/" + UserId + "/" + Contact).PostAsync(sendMessageData);
-                    firebaseClient.Child("messages/" + Contact + "/" + UserId).PostAsync(sendMessageData);
-                }
+                    //firebaseClient.Child("messages/" + UserId + "/" + Contact).PostAsync(sendMessageData);
+                    //firebaseClient.Child("messages/" + Contact + "/" + UserId).PostAsync(sendMessageData);
+                    var key = (await firebaseClient.Child("messages/" + UserId + "/" + Contact).PostAsync(sendMessageData)).Key;
 
-                return Json("success");
-            }
-            catch (Exception ex)
-            {
-                return null;
-            }
-        }
-
-        [HttpPost]
-        public async Task<JsonResult> UpdateMessageSeenStatus(string Contact, string UserId, string MessageId)
-        {
-            try
-            {
-                var identity = (ClaimsIdentity)User.Identity;
-                IEnumerable<Claim> claims = identity.Claims;
-                string myUID = APIUserIdentity.UserID;
-                string userName = APIUserIdentity.UserName;
-
-                DateTimeOffset dto = new DateTimeOffset(DateTime.UtcNow);
-                string currentTime = dto.ToUnixTimeMilliseconds().ToString();
-
-                var messages = await firebaseClient
-                                     .Child($"messages/{Contact}/{UserId}")
-                                     .OnceAsync<MessageDataModel>();
-
-                foreach (var message in messages)
-                {
-                    if (message.Key == MessageId)
-                    {
-                        message.Object.seen_time = long.Parse(currentTime);
-
-                        firebaseClient
-                            .Child($"recent_chat/{Contact}/{UserId}/{message.Key}")
-                            .PatchAsync(message.Object);
-
-                        break;
-                    }   
+                    // Post the message data using the generated key
+                    await firebaseClient.Child("messages/" + UserId + "/" + Contact + "/" + key).PutAsync(sendMessageData);
+                    await firebaseClient.Child("messages/" + Contact + "/" + UserId + "/" + key).PutAsync(sendMessageData);
                 }
 
                 return Json("success");
@@ -445,15 +415,20 @@ namespace Barrway.Controllers
 
                 if (!string.IsNullOrEmpty(MessageId))
                 {
-                    var messageData = await firebaseClient.Child("messages/" + UserId + "/" + Contact + "/").OnceAsync<MessageDataModel>();
+                    var messageData = await firebaseClient.Child("messages/" + UserId + "/" + Contact + "/").OnceAsync<Object>();
 
                     foreach (var item in messageData)
                     {
                         if (item.Key == MessageId)
                         {
-                            firebaseClient.Child("messages/" + UserId + "/" + Contact + "/" + MessageId).DeleteAsync();
-                            firebaseClient.Child("messages/" + Contact + "/" + UserId + "/" + MessageId).DeleteAsync();
-                            break;
+                            var temp = JsonConvert.DeserializeObject<MessageDataViewModel>(JsonConvert.SerializeObject(item.Object));
+                            if (temp.user_id == UserId)
+                            {
+                                firebaseClient.Child("messages/" + UserId + "/" + Contact + "/" + MessageId).DeleteAsync();
+                                firebaseClient.Child("messages/" + Contact + "/" + UserId + "/" + MessageId).DeleteAsync();
+                                break;
+                            }
+                            
                         }
                     }
 
@@ -501,6 +476,7 @@ namespace Barrway.Controllers
         public string name { get; set; }
         public bool seen { get; set; }
         public double time { get; set; }
+        public double seen_time { get; set; }
         public string user_id { get; set; }
     }
 
@@ -508,9 +484,16 @@ namespace Barrway.Controllers
     public class MessageDataViewModel
     {
         public string message { get; set; }
-        public double time { get; set; }
-        public bool myMessage { get; set; }
-        public string id { get; set; }
+        public string time { get; set; }
+        public string username { get; set; }
+        public string user_id { get; set; }
+        public string attachment_type { get; set; }
+        public string attachment_name { get; set; }
+        public string attachment_size { get; set; }
+        public string attachment_url { get; set; }
+        public string message_type { get; set; }
+        public bool seen { get; set; }
+        public string seen_time { get; set; }
     }
 
     public class MessageDataModel

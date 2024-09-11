@@ -4,12 +4,37 @@
 
     FormGeneratorApp.controller('BusinessChatController', function ($scope, $rootScope, $filter, $http, $location, $window, mainService, adminService, $state, $stateParams, DataService, $timeout, notifierService, CookiesPersistenceService, $ngBootbox, translationService) {
         checkLogin();
+
+        function onExit() {
+            $scope.Username = "";
+
+            $scope.inboxRef.off();
+            $scope.inboxRef = null;
+
+            if ($scope.contactRef != null && $scope.contactRef != undefined) {
+                $scope.contactRef.off();
+                $scope.contactRef = null;
+            }
+
+            if ($scope.messagesRef != null && $scope.messagesRef != undefined) {
+                $scope.messagesRef.off();
+                $scope.messagesRef = null;
+            }
+
+            // Add your custom code here
+        }
+
+        // Call the function when the scope is destroyed (leaving the state)
+        $scope.$on('$destroy', function () {
+            onExit();
+        });
+
         // Initiallizations
         var CompanyName = localStorage.getItem("COMPANY_NAME_ENGLISH");
         var CompanyCode = localStorage.getItem("COMPANY_CODE");
         $scope.SchedularId = null;
         $scope.isQueue = -1;
-        /*$scope.inboxUnreadCounter = 0;*/
+        $scope.inboxUnreadCounter = 0;
         var intervalMessageLoader = 0;
         var intervaldltMessageLoader = 0;
         var fcmtoken = "";
@@ -170,8 +195,9 @@
             $scope.selectedMessageId = messageId;
 
             $scope.chatList.forEach(x => {
-                $scope.selectedMessage = x.chats.find(y => y.id == messageId);
-                debugger;
+                if ($scope.selectedMessage == null && $scope.selectedMessage == undefined) {
+                    $scope.selectedMessage = x.chats.find(y => y.id == messageId);
+                }
             });
 
             $("#messageOptionsModal").modal("show");
@@ -290,15 +316,14 @@
             }
 
             $rootScope.safeApply();
-            setTimeout(function () {
-                $scope.scrollToBottom();
-            }, 500);
+            $scope.scrollToBottom();
 
             $timeout(function () {
                 document.getElementById('s04-m8sg').focus();
             }, 0);
-
+            
             if (data.user_id == $scope.Username && !data.seen) {
+               
                 $scope.updateSeenStatus(data.id);
             }
 
@@ -327,7 +352,7 @@
             var div = document.getElementById('msgs-overlay-scroll');
             div.scrollTo({
                 top: div.scrollHeight + 60,
-                behavior: 'smooth'
+                behavior: 'auto'
             });
         }
 
@@ -463,7 +488,7 @@
                 $scope.scrollToInboxIndex = 0;
                 notifierService.notifyMessage('error', "", "0 Results found");
             } else {
-                $scope.scrollToInbox($scope.searchInboxResults[$scope.scrollToInboxIndex].name);
+                $scope.scrollToInbox($scope.searchInboxResults[$scope.scrollToInboxIndex].name + $scope.searchInboxResults[$scope.scrollToInboxIndex].user_id);
                 $scope.scrollToInboxIndex++;
             }
         }
@@ -627,9 +652,41 @@
 
             let database = firebase.database();
 
-            let contactRef = database.ref(`messages/${CompanyCode}/${$scope.Username}`);
+            $scope.contactRef = database.ref(`messages/${CompanyCode}/${$scope.Username}`);
 
-            contactRef.child(messageId).update({ seen_time: moment().valueOf(), seen: true })
+            $scope.contactRef.child(messageId).update({ seen_time: moment().valueOf(), seen: true })
+                .then(() => {
+                    console.log(`Time updated for message with key: ${messageId}`);
+                })
+                .catch((error) => {
+                    alert();
+                });
+
+            $scope.contactRef = database.ref(`messages/${$scope.Username}/${CompanyCode}`);
+
+            $scope.contactRef.child(messageId).update({ seen_time: moment().valueOf(), seen: true })
+                .then(() => {
+                    console.log(`Time updated for message with key: ${messageId}`);
+                })
+                .catch((error) => {
+                    alert();
+                });
+
+
+            // set recent chat seen status true
+            $scope.contactRef = database.ref(`recent_chat/${CompanyCode}`);
+
+            $scope.contactRef.child($scope.Username).update({ seen_time: moment().valueOf(), seen: true })
+                .then(() => {
+                    console.log(`Time updated for message with key: ${messageId}`);
+                })
+                .catch((error) => {
+                    alert();
+                });
+
+            $scope.contactRef = database.ref(`recent_chat/${$scope.Username}`);
+
+            $scope.contactRef.child(CompanyCode).update({ seen_time: moment().valueOf(), seen: true })
                 .then(() => {
                     console.log(`Time updated for message with key: ${messageId}`);
                 })
@@ -662,6 +719,7 @@
             response["display_time"] = tmpTime;
             $scope.inboxList.push(response);
             $scope.inboxList.sort((a, b) => moment(b.time).valueOf() - moment(a.time).valueOf());
+            $scope.inboxUnreadCounter = $scope.inboxList.filter(x => !x.seen).length;
             $rootScope.safeApply();
         };
 
@@ -697,7 +755,7 @@
 
         $scope.init = function () {
             $("#businessInboxMegaMenu").addClass("active");
-            debugger;
+            
             document.addEventListener('click', function (event) {
                 if (!event.target.closest('.inb-plg-footer') && !event.target.closest('.attachment-input-block')) {
                     $scope.hideFileSelector();
@@ -723,29 +781,58 @@
             }
 
             const database = firebase.database();
-            const inboxRef = database.ref('recent_chat/' + CompanyCode);
-            inboxRef.on('child_added', (snapshot) => {
+            $scope.inboxRef = database.ref('recent_chat/' + CompanyCode);
+            $scope.inboxRef.on('child_added', (snapshot) => {
                 let newMessage = snapshot.val();
-                newMessage["id"] = snapshot.key;
+                newMessage["id"] = String(snapshot.key);
                 $scope.pushInboxItem(newMessage);
 
                 if ($scope.inboxList.find(x => x.user_id == $scope.Username) != null && $scope.currentChat == null) {
                     $scope.currentChat = $scope.inboxList.find(x => x.user_id == $scope.Username);
+
+                    $scope.inboxRef.child($scope.Username).update({ seen_time: moment().valueOf(), seen: true })
+                        .then(() => {
+                            
+                        })
+                        .catch((error) => {
+                            alert();
+                        });
 
                     if ($scope.currentChat == null) {
                         $state.go("company_inbox")
                     }
 
                     const database = firebase.database();
-                    const messagesRef = database.ref('messages/' + CompanyCode + "/" + $scope.Username);
-                    //const messagesRef2 = database.ref('messages/' + $scope.Username + "/" + CompanyCode);
+                    $scope.messagesRef = database.ref('messages/' + CompanyCode + "/" + $scope.Username);
+                    //const $scope.messagesRef2 = database.ref('messages/' + $scope.Username + "/" + CompanyCode);
 
-                    messagesRef.on('child_added', (snapshot) => {
+                    $scope.messagesRef.on('child_added', (snapshot) => {
                         ajaxStop();
                         let newMessage = snapshot.val();
-                        newMessage["id"] = snapshot.key;
+                        newMessage["id"] = String(snapshot.key);
                         $scope.createMessage(newMessage);
                         /*$scope.bindInboxList();*/
+                    });
+
+                    $scope.messagesRef.on('child_changed', (snapshot) => {
+
+                        let updatedMessage = snapshot.val();
+
+                        $scope.chatList.forEach(x => {
+                            if (x.chats.find(y => y.id == snapshot.key) != null) {
+                                debugger;
+                                x.chats.find(y => y.id == snapshot.key).seen = updatedMessage.seen;
+                                x.chats.find(y => y.id == snapshot.key).seen_time = moment(updatedMessage.seen_time).format("hh:mm A");
+                            }
+                        });
+
+                        $rootScope.safeApply();
+                    });
+
+                    $scope.messagesRef.on('child_removed', (snapshot) => {
+
+                        let key = snapshot.key;
+                        $scope.removeMessageFromView(key);
                     });
 
 
@@ -759,7 +846,7 @@
                 //$scope.bindInboxList();
             });
             
-            inboxRef.on('child_changed', (snapshot) => {
+            $scope.inboxRef.on('child_changed', (snapshot) => {
                 let newMessage = snapshot.val();
 
                 let tmpTime = angular.copy(newMessage.time)
@@ -767,10 +854,11 @@
                 newMessage["display_time"] = tmpTime;
 
                 $scope.inboxList.find(x => x.user_id == snapshot.key).time = newMessage.time;
+                $scope.inboxList.find(x => x.user_id == snapshot.key).seen = newMessage.seen;
                 $scope.inboxList.find(x => x.user_id == snapshot.key).display_time = newMessage.display_time;
                 $scope.inboxList.sort((a, b) => moment(b.time).valueOf() - moment(a.time).valueOf());
                 $scope.inboxList.find(x => x.user_id == snapshot.key).message = newMessage.message;
-
+                $scope.inboxUnreadCounter = $scope.inboxList.filter(x => !x.seen).length;
                 $rootScope.safeApply();
             });
 
