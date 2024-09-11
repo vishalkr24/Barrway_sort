@@ -3728,6 +3728,7 @@
     <Content Include="Views\BusinessAdmin\_CompanyPcakage.cshtml" />
     <Content Include="Views\Notification\Index.cshtml" />
     <Content Include="Views\BusinessAdmin\Notifications.cshtml" />
+    <Content Include="service_account.json" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\TempFileUploads\" />

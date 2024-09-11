@@ -12,7 +12,7 @@ namespace Barrway.DTO.Notification
         public string Body { get; set; }
     }
 
-    public class Message
+    public class Message_
     {
         public  string Token { get; set; }
         public  data Data { get; set; }
@@ -28,8 +28,9 @@ namespace Barrway.DTO.Notification
 
     public class Notification
     {
-        public Message message { get; set; }
-    }
+        public Message_ message { get; set; }
+    
+}
 
     public class FbToken
     {
