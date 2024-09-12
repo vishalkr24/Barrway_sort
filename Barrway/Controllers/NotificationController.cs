@@ -35,7 +35,69 @@ namespace Barrway.Controllers
             return View();
         }
 
+
+
+        public async Task<ActionResult> GetCalanderList()
+        {
+            try
+            {
+                var CalanderList = await NotificationService.GetCalendarList(User.Identity.Name);  
+
+                return Json(new { data = CalanderList }, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                return Json(new AddUpdateDelete() { Status = false, Message = ex.ToString() }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+        public async Task<ActionResult> GetServiceList()
+        {
+            try
+            {
+                var ServiceList = await NotificationService.GetServiceList(User.Identity.Name);
+
+                return Json(new { data = ServiceList }, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                return Json(new AddUpdateDelete() { Status = false, Message = ex.ToString() }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+        public async Task<ActionResult> GetSessionList()
+        {
+            try
+            {
+                var SessionList = await NotificationService.GetSessionList(User.Identity.Name,"","","");
+
+                return Json(new { data = SessionList }, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                return Json(new AddUpdateDelete() { Status = false, Message = ex.ToString() }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+
+        public async Task<ActionResult> GetClientList()
+        {
+            try
+            {
+                var ClientList = await NotificationService.GetClientList(User.Identity.Name);
+
+                return Json(new { data = ClientList }, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                return Json(new AddUpdateDelete() { Status = false, Message = ex.ToString() }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
         
+
+
+
         [HttpPost]
         public async Task<ActionResult> Sendpushnotification(string Message)
         {
