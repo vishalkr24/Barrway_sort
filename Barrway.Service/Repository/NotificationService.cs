@@ -1,6 +1,7 @@
 ﻿using Barrway.DTO.Common;
 using Barrway.DTO.Notification;
 using Barrway.Service.IRepository;
+using Barrway.Utility.Common;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -41,6 +42,115 @@ namespace Barrway.Service.Repository
             }
 
         }
+
+
+        public async Task<AddUpdateDelete> GetCalendarList(string userId)
+        {
+            string query = $@"select DISTINCT cal.Id, cal.COMPANY_CODE, cal.CALENDAR_CODE, cal.CALENDAR_NAME
+								from BUSINESS_ASSIGNED_USERS_1964 bau
+								join BUSINESS_COMPANY_MASTER_1924 cmp on cmp.Id = bau.COMPANY_ID
+								join BUSINESS_CALENDAR_MASTER_1925 cal on cal.COMPANY_CODE = cmp.COMPANY_CODE
+								where 1=1
+								and bau.ASSIGNED_USER=(select Id from USER_MASTER_1915 where USER_ID='{userId}')
+								and cmp.IS_ACTIVE = 'Y'
+								and cal.STATUS != 'DELETED'";
+
+            var result = await sqlFunction.ExecuteSqlQuery(query);
+
+            if (result.Count() > 0)
+            {
+                return new AddUpdateDelete() { Status = true, Message = "success!" ,Data= result };
+            }
+            else
+            {
+                return new AddUpdateDelete() { Status = false, Message = "Some thing went wrong!" };
+            }
+
+        }
+
+        public async Task<AddUpdateDelete> GetServiceList(string userId)
+        {
+            string query = $@"select DISTINCT Sr.COMPANY_CODE, Sr.Id,Sr.CALENDAR_CODE,Sr.ACTIVITY_CODE,Sr.ACTIVITY_NAME 
+								from BUSINESS_ASSIGNED_USERS_1964 bau
+								join BUSINESS_COMPANY_MASTER_1924 cmp on cmp.Id = bau.COMPANY_ID
+								join BUSINESS_CALENDAR_MASTER_1925 cal on cal.COMPANY_CODE = cmp.COMPANY_CODE
+								join SERVICE_MASTER_1933 sr on sr.CALENDAR_CODE = cal.CALENDAR_CODE
+								where 1=1
+								and bau.ASSIGNED_USER=(select Id from USER_MASTER_1915 where USER_ID='{userId}')
+								and cmp.IS_ACTIVE = 'Y'
+								and cal.STATUS != 'DELETED'";
+
+            var result = await sqlFunction.ExecuteSqlQuery(query);
+
+            if (result.Count() > 0)
+            {
+                return new AddUpdateDelete() { Status = true, Message = "success!", Data = result };
+            }
+            else
+            {
+                return new AddUpdateDelete() { Status = false, Message = "Some thing went wrong!" };
+            }
+
+        }
+
+        public async Task<AddUpdateDelete> GetSessionList(string userId,string activities,string fromDate,string Todate)
+        {
+            string query = $@"select DISTINCT cal.CALENDAR_CODE, cal.COMPANY_CODE, cf.[start], cf.[end]
+								from BUSINESS_ASSIGNED_USERS_1964 bau
+								join BUSINESS_COMPANY_MASTER_1924 cmp on cmp.Id = bau.COMPANY_ID
+								join BUSINESS_CALENDAR_MASTER_1925 cal on cal.COMPANY_CODE = cmp.COMPANY_CODE
+								join CALENDAR_FORM_1935 cf on cf.CALENDAR_CODE = cf.CALENDAR_CODE
+								where 1=1
+								and bau.ASSIGNED_USER=(select Id from USER_MASTER_1915 where USER_ID='{userId}')
+								and cmp.IS_ACTIVE = 'Y'
+								and cal.STATUS != 'DELETED' and cf.activities = ''
+								and cast(cf.[start] as datetime) > '{DateTimeUtility.Now().ToString("yyyy-MM-dd HH:mm")}'";
+
+            var result = await sqlFunction.ExecuteSqlQuery(query);
+
+            if (result.Count() > 0)
+            {
+                return new AddUpdateDelete() { Status = true, Message = "success!", Data = result };
+            }
+            else
+            {
+                return new AddUpdateDelete() { Status = false, Message = "Some thing went wrong!" };
+            }
+
+        }
+
+        public async Task<AddUpdateDelete> GetClientList(string userId)
+        {
+            string query = $@"select DISTINCT pub.USER_ID, pub.FIRST_NAME, pub.LAST_NAME
+								from BUSINESS_ASSIGNED_USERS_1964 bau
+								join BUSINESS_COMPANY_MASTER_1924 cmp on cmp.Id = bau.COMPANY_ID
+								join BUSINESS_CALENDAR_MASTER_1925 cal on cal.COMPANY_CODE = cmp.COMPANY_CODE
+								join CALENDAR_FORM_1935 cf on cf.CALENDAR_CODE = cf.CALENDAR_CODE
+								join TRANSACTION_MASTER_1942 t on t.formGroupKey = cf.formGroupKey
+								join PARTICIPANT_MASTER_1940 p on p.Id = t.STUDENT
+								join USER_MASTER_1915 um on um.USER_ID = p.STUDENT_ID
+								join PUBLIC_USER_ACCOUNT_1943 pub on pub.USER_ID = um.USER_ID
+								where 1=1
+								and bau.ASSIGNED_USER=(select Id from USER_MASTER_1915 where USER_ID='{userId}')
+								and cmp.IS_ACTIVE = 'Y'
+								and cal.STATUS != 'DELETED'
+								and cast(cf.[start] as datetime) > 'DateTimeUtility.Now().ToString('yyyy-MM-dd HH:mm')'";
+
+            var result = await sqlFunction.ExecuteSqlQuery(query);
+
+            if (result.Count() > 0)
+            {
+                return new AddUpdateDelete() { Status = true, Message = "success!", Data = result };
+            }
+            else
+            {
+                return new AddUpdateDelete() { Status = false, Message = "Some thing went wrong!" };
+            }
+
+        }
+
+
+
 
         public async Task<List<IDictionary<string, object>>> ParticiepentPerCalendar(string CalendarCode)
         {
