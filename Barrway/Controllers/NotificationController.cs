@@ -51,13 +51,13 @@ namespace Barrway.Controllers
             }
         }
 
-        public async Task<ActionResult> GetServiceList()
+        public async Task<ActionResult> GetServiceList(string calendarCode)
         {
             try
             {
-                var ServiceList = await NotificationService.GetServiceList(User.Identity.Name);
+                var ServiceList = await NotificationService.GetServiceList(User.Identity.Name, calendarCode);
 
-                return Json(new { data = ServiceList }, JsonRequestBehavior.AllowGet);
+                return Json(new { data = ServiceList }, JsonRequestBehavior.AllowGet);  
             }
             catch (Exception ex)
             {
@@ -94,7 +94,151 @@ namespace Barrway.Controllers
             }
         }
 
-        
+
+
+
+        [HttpPost]
+        public async Task<ActionResult> SendpushnotificationPerCalendar(string MessageEnglish,string MessageChinese,string CalanderCode)
+        {
+            try
+            {
+
+                if(MessageEnglish == "")
+                {
+                    return Json(new AddUpdateDelete() { Status = false, Message = "Please enter Message in English" }, JsonRequestBehavior.AllowGet);
+                }
+                if (MessageChinese == "")
+                {
+                    return Json(new AddUpdateDelete() { Status = false, Message = "Please enter Message in Chinese" }, JsonRequestBehavior.AllowGet);
+                }
+                if (CalanderCode == "")
+                {
+                    return Json(new AddUpdateDelete() { Status = false, Message = "Calender code is not available" }, JsonRequestBehavior.AllowGet);
+                }
+
+
+                var UserListPerCalander = await NotificationService.ParticiepentPerCalendar(CalanderCode);
+
+                if(UserListPerCalander.Count() > 0)
+                {
+
+
+                    for (int i = 0; i < UserListPerCalander.Count(); i++)
+                    {
+                        string Title = "Barrway";
+                        //string token = "eE1iBLdlRMK4HeFMAq7zwu:APA91bHQ3HXyl-tHYjhfbMWbDeC5TTVMASvEY6Vq5mflBXeQTfou-9PHzrAQo4v3RgmaIZIyu_bpMU37wjcqiDA1fPkwKFHh4y7BiyOEEeovu7Q-11QLlvPT9YyLUY-EDE3miFLc3x3D";
+                        
+                        if (UserListPerCalander[i].FB_MESSAGE_TOKEN !=null)
+                        {
+                            string Message = "";
+                            if(UserListPerCalander[i].Preferred_language !=null && UserListPerCalander[i].Preferred_language== "Traditional Chinese")
+                            {
+                                Message = MessageChinese;
+                            }
+                            if (UserListPerCalander[i].Preferred_language != null && UserListPerCalander[i].Preferred_language == "Englsih")
+                            {
+                                Message = MessageEnglish;
+                            }
+                            else
+                            {
+                                 Message = MessageChinese;
+                            }
+
+                            IPushNotificationFCMService PushmobileMessagingClient = DependencyResolver.Current.GetService<PushNotificationFCMService>();
+                            var Notification_Result = PushmobileMessagingClient.SendToUser(UserListPerCalander[i].FB_MESSAGE_TOKEN, Title, Message);
+                        }     
+                    }
+                    
+                    return Json(new { status = true, Message = "Success !" }, JsonRequestBehavior.AllowGet);
+                }
+                else
+                {
+                    return Json(new { status = true, Message = "Success !" }, JsonRequestBehavior.AllowGet);
+                }
+
+
+                
+               
+               
+            }
+            catch (Exception ex)
+            {
+                return Json(new AddUpdateDelete() { Status = false, Message = ex.ToString() }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+
+        [HttpPost]
+        public async Task<ActionResult> SendpushnotificationPerService(string MessageEnglish, string MessageChinese, string ServiceIds)
+        {
+            try
+            {
+
+                if (MessageEnglish == "")
+                {
+                    return Json(new AddUpdateDelete() { Status = false, Message = "Please enter Message in English" }, JsonRequestBehavior.AllowGet);
+                }
+                if (MessageChinese == "")
+                {
+                    return Json(new AddUpdateDelete() { Status = false, Message = "Please enter Message in Chinese" }, JsonRequestBehavior.AllowGet);
+                }
+                if (ServiceIds == "")
+                {
+                    return Json(new AddUpdateDelete() { Status = false, Message = "Calender code is not available" }, JsonRequestBehavior.AllowGet);
+                }
+
+
+                var UserListPerCalander = await NotificationService.ParticiepentPerCalendar(ServiceIds);
+
+                if (UserListPerCalander.Count() > 0)
+                {
+
+
+                    for (int i = 0; i < UserListPerCalander.Count(); i++)
+                    {
+                        string Title = "Barrway";
+                        //string token = "eE1iBLdlRMK4HeFMAq7zwu:APA91bHQ3HXyl-tHYjhfbMWbDeC5TTVMASvEY6Vq5mflBXeQTfou-9PHzrAQo4v3RgmaIZIyu_bpMU37wjcqiDA1fPkwKFHh4y7BiyOEEeovu7Q-11QLlvPT9YyLUY-EDE3miFLc3x3D";
+
+                        if (UserListPerCalander[i].FB_MESSAGE_TOKEN != null)
+                        {
+                            string Message = "";
+                            if (UserListPerCalander[i].Preferred_language != null && UserListPerCalander[i].Preferred_language == "Traditional Chinese")
+                            {
+                                Message = MessageChinese;
+                            }
+                            if (UserListPerCalander[i].Preferred_language != null && UserListPerCalander[i].Preferred_language == "Englsih")
+                            {
+                                Message = MessageEnglish;
+                            }
+                            else
+                            {
+                                Message = MessageChinese;
+                            }
+
+                            IPushNotificationFCMService PushmobileMessagingClient = DependencyResolver.Current.GetService<PushNotificationFCMService>();
+                            var Notification_Result = PushmobileMessagingClient.SendToUser(UserListPerCalander[i].FB_MESSAGE_TOKEN, Title, Message);
+                        }
+                    }
+
+                    return Json(new { status = true, Message = "Success !" }, JsonRequestBehavior.AllowGet);
+                }
+                else
+                {
+                    return Json(new { status = true, Message = "Success !" }, JsonRequestBehavior.AllowGet);
+                }
+
+
+
+
+
+            }
+            catch (Exception ex)
+            {
+                return Json(new AddUpdateDelete() { Status = false, Message = ex.ToString() }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+
 
 
 
