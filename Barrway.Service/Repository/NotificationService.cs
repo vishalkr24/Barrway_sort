@@ -59,7 +59,7 @@ namespace Barrway.Service.Repository
 
             if (result.Count() > 0)
             {
-                return new AddUpdateDelete() { Status = true, Message = "success!" ,Data= result };
+                return new AddUpdateDelete() { Status = true, Message = "success!", Data = result };
             }
             else
             {
@@ -68,7 +68,7 @@ namespace Barrway.Service.Repository
 
         }
 
-        public async Task<AddUpdateDelete> GetServiceList(string userId)
+        public async Task<AddUpdateDelete> GetServiceList(string userId,string Calendercode)
         {
             string query = $@"select DISTINCT Sr.COMPANY_CODE, Sr.Id,Sr.CALENDAR_CODE,Sr.ACTIVITY_CODE,Sr.ACTIVITY_NAME 
 								from BUSINESS_ASSIGNED_USERS_1964 bau
@@ -78,7 +78,7 @@ namespace Barrway.Service.Repository
 								where 1=1
 								and bau.ASSIGNED_USER=(select Id from USER_MASTER_1915 where USER_ID='{userId}')
 								and cmp.IS_ACTIVE = 'Y'
-								and cal.STATUS != 'DELETED'";
+								and cal.STATUS != 'DELETED' and Sr.CALENDAR_CODE='{Calendercode}'";
 
             var result = await sqlFunction.ExecuteSqlQuery(query);
 
@@ -93,7 +93,7 @@ namespace Barrway.Service.Repository
 
         }
 
-        public async Task<AddUpdateDelete> GetSessionList(string userId,string activities,string fromDate,string Todate)
+        public async Task<AddUpdateDelete> GetSessionList(string userId, string activities, string fromDate, string Todate)
         {
             string query = $@"select DISTINCT cal.CALENDAR_CODE, cal.COMPANY_CODE, cf.[start], cf.[end]
 								from BUSINESS_ASSIGNED_USERS_1964 bau
@@ -150,44 +150,25 @@ namespace Barrway.Service.Repository
         }
 
 
-
-
-        public async Task<List<IDictionary<string, object>>> ParticiepentPerCalendar(string CalendarCode)
+        public async Task<List<NotificationPerson>> ParticiepentPerCalendar(string CalendarCode)
         {
+            string query = $@"declare @CalendarCode nvarchar(max) = '{CalendarCode}';
 
-            //string sqlString = $@"SELECT DISTINCT um.USER_ID,um.USER_EMAIL,um.FB_MESSAGE_TOKEN  FROM USER_MASTER_1915  um
-            //                inner join PARTICIPANT_MASTER_1940 PM on PM.STUDENT_ID=um.USER_ID 
-            //                inner join TRANSACTION_MASTER_1942 tm ON TM.STUDENT=PM.Id
-            //                where tm.CALENDAR_CODE='{CalanderCode}'";
-
-            //string sqlString = $@"SELECT um.USER_ID, 
-            //                       MAX(um.USER_EMAIL) AS USER_EMAIL, 
-            //                       MAX(um.FB_MESSAGE_TOKEN) AS FB_MESSAGE_TOKEN
-            //                            FROM USER_MASTER_1915 um
-            //                    INNER JOIN PARTICIPANT_MASTER_1940 PM ON PM.STUDENT_ID = um.USER_ID
-            //                    INNER JOIN TRANSACTION_MASTER_1942 tm ON tm.STUDENT = PM.Id
-            //                    WHERE tm.CALENDAR_CODE = '{CalanderCode}'
-            //                    GROUP BY um.USER_ID";
-
-            string sqlString = $@"declare @CalendarCode nvarchar(max) = '{CalendarCode}';
-
-                                  with cte as (select DISTINCT UM.USER_ID,UM.FB_MESSAGE_TOKEN from TRANSACTION_MASTER_1942 TM         
+                                  with cte as (select DISTINCT UM.USER_ID,UM.FB_MESSAGE_TOKEN,PU.Preferred_language from TRANSACTION_MASTER_1942 TM         
                                                                      inner join PARTICIPANT_MASTER_1940 PM ON   TM.STUDENT=PM.Id
 		                                                             INNER JOIN CALENDAR_FORM_1935  CF on CF.formGroupKey=TM.formGroupKey
 		                                                             INNER JOIN USER_MASTER_1915 UM ON   UM.USER_ID=PM.STUDENT_ID
+																	 inner join PUBLIC_USER_ACCOUNT_1943 PU on PU.USER_ID=UM.USER_ID
 		                                                             WHERE TM.CALENDAR_CODE=@CalendarCode
-
 									                                 union all
-
-									                                 select distinct um.USER_ID, um.FB_MESSAGE_TOKEN from ORDER_MASTER_1969 ord
+									                                 select distinct um.USER_ID, um.FB_MESSAGE_TOKEN,PU.Preferred_language from ORDER_MASTER_1969 ord
 									                                 join USER_MASTER_1915 um on um.USER_ID = ord.USER_ID
-									                                 where ord.ORDER_TYPE = 'PACKAGE' and ord.CALENDAR_CODE = @CalendarCode and ord.PAYMENT_STATUS = 'complete'								 
-                                  )
+																	 inner join PUBLIC_USER_ACCOUNT_1943 PU on PU.USER_ID=UM.USER_ID
+									                                 where ord.ORDER_TYPE = 'PACKAGE' and ord.CALENDAR_CODE = @CalendarCode and ord.PAYMENT_STATUS = 'complete' ) select distinct * from cte;";
 
-                                  select distinct * from cte;";
-
-            var result = await sqlFunction.ExecuteSqlQuery(sqlString);
+            var result = (await sqlFunction.ExecuteSqlQuery<NotificationPerson>(query)).ToList();
             return result;
+            
         }
 
         public async Task<List<IDictionary<string, object>>> ParticiepentPerService(string ActivityId)
@@ -201,10 +182,10 @@ namespace Barrway.Service.Repository
 
             //string sqlString = $@"SELECT DISTINCT UM.USER_ID,UM.FB_MESSAGE_TOKEN FROM TRANSACTION_MASTER_1942 TM 
             //                      INNER JOIN PARTICIPANT_MASTER_1940 PM ON PM.Id=TM.STUDENT
-		    //                      INNER JOIN CALENDAR_FORM_1935 CF ON  CF.formGroupKey=TM.formGroupKey
-		    //                      INNER JOIN form_calenderreferrence  CLR ON CF.formGroupKey =CLR.formGroupKey  AND CLR.referrenceFormId=2303
-		    //                      INNER JOIN SERVICE_MASTER_1933 SM ON SM.Id=CLR.referrenceId
-		    //                      INNER JOIN USER_MASTER_1915 UM ON UM.USER_ID=PM.STUDENT_ID WHERE  SM.Id='{ActivityId}'";
+            //                      INNER JOIN CALENDAR_FORM_1935 CF ON  CF.formGroupKey=TM.formGroupKey
+            //                      INNER JOIN form_calenderreferrence  CLR ON CF.formGroupKey =CLR.formGroupKey  AND CLR.referrenceFormId=2303
+            //                      INNER JOIN SERVICE_MASTER_1933 SM ON SM.Id=CLR.referrenceId
+            //                      INNER JOIN USER_MASTER_1915 UM ON UM.USER_ID=PM.STUDENT_ID WHERE  SM.Id='{ActivityId}'";
 
             string sqlString = $@"declare @CalendarCode nvarchar(max) = (select CALENDAR_CODE from SERVICE_MASTER_1933 sm where sm.Id = '{ActivityId}');
 
@@ -231,7 +212,7 @@ namespace Barrway.Service.Repository
         public async Task<List<IDictionary<string, object>>> ParticiepenPerSession(string EventID)
         {
 
-         
+
 
             //string sqlString = $@"select distinct um.USER_ID, um.FB_MESSAGE_TOKEN 
             //                        from CALENDAR_FORM_1935 cf
@@ -241,10 +222,10 @@ namespace Barrway.Service.Repository
             //                        where cf.Id= '{EventID}'";//2845
 
             //string sqlString = $@"	select UM.USER_ID,UM.FB_MESSAGE_TOKEN from TRANSACTION_MASTER_1942  TM
-		          //                   INNER JOIN PARTICIPANT_MASTER_1940  PM ON PM.Id=TM.STUDENT
-				        //             INNER JOIN CALENDAR_FORM_1935  CF ON CF.formGroupKey =TM.formGroupKey
-				        //             INNER JOIN USER_MASTER_1915  UM ON UM.USER_ID=PM.STUDENT_ID 
-				        //             WHERE CF.Id='{EventID}'";
+            //                   INNER JOIN PARTICIPANT_MASTER_1940  PM ON PM.Id=TM.STUDENT
+            //             INNER JOIN CALENDAR_FORM_1935  CF ON CF.formGroupKey =TM.formGroupKey
+            //             INNER JOIN USER_MASTER_1915  UM ON UM.USER_ID=PM.STUDENT_ID 
+            //             WHERE CF.Id='{EventID}'";
 
             string sqlString = $@"declare @CalendarCode nvarchar(max) = (select CALENDAR_CODE from CALENDAR_FORM_1935 cf where cf.Id = '{EventID}');
 
@@ -269,7 +250,7 @@ namespace Barrway.Service.Repository
 
 
         public async Task<List<IDictionary<string, object>>> ParticiepenPerPerson()
-        {        
+        {
 
             string sqlString = $@"select * from  USER_MASTER_1915";//2845
 

@@ -15,13 +15,16 @@ namespace Barrway.Service.IRepository
 
 
         Task<AddUpdateDelete> GetCalendarList(string userId);
-        Task<AddUpdateDelete> GetServiceList(string userId);
+        Task<AddUpdateDelete> GetServiceList(string userId, string Calendercode);
 
 
         Task<AddUpdateDelete> GetSessionList(string userId, string activities, string fromDate, string Todate);
         Task<AddUpdateDelete> GetClientList(string userId);
 
-        Task<List<IDictionary<string, object>>> ParticiepentPerCalendar(string CalanderCode);
+       
+        Task<List<NotificationPerson>> ParticiepentPerCalendar(string CalendarCode);
+
+
         Task<List<IDictionary<string, object>>> ParticiepentPerService(string ActivityId);
         Task<List<IDictionary<string, object>>> ParticiepenPerSession(string EventID);
         Task<List<IDictionary<string, object>>> ParticiepenPerPerson();
