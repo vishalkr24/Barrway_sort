@@ -2,6 +2,7 @@
 using Barrway.DTO.Notification;
 using Barrway.Service.IRepository;
 using Barrway.Utility.Common;
+using FormGeneratorDTOs.DTOs;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -18,6 +19,160 @@ namespace Barrway.Service.Repository
         {
             this.sqlFunction = sqlFunction;
         }
+
+
+        public async Task<AddUpdateDelete> GetNotificationList(GenerateDynamicFormData data, string userId)
+        {
+            Dictionary<string, string> filters = new Dictionary<string, string>() {
+                    { "NOTIFICATION_ENGLISH","NOTIFICATION_ENGLISH"},
+                    { "NOTIFICATION_CHINESE","NOTIFICATION_CHINESE"},                    
+                    { "SEND_TO","SEND_TO"},                    
+                    { "created_at","calendar.created_at"},
+                    { "updated_at","calendar.updated_at"},
+            };
+
+            string column = "", dir = "";
+            if (data.sorters != null && data.sorters.Count() > 0)
+            {
+                column = data.sorters.FirstOrDefault().field;
+                dir = data.sorters.FirstOrDefault().dir;
+            }
+            else
+            {
+                column = "created_at";
+                dir = "desc";
+            }
+
+            List<string> applyFilter = new List<string>();
+            if (data.filters != null && data.filters.Count() > 0)
+            {
+                foreach (var item in data.filters)
+                {
+                    if (filters.Any(x => x.Key == item.field) && !string.IsNullOrEmpty(item.value))
+                    {
+                        if (item.field == "created_at" || item.field == "updated_at")
+                        {
+                            string filter = await sqlFunction.GetDateFilter(item, "calendar");
+                            applyFilter.Add(filter);
+                        }
+                        else
+                        {
+                            string filter = filters[item.field] + " like N'%" + item.value + "%'";
+                            applyFilter.Add(filter);
+                        }
+
+                    }
+                }
+            }
+
+            string applyFilterQuery = string.Join(" and ", applyFilter);
+            applyFilterQuery = applyFilterQuery.TrimEnd("and ".ToCharArray());
+
+            int PageSize = data.size > 0 ? data.size : 20;
+            int PageNumber = data.page > 0 ? data.page : 1;
+
+         
+
+            string sqlQuery = $@"declare @PageSize int={PageSize} ,  @PageNumber int={PageNumber} ; with formdata as (
+                                    select Id,SEND_TO,SERVICE_ID,SESSION_ID,CLIENT_USER_ID,SEND_DATE_TIME,NOTIFICATION_ENGLISH,NOTIFICATION_CHINESE,STATUS,created_at,updated_at,CALENDAR_CODE,COMPANY_CODE,CREATE_USER  from Push_Notification_1987 
+                                    )
+                                    Select COUNT(*) OVER() total_records,@PageSize size, @PageNumber as 'page',* from formdata  ORDER BY {column} {dir} OFFSET @PageSize * (@PageNumber - 1) ROWS   FETCH NEXT @PageSize ROWS ONLY OPTION(RECOMPILE);";
+
+
+
+
+            var result = await sqlFunction.ExecuteSqlQuery(sqlQuery);
+
+            if (result.Count > 0)
+            {
+                return new AddUpdateDelete() { Status = true, Message = DTO.Common.AppMessage.Success, Data = result };
+            }
+            else
+            {
+                return new AddUpdateDelete() { Status = false, Message = DTO.Common.AppMessage.NotFound };
+            }
+        }
+
+
+        public async Task<AddUpdateDelete> SeveNotificationDetails(CreateNotification model)
+        {
+            try
+            {
+                string query = $@"INSERT INTO [dbo].[Push_Notification_1987] (
+                                [formGroupKey],
+                                [formID],
+                                [userID],
+                                [Current_Status],
+                                [cycle],
+                                [MasterFormID],
+                                [MasterFormRow],
+                                [formRecordOrder],
+                                [formRecordStatus],
+                                [ApprovalStatus],
+                                [SEND_TO],
+                                [SERVICE_ID],
+                                [SESSION_ID],
+                                [CLIENT_USER_ID],
+                                [SEND_DATE_TIME],
+                                [NOTIFICATION_ENGLISH],
+                                [NOTIFICATION_CHINESE],
+                                [STATUS],
+                                [created_at],
+                                [updated_at],
+                                [updated_by],
+                                [CALENDAR_CODE],
+                                [COMPANY_CODE],
+                                [CREATE_USER]
+                            ) VALUES (
+                                N'84886a398384',  
+                                2357,                  
+                                30314,                  
+                                N'0',     
+                                0,                   
+                                0,                   
+                                N'0',   
+                                1,
+                                0,
+                                null,
+                                N'{model.SendTo}',
+                                N'{model.ServiceId}',    
+                                N'{model.SessionId}',    
+                                N'{model.ClientUserId}', 
+                                GETDATE(), 
+                                N'{model.NotificationEnglish}', 
+                                N'{model.NotificationChinese}', 
+                                N'{model.Status}',       
+                                GETDATE(),              
+                                GETDATE(),                   
+                                NULL,                  
+                                N'{model.CalendarCode}',  
+                                N'{model.CompanyCode}',   
+                                N'{model.CreateUser}'     
+                            );";
+
+                int result = await sqlFunction.ExecuteSqlCommandQuery(query);
+
+                if (result > 0)
+                {
+                    return new AddUpdateDelete() { Status = true, Message = "Success" };
+                }
+                else
+                {
+                    return new AddUpdateDelete() { Status = false, Message = "Not found" };
+                }
+            }
+            catch (Exception ex)
+            {
+                return new AddUpdateDelete() { Status = false, Message = "Not found" };
+            }
+
+        }
+
+
+
+
+
+
 
         public async Task<FbToken> GetuserFBtoken(string userId)
         {
@@ -93,18 +248,36 @@ namespace Barrway.Service.Repository
 
         }
 
-        public async Task<AddUpdateDelete> GetSessionList(string userId, string activities, string fromDate, string Todate)
+        public async Task<AddUpdateDelete> GetSessionList(string userId, string CalendarCode, string fromDate, string Todate)
         {
-            string query = $@"select DISTINCT cal.CALENDAR_CODE, cal.COMPANY_CODE, cf.[start], cf.[end]
-								from BUSINESS_ASSIGNED_USERS_1964 bau
-								join BUSINESS_COMPANY_MASTER_1924 cmp on cmp.Id = bau.COMPANY_ID
-								join BUSINESS_CALENDAR_MASTER_1925 cal on cal.COMPANY_CODE = cmp.COMPANY_CODE
-								join CALENDAR_FORM_1935 cf on cf.CALENDAR_CODE = cf.CALENDAR_CODE
-								where 1=1
-								and bau.ASSIGNED_USER=(select Id from USER_MASTER_1915 where USER_ID='{userId}')
-								and cmp.IS_ACTIVE = 'Y'
-								and cal.STATUS != 'DELETED' and cf.activities = ''
-								and cast(cf.[start] as datetime) > '{DateTimeUtility.Now().ToString("yyyy-MM-dd HH:mm")}'";
+
+            string query = "";
+
+            if(fromDate =="" && Todate == "")
+            {
+                query = $@"select Id,title,COMPANY_CODE,CALENDAR_CODE,start,[end] from CALENDAR_FORM_1935 where CALENDAR_CODE='CLR00100' AND  cast([start] as datetime) >= '{DateTimeUtility.Now().ToString("yyyy-MM-dd HH:mm")}'";
+            }
+
+            if (fromDate != "" && Todate != "")
+            {
+                query = $@"select Id,title,COMPANY_CODE,CALENDAR_CODE,start,[end] from CALENDAR_FORM_1935 where CALENDAR_CODE='CLR00100' AND  cast([start] as datetime) >= '{fromDate}' AND cast([end] as datetime) >= '{fromDate}'";
+            }
+
+
+
+
+
+
+            //    string query = $@"select DISTINCT cal.CALENDAR_CODE, cal.COMPANY_CODE, cf.[start], cf.[end]
+            //from BUSINESS_ASSIGNED_USERS_1964 bau
+            //join BUSINESS_COMPANY_MASTER_1924 cmp on cmp.Id = bau.COMPANY_ID
+            //join BUSINESS_CALENDAR_MASTER_1925 cal on cal.COMPANY_CODE = cmp.COMPANY_CODE
+            //join CALENDAR_FORM_1935 cf on cf.CALENDAR_CODE = cf.CALENDAR_CODE
+            //where 1=1
+            //and bau.ASSIGNED_USER=(select Id from USER_MASTER_1915 where USER_ID='{userId}')
+            //and cmp.IS_ACTIVE = 'Y'
+            //and cal.STATUS != 'DELETED' and cf.activities = ''
+            //and cast(cf.[start] as datetime) > '{DateTimeUtility.Now().ToString("yyyy-MM-dd HH:mm")}'";
 
             var result = await sqlFunction.ExecuteSqlQuery(query);
 
@@ -119,7 +292,7 @@ namespace Barrway.Service.Repository
 
         }
 
-        public async Task<AddUpdateDelete> GetClientList(string userId)
+        public async Task<AddUpdateDelete> GetClientList(string userId,string CompanyCode)
         {
             string query = $@"select DISTINCT pub.USER_ID, pub.FIRST_NAME, pub.LAST_NAME
 								from BUSINESS_ASSIGNED_USERS_1964 bau
