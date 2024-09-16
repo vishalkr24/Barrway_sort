@@ -526,7 +526,8 @@ namespace Barrway.Controllers.API.v1
                             USER_ID = User.Identity.Name,
                             TRANSACTION_TYPE = "Purchase",
                             LEDGER_TYPE = "PRICE",
-                            REFERENCE_ORDER_NO = tracker.ORDER_NO
+                            REFERENCE_ORDER_NO = tracker.ORDER_NO,
+                            TRANSACTION_USER_TYPE = "USER"
                         };
 
                         resultLedger = await mobileAPIService.CreateLedgerEntry(ledgerModel);
@@ -555,7 +556,8 @@ namespace Barrway.Controllers.API.v1
                             USER_ID = "BarrwayAdmin",
                             TRANSACTION_TYPE = "Purchase",
                             LEDGER_TYPE = "PRICE",
-                            REFERENCE_ORDER_NO = tracker.ORDER_NO
+                            REFERENCE_ORDER_NO = tracker.ORDER_NO,
+                            TRANSACTION_USER_TYPE = "BARRWAY_ADMIN"
                         };
 
                         resultLedger = await mobileAPIService.CreateLedgerEntry(ledgerModel);
@@ -572,7 +574,8 @@ namespace Barrway.Controllers.API.v1
                             USER_ID = companySuperUser.Data["USER_ID"]?.ToString(),
                             TRANSACTION_TYPE = "Purchase",
                             LEDGER_TYPE = "PRICE",
-                            REFERENCE_ORDER_NO = tracker.ORDER_NO
+                            REFERENCE_ORDER_NO = tracker.ORDER_NO,
+                            TRANSACTION_USER_TYPE = "COMPANY_ADMIN"
                         };
 
                         resultLedger = await mobileAPIService.CreateLedgerEntry(ledgerModel);
@@ -589,7 +592,8 @@ namespace Barrway.Controllers.API.v1
                         USER_ID = User.Identity.Name,
                         TRANSACTION_TYPE = "Purchase",
                         LEDGER_TYPE = "COIN",
-                        REFERENCE_ORDER_NO = tracker.ORDER_NO
+                        REFERENCE_ORDER_NO = tracker.ORDER_NO,
+                        TRANSACTION_USER_TYPE = "USER"
                     };
 
                     resultLedger = await mobileAPIService.CreateLedgerEntry(ledgerModel);
@@ -598,18 +602,18 @@ namespace Barrway.Controllers.API.v1
 
                 if (eventData["OrderType"].ToString() == "SLOT1")
                 {
-                    var EnrollResult = await publicUserService.EnrollPublicUserForCalendar(new DTO.UserAdminModels.CalendarEnrollModel()
+                    var EnrollResult = await mobileAPIService.EnrollPublicUserForCalendar(new CalendarEnrollModel()
                     {
                         ACTIVITY_NAME = "",
                         RESOURCE_NAME = "",
                         USER_EMAIL = UserIdentity.UserEmail,
                         FormGroupKey = PackageData["formGroupKey"].ToString(),
                         USER_ID = UserIdentity.UserName,
-                        participant = new DTO.PublicModels.CalendarParticipantModel()
+                        participant = new CalendarParticipantModel()
                         {
                             DESCRIPTION = ""
                         },
-                        transaction = new DTO.PublicModels.TransactionMasterModel()
+                        transaction = new TransactionMasterModel()
                         {
                             TRAN_USER_ID = UserIdentity.UserName,
                             SLOT = PackageData["Id"].ToString(),
@@ -636,18 +640,18 @@ namespace Barrway.Controllers.API.v1
                 }
                 else if (eventData["OrderType"].ToString() == "COURSE")
                 {
-                    var EnrollResult = await publicUserService.EnrollCourse(new DTO.UserAdminModels.CalendarEnrollModel()
+                    var EnrollResult = await mobileAPIService.EnrollCourse(new CalendarEnrollModel()
                     {
                         ACTIVITY_NAME = "",
                         RESOURCE_NAME = "",
                         USER_EMAIL = UserIdentity.UserEmail,
                         FormGroupKey = Guid.NewGuid().ToString(),
                         USER_ID = UserIdentity.UserName,
-                        participant = new DTO.PublicModels.CalendarParticipantModel()
+                        participant = new CalendarParticipantModel()
                         {
                             DESCRIPTION = ""
                         },
-                        transaction = new DTO.PublicModels.TransactionMasterModel()
+                        transaction = new TransactionMasterModel()
                         {
                             TRAN_USER_ID = UserIdentity.UserName,
                             SLOT = "",

@@ -340,10 +340,15 @@ namespace Barrway.Service.Repository
                 filterQueryList.Add(" ([COMPANY_NAME_ENGLISH] like N'%" + data.keyword + "%'  or [COMPANY_NAME_CHINESE] like N'%" + data.keyword + "%') ");
             }
 
+            
             string filterQuery = "";
             if (filterQueryList.Count() > 0)
             {
                 filterQuery = " where " + string.Join(" OR ", filterQueryList);
+                filterQuery += " and IS_ACTIVE = 'Y' and IS_SEARCHABLE_IN_MARKETPLACE = 'Y'";
+            }else
+            {
+                filterQuery = " where IS_ACTIVE = 'Y' and IS_SEARCHABLE_IN_MARKETPLACE = 'Y'";
             }
 
             string sqlString = $@"declare @PageSize int= {data.size}, 
@@ -2370,8 +2375,8 @@ namespace Barrway.Service.Repository
                             select 
                         subs.Id as 'SUBS_ID', subs.Id, subs.PACKAGE_ID, subs.ORDER_PRICE, subs.TRANSACTION_FEE,
                         subs.CALENDAR_AVAILABLE as 'ASSIGNED_CALENDARS',
-                        (select isNUll(subs.CALENDAR_AVAILABLE, 0) - cast((select isNull(count(*), 0) from BUSINESS_CALENDAR_MASTER_1925 cal where cal.COMPANY_CODE = @CompanyCode) as integer)) as 'AVAILABLE_CALENDARS',
-                        (select isNull(count(*), 0) from BUSINESS_CALENDAR_MASTER_1925 cal where cal.COMPANY_CODE = @CompanyCode) as 'CALENDARS_CREATED',
+                        (select isNUll(subs.CALENDAR_AVAILABLE, 0) - cast((select isNull(count(*), 0) from BUSINESS_CALENDAR_MASTER_1925 cal where cal.COMPANY_CODE = @CompanyCode and cal.STATUS != 'DELETED') as integer)) as 'AVAILABLE_CALENDARS',
+                        (select isNull(count(*), 0) from BUSINESS_CALENDAR_MASTER_1925 cal where cal.COMPANY_CODE = @CompanyCode and cal.STATUS != 'DELETED) as 'CALENDARS_CREATED',
                         subs.BOOKING_SESSION_COMPANY as 'ASSIGNED_BOOKINGS',
                         subs.SESSION_MONTH_COMPANY as 'ASSIGNED_SESSIONS',
                         subs.ADMIN_AVAILABLE as 'ASSIGNED_ADMIN',
@@ -3554,7 +3559,7 @@ namespace Barrway.Service.Repository
                         {
                             OrderModel order = new OrderModel()
                             {
-                                ORDER_COIN = 0,
+                                ORDER_COIN = item.DEBIT_COIN,
                                 CALENDAR_CODE = model.transaction.CALENDAR_CODE,
                                 PAYMENT_TYPE = "OTHER",
                                 ORDER_PRICE = 0,
@@ -3591,7 +3596,7 @@ namespace Barrway.Service.Repository
                     {
                         OrderModel order = new OrderModel()
                         {
-                            ORDER_COIN = 0,
+                            ORDER_COIN = Convert.ToDouble(model.transaction.transaction_fees),
                             CALENDAR_CODE = model.transaction.CALENDAR_CODE,
                             PAYMENT_TYPE = "OTHER",
                             ORDER_PRICE = 0,
@@ -3888,7 +3893,7 @@ namespace Barrway.Service.Repository
                     {
                         OrderModel order = new OrderModel()
                         {
-                            ORDER_COIN = 0,
+                            ORDER_COIN = balance.DEBIT_COIN,
                             CALENDAR_CODE = model.transaction.CALENDAR_CODE,
                             PAYMENT_TYPE = "OTHER",
                             ORDER_PRICE = 0,
@@ -3914,7 +3919,8 @@ namespace Barrway.Service.Repository
                             ORDER_NO = result.Data,
                             TRANSACTION_TYPE = "Booking",
                             LEDGER_TYPE = "COIN",
-                            REFERENCE_ORDER_NO = balance.REFERENCE_ORDER_NO
+                            REFERENCE_ORDER_NO = balance.REFERENCE_ORDER_NO,
+                            TRANSACTION_USER_TYPE = "USER"
                         };
 
                         var ledgerResult = await CreateLedgerEntry(ledger);
@@ -3925,7 +3931,7 @@ namespace Barrway.Service.Repository
                 {
                     OrderModel order = new OrderModel()
                     {
-                        ORDER_COIN = 0,
+                        ORDER_COIN = Convert.ToDouble(model.transaction.transaction_fees),
                         CALENDAR_CODE = model.transaction.CALENDAR_CODE,
                         PAYMENT_TYPE = "OTHER",
                         ORDER_PRICE = 0,
@@ -3951,7 +3957,8 @@ namespace Barrway.Service.Repository
                         ORDER_NO = result.Data,
                         TRANSACTION_TYPE = "Booking",
                         LEDGER_TYPE = "COIN",
-                        REFERENCE_ORDER_NO = (model.transaction.transaction_fees == "0") ? "" : paymentId
+                        REFERENCE_ORDER_NO = (model.transaction.transaction_fees == "0") ? "" : paymentId,
+                        TRANSACTION_USER_TYPE = "USER"
                     };
 
                     var ledgerResult = await CreateLedgerEntry(ledger);
@@ -3980,99 +3987,6 @@ namespace Barrway.Service.Repository
 
         }
 
-        #region chat & Messaging
-        public async Task<AddUpdateDelete> CreateInbox(InboxModel model)
-        {
-            try
-            {
-
-                string query = $@"select * from INBOX_1986 where USER_ID = '{model.USER_ID}' and CHAT_USER_ID = '{model.CHAT_USER_ID}'";
-
-                var checkResult = await sqlFunction.ExecuteSqlQuery(query);
-
-                if (checkResult.Count > 0)
-                {
-                    // update the existing record
-
-                    query = $@"update INBOX_1986 set LAST_MESSAGE = '{SQLUtility.TreatSingleQuoteForQuery(model.LAST_MESSAGE)}' and MESSAGE_TIME = '{model.MESSAGE_TIME}' where USER_ID = '{model.USER_ID}' and CHAT_USER_ID = '{model.CHAT_USER_ID}'
-                               update INBOX_1986 set LAST_MESSAGE = '{SQLUtility.TreatSingleQuoteForQuery(model.LAST_MESSAGE)}' and MESSAGE_TIME = '{model.MESSAGE_TIME}' where USER_ID = '{model.CHAT_USER_ID}' and CHAT_USER_ID = '{model.USER_ID}'";
-                    var updateResult = await sqlFunction.ExecuteSqlCommandQuery(query);
-
-                    if (updateResult > 0)
-                    {
-                        return new AddUpdateDelete() { Status = true, Message = "Success" };
-                    }
-                    else
-                    {
-                        return new AddUpdateDelete() { Status = false, Message = "Inbox not updated!" };
-                    }
-
-                }
-                else
-                {
-                    // create a new inbox record
-                    Form_DataTable data = new Form_DataTable();
-                    data.action = (int)FormAction.Save;
-                    data.formId = (int)FormSetting.INBOX;
-
-                    data.formfieldDataListTemp = CustomMethods.ConvertDicToNameValuePair(model.ToDictionary());
-                    data.formGroupKey = Guid.NewGuid().ToString();
-                    var formResult = (await formAPIRepository.GeneratedFormData(data)).Data;
-
-                    var temp = model.USER_ID;
-                    model.USER_ID = model.CHAT_USER_ID;
-                    model.CHAT_USER_ID = temp;
-
-                    data.formfieldDataListTemp = CustomMethods.ConvertDicToNameValuePair(model.ToDictionary());
-                    data.formGroupKey = Guid.NewGuid().ToString();
-                    formResult = (await formAPIRepository.GeneratedFormData(data)).Data;
-
-                    if (formResult.res > 0)
-                    {
-                        return new AddUpdateDelete() { Status = true, Message = "Success" };
-                    }
-                    else
-                    {
-                        return new AddUpdateDelete() { Status = false, Message = "Inbox not updated!" };
-                    }
-                }
-
-
-            }
-            catch (Exception ex)
-            {
-                return new AddUpdateDelete() { Status = false, Message = ex.Message };
-            }
-        }
-
-        public async Task<AddUpdateDelete> GetInboxList(string Username)
-        {
-            try
-            {
-                string query = $@"select inb.Id, inb.USER_ID, company.COMPANY_NAME_ENGLISH, inb.CHAT_USER_ID, um.FIRST_NAME + ' ' + um.LAST_NAME as FULL_NAME, um.PROFILE_PHOTO_PATH as PROFILE_PHOTO,
-                                    inb.READ_STATUS, inb.LAST_MESSAGE, inb.MESSAGE_TIME 
-                                    from INBOX_1986 inb
-                                    join BUSINESS_COMPANY_MASTER_1924 company on company.COMPANY_CODE = inb.CHAT_USER_ID
-                                    join PUBLIC_USER_ACCOUNT_1943 um on um.USER_ID = inb.[USER_ID]
-                                    where inb.USER_ID = '{Username}'";
-                var checkResult = await sqlFunction.ExecuteSqlQuery<InboxViewModel>(query);
-
-                if (checkResult.Count() > 0)
-                {
-                    return new AddUpdateDelete() { Status = true, Message = "Success", Data = checkResult };
-                }
-                else
-                {
-                    return new AddUpdateDelete() { Status = true, Message = "Success", Data = new List<InboxViewModel>() };
-                }
-            }
-            catch (Exception ex)
-            {
-                return new AddUpdateDelete() { Status = false, Message = ex.Message };
-            }
-        }
-
-        #endregion
 
     }
 }

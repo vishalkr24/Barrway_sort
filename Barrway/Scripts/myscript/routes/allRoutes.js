@@ -2245,6 +2245,36 @@
                 }
             })
 
+            .state('user_inbox', {
+                url: '/user/inbox',
+                onEnter: function ($window) { $window.document.title = "User Inbox"; },
+                views: {
+                    'content': {
+                        templateUrl: '/Templates/inbox/public-inbox-view-page.html?token=' + uuid,
+                        controller: 'UserChatController'
+                    }
+                },
+                ncyBreadcrumb: {
+                    label: 'admin-users',
+                    parent: 'home'
+                }
+            })
+
+            .state('user_inbox_chat', {
+                url: '/user/inbox/:CompanyCode',
+                onEnter: function ($window) { $window.document.title = "User Inbox"; },
+                views: {
+                    'content': {
+                        templateUrl: '/Templates/inbox/public-inbox-view-page.html?token=' + uuid,
+                        controller: 'UserChatController'
+                    }
+                },
+                ncyBreadcrumb: {
+                    label: 'admin-users',
+                    parent: 'home'
+                }
+            })
+
             .state('client_payment_history', {
                 url: '/calendar/client-payment-history/',
                 onEnter: function ($window) { $window.document.title = "Client payment history"; },

@@ -43,8 +43,10 @@ namespace Barrway.Controllers.API.v1
         //}
 
         [HttpPost]
+
         [Route("api/user/update/messagetoken")]
         [ResponseType(typeof(AddUpdateDelete))]
+
         public async Task<IHttpActionResult> UpdateFBtoken(FbToken data)
         {
             try

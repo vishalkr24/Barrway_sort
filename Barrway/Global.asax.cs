@@ -24,7 +24,6 @@ namespace Barrway
         protected void Application_Start(object sender, EventArgs e)
         {
             GlobalHost.Configuration.ConnectionTimeout = TimeSpan.FromSeconds(50);
-
             AreaRegistration.RegisterAllAreas();
             FilterConfig.RegisterGlobalFilters(GlobalFilters.Filters);
             GlobalConfiguration.Configure(WebApiConfig.Register);

@@ -1,4 +1,8 @@
-﻿$(document).ready(function () {
+﻿let inboxList = [];
+var cmpInboxRef = null;
+var cmpdatabase = null;
+
+$(document).ready(function () {
     setCompanyDetails();
     setTop5Calendars();
     //if (localStorage.getItem("CALENDAR_FUNCTION_TYPE") == "QUEUE") {
@@ -12,8 +16,9 @@
     //    $("#nav-schedular-form").attr("href", "/calendar/index#/calendar/schedular-form-table/2311")
     //};
 
+    initializeFirebase();
+
     $(document).ajaxStart(function (event, xhr, options) {
-        debugger;
         if (xhr && xhr.ignoreGlobal) {
             // Skip the global handler if 'ignoreGlobal' flag is set
             return;
@@ -26,7 +31,54 @@
     });
 });
 
-function checkCalendarStatus() {
+function initializeFirebase() {
+
+    let CompanyCode = localStorage.getItem("COMPANY_CODE");
+
+    if (CompanyCode == null || CompanyCode == undefined || CompanyCode == "null" || CompanyCode == "")
+        return;
+
+    let config = {
+        apiKey: "AIzaSyDLRGuFaguvrPEKEkNjAYjINEIu3wyj8Nc",
+        authDomain: "barrway-b1b6f.firebaseapp.com",
+        databaseURL: "https://barrway-b1b6f-default-rtdb.firebaseio.com",
+        projectId: "barrway-b1b6f",
+        storageBucket: "barrway-b1b6f.appspot.com",
+        messagingSenderId: "435457852789",
+        appId: "1:435457852789:web:0a90bdc61b79384621bf3c",
+        measurementId: "G-DN7HB9105Y"
+    };
+
+    if (firebase.apps.length === 0) {
+        firebase.initializeApp(config);
+    }
+
+    if (cmpInboxRef != null) {
+        cmpInboxRef.off();
+        cmpInboxRef = null;
+    }
+
+    if (cmpdatabase != null) {
+        cmpdatabase = null;
+    }
+
+    cmpdatabase = firebase.database();
+    cmpInboxRef = cmpdatabase.ref('recent_chat/' + CompanyCode);
+
+    cmpInboxRef.on('child_added', (snapshot) => {
+        let newMessage = snapshot.val();
+        newMessage["id"] = snapshot.key;
+        inboxList.push(newMessage);
+        $(".lyt-inb-unseen-counter").text(inboxList.filter(x=> !x.seen).length)
+    });
+
+    cmpInboxRef.on('child_changed', (snapshot) => {
+        debugger;
+        let newMessage = snapshot.val();
+        inboxList.find(x => x.user_id == snapshot.key).seen = newMessage.seen;
+        $(".lyt-inb-unseen-counter").text(inboxList.filter(x => !x.seen).length);
+    });
+
 
 }
 
@@ -66,7 +118,29 @@ function goToCompanyAdminMaster() {
         });
         return;
     }
-    
+
+}
+
+function goToCompanyNotificationsMaster() {
+    if (localStorage.getItem("COMPANY_ID") != null && localStorage.getItem("COMPANY_ID") != "" && localStorage.getItem("COMPANY_ID") != undefined && localStorage.getItem("COMPANY_ID") != "null") {
+        if (localStorage.getItem("COMPANY_ROLE") == "SUPERUSER") {
+            window.location.href = "/BusinessAdmin/Notifications?CompanyId=" + localStorage.getItem("COMPANY_ID");
+        } else {
+            swal({
+                icon: "error",
+                title: "Access Denied",
+                text: "You are not authorized for this request."
+            });
+        }
+    } else {
+        swal({
+            icon: "error",
+            title: "Error",
+            text: "Please select a Company."
+        });
+        return;
+    }
+
 }
 
 function copyLinkToClipboard(event) {
@@ -218,11 +292,11 @@ function setCalendarDashboardData() {
         { title: 'Service Provider', field: 'SERVICE_PROVIDER', headerFilter: "input" },
         { title: 'Location', field: 'LOCATION_NAME', headerFilter: "input" },
         /*{ title: 'Client Name', field: 'CLIENT_NAME', headerFilter: "input" },*/
-        
+
     ];
-    var columns2 = [{ title: 'FROM_TIME', field: 'FROM_TIME', visible: false } ];
+    var columns2 = [{ title: 'FROM_TIME', field: 'FROM_TIME', visible: false }];
     var CalendarMasterList = function () {
-        
+
         setTimeout(function () {
             var options = {
                 placeholder: "No Data.",
@@ -348,7 +422,7 @@ function setCalendarDashboardData() {
             });
 
 
-          
+
         }, 150);
     };
 
@@ -378,8 +452,8 @@ function setCalendarDashboardData() {
                 //add row data on right hand side
                 cellContents = `<td class="login_primary"><a href='javascript:void(0)' style='margin-left:5px;' onclick="ScanStudentQR('${data.EVENT_ID}')"><img src="../../assets/img/qr-scan.png" style="height: 40px; width: 40px;" /></a>
                     <a href='javascript:void(0)' onclick="GenerateEventQR('${data.EVENT_ID}')"><img src="../../assets/img/QR_CODE_LOGO.png" style="height: 40px; width: 40px;" /></a></td>`;
-                cellContents += "<td><div><strong>Date:</strong> " + data.BOOKING_DATE + "</div><div><strong>Service Name:</strong> " + data.SERVICE_NAME + "</div><div><strong>Service Provider:</strong> " + data.SERVICE_PROVIDER + "</div><div><strong>Client Name:</strong> " + data.CLIENT_NAME+
-                "</div><div><strong>From Time:</strong> " + data.FROM_TIME + "</div><div><strong>To Time:</strong> " + data.TO_TIME + "</div></td>"
+                cellContents += "<td><div><strong>Date:</strong> " + data.BOOKING_DATE + "</div><div><strong>Service Name:</strong> " + data.SERVICE_NAME + "</div><div><strong>Service Provider:</strong> " + data.SERVICE_PROVIDER + "</div><div><strong>Client Name:</strong> " + data.CLIENT_NAME +
+                    "</div><div><strong>From Time:</strong> " + data.FROM_TIME + "</div><div><strong>To Time:</strong> " + data.TO_TIME + "</div></td>"
                 rowTabletr.innerHTML = cellContents;
 
                 rowTable.appendChild(rowTabletr);
@@ -394,7 +468,7 @@ function setCalendarDashboardData() {
             table.setColumns(columns1);
             table.redraw();
         }
-        
+
     }
     //  var table = Tabulator.prototype.findTable("#form-records")[0];
     window.addEventListener('resize', function () {
@@ -416,21 +490,21 @@ function toggleDropdown2() {
 }
 
 function selectItem(item) {
-    
+
     var CompanyId = item.attributes["data-id"].nodeValue.split("_")[2];
     if (parseInt(CompanyId) > 0) {
         $("#navbar-company-selector").val(CompanyId);
         changeCompany();
     }
-    
+
 }
 
 function selectItem2(item) {
-    
+
     var CalendarId = item.attributes["data-id"].nodeValue.split("_")[2];
-    
+
     if (CalendarId != null && !CalendarId.includes("undefined")) {
-        
+
         $("#ddlMasterCalendar").val(CalendarId);
         localStorage.setItem("CALENDAR_CODE", CalendarId)
         $(".selectable-calendar-item").removeClass("selected");
@@ -460,7 +534,7 @@ window.onclick = function (event) {
 
 function changeCompany(IsReload = true, returnUrl = null) {
     var companyId = $("#navbar-company-selector option:selected").val();
-    
+
     var data = getSingleCompanyByCompanyId(companyId).Data;
 
     localStorage.setItem("COMPANY_ID", data.Id);
@@ -481,7 +555,7 @@ function changeCompany(IsReload = true, returnUrl = null) {
     } else {
         window.location.href = returnUrl;
     }
-    
+
 
 }
 
@@ -489,7 +563,7 @@ function Logout() {
     localStorage.removeItem("COMPANY_ID");
     localStorage.removeItem("COMPANY_CODE");
     localStorage.removeItem("publicUserSelectedCompany");
-    localStorage.removeItem("CALENDAR_CODE"); 
+    localStorage.removeItem("CALENDAR_CODE");
     localStorage.removeItem("COMPANY_NAME_ENGLISH");
     localStorage.removeItem("COMPANY_NAME_CHINESE");
     localStorage.removeItem("COMPANY_CATEGORY_ID");
@@ -520,7 +594,7 @@ function setCompanyDetails() {
                 if (localStorage.getItem("COMPANY_ID") == null || localStorage.getItem("COMPANY_ID") == "null" || localStorage.getItem("COMPANY_ID") == undefined) {
                     localStorage.setItem("COMPANY_ID", data[i].Id);
                     localStorage.setItem("COMPANY_CODE", data[i].COMPANY_CODE);
-                    
+
                     localStorage.setItem("COMPANY_NAME_ENGLISH", data[i].COMPANY_NAME_ENGLISH);
                     localStorage.setItem("COMPANY_NAME_CHINESE", data[i].COMPANY_NAME_CHINESE);
                     localStorage.setItem("COMPANY_CATEGORY_ID", data[i].COMPANY_CATEGORY_ID);
@@ -536,7 +610,7 @@ function setCompanyDetails() {
             }
 
             if (localStorage.getItem("COMPANY_ID") == data[i].Id) {
-                
+
                 localStorage.setItem("COMPANY_CODE", data[i].COMPANY_CODE);
 
                 localStorage.setItem("COMPANY_NAME_ENGLISH", data[i].COMPANY_NAME_ENGLISH);
@@ -548,7 +622,7 @@ function setCompanyDetails() {
                 localStorage.setItem("COMPANY_ROLE", data[i].ROLE_TYPE);
                 $(".company-name").text(data[i].COMPANY_NAME_ENGLISH);
                 $(".company-image").attr("src", data[i].COMPANY_LOGO_PATH.replace("~", ".."));
-                
+
                 let logopath = (data[i].COMPANY_LOGO_PATH != null && data[i].COMPANY_LOGO_PATH != "") ? data[i].COMPANY_LOGO_PATH?.replace("~", "..") : "../assets/svg/logos/favicon.png";
                 $(".company-image-brand").attr("src", logopath);
                 $(".company-email").text(data[i].COMPANY_EMAIL);
@@ -571,7 +645,7 @@ function setCompanyDetails() {
                 setTimeout(function () {
                     $(".selectable-company-item[data-id=CMP_SEL_" + localStorage.getItem("COMPANY_ID") + "]").addClass("selected");
                 }, 500);
-                
+
 
             }
 
@@ -583,7 +657,7 @@ function setCompanyDetails() {
         if (!window.location.href.includes("SetupCompanyProfile") && getUserRole() == "SUPERADMIN_USER") {
             window.location.href = "/BusinessAdmin/SetupCompanyProfile?&IsNew=true";
         }
-        
+
     }
 
     if (localStorage.getItem("COMPANY_ROLE") == "SUPERUSER") {
@@ -597,7 +671,7 @@ function setCompanyDetails() {
     } else {
         $("#subscription-master-nav").hide();
     }
-    
+
     $("#disp-navbar-company-selector").append(`<a href="/BusinessAdmin/CompanyMaster" style="padding-right: 8px;" class="selectable-calendar-item">See all companies</a>`);
     $("#disp-navbar-company-selector").append(`<div class="add-company">
                                             <a href="/BusinessAdmin/SetupCompanyProfile?&IsNew=true"><button>+ Add new company</button></a>
@@ -609,7 +683,7 @@ function showComapanyWebsiteDetails(pageId = 1) {
 }
 
 function setTop5Calendars() {
-    
+
     var data = GetCompanyCalendars(localStorage.getItem("COMPANY_ID"));
 
     if (data.data != null) {
@@ -626,11 +700,14 @@ function setTop5Calendars() {
         //}
 
         for (var i = 0; i < calendars.length; i++) {
-            $("#calendarsSubMenu").append(`<a class="dropdown-item" onclick="GoToCalendarLayout(${calendars[i].Id}, '${calendars[i].CALENDAR_CODE}')" href="#" data-placement="left">${calendars[i].CALENDAR_NAME}</a>`);
+            if (calendars[i].STATUS != 'DELETED') {
+                $("#calendarsSubMenu").append(`<a class="dropdown-item" onclick="GoToCalendarLayout(${calendars[i].Id}, '${calendars[i].CALENDAR_CODE}')" href="#" data-placement="left">${calendars[i].CALENDAR_NAME}</a>`);
+            }
+
         }
 
     } else {
-       
+
     }
 
 }

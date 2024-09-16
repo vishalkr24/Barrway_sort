@@ -23,6 +23,7 @@ using NLog.LayoutRenderers.Wrappers;
 using Barrway.DTO.FormAPI;
 using Barrway.DTO.APIModels.Dashboard;
 using System.Reflection;
+using Firebase.Auth;
 
 namespace Barrway.Service.Repository
 {
@@ -479,7 +480,7 @@ namespace Barrway.Service.Repository
 
             if (CompanyPackages.Count > 0)
             {
-                
+
                 return new AddUpdateDelete() { Status = true, Message = AppMessage.Success, Data = CompanyPackages };
             }
             else
@@ -658,6 +659,24 @@ namespace Barrway.Service.Repository
             string query = $@"select bau.ROLE_TYPE, company.* from BUSINESS_COMPANY_MASTER_1924 company
                                 join BUSINESS_ASSIGNED_USERS_1964 bau on bau.COMPANY_ID = company.Id
                                 where bau.ASSIGNED_USER = '{UserId}'";
+
+            List<IDictionary<string, object>> BusinessCompanyResult = await sqlFunction.ExecuteSqlQuery(query);
+
+            if (BusinessCompanyResult.Count > 0)
+            {
+                return new AddUpdateDelete() { Status = true, Message = AppMessage.Success, Data = BusinessCompanyResult.ToList() };
+            }
+            else
+            {
+                return new AddUpdateDelete() { Status = false, Message = AppMessage.NotFound };
+            }
+        }
+
+        public async Task<AddUpdateDelete> GetAllActiveCompanies()
+        {
+            string query = $@"select Id,COMPANY_NAME_ENGLISH AS COMPANY_NAME,COMPANY_CODE,COMPANY_NAME_ENGLISH,COMPANY_BANNER_PATH,COMPANY_LOGO_PATH,COMPANY_BANNER_NAME,TAGS,isnull(IS_FEATURED,'N') as IS_FEATURED  
+                                from BUSINESS_COMPANY_MASTER_1924 cmp
+                                where cmp.IS_ACTIVE = 'Y' and cmp.IS_SEARCHABLE_IN_MARKETPLACE = 'Y'";
 
             List<IDictionary<string, object>> BusinessCompanyResult = await sqlFunction.ExecuteSqlQuery(query);
 
@@ -1023,6 +1042,51 @@ from BUSINESS_CALENDAR_MASTER_1925 calendar
                 else
                 {
                     return new AddUpdateDelete() { Status = false, Message = "Transaction Not Allowed." };
+                }
+
+            }
+            catch (Exception ex)
+            {
+                return new AddUpdateDelete() { Status = false, Message = ex.Message };
+            }
+        }
+
+        public async Task<AddUpdateDelete> DeleteCalendar(string CalendarCode)
+        {
+            try
+            {
+                string query = $@"select * from TRANSACTION_MASTER_1942 where CALENDAR_CODE = '{CalendarCode}'";
+
+                var result = await sqlFunction.ExecuteSqlQuery(query);
+
+                string query2 = $@"select * from ORDER_MASTER_1969 ord
+                                    join PAYMENT_HISTORY_MASTER_1956 his on his.PAYMENT_ID = ord.ORDER_NO
+                                    where 1=1
+                                    and ORDER_TYPE = 'PACKAGE'
+                                    and PAYMENT_STATUS = 'complete'
+                                    and ord.CALENDAR_CODE = '{CalendarCode}'
+                                    and cast(his.CREDIT_EXPIRE_DATE as datetime) > cast(getdate() as datetime)";
+
+                var result2 = await sqlFunction.ExecuteSqlQuery(query2);
+                if (result.Count > 0 && result2.Count > 0)
+                {
+                    return new AddUpdateDelete() { Status = false, Message = "Users have already booked sessions and packages of this calendar." };
+                }
+                else if (result.Count > 0)
+                {
+                    return new AddUpdateDelete() { Status = false, Message = "Users have already booked sessions of this calendar." };
+                }
+                else if (result2.Count > 0)
+                {
+                    return new AddUpdateDelete() { Status = false, Message = "Users have already booked the packages of this calendar." };
+                }
+                else
+                {
+                    query = $@"update BUSINESS_CALENDAR_MASTER_1925 set STATUS = 'DELETED' where CALENDAR_CODE = '{CalendarCode}'";
+                    
+                    var result3 = await sqlFunction.ExecuteSqlCommandQuery(query);
+
+                    return new AddUpdateDelete() { Status = true, Message = "Calendar deleted successfully!" };
                 }
 
             }
@@ -1570,7 +1634,7 @@ FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
                     result.data = await SplitResourceValues(result.data);
                 }
             }
-            
+
 
             string sqlQuery2 = $@"select 
                                     distinct f.*,case when (t.Id is not null and p.Id is not null) then 'Y' else 'N' end as 'IsBooked'
@@ -1584,8 +1648,9 @@ FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
 
             if (result2.Count > 0)
             {
-                result2.ForEach(x => {
-                    if (result.data.Any(y=> y["Id"]?.ToString() == x["Id"]?.ToString()))
+                result2.ForEach(x =>
+                {
+                    if (result.data.Any(y => y["Id"]?.ToString() == x["Id"]?.ToString()))
                     {
                         result.data.FirstOrDefault(y => y["Id"]?.ToString() == x["Id"]?.ToString()).Add("IsBooked", x["IsBooked"]?.ToString());
                         result.data.FirstOrDefault(y => y["Id"]?.ToString() == x["Id"]?.ToString()).Add("ATTEND", x["ATTEND"]?.ToString());
@@ -2165,6 +2230,72 @@ FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
 
         }
 
+        public async Task<AddUpdateDelete> UpdatePaymentDetails(BusinessCompanyModel model)
+        {
+            try
+            {
+                List<string> errorList = new List<string>();
+
+                if (string.IsNullOrEmpty(model.CARD_TYPE))
+                {
+                    errorList.Add("Choose a card type");
+                }
+
+                if (!string.IsNullOrEmpty(model.CARD_NUMBER) && model.CARD_NUMBER.Length != 16)
+                {
+                    errorList.Add("Invalid Card number");
+                }
+
+                if (!string.IsNullOrEmpty(model.CARD_CVV) && model.CARD_CVV.Length > 3)
+                {
+                    errorList.Add("Invalid Cvv");
+                }
+
+                if (!string.IsNullOrEmpty(model.CARD_EXPIRY_DATE) && model.CARD_EXPIRY_DATE.Contains("/"))
+                {
+                    try
+                    {
+                        var year = Convert.ToInt32(model.CARD_EXPIRY_DATE.Split('/')[1]?.ToString());
+                        var month = Convert.ToInt32(model.CARD_EXPIRY_DATE.Split('/')[0]?.ToString());
+                        var temp = new DateTime(year, month, 1);
+                        if (temp <= DateTime.Now)
+                        {
+                            errorList = new List<string>();
+                            errorList.Add("Looks like the card is expired!");
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        errorList.Add("Invalid Expiry date");
+                    }
+                }
+
+                if (errorList.Count > 0)
+                {
+                    return new AddUpdateDelete() { Status = false, Message = string.Join(",", errorList) };
+                }
+
+
+                string query = $@"UPDATE BUSINESS_COMPANY_MASTER_1924 SET CARD_EXPIRY_DATE = '{model.CARD_EXPIRY_DATE}',CARD_CVV = '{model.CARD_CVV}',CARD_NUMBER = '{model.CARD_NUMBER}',CARD_TYPE = '{model.CARD_TYPE}' WHERE COMPANY_CODE = '{model.COMPANY_CODE}'";
+
+                int result = await sqlFunction.ExecuteSqlCommandQuery(query);
+
+                if (result > 0)
+                {
+                    return new AddUpdateDelete() { Status = true, Message = AppMessage.Success };
+                }
+                else
+                {
+                    return new AddUpdateDelete() { Status = false, Message = AppMessage.NotFound };
+                }
+            }
+            catch (Exception ex)
+            {
+                return new AddUpdateDelete() { Status = false, Message = AppMessage.NotFound };
+            }
+
+        }
+
         public async Task<AddUpdateDelete> UnpublishCompay(BusinessCompanyModel model)
         {
             try
@@ -2320,9 +2451,6 @@ FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
 
         }
 
-
-
-
         public async Task<AddUpdateDelete> GetCompanyActiveSubscriptionDetails(string CompanyCode, bool IsCompanyId = false)
         {
 
@@ -2342,8 +2470,8 @@ FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
                             select 
                         subs.Id as 'SUBS_ID', subs.Id, subs.PACKAGE_ID, subs.ORDER_PRICE, subs.TRANSACTION_FEE,
                         subs.CALENDAR_AVAILABLE as 'ASSIGNED_CALENDARS',
-                        (select isNUll(subs.CALENDAR_AVAILABLE, 0) - cast((select isNull(count(*), 0) from BUSINESS_CALENDAR_MASTER_1925 cal where cal.COMPANY_CODE = @CompanyCode) as integer)) as 'AVAILABLE_CALENDARS',
-                        (select isNull(count(*), 0) from BUSINESS_CALENDAR_MASTER_1925 cal where cal.COMPANY_CODE = @CompanyCode) as 'CALENDARS_CREATED',
+                        (select isNUll(subs.CALENDAR_AVAILABLE, 0) - cast((select isNull(count(*), 0) from BUSINESS_CALENDAR_MASTER_1925 cal where cal.COMPANY_CODE = @CompanyCode and cal.STATUS != 'DELETED') as integer)) as 'AVAILABLE_CALENDARS',
+                        (select isNull(count(*), 0) from BUSINESS_CALENDAR_MASTER_1925 cal where cal.COMPANY_CODE = @CompanyCode and cal.STATUS != 'DELETED') as 'CALENDARS_CREATED',
                         subs.BOOKING_SESSION_COMPANY as 'ASSIGNED_BOOKINGS',
                         subs.SESSION_MONTH_COMPANY as 'ASSIGNED_SESSIONS',
                         subs.ADMIN_AVAILABLE as 'ASSIGNED_ADMIN',
@@ -2877,7 +3005,7 @@ FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
 											(select count(*) from CALENDAR_FORM_1935 cf where CALENDAR_CODE = f.CALENDAR_CODE and cf.[start] >= @StartDate and cf.[start] <= @EndDate) as 'SESSIONS_CREATED'
                                             from BUSINESS_CALENDAR_MASTER_1925 f
 											JOIN BUSINESS_COMPANY_MASTER_1924 CMP ON CMP.COMPANY_CODE = F.COMPANY_CODE
-		                                     where f.COMPANY_CODE = @CompanyCode and f.IS_VISIBLE = 'Y')
+		                                     where f.COMPANY_CODE = @CompanyCode and f.IS_VISIBLE = 'Y' and f.STATUS!='DELETED')
 		                                    select * from cte2 ORDER BY created_at DESC
 	                                else 
 		                                select null as 'result'
@@ -3202,7 +3330,7 @@ FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
 
                 if (package.Status)
                 {
-                    if (Convert.ToInt32(package.Data["ASSIGNED_CALENDARS"]?.ToString()) > 0)
+                    if (Convert.ToInt32(package.Data["AVAILABLE_CALENDARS"]?.ToString()) > 0)
                     {
 
                         model.IS_VISIBLE_ON_MARKETPLACE_HOME = "Y";
@@ -3387,7 +3515,7 @@ FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
             }
         }
 
-        public async Task<AddUpdateDelete> GetCompanyPaymentHistory(GenerateDynamicFormData data, string CompanyId, DateTime? StartDate, DateTime? EndDate)
+        public async Task<AddUpdateDelete> GetCompanyPaymentHistory(GenerateDynamicFormData data, string Username, DateTime? StartDate, DateTime? EndDate)
         {
             Dictionary<string, string> filters = new Dictionary<string, string>() {
                     { "ORDER_ID","history.ORDER_ID"},
@@ -3439,29 +3567,28 @@ FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
             int PageNumber = data.page > 0 ? data.page : 1;
 
             string sqlQuery = $@"declare @PageSize int={PageSize} ,  @PageNumber int={PageNumber} ; with formdata as (
-                                    SELECT history.[Id]
+                                                                       SELECT history.[Id]
                                           ,history.[created_at] 
                                           ,history.[updated_at]
                                           ,history.[created_by]
                                           ,history.[updated_by]
                                           ,[ORDER_ID]
-                                          ,[PAYMENT_ID]
+                                          ,history.[PAYMENT_ID]
                                           ,[PLAN_ID]
 	                                      ,subscriptionPlan.PLAN_NAME
                                           ,[PAYMENT_DESCRIPTION]
                                           ,[PAYMENT_METHOD]
                                           ,[HKD]
-                                          ,[PAYMENT_DATE]
-                                          ,[PAYMENT_STATUS]
-                                          ,[COMPANY_ID]
+                                          ,history.[PAYMENT_DATE]
+                                          ,history.[PAYMENT_STATUS]
                                       FROM [dbo].[COMPANY_PAYMENT_HISTORY_MASTER_1937] history
-                                      join BUSINESS_COMPANY_MASTER_1924 company on company.Id = history.COMPANY_ID
+									  join BUSINESS_ORDER_MASTER_1970 bom on bom.ORDER_NO = history.ORDER_ID
                                       join BUSINESS_PLAN_MASTER_1966 subscriptionPlan on subscriptionPlan.Id = history.PLAN_ID
-                                      where company.IS_ACTIVE = 'Y' 
-and company.Id = '{CompanyId}' 
-{((StartDate != null) ? $" and history.created_at >= '{StartDate?.ToString("yyyy-MM-dd")}'" : "")}
-{((EndDate != null) ? $" and history.created_at <= '{EndDate?.ToString("yyyy-MM-dd")}'" : "")}
-{(!string.IsNullOrEmpty(applyFilterQuery) ? " and " + applyFilterQuery : "")}
+                                      where 1=1
+									  and bom.USER_ID = '{Username}'
+                                    {((StartDate != null) ? $" and history.created_at >= '{StartDate?.ToString("yyyy-MM-dd")}'" : "")}
+                                    {((EndDate != null) ? $" and history.created_at <= '{EndDate?.ToString("yyyy-MM-dd")}'" : "")}
+                                    {(!string.IsNullOrEmpty(applyFilterQuery) ? " and " + applyFilterQuery : "")}
                                     )
                                     Select COUNT(*) OVER() total_records,@PageSize size, @PageNumber as 'page',* from formdata  ORDER BY {column} {dir} OFFSET @PageSize * (@PageNumber - 1) ROWS   FETCH NEXT @PageSize ROWS ONLY OPTION(RECOMPILE);";
             var result = await sqlFunction.ExecuteSqlQuery(sqlQuery);

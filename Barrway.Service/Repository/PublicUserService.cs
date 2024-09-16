@@ -765,6 +765,8 @@ namespace Barrway.Service.Repository
             data2.formGroupKey = model.FormGroupKey;
             var formResult2 = (await formAPIRepository.GeneratedFormData(data2)).Data;
 
+            var a = await GetSingleEventDetails(model.transaction.SLOT);
+
             // Send Entry into Upcoming Bookings
 
             string upcomingBookingQuery = $@"INSERT INTO [dbo].[COMPANY_UPCOMING_BOOKINGS_1945]
@@ -853,7 +855,7 @@ namespace Barrway.Service.Repository
                     {
                         OrderModel order = new OrderModel()
                         {
-                            ORDER_COIN = 0,
+                            ORDER_COIN = balance.DEBIT_COIN,
                             CALENDAR_CODE = model.transaction.CALENDAR_CODE,
                             PAYMENT_TYPE = "OTHER",
                             ORDER_PRICE = 0,
@@ -879,7 +881,8 @@ namespace Barrway.Service.Repository
                             ORDER_NO = result.Data,
                             TRANSACTION_TYPE = "Booking",
                             LEDGER_TYPE = "COIN",
-                            REFERENCE_ORDER_NO = balance.REFERENCE_ORDER_NO
+                            REFERENCE_ORDER_NO = balance.REFERENCE_ORDER_NO,
+                            TRANSACTION_USER_TYPE = "USER"
                         };
 
                         var ledgerResult = await masterService.CreateLedgerEntry(ledger);
@@ -890,7 +893,7 @@ namespace Barrway.Service.Repository
                 {
                     OrderModel order = new OrderModel()
                     {
-                        ORDER_COIN = 0,
+                        ORDER_COIN = Convert.ToDouble(model.transaction.transaction_fees),
                         CALENDAR_CODE = model.transaction.CALENDAR_CODE,
                         PAYMENT_TYPE = "OTHER",
                         ORDER_PRICE = 0,
@@ -916,7 +919,8 @@ namespace Barrway.Service.Repository
                         ORDER_NO = result.Data,
                         TRANSACTION_TYPE = "Booking",
                         LEDGER_TYPE = "COIN",
-                        REFERENCE_ORDER_NO = (model.transaction.transaction_fees == "0") ? "" : paymentId
+                        REFERENCE_ORDER_NO = (model.transaction.transaction_fees == "0") ? "" : paymentId,
+                        TRANSACTION_USER_TYPE = "USER"
                     };
 
                     var ledgerResult = await masterService.CreateLedgerEntry(ledger);
@@ -1248,7 +1252,7 @@ namespace Barrway.Service.Repository
                         {
                             OrderModel order = new OrderModel()
                             {
-                                ORDER_COIN = 0,
+                                ORDER_COIN = item.DEBIT_COIN,
                                 CALENDAR_CODE = model.transaction.CALENDAR_CODE,
                                 PAYMENT_TYPE = "OTHER",
                                 ORDER_PRICE = 0,
@@ -1274,7 +1278,8 @@ namespace Barrway.Service.Repository
                                 ORDER_NO = orderResult.Data,
                                 TRANSACTION_TYPE = "Booking",
                                 LEDGER_TYPE = "COIN",
-                                REFERENCE_ORDER_NO = item.REFERENCE_ORDER_NO
+                                REFERENCE_ORDER_NO = item.REFERENCE_ORDER_NO,
+                                TRANSACTION_USER_TYPE = "USER"
                             };
 
                             var ledgerResult = await masterService.CreateLedgerEntry(ledger);
@@ -1285,7 +1290,7 @@ namespace Barrway.Service.Repository
                     {
                         OrderModel order = new OrderModel()
                         {
-                            ORDER_COIN = 0,
+                            ORDER_COIN = Convert.ToDouble(model.transaction.transaction_fees),
                             CALENDAR_CODE = model.transaction.CALENDAR_CODE,
                             PAYMENT_TYPE = "OTHER",
                             ORDER_PRICE = 0,
@@ -1311,7 +1316,8 @@ namespace Barrway.Service.Repository
                             ORDER_NO = orderResult.Data,
                             TRANSACTION_TYPE = "Booking",
                             LEDGER_TYPE = "COIN",
-                            REFERENCE_ORDER_NO = (model.transaction.transaction_fees == "0") ? "" : paymentId
+                            REFERENCE_ORDER_NO = (model.transaction.transaction_fees == "0") ? "" : paymentId,
+                            TRANSACTION_USER_TYPE = "USER"
                         };
 
                         var ledgerResult = await masterService.CreateLedgerEntry(ledger);
@@ -1798,7 +1804,7 @@ namespace Barrway.Service.Repository
                                     {
                                         OrderModel order = new OrderModel()
                                         {
-                                            ORDER_COIN = 0,
+                                            ORDER_COIN = Convert.ToDouble(item.DEBIT_COIN),
                                             CALENDAR_CODE = eventModal.calendarCode,
                                             PAYMENT_TYPE = "OTHER",
                                             ORDER_PRICE = 0,
@@ -1818,13 +1824,14 @@ namespace Barrway.Service.Repository
                                         {
                                             CALENDAR_CODE = eventModal.calendarCode.ToString(),
                                             COMPANY_CODE = eventModal.companyCode.ToString(),
-                                            DEBIT_COIN = Convert.ToDouble(ServiceFees),
+                                            DEBIT_COIN = Convert.ToDouble(item.DEBIT_COIN),
                                             USER_ID = userName,
                                             CREDIT_COIN = 0,
                                             ORDER_NO = orderResult.Data,
                                             LEDGER_TYPE = "COIN",
                                             REFERENCE_ORDER_NO = item.REFERENCE_ORDER_NO,
-                                            TRANSACTION_TYPE = "Booking"
+                                            TRANSACTION_TYPE = "Booking",
+                                            TRANSACTION_USER_TYPE = "USER"
                                         };
 
                                         var ledgerResult = await masterService.CreateLedgerEntry(ledger);
@@ -1836,7 +1843,7 @@ namespace Barrway.Service.Repository
                                 {
                                     OrderModel order = new OrderModel()
                                     {
-                                        ORDER_COIN = 0,
+                                        ORDER_COIN = Convert.ToDouble(ServiceFees),
                                         CALENDAR_CODE = eventModal.calendarCode,
                                         PAYMENT_TYPE = "OTHER",
                                         ORDER_PRICE = 0,
@@ -1862,7 +1869,8 @@ namespace Barrway.Service.Repository
                                         ORDER_NO = orderResult.Data,
                                         LEDGER_TYPE = "COIN",
                                         REFERENCE_ORDER_NO = paymentId,
-                                        TRANSACTION_TYPE = "Booking"
+                                        TRANSACTION_TYPE = "Booking",
+                                        TRANSACTION_USER_TYPE = "USER"
                                     };
 
                                     var ledgerResult = await masterService.CreateLedgerEntry(ledger);

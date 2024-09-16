@@ -102,16 +102,19 @@
                             </div>
                             <div class="wrap-body">
                                 <div class="wb-top-2">
-                                    <div class="w-l2">
-                                        <h1 id="lblPaymentMethodAbbr"></h1>
+                                    <div id="crd-wraper">
+                                        <div class="w-l2">
+                                            <h1 id="lblPaymentMethodAbbr"></h1>
+                                        </div>
+                                        <div class="w-d">
+                                            Expires <span id="lblCardExpiryDate"></span>
+                                        </div>
                                     </div>
-                                    <div class="w-d">
-                                        Expires <span id="lblCardExpiryDate"></span>
-                                    </div>
+                                    
                                 </div>
-                                <div class="wb-bottom-2">
+                                <div class="wb-bottom-2 subCard-superuser-action">
                                     <div>
-                                        <a class="btn btn-card-purple" href="javascript:void(0)" onclick="changePaymentMethod()"> Change</a>
+                                        <a class="btn btn-card-purple" id="changePaymentbtn" href="javascript:void(0)" onclick="changePaymentMethod()"> Change</a>
                                     </div>
                                 </div>
 
@@ -133,7 +136,7 @@
                                         HK$ <span id="lblSubscriptionYearlyPrice"></span>
                                     </div>
                                 </div>
-                                <div class="wb-bottom-2">
+                                <div class="wb-bottom-2 subCard-superuser-action">
                                     <div>
                                         <a class="btn btn-card-purple" href="javascript:void(0)" onclick="showSubscriptionPlansSections()"> Change Plan</a> <p style="display:inline-block; margin-left: 16px;"><a href="javascript:void(0)" onclick="showSubscriptionPlansSections()"> View all plans ></a></p>
                                     </div>
@@ -154,7 +157,7 @@
                                     </div>
                                     <div class="w-d" id="lblCompanyAddress"></div>
                                 </div>
-                                <div class="wb-bottom-2">
+                                <div class="wb-bottom-2 subCard-superuser-action">
                                     <div>
                                         <a class="btn btn-card-purple" href="javascript:void(0)" onclick="showComapanyWebsiteDetails(1)"> Update billing info</a>
                                     </div>
@@ -311,12 +314,24 @@
             <div class="modal-body">
                 <div class="form-horizontal">
                     <h3 style="font-size: 24px; color: #4b4b4b;">Update your Card details</h3>
-                    <div class="card-ill-container">
+                    @*<div class="card-ill-container">
                         <img src="~/assets/img/card-illustration.png" />
-                    </div>
+                    </div>*@
                     <form id="card-details-form">
                         <div class="row" style="max-width: 430px;">
-                            <div class="col-md-3 mt-3">
+
+                            <div class="col-md-12 mt-3">
+                                <label class="lbl-card-form">Card number</label>
+                                <div class="d-flex justify-content-between">
+                                    <input type="number" class="form-control card-form-control" name="CARD_NUMBER" required style="max-width: 90px" maxlength="4" id="CARD_NUMBER-1" placeholder="XXXX" />
+                                    <input type="number" class="form-control card-form-control" name="CARD_NUMBER" required style="max-width: 90px" maxlength="4" id="CARD_NUMBER-2" placeholder="XXXX" />
+                                    <input type="number" class="form-control card-form-control" name="CARD_NUMBER" required style="max-width: 90px" maxlength="4" id="CARD_NUMBER-3" placeholder="XXXX" />
+                                    <input type="number" class="form-control card-form-control" name="CARD_NUMBER" required style="max-width: 90px" maxlength="4" id="CARD_NUMBER-4" placeholder="XXXX" />
+                                </div>
+
+                            </div>
+
+                            <div class="col-md-4 mt-3">
                                 <label class="lbl-card-form">Card type</label>
                                 <select class="form-control" name="CARD_TYPE" id="CARD_TYPE" required>
                                     <option>Master Card</option>
@@ -325,22 +340,13 @@
                                 </select>
 
                             </div>
-                            <div class="col-md-9 mt-3">
-                                <label class="lbl-card-form">Card number</label>
-                                <div class="d-flex justify-content-between">
-                                    <input type="number" class="form-control card-form-control" name="CARD_NUMBER" required style="max-width: 90px" maxlength="4" id="CARD_NUMBER-1" placeholder="XXXX" />
-                                    <input type="number" class="form-control card-form-control" name="CARD_NUMBER" required style="max-width: 90px" maxlength="4" id="CARD_NUMBER-2" placeholder="XXXX" />
-                                    <input type="number" class="form-control card-form-control" name="CARD_NUMBER" required style="max-width: 90px" maxlength="4" id="CARD_NUMBER-3" placeholder="XXXX" />
-                                </div>
 
+                            <div class="col-md-4 mt-3">
+                                <label class="lbl-card-form">Card Expiry</label>
+                                <input class="form-control card-form-control" type="text" name="CARD_EXPIRY_DATE" placeholder="MM/YYYY" required id="CARD_EXPIRY_DATE" />
                             </div>
 
-                            <div class="col-md-6 mt-3">
-                                <label class="lbl-card-form">Expiry date</label>
-                                <input class="form-control card-form-control" format="dd/mm/yyyy" type="date" name="CARD_EXPIRY_DATE" required id="CARD_EXPIRY_DATE" />
-                            </div>
-
-                            <div class="col-md-6 mt-3">
+                            <div class="col-md-4 mt-3">
                                 <label class="lbl-card-form">Cvv</label>
                                 <input type="password" maxlength="3" class="form-control card-form-control" required style="max-width: 90px" name="CARD_CVV" id="CARD_CVV" placeholder="***" />
                             </div>

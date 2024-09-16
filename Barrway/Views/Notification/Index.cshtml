@@ -1,0 +1,615 @@
+﻿
+@{
+
+    ViewBag.Title = "Notification";
+    Layout = "~/Views/Shared/_BusinessAdminLayout.cshtml";
+}
+<style>
+    table th, table td {
+        text-align: center;
+    }
+
+    table tr:nth-child(even) {
+        background-color: #BEF2F5
+    }
+
+    .table-xs {
+        margin: 0 auto;
+    }
+
+
+
+        .table-xs > div {
+            padding: 20px;
+            text-align: center;
+            border: 1px solid #fff;
+            word-break: break-all;
+        }
+
+
+    .row-header {
+        background-color: #000;
+        color: #fff;
+        overflow: hidden;
+        font-weight: 600;
+    }
+
+    .table-xs .header {
+        background-color: #BEF2F5;
+        font-weight: 600;
+    }
+
+    .table > thead {
+        background-color: #e1dcdc;
+    }
+
+    .button {
+        float: right;
+        margin-left: 20px;
+        width: 133px;
+    }
+</style>
+<input type="hidden" id="ServiceIdsHdn" />
+<div class="page-header">
+    <div class="row align-items-end">
+        <div class="col-sm mb-2 mb-sm-0">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb breadcrumb-no-gutter">
+                    <li class="breadcrumb-item"><a class="breadcrumb-link ng-binding" ui-sref="Home()" href="/UserAdmin#/userdashboard">Home</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">Push notification</li>
+                </ol>
+            </nav>
+
+            <h1 class="page-header-title">Create push notification</h1>
+        </div>
+        <!-- End Col -->
+        <!-- End Col -->
+    </div>
+    <!-- End Row -->
+</div>
+
+<div class="container ">
+    <div>
+        
+        <section class="container">
+            <div class="container mt-3">
+
+                <div class="row jumbotron box8">
+
+
+                    @*dynamicDropdownList*@
+                    <div class="col-sm-6 form-group">
+                        <label for="Calendars">Calendars</label>
+                        <select id="Calendars" class="form-control browser-default custom-select">    
+                        </select>
+
+                    </div>
+                    <div class="col-sm-6 form-group">
+                        <label for="Notification_type">Notification By</label>
+                        <select id="Notification_type" onchange="Listdata()" class="form-control browser-default custom-select">
+                            <option value="Calendar">Calendar all users</option>
+                            <option value="Service">Calendar service</option>
+                            <option value="Session">Calendar upcoming Session</option>
+                            <option value="person">Company all Users</option>
+                        </select>
+                    </div>
+
+                </div>
+
+                <div class="row jumbotron box8">
+
+                    <div class="col-sm-6 form-group">
+                        <label for="Notification_in_English">Notification in English</label>
+                        <textarea class="form-control" id="Notification_in_English" rows="3"></textarea>
+                    </div>
+
+                    <div class="col-sm-6 form-group">
+                        <label for="Notification_in">Notification in  Chinese</label>
+                        <textarea class="form-control" id="Notification_in_Chinese" rows="3"></textarea>
+                    </div>
+
+                </div>
+
+                <div class="row jumbotron box8 ListDiv">
+
+
+
+                </div>
+                <div class="row jumbotron box8" style="margin-top:10px; margin-bottom:10px;">
+                    <div class="col-sm-12 form-group mb-0">
+                        <button class="btn btn-primary button" onclick="sendPushNotification()">Save and Send</button>
+                        <button class="btn btn-primary button">Save as draft</button>
+                    </div>
+                </div>
+
+
+
+
+                @*<div class="row jumbotron box8">
+
+                        <div class="col-sm-6 form-group">
+                            <label for="sex">Notification type</label>
+                            <select id="sex" class="form-control browser-default custom-select">
+                                <option value="male">Male</option>
+                                <option value="female">Female</option>
+                                <option value="unspesified">Unspecified</option>
+                            </select>
+                        </div>
+                        <div class="col-sm-6 form-group">
+                            <label for="cod">Service</label>
+                            <select class="form-control browser-default custom-select">
+                                <option data-countryCode="US" value="1" selected>USA (+1)</option>
+                                <option data-countryCode="GB" value="44">UK (+44)</option>
+                            </select>
+                        </div>
+
+                        <div class="col-sm-6 form-group">
+                            <label for="cod">Session</label>
+                            <select class="form-control browser-default custom-select">
+                                <option data-countryCode="US" value="1" selected>USA (+1)</option>
+                                <option data-countryCode="GB" value="44">UK (+44)</option>
+                            </select>
+                        </div>
+                        <div class="col-sm-6 form-group">
+                            <label for="cod">Client</label>
+                            <select class="form-control browser-default custom-select">
+                                <option data-countryCode="US" value="1" selected>USA (+1)</option>
+                                <option data-countryCode="GB" value="44">UK (+44)</option>
+                            </select>
+                        </div>
+
+
+                        <div class="col-sm-12 form-group mb-0">
+                            <button class="btn btn-primary float-right">Submit</button>
+                        </div>
+
+                    </div>*@
+
+
+            </div>
+        </section>
+    </div>
+
+
+
+
+
+
+</div>
+
+<div class="modal modal-lg" id="ServiceListPopupModel" role="dialog">
+<style>
+.btn-assign {
+outline: none;
+border: none;
+width: 130px;
+border-radius: 4px;
+height: 41px;
+max-width: 130px !important;
+background: white;
+border: 2px solid #377dff;
+color: black;
+}
+
+.selector-container {
+padding: 16px 0px;
+}
+
+.assign-module-radio:checked + .btn-assign {
+background: #377dff;
+color: white;
+}
+</style>
+
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+
+
+                <h2 style="font-size: calc(1.25625rem + 0.075vw)" class="modal-title"><b>Calenders service list</b></h2>
+                <div style="font-size:32px; line-height:24px; text-align:right;">
+                    <a href="javascript:void(0)" style="text-decoration:none; color:black;" onclick="$(document.getElementById('ServiceListPopupModel')).modal('hide')">&times;</a>
+                </div>
+            </div>
+
+            <div class="modal-body pt-4 ServiceListDivBody">
+
+
+
+            </div>  
+            
+        </div>
+    </div>
+</div>
+
+
+
+@*<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        // Attach an event listener to all checkboxes
+        document.querySelectorAll('.checkItem').forEach(checkbox => {
+            checkbox.addEventListener('change', function (event) {
+                // Check if this checkbox was checked
+                if (event.target.checked) {
+                    // Uncheck all other checkboxes
+                    document.querySelectorAll('.checkItem').forEach(cb => {
+                        if (cb !== event.target) {
+                            cb.checked = false;
+                        }
+                    });
+                }
+            });
+        });
+    });
+</script>*@
+
+<script>
+
+    $(document).ready(function () {
+        bindCalanders();
+
+        //$('.checkItem').change(function () {
+        //    alert();
+        //})
+
+        //$('.checkItem').on('click', function () {
+        //    $('.checkItem').prop('checked', false);
+        //    // Check the clicked checkbox
+        //    $(this).prop('checked', true);
+        //});
+
+
+        //$('.checkItem').on('change', function () {
+        //    $('.checkItem').not(this).prop('checked', false);
+        //});
+
+
+        //$('.checkItem').on('change', function () {
+        //    alert();
+        //    // Uncheck all checkboxes
+        //    $('.checkItem').prop('checked', false);
+        //    // Check the currently clicked checkbox
+        //    $(this).prop('checked', true);
+        //});
+
+        //$('.checkboxservices').on('change', function () {
+        //    alert();
+        //    $('.checkboxservices').not(this).prop('checked', false);
+        //});  
+
+    });
+
+    //function UcheckOther(checkboxElem) {
+
+
+    //    // Check the clicked checkbox
+    //    $(this).prop('checked', true);
+
+    //    checkboxElem.checked;
+    //    $('.checkItem').prop('checked', false);
+    //    //if (checkboxElem.checked) {
+    //    //    alert("hi");
+    //    //} else {
+    //    //    alert("bye");
+    //    //}
+    //}
+
+
+    function getCheckedCheckboxes() {
+        // Select all checked checkboxes with the class 'checkboxservices'
+        var checkedValues = $('input.checkboxservices:checked').map(function () {
+            // Get the value attribute of each checked checkbox
+            return $(this).val();
+        }).get(); // Convert jQuery object to an array
+
+        // Log the values to the console (or you can return them or use them as needed)
+
+        $("#ServiceIdsHdn").val(checkedValues.join(','));
+        console.log(checkedValues.join(','));
+        $(document.getElementById('ServiceListPopupModel')).modal('hide');
+        //return checkedValues;
+    }
+
+    // Example usage of the function
+    getCheckedCheckboxes();
+
+
+
+
+    function bindCalanders() {
+        $.ajax({
+            url: '/Notification/GetCalanderList',
+            type: 'GET',
+            dataType: 'json',
+            success: function (response) {
+                if (response.data) {
+                    var CalanderList = response.data.Data;
+                    console.log(CalanderList, "CalanderList");
+                    $('.dynamicDropdownList').empty();
+                    if (CalanderList.length > 0) {
+                        var cal = $("#Calendars");
+                        CalanderList.forEach(function (item) {                           
+                            cal.append('<option value="' + item.CALENDAR_CODE + '">' + item.CALENDAR_NAME + '(' + item.CALENDAR_CODE + ')</option>');
+                        });
+                       
+
+                        
+                    }
+
+
+
+                } else {
+                    console.error('Error:', response.Message);
+                }
+            },
+            error: function (xhr, status, error) {
+                console.error('AJAX Error:', error);
+            }
+        });
+    }
+
+
+
+
+   
+
+
+    function Listdata() {
+        var Nofication_Type = $("#Notification_type").val();
+        
+
+        if (Nofication_Type == 'Service') {
+            getServiceList();
+        }
+
+        if (Nofication_Type == 'Session') {
+            getSessionList();
+        }
+
+        if (Nofication_Type == 'person') {
+            getClientList();
+        }
+
+
+    }
+
+
+    function getCalendarList() {
+        $.ajax({
+            url: '/Notification/GetCalanderList',
+            type: 'GET',
+            dataType: 'json',
+            async: false,
+            success: function (response) {
+                if (response.data) {
+                    var CalanderList = response.data.Data;
+                    console.log(CalanderList, "CalanderList");
+                    $('#Calendars').empty();
+                    if (CalanderList.length > 0) {
+
+                        var html = '<label for="Notification_type">Calendars</label>';
+                        html += '<select id="CalendarList"  class="form-control browser-default custom-select">';
+                        CalanderList.forEach(function (item) {
+                            
+                            html += '<option value="' + item.CALENDAR_CODE + '">' + item.CALENDAR_NAME + '(' + item.CALENDAR_CODE + ')</option>';
+                           
+                        });
+                        html += '</select>';
+                        $('.dynamicDropdownList').append(html);
+                    }
+
+
+
+                } else {
+                    console.error('Error:', response.Message);
+                }
+            },
+            error: function (xhr, status, error) {
+                console.error('AJAX Error:', error);
+            }
+        });
+    }
+
+   
+    function getServiceList() {
+        var CalenderCode = $("#Calendars").val();
+        $.ajax({
+            url: '/Notification/GetServiceList',
+            type: 'GET',
+            dataType: 'json',
+            async: false,
+            data: { calendarCode: CalenderCode },
+            success: function (response) {
+                if (response.data) {
+
+                    var ServicerList = response.data.Data;
+                    //console.log(ServicerList, "ServicerList");
+                    //$('.dynamicDropdownList').empty();
+                    if (ServicerList.length > 0) {
+                        $(".ServiceListDivBody").empty();
+                        var html = '';
+                        ServicerList.forEach(function (item) {
+                            html += '<tr>';
+                            html += '       <td><input type="checkbox" class="checkItem checkboxservices" value="' + item.Id + '"  id="checkboxservices' + item.Id +'"></td> ';
+                            html += '       <td>' + item.ACTIVITY_NAME + '</td>';
+                            html += '       <td>' + item.ACTIVITY_CODE + '</td>';
+                            html += '       <td>' + item.CALENDAR_CODE + '</td>';
+                            html += '       <td>' + item.COMPANY_CODE + '</td>';    
+                            html += '      </tr>';
+                        });
+                       /* <th><input type="checkbox" id="checkAll"></th>*/
+                        $(".ServiceListDivBody").append(
+                            `<div class="container">                                    
+                                    <table class="table table-striped table-class hidden-sm hidden-xs" id="ListDatatable">
+                                        <thead>
+                                            <tr>
+                                               <th></th>
+                                                <th>Service name</th>
+                                                <th>Activity code</th>
+                                                <th>Calendar code</th>
+                                                <th>Company code</th>
+
+                                            </tr>
+                                        </thead>
+                                                ${html}
+                                    </table>
+                            </div> <div class="modal-footer">
+
+                                    <button type="button" class="btn btn-primary" onclick="getCheckedCheckboxes()">ok</button>
+
+                            </div>`);
+                    }
+                    $("#ServiceListPopupModel").modal("toggle");
+
+
+                } else {
+                    console.error('Error:', response.Message);
+                }
+            },
+            error: function (xhr, status, error) {
+                console.error('AJAX Error:', error);
+            }
+        });
+    }
+
+    function getSessionList() {
+        $.ajax({
+            url: '/Notification/GetServiceList',
+            type: 'GET',
+            dataType: 'json',
+            async: false,
+            success: function (response) {
+                if (response.data) {
+
+                    var ServicerList = response.data.Data;
+                    console.log(ServicerList, "ServicerList");
+                    $('.dynamicDropdownList').empty();
+                    if (ServicerList.length > 0) {
+
+                        var html = '<label for="Notification_type">Service</label>';
+                        html += '<select id="ServicerList"  class="form-control browser-default custom-select">';
+                        ServicerList.forEach(function (item) {
+
+                            html += '<option value="' + item.Id + '">' + item.ACTIVITY_NAME + '(' + item.CALENDAR_CODE + ')</option>';
+
+                        });
+                        html += '</select>';
+                        $('.dynamicDropdownList').append(html);
+
+
+                    }
+
+
+
+
+                } else {
+                    console.error('Error:', response.Message);
+                }
+            },
+            error: function (xhr, status, error) {
+                console.error('AJAX Error:', error);
+            }
+        });
+    }
+
+    function getClientList() {
+        $.ajax({
+            url: '/Notification/GetClientList',
+            type: 'GET',
+            dataType: 'json',
+            async: false,
+            success: function (response) {
+                if (response.data) {
+
+                    console.log(response.data, "CalanderList");
+
+                } else {
+                    console.error('Error:', response.Message);
+                }
+            },
+            error: function (xhr, status, error) {
+                console.error('AJAX Error:', error);
+            }
+        });
+    }
+
+
+    function sendPushNotification() {
+
+        var NotificationType = $("#Notification_type").val();
+
+        if (NotificationType == "Calendar") {
+            PushNotificationCalanderWiase();
+        }
+
+        if (NotificationType == "Service") {
+            PushNotificationServiceWiase();
+        }
+        if (NotificationType == "person") {
+
+        }
+
+    }
+
+
+    function PushNotificationCalanderWiase() {
+        var messageEnglish = $("#Notification_in_English").val();
+        var messageChinese = $("#Notification_in_Chinese").val();
+        var CalanderCode = $("#Calendars").val();
+
+
+        $.ajax({
+            type: "POST",
+            url: "/Notification/SendpushnotificationPerCalendar", // Update with the correct endpoint URL
+            contentType: "application/json",
+            data: JSON.stringify({
+                MessageEnglish: messageEnglish ,
+                MessageChinese: messageChinese, 
+                CalanderCode: CalanderCode,
+            }),
+            success: function (response) {
+                if (response.status) {
+                    alert("Notification sent successfully!");
+                    console.log(response.Message);
+                } else {
+                    console.error("Failed to send notification: " + response.Message);
+                }
+            },
+            error: function (xhr, status, error) {
+                console.error("An error occurred: " + xhr.responseText);
+            }
+        });
+    }
+
+
+
+    function PushNotificationServiceWiase() {
+        var messageEnglish = $("#Notification_in_English").val();
+        var messageChinese = $("#Notification_in_Chinese").val();
+        var ServiceIds = $("#ServiceIdsHdn").val();
+
+
+
+        $.ajax({
+            type: "POST",
+            url: "/Notification/SendpushnotificationPerService", // Update with the correct endpoint URL
+            contentType: "application/json",
+            data: JSON.stringify({
+                MessageEnglish: messageEnglish,
+                MessageChinese: messageChinese,
+                ServiceIds: ServiceIds,
+            }),
+            success: function (response) {
+                if (response.status) {
+                    alert("Notification sent successfully!");
+                    console.log(response.Message);
+                } else {
+                    console.error("Failed to send notification: " + response.Message);
+                }
+            },
+            error: function (xhr, status, error) {
+                console.error("An error occurred: " + xhr.responseText);
+            }
+        });
+    }
+</script>
