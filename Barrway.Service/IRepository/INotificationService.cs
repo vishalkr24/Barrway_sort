@@ -11,7 +11,9 @@ namespace Barrway.Service.IRepository
     public interface INotificationService
     {  
         Task<FbToken> GetuserFBtoken(string userId);
-        Task<AddUpdateDelete> UpdateFBtoken(string userId, string token);
+
+        Task<AddUpdateDelete> UpdateFbMessageToken(string userId, string token);
+
 
 
         Task<AddUpdateDelete> GetCalendarList(string userId);
@@ -30,5 +32,6 @@ namespace Barrway.Service.IRepository
         Task<List<NotificationPerson>> ParticiepentPerService(string ActivityId);
         Task<List<IDictionary<string, object>>> ParticiepenPerSession(string EventID);
         Task<List<IDictionary<string, object>>> ParticiepenPerPerson();
+
     }
 }
