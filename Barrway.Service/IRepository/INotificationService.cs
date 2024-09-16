@@ -25,7 +25,9 @@ namespace Barrway.Service.IRepository
         Task<List<NotificationPerson>> ParticiepentPerCalendar(string CalendarCode);
 
 
-        Task<List<IDictionary<string, object>>> ParticiepentPerService(string ActivityId);
+
+
+        Task<List<NotificationPerson>> ParticiepentPerService(string ActivityId);
         Task<List<IDictionary<string, object>>> ParticiepenPerSession(string EventID);
         Task<List<IDictionary<string, object>>> ParticiepenPerPerson();
     }
