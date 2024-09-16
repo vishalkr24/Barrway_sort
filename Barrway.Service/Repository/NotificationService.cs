@@ -17,38 +17,28 @@ namespace Barrway.Service.Repository
         {
             this.sqlFunction = sqlFunction;
         }
-
-
-       
-
         public async Task<FbToken> GetuserFBtoken(string userId)
         {
-            string query = $@"select FB_TOKEN from PUBLIC_USER_ACCOUNT_1943 where USER_ID='{userId}'";
+            string query = $@"select FB_MESSAGE_TOKEN from USER_MASTER_1915 where USER_ID=N'{userId}'";
             var result = (await sqlFunction.ExecuteSqlQuery<FbToken>(query)).FirstOrDefault();            
             return result;
         }
 
-        public async Task<AddUpdateDelete> UpdateFBtoken(string userId,string token)
+        public async Task<AddUpdateDelete> UpdateFbMessageToken(string userId,string token)
         {
-            string query = $@"update PUBLIC_USER_ACCOUNT_1943 set  FB_TOKEN ='{token}'  where USER_ID='{userId}'";
+            string query = $@"update USER_MASTER_1915 set  FB_MESSAGE_TOKEN ='{token}'  where USER_ID=N'{userId}'";
 
             var result = await sqlFunction.ExecuteSqlCommandQuery(query);
 
             if (result > 0)
             {
-                return new AddUpdateDelete() { Status = true, Message = "success!" };
+                return new AddUpdateDelete() { Status = true, Message =AppMessage.Success };
             }
             else
             {
-                return new AddUpdateDelete() { Status = false, Message = "Some thing went wrong!" };
+                return new AddUpdateDelete() { Status = false, Message = AppMessage.NotFound };
             }
-           
         }
-
-
-
-
-
         public async Task<List<IDictionary<string, object>>> ParticiepenPerClassORcourse(string CalanderCode)
         {
            

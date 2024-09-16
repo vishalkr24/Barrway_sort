@@ -760,30 +760,22 @@ FormGeneratorApp.controller('SettlementController', function ($scope, $http, $ti
     $scope.filterDate = function (myform) {
         if (myform.$valid) {
             $scope.invalid = false;
-            var filter = { start: moment($scope.userForm.fromdate, 'DD-MM-YYYY').format("YYYY-MM-DD"), end: moment($scope.userForm.todate, 'DD-MM-YYYY').format("YYYY-MM-DD") };
-            $scope.ClientBookingActivity(filter);
+            var filter = { FromDate: moment($scope.userForm.fromdate, 'DD-MM-YYYY').format("YYYY-MM-DD"), ToDate: moment($scope.userForm.todate, 'DD-MM-YYYY').format("YYYY-MM-DD") };
+            $scope.RunInvoiceSattlement(filter);
         } else {
             $scope.invalid = true;
         }
     };
     $scope.ClientBookingActivity = function (dateFilter) {
         var columns = [
-            { title: 'CLIENT NAME', field: 'STUDENT_NAME', headerFilter: "input" },
-            { title: 'ATTENDANCE', field: 'ATTENDANCE', headerFilter: "input" },
-            { title: 'CALENDAR', field: 'CALENDAR_NAME', headerFilter: "input" },
-            { title: 'SERVICE', field: 'SERVICE_NAME' },
-            { title: 'SERVICE PROVIDER', field: 'SERVICE_PROVIDER' },
-            { title: 'LOCATION', field: 'LOCATION_NAME' },
-            {
-                title: 'FROM TIME', field: 'start', formatter: function (cell, formatter) {
-                    return moment(cell.getData().start).format("DD-MM-YYYY HH:mm:ss")
-                }, headerFilter: "input", headerFilterPlaceholder: "yyyy-mm-dd"
-            },
-            {
-                title: 'TO TIME', field: 'end', formatter: function (cell, formatter) {
-                    return moment(cell.getData().end).format("DD-MM-YYYY HH:mm:ss")
-                }, headerFilter: "input", headerFilterPlaceholder: "yyyy-mm-dd"
-            }
+            { title: 'Invoice no', field: 'INVOICE_NO', headerFilter: "input" },
+            { title: 'Comapny', field: 'COMPANY_NAME_ENGLISH', headerFilter: "input" },
+            { title: 'From date', field: 'FROM_DATE', headerFilter: "input" },
+            { title: 'To date', field: 'TO_DATE', headerFilter: "input" },
+            { title: 'Received from client', field: 'CLIENT_TOTAL_PAYMENT' },
+            { title: 'Company Received', field: 'TOTAL_COMPANY_PAYMENT' },
+            { title: 'Barrway Commission', field: 'TOTAL_BARRWAY_PAYMENT' },
+            { title: 'STATUS', field: 'SETTLEMENT_STATUS', headerFilter: "input" }
         ];
 
         $timeout(function () {
@@ -812,7 +804,7 @@ FormGeneratorApp.controller('SettlementController', function ($scope, $http, $ti
                 ajaxFiltering: true,
                 ajaxSorting: true,
                 ajaxLoader: true,
-                ajaxURL: BASE_URL + "report/GetClientBookingActivity",
+                ajaxURL: BASE_URL + "report/GetSettlementInvoiceReport",
                 ajaxConfig: "POST", //ajax HTTP request type
                 ajaxContentType: "json",
                 ajaxParams: { COMPANY_CODE: localStorage.getItem("COMPANY_CODE") }, //ajax parameters
@@ -862,6 +854,25 @@ FormGeneratorApp.controller('SettlementController', function ($scope, $http, $ti
             tabulator.setGroupBy(false);
         }
     }
+
+
+    $scope.RunInvoiceSattlement = function (dateFilter) {
+
+        adminService.postAsync('Report/RunSettlementfromCompany/', dateFilter ).then(function (res) {
+            var result = res.data;
+            if (!result.Status) {
+                notifierService.notifyMessage("error", "Settlement from Company", result.Message);
+            }
+            if (result.Status) {
+                $scope.ClientBookingActivity(null);
+            }
+            $rootScope.$emit("HideLoading");
+        }, function (err) {
+            $rootScope.$emit("HideLoading");
+        });
+
+    }
+
 });
 
 }(FormGeneratorApp));

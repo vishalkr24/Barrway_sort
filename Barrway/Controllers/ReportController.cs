@@ -1,4 +1,5 @@
-﻿using Barrway.DTO.Common;
+﻿using Barrway.DTO.BusinessModels;
+using Barrway.DTO.Common;
 using Barrway.Security;
 using Barrway.Service.IRepository;
 using FormGeneratorDTOs.DTOs;
@@ -48,6 +49,114 @@ namespace Barrway.Controllers
             {
                 logger.Error(ex);
                 return Json(new AddUpdateDelete{ Status = false, Message = AppMessage.SomeInternalError });
+            }
+        }
+        
+        [HttpPost]
+        public async Task<ActionResult> GetSettlementInvoiceReport(GenerateDynamicFormData data)
+        {
+            try
+            {
+                var result=await reportService.GetSettlementInvoiceReport(data);
+                double last_page = 0;
+                if (result != null && result.Count() > 0)
+                {
+                    var singData = result.FirstOrDefault();
+                    var total_records = Convert.ToInt32(singData.Where(x => x.Key == "total_records").FirstOrDefault().Value);
+                    var size = Convert.ToInt32(singData.Where(x => x.Key == "size").FirstOrDefault().Value);
+                    double paging = (double)total_records / size;
+                    last_page = Math.Floor(paging) + 1;
+                }
+                return Json(new { data = result, last_page,Status=true,Message=AppMessage.Success });
+            }catch (Exception ex)
+            {
+                logger.Error(ex);
+                return Json(new AddUpdateDelete{ Status = false, Message = AppMessage.SomeInternalError });
+            }
+        }
+        [HttpPost]
+        public async Task<ActionResult> GetCompanySettlementInvoiceReport(GenerateDynamicFormData data)
+        {
+            try
+            {
+                var result = await reportService.GetCompanySettlementInvoiceReport(data);
+                double last_page = 0;
+                if (result != null && result.Count() > 0)
+                {
+                    var singData = result.FirstOrDefault();
+                    var total_records = Convert.ToInt32(singData.Where(x => x.Key == "total_records").FirstOrDefault().Value);
+                    var size = Convert.ToInt32(singData.Where(x => x.Key == "size").FirstOrDefault().Value);
+                    double paging = (double)total_records / size;
+                    last_page = Math.Floor(paging) + 1;
+                }
+                return Json(new { data = result, last_page, Status = true, Message = AppMessage.Success });
+            }
+            catch (Exception ex)
+            {
+                logger.Error(ex);
+                return Json(new AddUpdateDelete { Status = false, Message = AppMessage.SomeInternalError });
+            }
+        }
+
+        [HttpPost]
+        public async Task<ActionResult> GetServiceProviderPaymentReport(GenerateDynamicFormData data)
+        {
+            try
+            {
+                var result = await reportService.GetServiceProviderPaymentReport(data);
+                double last_page = 0;
+                if (result != null && result.Count() > 0)
+                {
+                    var singData = result.FirstOrDefault();
+                    var total_records = Convert.ToInt32(singData.Where(x => x.Key == "total_records").FirstOrDefault().Value);
+                    var size = Convert.ToInt32(singData.Where(x => x.Key == "size").FirstOrDefault().Value);
+                    double paging = (double)total_records / size;
+                    last_page = Math.Floor(paging) + 1;
+                }
+                return Json(new { data = result, last_page, Status = true, Message = AppMessage.Success });
+            }
+            catch (Exception ex)
+            {
+                logger.Error(ex);
+                return Json(new AddUpdateDelete { Status = false, Message = AppMessage.SomeInternalError });
+            }
+        }
+        [HttpPost]
+        public async Task<ActionResult> GetClientPaymentHistory(GenerateDynamicFormData data)
+        {
+            try
+            {
+                var result = await reportService.GetClientPaymentHistory(data);
+                double last_page = 0;
+                if (result != null && result.Count() > 0)
+                {
+                    var singData = result.FirstOrDefault();
+                    var total_records = Convert.ToInt32(singData.Where(x => x.Key == "total_records").FirstOrDefault().Value);
+                    var size = Convert.ToInt32(singData.Where(x => x.Key == "size").FirstOrDefault().Value);
+                    double paging = (double)total_records / size;
+                    last_page = Math.Floor(paging) + 1;
+                }
+                return Json(new { data = result, last_page, Status = true, Message = AppMessage.Success });
+            }
+            catch (Exception ex)
+            {
+                logger.Error(ex);
+                return Json(new AddUpdateDelete { Status = false, Message = AppMessage.SomeInternalError });
+            }
+        }
+
+        [HttpPost]
+        public async Task<ActionResult> RunSettlementfromCompany(SettlementCompanyReqModel data)
+        {
+            try
+            {
+                var result = await reportService.RunSettlementfromCompany(data);
+                return Json(result);
+            }
+            catch (Exception ex)
+            {
+                logger.Error(ex);
+                return Json(new AddUpdateDelete { Status = false, Message = AppMessage.SomeInternalError });
             }
         }
     }

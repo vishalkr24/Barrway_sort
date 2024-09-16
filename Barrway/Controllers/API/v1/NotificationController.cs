@@ -1,4 +1,5 @@
-﻿using Barrway.DTO.APIModels.Calendar;
+﻿using Barrway.DTO.APIModels.Account;
+using Barrway.DTO.APIModels.Calendar;
 using Barrway.DTO.APIModels.SearchAPI;
 using Barrway.DTO.Common;
 using Barrway.DTO.Notification;
@@ -19,36 +20,36 @@ namespace Barrway.Controllers.API.v1
     public class NotificationController : ApiController
     {
        
-        private readonly INotificationService NotificationService;
+        private readonly INotificationService notificationService;
 
         public NotificationController(INotificationService NotificationService)
         {
-            this.NotificationService = NotificationService;
+            this.notificationService = NotificationService;
         }
 
-        [HttpGet]
-        [Route("api/user/GetFBtoken")]       
-        public async Task<IHttpActionResult> GetFBtoken()
-        {
-            try
-            {
-                var result = await NotificationService.GetuserFBtoken(APIUserIdentity.UserName);
-                return Ok(result);
-            }
-            catch (Exception ex)
-            {
-                return InternalServerError();
-            }
-        }
+        //[HttpGet]
+        //[Route("api/user/GetFBtoken")]       
+        //public async Task<IHttpActionResult> GetFBtoken()
+        //{
+        //    try
+        //    {
+        //        var result = await notificationService.GetuserFBtoken(APIUserIdentity.UserName);
+        //        return Ok(result);
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        return InternalServerError();
+        //    }
+        //}
 
         [HttpPost]
-        [Route("api/user/updateFBToken/{FBTocken}")]
+        [Route("api/user/update/messagetoken")]
+        [ResponseType(typeof(AddUpdateDelete))]
         public async Task<IHttpActionResult> UpdateFBtoken(FbToken data)
         {
             try
             {
-                var result = await NotificationService.UpdateFBtoken(APIUserIdentity.UserName, data.FB_TOKEN);
-               
+                var result = await notificationService.UpdateFbMessageToken(APIUserIdentity.UserName, data.message_token);
                 return Ok(result);
             }
             catch (Exception ex)

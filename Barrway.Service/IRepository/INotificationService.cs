@@ -15,6 +15,6 @@ namespace Barrway.Service.IRepository
         Task<List<IDictionary<string, object>>> ParticiepenPerClassORcourse(string CompanyCode, string CalanderCode);
 
         Task<FbToken> GetuserFBtoken(string userId);
-        Task<AddUpdateDelete> UpdateFBtoken(string userId, string token);
+        Task<AddUpdateDelete> UpdateFbMessageToken(string userId, string token);
     }
 }
