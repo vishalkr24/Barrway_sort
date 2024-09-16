@@ -49,7 +49,7 @@
         width: 133px;
     }
 </style>
-
+<input type="hidden" id="ServiceIdsHdn" />
 <div class="page-header">
     <div class="row align-items-end">
         <div class="col-sm mb-2 mb-sm-0">
@@ -224,30 +224,97 @@ color: white;
 
 
 
-
+@*<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        // Attach an event listener to all checkboxes
+        document.querySelectorAll('.checkItem').forEach(checkbox => {
+            checkbox.addEventListener('change', function (event) {
+                // Check if this checkbox was checked
+                if (event.target.checked) {
+                    // Uncheck all other checkboxes
+                    document.querySelectorAll('.checkItem').forEach(cb => {
+                        if (cb !== event.target) {
+                            cb.checked = false;
+                        }
+                    });
+                }
+            });
+        });
+    });
+</script>*@
 
 <script>
 
     $(document).ready(function () {
         bindCalanders();
 
-        $('.checkItem').change(function () {
-            alert();
-        })
+        //$('.checkItem').change(function () {
+        //    alert();
+        //})
 
-        $('.checkItem').on('click', function () {
-            $('.checkItem').prop('checked', false);
-            // Check the clicked checkbox
-            $(this).prop('checked', true);
-        });
+        //$('.checkItem').on('click', function () {
+        //    $('.checkItem').prop('checked', false);
+        //    // Check the clicked checkbox
+        //    $(this).prop('checked', true);
+        //});
 
 
+        //$('.checkItem').on('change', function () {
+        //    $('.checkItem').not(this).prop('checked', false);
+        //});
 
-       
+
+        //$('.checkItem').on('change', function () {
+        //    alert();
+        //    // Uncheck all checkboxes
+        //    $('.checkItem').prop('checked', false);
+        //    // Check the currently clicked checkbox
+        //    $(this).prop('checked', true);
+        //});
+
+        //$('.checkboxservices').on('change', function () {
+        //    alert();
+        //    $('.checkboxservices').not(this).prop('checked', false);
+        //});  
 
     });
 
-    
+    //function UcheckOther(checkboxElem) {
+
+
+    //    // Check the clicked checkbox
+    //    $(this).prop('checked', true);
+
+    //    checkboxElem.checked;
+    //    $('.checkItem').prop('checked', false);
+    //    //if (checkboxElem.checked) {
+    //    //    alert("hi");
+    //    //} else {
+    //    //    alert("bye");
+    //    //}
+    //}
+
+
+    function getCheckedCheckboxes() {
+        // Select all checked checkboxes with the class 'checkboxservices'
+        var checkedValues = $('input.checkboxservices:checked').map(function () {
+            // Get the value attribute of each checked checkbox
+            return $(this).val();
+        }).get(); // Convert jQuery object to an array
+
+        // Log the values to the console (or you can return them or use them as needed)
+
+        $("#ServiceIdsHdn").val(checkedValues.join(','));
+        console.log(checkedValues.join(','));
+        $(document.getElementById('ServiceListPopupModel')).modal('hide');
+        //return checkedValues;
+    }
+
+    // Example usage of the function
+    getCheckedCheckboxes();
+
+
+
 
     function bindCalanders() {
         $.ajax({
@@ -356,29 +423,27 @@ color: white;
                 if (response.data) {
 
                     var ServicerList = response.data.Data;
-                    console.log(ServicerList, "ServicerList");
-
-
-
+                    //console.log(ServicerList, "ServicerList");
                     //$('.dynamicDropdownList').empty();
                     if (ServicerList.length > 0) {
                         $(".ServiceListDivBody").empty();
                         var html = '';
                         ServicerList.forEach(function (item) {
                             html += '<tr>';
-                            html += '       <td><input type="checkbox" class="checkItem" value="'+ item.Id+'"></td> ';
+                            html += '       <td><input type="checkbox" class="checkItem checkboxservices" value="' + item.Id + '"  id="checkboxservices' + item.Id +'"></td> ';
                             html += '       <td>' + item.ACTIVITY_NAME + '</td>';
                             html += '       <td>' + item.ACTIVITY_CODE + '</td>';
                             html += '       <td>' + item.CALENDAR_CODE + '</td>';
                             html += '       <td>' + item.COMPANY_CODE + '</td>';    
                             html += '      </tr>';
                         });
+                       /* <th><input type="checkbox" id="checkAll"></th>*/
                         $(".ServiceListDivBody").append(
                             `<div class="container">                                    
                                     <table class="table table-striped table-class hidden-sm hidden-xs" id="ListDatatable">
                                         <thead>
                                             <tr>
-                                                <th><input type="checkbox" id="checkAll"></th>
+                                               <th></th>
                                                 <th>Service name</th>
                                                 <th>Activity code</th>
                                                 <th>Calendar code</th>
@@ -390,7 +455,7 @@ color: white;
                                     </table>
                             </div> <div class="modal-footer">
 
-                                    <button type="button" class="btn btn-primary">ok</button>
+                                    <button type="button" class="btn btn-primary" onclick="getCheckedCheckboxes()">ok</button>
 
                             </div>`);
                     }
@@ -478,7 +543,7 @@ color: white;
         }
 
         if (NotificationType == "Service") {
-
+            PushNotificationServiceWiase();
         }
         if (NotificationType == "person") {
 
@@ -518,5 +583,33 @@ color: white;
 
 
 
+    function PushNotificationServiceWiase() {
+        var messageEnglish = $("#Notification_in_English").val();
+        var messageChinese = $("#Notification_in_Chinese").val();
+        var ServiceIds = $("#ServiceIdsHdn").val();
 
+
+
+        $.ajax({
+            type: "POST",
+            url: "/Notification/SendpushnotificationPerService", // Update with the correct endpoint URL
+            contentType: "application/json",
+            data: JSON.stringify({
+                MessageEnglish: messageEnglish,
+                MessageChinese: messageChinese,
+                ServiceIds: ServiceIds,
+            }),
+            success: function (response) {
+                if (response.status) {
+                    alert("Notification sent successfully!");
+                    console.log(response.Message);
+                } else {
+                    console.error("Failed to send notification: " + response.Message);
+                }
+            },
+            error: function (xhr, status, error) {
+                console.error("An error occurred: " + xhr.responseText);
+            }
+        });
+    }
 </script>

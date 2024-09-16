@@ -171,9 +171,9 @@ namespace Barrway.Service.Repository
             
         }
 
-        public async Task<List<IDictionary<string, object>>> ParticiepentPerService(string ActivityId)
-        {
 
+        public async Task<List<NotificationPerson>> ParticiepentPerService(string ActivityId)
+        {
             //string sqlString = $@"select distinct um.USER_ID, um.FB_MESSAGE_TOKEN from SERVICE_MASTER_1933 s
             //                    join TRANSACTION_MASTER_1942 t on t.ACTIVITY = s.Id
             //                    join PARTICIPANT_MASTER_1940 p on p.Id = t.STUDENT
@@ -205,9 +205,48 @@ namespace Barrway.Service.Repository
 
                                   select distinct * from cte;";
 
-            var result = await sqlFunction.ExecuteSqlQuery(sqlString);
+            var result = (await sqlFunction.ExecuteSqlQuery<NotificationPerson>(sqlString)).ToList();
             return result;
+
         }
+
+        //public async Task<List<IDictionary<string, object>>> ParticiepentPerService(string ActivityId)
+        //{
+
+        //    //string sqlString = $@"select distinct um.USER_ID, um.FB_MESSAGE_TOKEN from SERVICE_MASTER_1933 s
+        //    //                    join TRANSACTION_MASTER_1942 t on t.ACTIVITY = s.Id
+        //    //                    join PARTICIPANT_MASTER_1940 p on p.Id = t.STUDENT
+        //    //                    join USER_MASTER_1915 um on um.USER_ID = p.STUDENT_ID
+        //    //                    where s.Id = '{ActivityId}'";
+
+        //    //string sqlString = $@"SELECT DISTINCT UM.USER_ID,UM.FB_MESSAGE_TOKEN FROM TRANSACTION_MASTER_1942 TM 
+        //    //                      INNER JOIN PARTICIPANT_MASTER_1940 PM ON PM.Id=TM.STUDENT
+        //    //                      INNER JOIN CALENDAR_FORM_1935 CF ON  CF.formGroupKey=TM.formGroupKey
+        //    //                      INNER JOIN form_calenderreferrence  CLR ON CF.formGroupKey =CLR.formGroupKey  AND CLR.referrenceFormId=2303
+        //    //                      INNER JOIN SERVICE_MASTER_1933 SM ON SM.Id=CLR.referrenceId
+        //    //                      INNER JOIN USER_MASTER_1915 UM ON UM.USER_ID=PM.STUDENT_ID WHERE  SM.Id='{ActivityId}'";
+
+        //    string sqlString = $@"declare @CalendarCode nvarchar(max) = (select CALENDAR_CODE from SERVICE_MASTER_1933 sm where sm.Id = '{ActivityId}');
+
+        //                          with cte as (SELECT DISTINCT UM.USER_ID,UM.FB_MESSAGE_TOKEN FROM TRANSACTION_MASTER_1942 TM 
+        //                                                             INNER JOIN PARTICIPANT_MASTER_1940 PM ON PM.Id=TM.STUDENT
+		      //                                                       INNER JOIN CALENDAR_FORM_1935 CF ON  CF.formGroupKey=TM.formGroupKey
+		      //                                                       INNER JOIN form_calenderreferrence  CLR ON CF.formGroupKey =CLR.formGroupKey  AND CLR.referrenceFormId=2303
+		      //                                                       INNER JOIN SERVICE_MASTER_1933 SM ON SM.Id=CLR.referrenceId
+		      //                                                       INNER JOIN USER_MASTER_1915 UM ON UM.USER_ID=PM.STUDENT_ID WHERE  SM.Id='{ActivityId}'
+
+								//	                                 union all
+
+								//	                                 select distinct um.USER_ID, um.FB_MESSAGE_TOKEN from ORDER_MASTER_1969 ord
+								//	                                 join USER_MASTER_1915 um on um.USER_ID = ord.USER_ID
+								//	                                 where ord.ORDER_TYPE = 'PACKAGE' and ord.CALENDAR_CODE = @CalendarCode and ord.PAYMENT_STATUS = 'complete'								 
+        //                          )
+
+        //                          select distinct * from cte;";
+
+        //    var result = await sqlFunction.ExecuteSqlQuery(sqlString);
+        //    return result;
+        //}
 
         public async Task<List<IDictionary<string, object>>> ParticiepenPerSession(string EventID)
         {

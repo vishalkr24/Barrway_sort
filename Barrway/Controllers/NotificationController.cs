@@ -187,8 +187,11 @@ namespace Barrway.Controllers
                     return Json(new AddUpdateDelete() { Status = false, Message = "Calender code is not available" }, JsonRequestBehavior.AllowGet);
                 }
 
+                string serviceId = ServiceIds.Split(',')[0];
 
-                var UserListPerCalander = await NotificationService.ParticiepentPerCalendar(ServiceIds);
+
+
+                var UserListPerCalander = await NotificationService.ParticiepentPerService(serviceId);
 
                 if (UserListPerCalander.Count() > 0)
                 {
