@@ -9,6 +9,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Web.WebPages;
+using System.Windows.Forms;
 
 namespace Barrway.Service.Repository
 {
@@ -271,11 +272,7 @@ namespace Barrway.Service.Repository
 
             string applyFilterQuery = string.Join(" and ", applyFilter);
             applyFilterQuery = applyFilterQuery.TrimEnd("and ".ToCharArray());
-
-            int PageSize = data.size > 0 ? data.size : 20;
-            int PageNumber = data.page > 0 ? data.page : 1;
-            string sqlString = $@"declare @PageSize int={PageSize} ,  @PageNumber int={PageNumber} ; with formdata as (
-                                  select distinct f.Id,f.formGroupKey,f.CALENDAR_CODE,clr.CALENDAR_NAME,f.[start],f.[end],(spm.FIRST_NAME+' '+spm.LAST_NAME) as SERVICE_PROVIDER_NAME,
+            string commonQuery = $@"select distinct f.Id,f.formGroupKey,f.CALENDAR_CODE,clr.CALENDAR_NAME,f.[start],f.[end],(spm.FIRST_NAME+' '+spm.LAST_NAME) as SERVICE_PROVIDER_NAME,spm.SERVICE_PROVIDER_ID,
                                   sm.ACTIVITY_NAME as [SERVICE_NAME],lm.LOCATION_ADDRESS as LOCATION_NAME,
                                   ROUND((DATEDIFF(MINUTE, f.[start], f.[end]) / 60.0),2) DURATION,
                                   dbo.GetServiceProviderPaymentRate(spm.SERVICE_PROVIDER_ID,ROUND((DATEDIFF(MINUTE, f.[start], f.[end]) / 60.0),2),1) TOTAL_PAYMENT,
@@ -288,15 +285,26 @@ namespace Barrway.Service.Repository
                                   left join TRANSACTION_MASTER_1942 trans on f.formGroupKey=trans.formGroupKey 
                                   left join PARTICIPANT_MASTER_1940 parti on trans.TRAN_USER_ID=parti.STUDENT_ID
                                   left join USER_MASTER_1915 um  on um.[USER_ID]=parti.STUDENT_ID
-                                  where clr.COMPANY_CODE='{data.COMPANY_CODE}'
-                                  {(!string.IsNullOrEmpty(applyFilterQuery) ? " and " + applyFilterQuery : "")}
+                                  where clr.COMPANY_CODE='{data.COMPANY_CODE}' {(!string.IsNullOrEmpty(applyFilterQuery) ? " and " + applyFilterQuery : "")}
                                   group by
-                                  f.Id,f.formGroupKey,f.CALENDAR_CODE,clr.CALENDAR_NAME,f.[start],f.[end], sm.ACTIVITY_NAME,lm.LOCATION_ADDRESS,spm.FIRST_NAME,spm.LAST_NAME,spm.SERVICE_PROVIDER_ID
-                                  )
+                                  f.Id,f.formGroupKey,f.CALENDAR_CODE,clr.CALENDAR_NAME,f.[start],f.[end], sm.ACTIVITY_NAME,lm.LOCATION_ADDRESS,spm.FIRST_NAME,spm.LAST_NAME,spm.SERVICE_PROVIDER_ID";
+            if (data.size == -1 && data.page == -1)
+            {
+                var result1= await sqlFunction.ExecuteSqlQuery(commonQuery);
+                return result1;
+            }
+            int PageSize = data.size > 0 ? data.size : 20;
+            int PageNumber = data.page > 0 ? data.page : 1;
+            
+            string sqlString = $@"declare @PageSize int={PageSize} ,  @PageNumber int={PageNumber} ; 
+                                  with formdata as ({commonQuery})
                                   Select COUNT(*) OVER() total_records,@PageSize size, @PageNumber as 'page',* from formdata ORDER BY {column} {dir} OFFSET @PageSize * (@PageNumber - 1) ROWS   FETCH NEXT @PageSize ROWS ONLY OPTION(RECOMPILE);";
             var result = await sqlFunction.ExecuteSqlQuery(sqlString);
             return result;
         }
+
+        
+
 
         public async Task<List<IDictionary<string, object>>> GetClientPaymentHistory(GenerateDynamicFormData data)
         {
@@ -479,6 +487,47 @@ namespace Barrway.Service.Repository
                 return new AddUpdateDelete() { Status=true,Message=AppMessage.Success,Data=result};
             }
             return new AddUpdateDelete() { Status = false, Message = AppMessage.SomeInternalError};
+        }
+
+        public async Task<AddUpdateDelete> GetPrintInvoiceDetail(string orderNo)
+        {
+            string query = $@"select *from ORDER_MASTER_1969 where ORDER_NO='{orderNo}'";
+            var order_master = (await sqlFunction.ExecuteSqlQuery(query)).FirstOrDefault();
+            Dictionary<string,object> data= new Dictionary<string,object>();
+            if (order_master != null)
+            {
+                data["order_master"] = order_master;
+                if (order_master["ORDER_TYPE"]?.ToString() == "PACKAGE")
+                {
+                    query = $@"select *from CALENDAR_PACKAGE_MASTER_1952 where Id={order_master["PACKAGE_ID"]?.ToString()}";
+                    var package_master = (await sqlFunction.ExecuteSqlQuery(query)).FirstOrDefault();
+                    if (package_master != null)
+                    {
+                        data["package_master"] = package_master;
+                    }   
+                }
+                if (order_master["ORDER_TYPE"]?.ToString() == "COURSE")
+                {
+                    query = $@"select *from SERVICE_MASTER_1933 where Id={order_master["SERVICE_ID"]?.ToString()}";
+                    var service_master = (await sqlFunction.ExecuteSqlQuery(query)).FirstOrDefault();
+                    if (service_master != null)
+                    {
+                        data["servi_master"] = service_master;
+                    }
+                }
+                query = $@"select um.*,pum.FIRST_NAME,pum.LAST_NAME from USER_MASTER_1915 um
+                               join PUBLIC_USER_ACCOUNT_1943 pum on pum.USER_ID=um.USER_ID where um.USER_ID=N'{order_master["USER_ID"]?.ToString()}'";
+                var user_master = (await sqlFunction.ExecuteSqlQuery(query)).FirstOrDefault();
+                if (user_master != null)
+                {
+                    data["user_master"] = user_master;
+                }
+                return new AddUpdateDelete() { Status = true, Message = AppMessage.Success, Data = data };
+            }
+            else
+            {
+                return new AddUpdateDelete() { Status=false,Message=AppMessage.NotFound};
+            }
         }
     }
 }
