@@ -10,5 +10,6 @@ namespace Barrway.Service.IRepository
     {
         bool SendNotifcn(string title, string description);
         bool SendToUsers(List<string> tokens, string title, string description);
+        bool SendToUser(string tokens, string title, string description);
     }
 }

@@ -174,7 +174,8 @@ namespace Barrway.Service.Repository
             {
                 message = new
                 {
-                    token = tokens.FirstOrDefault(),
+                    //token = tokens.FirstOrDefault(),
+                    token = tokens,
                     data = new Data()
                     {
                         title = title,
@@ -185,6 +186,11 @@ namespace Barrway.Service.Repository
             };
 
             bool status = false;
+
+           
+
+
+            return status;
 
             tokens.ForEach(x =>
             {
@@ -207,6 +213,64 @@ namespace Barrway.Service.Repository
 
             return status;
         }
+
+        public bool SendToUser(string tokens, string title, string description)
+        {
+            ///--------Calling FCM-----------------------------
+
+            var clientHandler = new HttpClientHandler();
+            var client = new HttpClient(clientHandler);
+
+            client.BaseAddress = new Uri("https://fcm.googleapis.com/v1/projects/barrway-b1b6f/messages:send"); // FCM HttpV1 API
+
+            client.DefaultRequestHeaders.Accept.Clear();
+            client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
+            client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", bearertoken); // Authorization Token in this variable
+
+            //---------------Assigning Of data To Model --------------
+
+            var obj = new
+            {
+                message = new
+                {
+                    //token = tokens.FirstOrDefault(),
+                    token = tokens,
+                    data = new Data()
+                    {
+                        title = title,
+                        description = description
+
+                    }
+                }
+            };
+
+            bool status = false;
+
+            var jsonObj = JsonConvert.SerializeObject(obj);
+
+            //------------------------Calling Of FCM Notify API-------------------
+
+            var data = new StringContent(jsonObj, Encoding.UTF8, "application/json");
+            data.Headers.ContentType = new MediaTypeHeaderValue("application/json");
+
+            var response = client.PostAsync("https://fcm.googleapis.com/v1/projects/barrway-b1b6f/messages:send", data).Result; // Calling The FCM httpv1 API
+
+            //---------- Deserialize Json Response from API ----------------------------------
+
+            var jsonResponse = response.Content.ReadAsStringAsync().Result;
+            var responseObj = JsonConvert.DeserializeObject(jsonResponse);
+
+            status = response.IsSuccessStatusCode ? true : status;
+
+
+            return status;
+
+      
+        }
+
+
+        
+
 
 
         public class Data

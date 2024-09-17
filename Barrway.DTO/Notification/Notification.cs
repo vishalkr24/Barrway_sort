@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -34,7 +35,28 @@ namespace Barrway.DTO.Notification
 
     public class FbToken
     {
-        public string FB_TOKEN { get; set; }
+        [Required]
+        public string message_token { get; set; }
     }
+
+
+    public class CreateNotification
+    {
+        public string SendTo { get; set; }
+        public string ServiceId { get; set; }
+        public string SessionId { get; set; }
+        public string ClientUserId { get; set; }
+        public DateTime SendDateTime { get; set; }
+        public string NotificationEnglish { get; set; }
+        public string NotificationChinese { get; set; }
+        public string Status { get; set; }
+        public DateTime CreatedAt { get; set; }
+        public DateTime UpdatedAt { get; set; }
+        public string UpdatedBy { get; set; }
+        public string CalendarCode { get; set; }
+        public string CompanyCode { get; set; }
+        public string CreateUser { get; set; }
+    }
+
 
 }

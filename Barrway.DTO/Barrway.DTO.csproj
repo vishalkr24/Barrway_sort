@@ -176,8 +176,8 @@
     <Compile Include="MarketplaceModels\SearchResultViewModel.cs" />
     <Compile Include="MarketplaceModels\SearchResultModel.cs" />
     <Compile Include="MarketplaceModels\Service.cs" />
-    <Compile Include="Notification\AppMessage.cs" />
     <Compile Include="Notification\Notification.cs" />
+    <Compile Include="Notification\NotificationPerson.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="PublicModels\CalendarParticipantModel.cs" />
     <Compile Include="PublicModels\FeaturedCompany.cs" />
