@@ -1,5 +1,6 @@
 ﻿using Barrway.DTO.Common;
 using Barrway.DTO.Notification;
+using FormGeneratorDTOs.DTOs;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -9,7 +10,12 @@ using System.Threading.Tasks;
 namespace Barrway.Service.IRepository
 {
     public interface INotificationService
-    {  
+    {
+       
+        Task<AddUpdateDelete> GetNotificationList(GenerateDynamicFormData data, string userId);
+
+
+        Task<AddUpdateDelete> SeveNotificationDetails(CreateNotification model);
         Task<FbToken> GetuserFBtoken(string userId);
 
         Task<AddUpdateDelete> UpdateFbMessageToken(string userId, string token);
@@ -20,10 +26,10 @@ namespace Barrway.Service.IRepository
         Task<AddUpdateDelete> GetServiceList(string userId, string Calendercode);
 
 
-        Task<AddUpdateDelete> GetSessionList(string userId, string activities, string fromDate, string Todate);
-        Task<AddUpdateDelete> GetClientList(string userId);
+        Task<AddUpdateDelete> GetSessionList(string userId, string CalendarCode, string fromDate, string Todate);
+        Task<AddUpdateDelete> GetClientList(string userId, string CompanyCode);
 
-       
+
         Task<List<NotificationPerson>> ParticiepentPerCalendar(string CalendarCode);
 
 

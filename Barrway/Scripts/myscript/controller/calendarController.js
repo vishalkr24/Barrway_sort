@@ -18448,7 +18448,7 @@
 
         }
 
-        $scope.saveUserProfileData = function () {
+        $scope.saveUserProfileData = function () {           
 
             var postData = {
                 FIRST_NAME: $("#FIRST_NAME").val(),
@@ -18523,6 +18523,20 @@
             } else {
                 $("#USER_ID_ERROR").hide();
             }
+
+
+            if (data.Preferred_language == "" || data.Preferred_language == "0") {
+                check = false;
+                $("#Preferred_languageE_ERROR").show();
+            } else {
+                $("#Preferred_languageE_ERROR").hide();
+            }
+
+
+
+           // var Preferred_language = $("#Preferred_language").val();
+
+
 
             //if (data.USER_PASSWORD.length < 6 || data.USER_PASSWORD.length > 12) {
             //    check = false;
