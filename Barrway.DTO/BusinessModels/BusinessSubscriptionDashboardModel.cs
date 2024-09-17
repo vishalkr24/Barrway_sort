@@ -21,6 +21,7 @@ namespace Barrway.DTO.BusinessModels
         public string CARD_TYPE { get; set; } = String.Empty;
         public string CARD_NUMBER { get; set; }
         public string CARD_EXPIRY_DATE { get; set; } = String.Empty;
+        public bool IS_SUBSCRIPTION_ACTIVE { get; set; }
     }
 
 }

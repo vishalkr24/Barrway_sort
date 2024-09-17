@@ -165,24 +165,32 @@
     </div>
 
     <div class="row form-group">
-        <div class="col-md-4 mt-5">
+        <div class="col-md-3 mt-5">
             <label>@Resource.Country</label>
             @Html.DropDownListFor(model => model.COUNTRY_ID, new SelectList(Enum.GetValues(typeof(DropdownDefault))), new { @class = "form-control", @placeholder = "Select Country", @required = "true" })
             @Html.ValidationMessageFor(model => model.COUNTRY_ID, "", new { @class = "invalid-feedback-2" })
 
         </div>
-        <div class="col-md-4 mt-5">
+        <div class="col-md-3 mt-5">
             <label>@Resource.City</label>
             @Html.DropDownListFor(model => model.CITY_ID, new SelectList(Enum.GetValues(typeof(DropdownDefault))), new { @class = "form-control", @placeholder = "Select City", @required = "true" })
             @Html.ValidationMessageFor(model => model.CITY_ID, "", new { @class = "invalid-feedback-2" })
 
         </div>
-        <div class="col-md-4 mt-5">
+        <div class="col-md-3 mt-5">
             <label>@Resource.District</label>
             @Html.DropDownListFor(model => model.DISTRICT_ID, new SelectList(Enum.GetValues(typeof(DropdownDefault))), new { @class = "form-control", @placeholder = "Select District", @required = "true" })
             @Html.ValidationMessageFor(model => model.DISTRICT_ID, "", new { @class = "invalid-feedback-2" })
 
         </div>
+        <div class="col-md-3 mt-5">
+            <label>POSTAL CODE</label>
+            @Html.TextBoxFor(model => model.COMPANY_POSTAL_CODE, new { @class = "form-control", @placeholder = "Postal Code", @required = "true" })
+            @Html.ValidationMessageFor(model => model.COMPANY_POSTAL_CODE, "", new { @class = "invalid-feedback-2" })
+
+
+        </div>
+        
     </div>
 
     <div class="row form-group">

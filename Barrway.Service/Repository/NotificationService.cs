@@ -1,6 +1,7 @@
 ﻿using Barrway.DTO.Common;
 using Barrway.DTO.Notification;
 using Barrway.Service.IRepository;
+using Barrway.Utility.Common;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -82,20 +83,6 @@ namespace Barrway.Service.Repository
 
         public async Task<List<IDictionary<string, object>>> ParticiepentPerService(string ActivityId)
         {
-
-            //string sqlString = $@"select distinct um.USER_ID, um.FB_MESSAGE_TOKEN from SERVICE_MASTER_1933 s
-            //                    join TRANSACTION_MASTER_1942 t on t.ACTIVITY = s.Id
-            //                    join PARTICIPANT_MASTER_1940 p on p.Id = t.STUDENT
-            //                    join USER_MASTER_1915 um on um.USER_ID = p.STUDENT_ID
-            //                    where s.Id = '{ActivityId}'";
-
-            //string sqlString = $@"SELECT DISTINCT UM.USER_ID,UM.FB_MESSAGE_TOKEN FROM TRANSACTION_MASTER_1942 TM 
-            //                      INNER JOIN PARTICIPANT_MASTER_1940 PM ON PM.Id=TM.STUDENT
-		    //                      INNER JOIN CALENDAR_FORM_1935 CF ON  CF.formGroupKey=TM.formGroupKey
-		    //                      INNER JOIN form_calenderreferrence  CLR ON CF.formGroupKey =CLR.formGroupKey  AND CLR.referrenceFormId=2303
-		    //                      INNER JOIN SERVICE_MASTER_1933 SM ON SM.Id=CLR.referrenceId
-		    //                      INNER JOIN USER_MASTER_1915 UM ON UM.USER_ID=PM.STUDENT_ID WHERE  SM.Id='{ActivityId}'";
-
             string sqlString = $@"declare @CalendarCode nvarchar(max) = (select CALENDAR_CODE from SERVICE_MASTER_1933 sm where sm.Id = '{ActivityId}');
 
                                   with cte as (SELECT DISTINCT UM.USER_ID,UM.FB_MESSAGE_TOKEN FROM TRANSACTION_MASTER_1942 TM 
@@ -103,7 +90,7 @@ namespace Barrway.Service.Repository
 		                                                             INNER JOIN CALENDAR_FORM_1935 CF ON  CF.formGroupKey=TM.formGroupKey
 		                                                             INNER JOIN form_calenderreferrence  CLR ON CF.formGroupKey =CLR.formGroupKey  AND CLR.referrenceFormId=2303
 		                                                             INNER JOIN SERVICE_MASTER_1933 SM ON SM.Id=CLR.referrenceId
-		                                                             INNER JOIN USER_MASTER_1915 UM ON UM.USER_ID=PM.STUDENT_ID WHERE  SM.Id='{ActivityId}'
+		                                                             INNER JOIN USER_MASTER_1915 UM ON UM.USER_ID=PM.STUDENT_ID WHERE  SM.Id='{ActivityId}' and cast(cf.[start] as datetime) > '{DateTimeUtility.Now().ToString("yyyy-MM-dd HH:mm")}'
 
 									                                 union all
 

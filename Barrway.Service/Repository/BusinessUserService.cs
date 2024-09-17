@@ -24,6 +24,7 @@ using Barrway.DTO.FormAPI;
 using Barrway.DTO.APIModels.Dashboard;
 using System.Reflection;
 using Firebase.Auth;
+using System.Runtime.InteropServices.WindowsRuntime;
 
 namespace Barrway.Service.Repository
 {
@@ -447,9 +448,7 @@ namespace Barrway.Service.Repository
         public async Task<AddUpdateDelete> GetSingleCompanyById(string Id)
         {
             string query = $@"SELECT company.[Id], company.TEMPLATE_ID, company.PALETTE_ID, city.CITY_NAME as 'COMPANY_CITY_NAME', district.DISTRICT_NAME as 'COMPANY_DISTRICT_NAME', country.COUNTRY_NAME as 'COMPANY_COUNTRY_NAME', company.[created_at]      ,company.[updated_at]      ,company.[created_by]      ,company.[updated_by],company.Latitude,company.Longitude,[BUSINESS_ACCOUNT_ID]      ,[COMPANY_CODE],     [COMPANY_EMAIL]      ,[COMPANY_NAME_ENGLISH]      ,[COMPANY_NAME_CHINESE]      ,[COMPANY_LOGO_NAME]      ,[COMPANY_LOGO_PATH]      ,[COMPANY_BANNER_NAME]      ,[COMPANY_BANNER_PATH]      ,[COMPANY_PHONE]      ,[COMPANY_ADDRESS]      ,[FACEBOOK_URL]      ,[INSTAGRAM_URL]      ,[WECHAT_URL]      ,[TWITTER_URL]      ,[PAGE_URL]      ,[COMPANY_DESCRIPTION]      ,[COMPANY_SERVICE]      ,[TAGS]      ,[IS_SEARCHABLE_IN_MARKETPLACE],     [COMPANY_EMAIL]      ,company.[COMPANY_CATEGORY_ID]      ,[COMPANY_SUB_CATEGORY_ID]      ,company.[COUNTRY_ID]      ,company.[CITY_ID]      ,[DISTRICT_ID]      ,[TOTAL_WEBSITE_VISITS]      ,company.[IS_DEFAULT],[IS_ACTIVE],
-                                company.CARD_NUMBER,
-                                company.CARD_EXPIRY_DATE,
-                                company.CARD_CVV, company.CARD_TYPE
+                                company.STRIPE_DEFAULT_PAYMENT_METHOD_ID, company.STRIPE_CUSTOMER_ID, company.COMPANY_POSTAL_CODE, company.STRIPE_SUBSCRIPTION_ID
                                 FROM [dbo].[BUSINESS_COMPANY_MASTER_1924] company
                                 left join DISTRICT_MASTER_1928 district on district.Id = company.DISTRICT_ID
                                 left join CITY_MASTER_1927 city on city.Id = company.CITY_ID
@@ -462,6 +461,22 @@ namespace Barrway.Service.Repository
             {
                 var businessCompany = BusinessCompanyResult.FirstOrDefault();
                 return new AddUpdateDelete() { Status = true, Message = AppMessage.Success, Data = businessCompany };
+            }
+            else
+            {
+                return new AddUpdateDelete() { Status = false, Message = AppMessage.NotFound };
+            }
+        }
+
+        public async Task<AddUpdateDelete> UpdateCompanyCustomerId(string CompanyId, string CustomerId)
+        {
+            string query = $@"update BUSINESS_COMPANY_MASTER_1924 set [STRIPE_CUSTOMER_ID] = '{CustomerId}' where Id = '{CompanyId}'";
+
+            var updateResult = await sqlFunction.ExecuteSqlCommandQuery(query);
+
+            if (updateResult > 0)
+            {
+                return new AddUpdateDelete() { Status = true, Message = AppMessage.Success };
             }
             else
             {
@@ -2087,6 +2102,7 @@ FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
                               ,[COUNTRY_ID] = '{model.COUNTRY_ID}'
                               ,[CITY_ID] = '{model.CITY_ID}'
                               ,[DISTRICT_ID] = '{model.DISTRICT_ID}'
+                              ,[COMPANY_POSTAL_CODE] = '{model.COMPANY_POSTAL_CODE}'
                               ,[Latitude] = '{model.Latitude}'
                               ,[Longitude] = '{model.Longitude}'
                               WHERE Id = '{model.Id}'";
@@ -2211,72 +2227,6 @@ FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
             try
             {
                 string query = $@"UPDATE BUSINESS_COMPANY_MASTER_1924 SET TEMPLATE_ID = '{model.TEMPLATE_ID}',PALETTE_ID = '{model.PALETTE_ID}',IS_SEARCHABLE_IN_MARKETPLACE='Y' WHERE Id = '{model.Id}'";
-
-                int result = await sqlFunction.ExecuteSqlCommandQuery(query);
-
-                if (result > 0)
-                {
-                    return new AddUpdateDelete() { Status = true, Message = AppMessage.Success };
-                }
-                else
-                {
-                    return new AddUpdateDelete() { Status = false, Message = AppMessage.NotFound };
-                }
-            }
-            catch (Exception ex)
-            {
-                return new AddUpdateDelete() { Status = false, Message = AppMessage.NotFound };
-            }
-
-        }
-
-        public async Task<AddUpdateDelete> UpdatePaymentDetails(BusinessCompanyModel model)
-        {
-            try
-            {
-                List<string> errorList = new List<string>();
-
-                if (string.IsNullOrEmpty(model.CARD_TYPE))
-                {
-                    errorList.Add("Choose a card type");
-                }
-
-                if (!string.IsNullOrEmpty(model.CARD_NUMBER) && model.CARD_NUMBER.Length != 16)
-                {
-                    errorList.Add("Invalid Card number");
-                }
-
-                if (!string.IsNullOrEmpty(model.CARD_CVV) && model.CARD_CVV.Length > 3)
-                {
-                    errorList.Add("Invalid Cvv");
-                }
-
-                if (!string.IsNullOrEmpty(model.CARD_EXPIRY_DATE) && model.CARD_EXPIRY_DATE.Contains("/"))
-                {
-                    try
-                    {
-                        var year = Convert.ToInt32(model.CARD_EXPIRY_DATE.Split('/')[1]?.ToString());
-                        var month = Convert.ToInt32(model.CARD_EXPIRY_DATE.Split('/')[0]?.ToString());
-                        var temp = new DateTime(year, month, 1);
-                        if (temp <= DateTime.Now)
-                        {
-                            errorList = new List<string>();
-                            errorList.Add("Looks like the card is expired!");
-                        }
-                    }
-                    catch (Exception ex)
-                    {
-                        errorList.Add("Invalid Expiry date");
-                    }
-                }
-
-                if (errorList.Count > 0)
-                {
-                    return new AddUpdateDelete() { Status = false, Message = string.Join(",", errorList) };
-                }
-
-
-                string query = $@"UPDATE BUSINESS_COMPANY_MASTER_1924 SET CARD_EXPIRY_DATE = '{model.CARD_EXPIRY_DATE}',CARD_CVV = '{model.CARD_CVV}',CARD_NUMBER = '{model.CARD_NUMBER}',CARD_TYPE = '{model.CARD_TYPE}' WHERE COMPANY_CODE = '{model.COMPANY_CODE}'";
 
                 int result = await sqlFunction.ExecuteSqlCommandQuery(query);
 
@@ -3295,6 +3245,102 @@ FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
             else
             {
                 return new AddUpdateDelete() { Status = false, Message = AppMessage.NotFound };
+            }
+        }
+
+        public async Task<AddUpdateDelete> GetCompanyActiveOrder(string CompanyId)
+        {
+            string query = $@"select * from BUSINESS_ORDER_MASTER_1970 where COMPANY_ID = '{CompanyId}' and IS_ACTIVE = 'Y'";
+
+            List<IDictionary<string, object>> Result = await sqlFunction.ExecuteSqlQuery(query);
+
+            if (Result.Count > 0)
+            {
+                var order = Result.FirstOrDefault();
+                return new AddUpdateDelete() { Status = true, Message = AppMessage.Success, Data = order };
+            }
+            else
+            {
+                return new AddUpdateDelete() { Status = false, Message = AppMessage.NotFound };
+            }
+        }
+
+        public async Task<AddUpdateDelete> GetSinglePromotionCode(string PromotionCode)
+        {
+            string query = $@"select * from PROMOTION_CODE_MASTER_1991 where PROMO_CODE = '{PromotionCode}' and START_DATE <= '{DateTimeUtility.Now().ToString("yyyy-MM-dd")}' and END_DATE >= '{DateTimeUtility.Now().ToString("yyyy-MM-dd")}'";
+
+            var Result = await sqlFunction.ExecuteSqlQuery(query);
+
+            if (Result.Count > 0)
+            {
+                var code = Result.FirstOrDefault();
+                return new AddUpdateDelete() { Status = true, Message = AppMessage.Success, Data = code };
+            }
+            else
+            {
+                return new AddUpdateDelete() { Status = false, Message = AppMessage.NotFound };
+            }
+        }
+
+
+        public async Task<AddUpdateDelete> CheckPromotionCodeByUsername(string Id, string Username)
+        {
+            string query = $@"select * from BUSINESS_ORDER_MASTER_1970 
+                                where USER_ID = '{Username}' and PROMOTION_CODE = '{Id}'";
+
+            var Result = await sqlFunction.ExecuteSqlQuery(query);
+
+            if (Result.Count > 0)
+            {
+                return new AddUpdateDelete() { Status = false, Message = "Promotion code is alredy used!" };
+            }
+            else
+            {
+                return new AddUpdateDelete() { Status = true, Message = "Success" };
+            }
+        }
+
+        public async Task<AddUpdateDelete> ValidatePromotionCode(string PromotionCode, string Username)
+        {
+            AddUpdateDelete codeData = new AddUpdateDelete();
+
+            codeData = await GetSinglePromotionCode(PromotionCode);
+
+            if (!codeData.Status)
+            {
+                return new AddUpdateDelete() { Status = false, Message = "Invalid promotion code" };
+            }
+            else
+            {
+                if (codeData.Data != null)
+                {
+                    var checkData = await CheckPromotionCodeByUsername(codeData.Data["PROMO_CODE"]?.ToString(), Username);
+
+                    checkData.Data = codeData.Data;
+
+                    return checkData;
+                }
+                else
+                {
+                    return new AddUpdateDelete() { Status = false, Message = "Invalid promotion code", Data = codeData };
+                }
+            }
+
+        }
+
+        public async Task<AddUpdateDelete> UpdateCompanyPaymentMethod(string CompanyId, string PaymentMethodId)
+        {
+            string query = $@"update BUSINESS_COMPANY_MASTER_1924 set STRIPE_DEFAULT_PAYMENT_METHOD_ID = '{PaymentMethodId}' where Id = '{CompanyId}'";
+
+            var Result = await sqlFunction.ExecuteSqlQuery(query);
+
+            if (Result.Count > 0)
+            {
+                return new AddUpdateDelete() { Status = false, Message = "Promotion code is alredy used!" };
+            }
+            else
+            {
+                return new AddUpdateDelete() { Status = true, Message = "Success" };
             }
         }
 
