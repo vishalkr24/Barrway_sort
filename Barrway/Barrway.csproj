@@ -582,6 +582,7 @@
     <Compile Include="Controllers\ReportController.cs" />
     <Compile Include="Controllers\SuperAdminController.cs" />
     <Compile Include="Controllers\UserAdminController.cs" />
+    <Compile Include="Controllers\WebhooksController.cs" />
     <Compile Include="Global.asax.cs">
       <DependentUpon>Global.asax</DependentUpon>
     </Compile>
@@ -3739,9 +3740,13 @@
     <Content Include="Views\Notification\Index.cshtml" />
     <Content Include="Views\BusinessAdmin\Notifications.cshtml" />
     <Content Include="service_account.json" />
+
+    <Content Include="Views\Payment\BusinessCheckoutSession.cshtml" />
+
     <Content Include="Views\Report\GeneratePaySlip.cshtml" />
     <Content Include="Views\Report\PrintInvoice.cshtml" />
     <Content Include="Views\Notification\createNotification.cshtml" />
+
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\TempFileUploads\" />
@@ -3759,6 +3764,10 @@
     <Folder Include="UploadPublicUser\ProfilePhoto\" />
     <Folder Include="Views\Base\" />
     <Folder Include="Views\BusinessCalendar\" />
+
+    <Folder Include="Views\Report\" />
+    <Folder Include="Views\Webhooks\" />
+
   </ItemGroup>
   <ItemGroup>
     <Content Include="fonts\glyphicons-halflings-regular.woff2" />

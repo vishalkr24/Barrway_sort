@@ -28,7 +28,7 @@ namespace Barrway.Service.IRepository
         Task<AddUpdateDelete> ValidateInvitationTokenAndUser(string Token, string UserId);
         Task<AddUpdateDelete> UpdateInvitationStatus(string Token, string status, string UserId);
         Task<AddUpdateDelete> GetAllRecentInvites(GenerateDynamicFormData data, string UserId);
-        
+
         #endregion
 
 
@@ -44,6 +44,7 @@ namespace Barrway.Service.IRepository
 
         #region Business Company
         Task<AddUpdateDelete> GetSingleCompanyById(string Id);
+        Task<AddUpdateDelete> UpdateCompanyCustomerId(string CompanyId, string CustomerId);
         Task<AddUpdateDelete> GetAllCompaniesByUserId(string UserId);
         Task<AddUpdateDelete> GetAllActiveCompanies();
         Task<AddUpdateDelete> GetAllCompaniesMasterByUserId(GenerateDynamicFormData data, string UserId);
@@ -52,8 +53,7 @@ namespace Barrway.Service.IRepository
         Task<AddUpdateDelete> AddCompany(BusinessCompanyModel model, string UserName, string UserId, bool IsDefault = false);
         Task<AddUpdateDelete> UpdateCompanyService(BusinessCompanyModel model);
         Task<AddUpdateDelete> UpdateTemplatePalette(BusinessCompanyModel model);
-        Task<AddUpdateDelete> UpdatePaymentDetails(BusinessCompanyModel model);
-        
+
         Task<AddUpdateDelete> GetSingleCompanyByCompanyCode(string CompanyCode);
         Task<AddUpdateDelete> GetDefaultCompanyByUserId(string UserId);
         Task<AddUpdateDelete> UpdateBusinessCompanyProfileStatusByUserId(string userId, bool isActive);
@@ -67,12 +67,12 @@ namespace Barrway.Service.IRepository
 
         Task<AddUpdateDelete> AddCalendar(BusinessCalendarModel model, string UserId);
 
-        
+
         Task<AddUpdateDelete> GetAllCalendarTemplatesByCategory(string CalendarCategoryId);
 
         Task<AddUpdateDelete> GetSingleCalendarById(string Id);
         Task<AddUpdateDelete> UpdateCalendarType(string CalendarCode, string CalendarType);
-        
+
         Task<AddUpdateDelete> PublishCalendar(string CalendarCode, string UserId);
         Task<AddUpdateDelete> DeleteCalendar(string CalendarCode);
         Task<AddUpdateDelete> UpdateStaffServiceMapping(List<StaffServiceMappingModel> model);
@@ -100,7 +100,7 @@ namespace Barrway.Service.IRepository
 
         Task<AddUpdateDelete> CheckOverlapingSlots(SchedularFormModel model);
         Task<AddUpdateDelete> CheckRoomRentalOverlapingSlots(SchedularFormModel model);
-        
+
 
         Task<AddUpdateDelete> AddCalendarEventSlot(CalendarFormModel model, string formGroupKey);
 
@@ -132,7 +132,7 @@ namespace Barrway.Service.IRepository
         Task<AddUpdateDelete> GetCompanyActiveSubscriptionDetails(string CompanyCode, bool IsCompanyId = false);
 
         Task<AddUpdateDelete> GetSessionsForThisMonth(string CompanyCode, string CalendarCode);
-        
+
         Task<AddUpdateDelete> GetSessionsForAllSubscriptionMonth(string CompanyCode, string CalendarCode);
 
         Task<AddUpdateDelete> CheckSessionValidationForSchedular(SchedularFormModel model, bool chopIntoSessions = false);
@@ -144,6 +144,16 @@ namespace Barrway.Service.IRepository
         Task<AddUpdateDelete> CheckValidationsForSubscription(string packageId, string Username, string UserId);
 
         Task<AddUpdateDelete> GetSingleBusinessOrder(string OrderNo);
+
+        Task<AddUpdateDelete> GetCompanyActiveOrder(string CompanyId);
+
+        Task<AddUpdateDelete> GetSinglePromotionCode(string PromotionCode);
+
+        Task<AddUpdateDelete> CheckPromotionCodeByUsername(string Id, string Username);
+
+        Task<AddUpdateDelete> ValidatePromotionCode(string PromotionCode, string Username);
+
+        Task<AddUpdateDelete> UpdateCompanyPaymentMethod(string CompanyId, string PaymentMethodId);
 
         #endregion
 

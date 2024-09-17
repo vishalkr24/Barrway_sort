@@ -33,5 +33,16 @@ namespace Barrway.DTO.BusinessModels
         public string ADMIN_AVAILABLE { get; set; }
         public string IS_FREE_PLAN { get; set; }
         public double UPGRADE_PACKAGE_ADJUSTMENT { get; set; } = 0;
+        public string PROMOTION_CODE { get; set; }
+        public string STRIPE_DEFAULT_PAYMENT_METHOD_ID { get; set; }
+    }
+
+    public class StripePaymentMethodViewModel
+    {
+        public string Id { get; set; }
+        public string Name { get; set; }
+        public string Type { get; set; }
+        public string number { get; set; }
+        public string expiry { get; set; }
     }
 }

@@ -42,6 +42,7 @@ namespace Barrway.DTO.BusinessModels
         public string COUNTRY_ID { get; set; } = String.Empty;
         public string CITY_ID { get; set; } = String.Empty;
         public string DISTRICT_ID { get; set; } = String.Empty;
+        public string COMPANY_POSTAL_CODE { get; set; } = String.Empty;
         public string IS_ACTIVE { get; set; } = String.Empty;
         public string IS_TEMPLATE { get; set; } = String.Empty;
 

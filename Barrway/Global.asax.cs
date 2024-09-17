@@ -30,7 +30,8 @@ namespace Barrway
             RouteConfig.RegisterRoutes(RouteTable.Routes);
             BundleConfig.RegisterBundles(BundleTable.Bundles);
             //AntiForgeryConfig.UniqueClaimTypeIdentifier = ClaimTypes.NameIdentifier;
-            var secretKey = WebConfigurationManager.AppSettings["StripeSecretKey"];
+            //var secretKey = WebConfigurationManager.AppSettings["StripeSecretKey"];
+            string secretKey = "sk_test_51NR9S5SHwMLetZw57BIRtJSXgVgu4UbR3wEBeceCSse26QIjh3XQD3scCxgWr2r2wQRIX1qJO7SofIxMiNjgwLdV00lTwcZNnq";
             StripeConfiguration.SetApiKey(secretKey);
             AntiForgeryConfig.SuppressIdentityHeuristicChecks = true;
         }

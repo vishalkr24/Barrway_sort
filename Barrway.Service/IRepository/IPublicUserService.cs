@@ -24,6 +24,7 @@ namespace Barrway.Service.IRepository
         Task<AddUpdateDelete> GetLatestEventByServiceId(string ServiceId);
         Task<AddUpdateDelete> GetSingleServiceDetails(string EventId);
         Task<AddUpdateDelete> GetSinglePublicUserAccount(string UserId);
+        Task<AddUpdateDelete> UpdateCompanyCustomerId(string CompanyId, string CustomerId);
         Task<AddUpdateDelete> GetSinglePublicUserAccountById(string UserId);
         //Task<AddUpdateDelete> GetListOfPublicUserAccount(List<string> UserId);
         Task<AddUpdateDelete> UpdatePublicUserProfilePic(PublicAccountModel model);

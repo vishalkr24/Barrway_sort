@@ -23,6 +23,7 @@ using DocumentFormat.OpenXml.Office2010.Excel;
 using Barrway.DTO.MarketplaceModels;
 
 using DocumentFormat.OpenXml.EMMA;
+using Stripe;
 
 
 namespace Barrway.Controllers
@@ -533,6 +534,7 @@ namespace Barrway.Controllers
                             WECHAT_URL = company.Data["WECHAT_URL"].ToString(),
                             COUNTRY_ID = company.Data["COUNTRY_ID"].ToString(),
                             DISTRICT_ID = company.Data["DISTRICT_ID"].ToString(),
+                            COMPANY_POSTAL_CODE = company.Data["COMPANY_POSTAL_CODE"].ToString(),
                             Latitude = company.Data["Latitude"].ToString(),
                             Longitude = company.Data["Longitude"].ToString(),
                             Id = company.Data["Id"].ToString(),
@@ -1767,7 +1769,8 @@ namespace Barrway.Controllers
                     Longitude = model.Longitude,
                     COMPANY_CODE = model.COMPANY_CODE,
                     TWITTER_URL = model.TWITTER_URL,
-                    WECHAT_URL = model.WECHAT_URL
+                    WECHAT_URL = model.WECHAT_URL,
+                    COMPANY_POSTAL_CODE = model.COMPANY_POSTAL_CODE
                 };
 
                 if (model.COMPANY_LOGO_PATH != null)
@@ -2315,21 +2318,6 @@ namespace Barrway.Controllers
             }
         }
 
-        [HttpPost]
-        public async Task<ActionResult> UpdatePaymentDetails(BusinessCompanyModel model)
-        {
-            try
-            {
-                var data = await businessUserService.UpdatePaymentDetails(model);
-
-                return Json(data, JsonRequestBehavior.AllowGet);
-            }
-            catch (Exception ex)
-            {
-                return Json(new AddUpdateDelete() { Status = false, Message = ex.ToString() }, JsonRequestBehavior.AllowGet);
-            }
-        }
-
         public async Task<ActionResult> DraftCalander(string Id)
         {
             try
@@ -2441,6 +2429,51 @@ namespace Barrway.Controllers
             try
             {
                 var subscriptionPlanData = await businessUserService.GetSubscriptionDashboardData(UserIdentity.UserName, CompanyId);
+
+                var companyDetails = await businessUserService.GetSingleCompanyById(CompanyId);
+
+                PaymentMethod PaymentMethod = null;
+
+                if (companyDetails.Status && companyDetails.Data != null)
+                {
+                    if (!string.IsNullOrEmpty(companyDetails.Data["STRIPE_DEFAULT_PAYMENT_METHOD_ID"]?.ToString()))
+                    {
+                        var service = new PaymentMethodService();
+                        PaymentMethod = service.Get(companyDetails.Data["STRIPE_DEFAULT_PAYMENT_METHOD_ID"]?.ToString());
+                    }
+                }
+
+                StripePaymentMethodViewModel paymentMethodViewModel = new StripePaymentMethodViewModel();
+
+                if (PaymentMethod != null)
+                {
+                    paymentMethodViewModel = new StripePaymentMethodViewModel()
+                    {
+                        Id = PaymentMethod.Id?.ToString(),
+                        Name = PaymentMethod.Card.Brand?.ToString(),
+                        Type = PaymentMethod.Type?.ToString(),
+                        number = "**** **** **** " + PaymentMethod.Card.Last4?.ToString(),
+                        expiry = PaymentMethod.Card.ExpMonth + "/" + PaymentMethod.Card.ExpYear
+                    };
+
+                    var subscriptionData = subscriptionPlanData.Data as BusinessSubscriptionDashboardViewModel;
+                    subscriptionData.CARD_EXPIRY_DATE = paymentMethodViewModel.expiry;
+                    subscriptionData.CARD_NUMBER = paymentMethodViewModel.number;
+                    subscriptionData.CARD_TYPE = paymentMethodViewModel.Name;
+                }
+
+                if (!string.IsNullOrEmpty(companyDetails.Data["STRIPE_SUBSCRIPTION_ID"]?.ToString()))
+                {
+                    var subscriptionService = new SubscriptionService();
+                    Subscription subscription = subscriptionService.Get(companyDetails.Data["STRIPE_SUBSCRIPTION_ID"]?.ToString());
+
+                    if (subscription.Status == "active" || subscription.Status == "trialing")
+                    {
+                        var subscriptionData = subscriptionPlanData.Data as BusinessSubscriptionDashboardViewModel;
+                        subscriptionData.IS_SUBSCRIPTION_ACTIVE = true;
+                    }
+
+                }
 
                 return Json(new AddUpdateDelete() { Status = true, Message = "Sucess", Data = subscriptionPlanData.Data }, JsonRequestBehavior.AllowGet);
 

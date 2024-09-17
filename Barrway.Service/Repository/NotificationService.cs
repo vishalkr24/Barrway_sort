@@ -2,7 +2,9 @@
 using Barrway.DTO.Notification;
 using Barrway.Service.IRepository;
 using Barrway.Utility.Common;
+
 using FormGeneratorDTOs.DTOs;
+
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -367,7 +369,7 @@ namespace Barrway.Service.Repository
 		                                                             INNER JOIN CALENDAR_FORM_1935 CF ON  CF.formGroupKey=TM.formGroupKey
 		                                                             INNER JOIN form_calenderreferrence  CLR ON CF.formGroupKey =CLR.formGroupKey  AND CLR.referrenceFormId=2303
 		                                                             INNER JOIN SERVICE_MASTER_1933 SM ON SM.Id=CLR.referrenceId
-		                                                             INNER JOIN USER_MASTER_1915 UM ON UM.USER_ID=PM.STUDENT_ID WHERE  SM.Id='{ActivityId}'
+		                                                             INNER JOIN USER_MASTER_1915 UM ON UM.USER_ID=PM.STUDENT_ID WHERE  SM.Id='{ActivityId}' and cast(cf.[start] as datetime) > '{DateTimeUtility.Now().ToString("yyyy-MM-dd HH:mm")}'
 
 									                                 union all
 
