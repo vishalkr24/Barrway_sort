@@ -2,7 +2,9 @@
 using Barrway.DTO.Common;
 using Barrway.Security;
 using Barrway.Service.IRepository;
+using Barrway.Utility.Common;
 using FormGeneratorDTOs.DTOs;
+using Google.Apis.Services;
 using NLog;
 using System;
 using System.Collections.Generic;
@@ -11,6 +13,7 @@ using System.Threading.Tasks;
 using System.Web;
 using System.Web.Http.Results;
 using System.Web.Mvc;
+using System.Windows.Controls;
 
 namespace Barrway.Controllers
 {
@@ -159,5 +162,38 @@ namespace Barrway.Controllers
                 return Json(new AddUpdateDelete { Status = false, Message = AppMessage.SomeInternalError });
             }
         }
+
+        #region Generate Slip
+        [HttpGet]
+        public async Task<ActionResult> GeneratePaySlip(string startdate, string enddate,string companycode)
+        {
+            GenerateDynamicFormData request = new GenerateDynamicFormData() { start = startdate, end = enddate, COMPANY_CODE = companycode, page = -1,size=-1};
+            var result = await reportService.GetServiceProviderPaymentReport(request);
+            List<Dictionary<string, object>> data = new List<Dictionary<string, object>>();
+
+            if (result.Count()>0)
+            {
+                data = result.GroupBy(x => new { SERVICE_PROVIDER_ID = x["SERVICE_PROVIDER_ID"]?.ToString() }).Where(x =>x.Key.SERVICE_PROVIDER_ID!=null).Select(x =>
+                  new
+                  {
+                      SERVICE_PROVIDER_ID = x.Key.SERVICE_PROVIDER_ID,
+                      SERVICE_PROVIDER_NAME = x.FirstOrDefault()["SERVICE_PROVIDER_NAME"]?.ToString(),
+                      TRANSACTION_LIST=x.ToList(),
+                      TOTAL_AMOUNT = x.Select(y => Convert.ToDecimal(y["TOTAL_PAYMENT"])).Sum(y=>y)
+                  }.AsDictionary()).ToList();
+            }
+            ViewBag.startDate = startdate;
+            ViewBag.endDate = enddate;
+            return View(data);
+        }
+        #endregion
+        #region Print Invoice
+        [HttpGet]
+        public async Task<ActionResult> PrintInvoice(string orderno)
+        {
+            var result=await reportService.GetPrintInvoiceDetail(orderno);
+            return View(result);
+        }
+        #endregion
     }
 }

@@ -3738,6 +3738,8 @@
     <Content Include="Views\Notification\Index.cshtml" />
     <Content Include="Views\BusinessAdmin\Notifications.cshtml" />
     <Content Include="service_account.json" />
+    <Content Include="Views\Report\GeneratePaySlip.cshtml" />
+    <Content Include="Views\Report\PrintInvoice.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\TempFileUploads\" />
@@ -3755,10 +3757,6 @@
     <Folder Include="UploadPublicUser\ProfilePhoto\" />
     <Folder Include="Views\Base\" />
     <Folder Include="Views\BusinessCalendar\" />
-
-    <Folder Include="Views\Notification\" />
-
-    <Folder Include="Views\Report\" />
   </ItemGroup>
   <ItemGroup>
     <Content Include="fonts\glyphicons-halflings-regular.woff2" />

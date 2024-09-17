@@ -131,6 +131,17 @@
                 $scope.invalid = true;
             }
         };
+
+        $scope.generatepayslip = function (myform) {
+            if (myform.$valid) {
+                $scope.invalid = false;
+                var filter = { start: moment($scope.userForm.fromdate, 'MM-YYYY').startOf('month').format("YYYY-MM-DD"), end: moment($scope.userForm.todate, 'MM-YYYY').endOf('month').format("YYYY-MM-DD") };
+                window.location.href = BASE_URL + "report/generatepayslip?startdate=" + filter.start + "&enddate=" + filter.end + "&companycode=" + localStorage.getItem("COMPANY_CODE");
+            } else {
+                $scope.invalid = true;
+            }
+        };
+
         $scope.ServiceProviderPaymentReport = function (dateFilter) {
             var columns = [
                 { title: 'CALENDAR', field: 'CALENDAR_NAME', headerFilter: "input" },
@@ -349,7 +360,7 @@
         }
     });
 
-    FormGeneratorApp.controller('ClientPaymentHistoryController', function ($scope, $compile, $rootScope, $http, $location, $window, mainService, adminService, DataService, notifierService, $state, $stateParams, $timeout) {
+    FormGeneratorApp.controller('ClientPaymentHistoryController', function ($scope, DataService, $timeout) {
         $scope.paginationSizeFormRecords = 50;
         $scope.userForm = { fromdate: '', todate: '' };
         var tabulator;
@@ -364,6 +375,12 @@
         };
         $scope.ClientPaymentHistory = function (dateFilter) {
             var columns = [
+                {
+                    title: 'PRINT', field: 'ORDER_NO', formatter: function (cell, formatter) {
+                        let ORDER_NO = cell.getData().ORDER_NO;
+                        return `<a href='/report/printinvoice?orderno=${ORDER_NO}' target='_blank' class='btn btn-info'>Print</a>`;
+                    }
+                },
                 { title: 'PAYMENT ID', field: 'ORDER_NO', headerFilter: "input" },
                 { title: 'CLIENT NAME', field: 'CLIENT_NAME', headerFilter: "input" },
                 { title: 'CALENDAR', field: 'CALENDAR_NAME', headerFilter: "input" },
