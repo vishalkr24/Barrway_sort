@@ -262,7 +262,7 @@ namespace Barrway.Service.Repository
 
             if (fromDate != "" && Todate != "")
             {
-                query = $@"select Id,title,COMPANY_CODE,CALENDAR_CODE,start,[end] from CALENDAR_FORM_1935 where CALENDAR_CODE='CLR00100' AND  cast([start] as datetime) >= '{fromDate}' AND cast([end] as datetime) >= '{fromDate}'";
+                query = $@"select Id,title,COMPANY_CODE,CALENDAR_CODE,start,[end] from CALENDAR_FORM_1935 where CALENDAR_CODE='CLR00100' AND  cast([start] as datetime) > '{fromDate}' AND cast([end] as datetime) > '{fromDate}'";
             }
 
 
