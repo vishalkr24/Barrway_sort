@@ -24,6 +24,7 @@ using Barrway.DTO.MarketplaceModels;
 
 using DocumentFormat.OpenXml.EMMA;
 using Stripe;
+using PayPal.Api;
 
 
 namespace Barrway.Controllers
@@ -2424,6 +2425,40 @@ namespace Barrway.Controllers
             return Json(new AddUpdateDelete() { Status = false, Message = AppMessage.SomeInternalError });
         }
 
+
+        public static class PaypalConfiguration
+        {
+            //Variables for storing the clientID and clientSecret key
+            public readonly static string ClientId;
+            public readonly static string ClientSecret;
+            //Constructor
+            static PaypalConfiguration()
+            {
+                var config = GetConfig();
+                ClientId = config["clientId"];
+                ClientSecret = config["clientSecret"];
+            }
+            // getting properties from the web.config
+            public static Dictionary<string, string> GetConfig()
+            {
+                return PayPal.Api.ConfigManager.Instance.GetProperties();
+            }
+            private static string GetAccessToken()
+            {
+                // getting accesstocken from paypal               
+                string accessToken = new OAuthTokenCredential
+                        (ClientId, ClientSecret, GetConfig()).GetAccessToken();
+                return accessToken;
+            }
+            public static APIContext GetAPIContext()
+            {
+                // return apicontext object by invoking it with the accesstoken
+                APIContext apiContext = new APIContext(GetAccessToken());
+                apiContext.Config = GetConfig();
+                return apiContext;
+            }
+        }
+
         public async Task<ActionResult> GetSubscriptionDashboardData(string CompanyId)
         {
             try
@@ -2432,7 +2467,10 @@ namespace Barrway.Controllers
 
                 var companyDetails = await businessUserService.GetSingleCompanyById(CompanyId);
 
+                var subscriptionDetails = await businessUserService.GetCompanyActiveSubscriptionDetails(CompanyId, true);
+
                 PaymentMethod PaymentMethod = null;
+                CreditCard retrievedCard = null;
 
                 if (companyDetails.Status && companyDetails.Data != null)
                 {
@@ -2441,38 +2479,82 @@ namespace Barrway.Controllers
                         var service = new PaymentMethodService();
                         PaymentMethod = service.Get(companyDetails.Data["STRIPE_DEFAULT_PAYMENT_METHOD_ID"]?.ToString());
                     }
+
+                    if (!string.IsNullOrEmpty(companyDetails.Data["PAYPAL_DEFAULT_PAYMENT_METHOD_ID"]?.ToString()))
+                    {
+                        var apiContext = PaypalConfiguration.GetAPIContext();
+
+                        // Fetch the card details using the stored card ID
+                        retrievedCard = CreditCard.Get(apiContext, companyDetails.Data["PAYPAL_DEFAULT_PAYMENT_METHOD_ID"]?.ToString());
+                    }
                 }
+
+                var subscriptionData = subscriptionPlanData.Data as BusinessSubscriptionDashboardViewModel;
 
                 StripePaymentMethodViewModel paymentMethodViewModel = new StripePaymentMethodViewModel();
 
-                if (PaymentMethod != null)
+                if (subscriptionDetails.Status)
                 {
-                    paymentMethodViewModel = new StripePaymentMethodViewModel()
-                    {
-                        Id = PaymentMethod.Id?.ToString(),
-                        Name = PaymentMethod.Card.Brand?.ToString(),
-                        Type = PaymentMethod.Type?.ToString(),
-                        number = "**** **** **** " + PaymentMethod.Card.Last4?.ToString(),
-                        expiry = PaymentMethod.Card.ExpMonth + "/" + PaymentMethod.Card.ExpYear
-                    };
-
-                    var subscriptionData = subscriptionPlanData.Data as BusinessSubscriptionDashboardViewModel;
-                    subscriptionData.CARD_EXPIRY_DATE = paymentMethodViewModel.expiry;
-                    subscriptionData.CARD_NUMBER = paymentMethodViewModel.number;
-                    subscriptionData.CARD_TYPE = paymentMethodViewModel.Name;
+                    subscriptionData.IS_FREE_PLAN = subscriptionDetails.Data["IS_FREE_PLAN"]?.ToString();
+                    subscriptionData.GATEWAY_TYPE = subscriptionDetails.Data["PAYMENT_TYPE"]?.ToString();
                 }
 
-                if (!string.IsNullOrEmpty(companyDetails.Data["STRIPE_SUBSCRIPTION_ID"]?.ToString()))
+                if (PaymentMethod != null)
                 {
-                    var subscriptionService = new SubscriptionService();
-                    Subscription subscription = subscriptionService.Get(companyDetails.Data["STRIPE_SUBSCRIPTION_ID"]?.ToString());
+                    subscriptionData.CARD_EXPIRY_DATE = PaymentMethod.Card.ExpMonth + "/" + PaymentMethod.Card.ExpYear;
+                    subscriptionData.CARD_NUMBER = "**** **** **** " + PaymentMethod.Card.Last4?.ToString();
+                    subscriptionData.CARD_TYPE = PaymentMethod.Card.Brand?.ToString();
+                }
 
-                    if (subscription.Status == "active" || subscription.Status == "trialing")
+                if (retrievedCard != null)
+                {
+                    subscriptionData.PAYPAL_CARD_EXPIRY_DATE = retrievedCard.expire_month + "/" + retrievedCard.expire_year;
+                    subscriptionData.PAYPAL_CARD_NUMBER = retrievedCard.number;
+                    subscriptionData.PAYPAL_CARD_TYPE = retrievedCard.type;
+                }
+
+                if (subscriptionData.GATEWAY_TYPE == "STRIPE")
+                {
+                    if (!string.IsNullOrEmpty(companyDetails.Data["STRIPE_SUBSCRIPTION_ID"]?.ToString()))
                     {
-                        var subscriptionData = subscriptionPlanData.Data as BusinessSubscriptionDashboardViewModel;
-                        subscriptionData.IS_SUBSCRIPTION_ACTIVE = true;
-                    }
+                        var subscriptionService = new SubscriptionService();
+                        Subscription subscription = subscriptionService.Get(companyDetails.Data["STRIPE_SUBSCRIPTION_ID"]?.ToString());
 
+                        if (subscription.Status == "active" || subscription.Status == "trialing")
+                        {
+                            subscriptionData.SUBSCRIPTION_STATUS = "Auto debit Active";
+                        }else
+                        {
+                            subscriptionData.SUBSCRIPTION_STATUS = "Auto debit Cancelled";
+                        }
+
+                    }
+                }
+                else if (subscriptionData.GATEWAY_TYPE == "PAYPAL")
+                {
+                    //if (!string.IsNullOrEmpty(companyDetails.Data["PAYPAL_SUBSCRIPTION_ID"]?.ToString()))
+                    //{
+                    //    var subscriptionService = new SubscriptionService();
+                    //    Subscription subscription = Subscription.Get(companyDetails.Data["PAYPAL_SUBSCRIPTION_ID"]?.ToString());
+
+                    //    if (subscription.Status == "active" || subscription.Status == "trialing")
+                    //    {
+                    //        var subscriptionData = subscriptionPlanData.Data as BusinessSubscriptionDashboardViewModel;
+                    //        subscriptionData.IS_SUBSCRIPTION_ACTIVE = true;
+                    //    }
+
+                    //}
+                }
+                else
+                {
+                    if (DateTimeUtility.Now() > Convert.ToDateTime(subscriptionDetails.Data["EXIPY_DATE"]?.ToString()))
+                    {
+                        subscriptionData.SUBSCRIPTION_STATUS = "Free plan Expired";
+                    }
+                    else
+                    {
+                        subscriptionData.SUBSCRIPTION_STATUS = "Free plan Active";
+                    }
                 }
 
                 return Json(new AddUpdateDelete() { Status = true, Message = "Sucess", Data = subscriptionPlanData.Data }, JsonRequestBehavior.AllowGet);
@@ -2532,7 +2614,7 @@ namespace Barrway.Controllers
 
         #endregion
 
-        
+
 
     }
 }

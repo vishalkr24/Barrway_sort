@@ -155,6 +155,8 @@ namespace Barrway.Service.IRepository
 
         Task<AddUpdateDelete> UpdateCompanyPaymentMethod(string CompanyId, string PaymentMethodId);
 
+        Task<AddUpdateDelete> UpdatePayPalPaymentMethod(string CompanyId, string PaymentMethodId);
+
         #endregion
 
 

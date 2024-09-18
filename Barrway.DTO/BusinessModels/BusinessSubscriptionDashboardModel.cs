@@ -18,10 +18,20 @@ namespace Barrway.DTO.BusinessModels
         public string COMPANY_EMAIL { get; set; } = String.Empty;
         public string COMPANY_ADDRESS { get; set; } = String.Empty;
 
+        public string IS_FREE_PLAN { get; set; } = String.Empty;
+        public string GATEWAY_TYPE { get; set; } = String.Empty;
+
         public string CARD_TYPE { get; set; } = String.Empty;
-        public string CARD_NUMBER { get; set; }
+        public string CARD_NUMBER { get; set; } = String.Empty;
         public string CARD_EXPIRY_DATE { get; set; } = String.Empty;
-        public bool IS_SUBSCRIPTION_ACTIVE { get; set; }
+        public string SUBSCRIPTION_STATUS { get; set; } = String.Empty;
+
+        public string PAYPAL_CARD_TYPE { get; set; } = String.Empty;
+        public string PAYPAL_CARD_NUMBER { get; set; } = String.Empty;
+        public string PAYPAL_CARD_EXPIRY_DATE { get; set; } = String.Empty;
+        public bool PAYPAL_IS_SUBSCRIPTION_ACTIVE { get; set; }
+
+
     }
 
 }

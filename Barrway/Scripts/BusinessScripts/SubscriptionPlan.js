@@ -90,7 +90,10 @@ function cancelSubscription() {
                     swal({
                         icon: (response.Status) ? "success" : "info",
                         text: response.Message
+                    }).then(function () {
+                        window.location.reload();
                     });
+
                 }
             });
         }
@@ -306,29 +309,56 @@ function setSubscriptionDashboardData() {
     if (dashboardData != null) {
         if (dashboardData.Status && dashboardData.Data != null) {
 
-            if (dashboardData.Data.IS_SUBSCRIPTION_ACTIVE) {
-                $("#cancel-subscription-btn").removeClass("hide");
-            }
-
-
             $("#lblCompanyAddress").text(dashboardData.Data.COMPANY_ADDRESS);
 
-            if (dashboardData.Data.CARD_EXPIRY_DATE != null) {
-                $("#lblCardExpiryDate").text(moment(dashboardData.Data.CARD_EXPIRY_DATE, "MM/YYYY").format("YYYY/MM"));
-                $("#card-expiration").text(dashboardData.Data.CARD_EXPIRY_DATE)
-            }
+            if (dashboardData.Data.IS_FREE_PLAN == "Y") {
 
-            if (dashboardData.Data.CARD_TYPE != null && dashboardData.Data.CARD_NUMBER != null) {
-                $("#lblPaymentMethodAbbr").text(dashboardData.Data.CARD_TYPE + " " + dashboardData.Data.CARD_NUMBER);
-                $("#card-number").text(dashboardData.Data.CARD_NUMBER);
-                $("#card-type").text(dashboardData.Data.CARD_TYPE);
-                $("#changePaymentbtn").text("Manage payment methods");
+                $("#cancel-subscription-btn").remove();
+                $("#subscription-status-label").text(dashboardData.Data.SUBSCRIPTION_STATUS);
+
+                if (dashboardData.Data.SUBSCRIPTION_STATUS.includes("Active")) {
+                    $("#subscription-status-label").addClass("active-status");
+                    $("#subscription-status-label").attr("title", "Your free subscription is active.");
+                } else {
+                    $("#subscription-status-label").addClass("canceled-status");
+                    $("#subscription-status-label").attr("title", "Your free subscription is expired.");
+                }
+
             } else {
-                $("#crd-wraper").hide();
-                $("#crd-wraper-2").hide();
-                $("#changePaymentbtn").text("Add card details");
-            }
 
+                $("#subscription-status-label").text(dashboardData.Data.SUBSCRIPTION_STATUS);
+
+                if (dashboardData.Data.SUBSCRIPTION_STATUS.includes("Active")) {
+                    $("#cancel-subscription-btn").removeClass("hide");
+                    $("#subscription-status-label").addClass("active-status");
+                    $("#subscription-status-label").attr("title", "Your plan will be renewed on your next billing cycle.");
+                } else {
+                    $("#cancel-subscription-btn").addClass("hide");
+                    $("#subscription-status-label").addClass("canceled-status");
+                    $("#subscription-status-label").attr("title", "This plan will not get renewed on your next billing cycle.");
+                }
+            }
+        }
+
+        if (dashboardData.Data.CARD_NUMBER != null && dashboardData.Data.CARD_NUMBER != "") {
+            $("#lblPaymentMethodAbbr").text(dashboardData.Data.CARD_TYPE + " " + dashboardData.Data.CARD_NUMBER);
+            $("#card-number").text(dashboardData.Data.CARD_NUMBER);
+            $("#lblCardExpiryDate").text(moment(dashboardData.Data.CARD_EXPIRY_DATE, "MM/YYYY").format("YYYY/MM"));
+            $("#card-expiration").text(dashboardData.Data.CARD_EXPIRY_DATE)
+            $("#card-type").text(dashboardData.Data.CARD_TYPE);
+            $("#changePaymentbtn").text("Manage payment methods");
+        } else {
+            $("#crd-wraper").hide();
+            $("#crd-wraper-2").hide();
+            $("#changePaymentbtn").text("Add card details");
+        }
+
+        if (dashboardData.Data.PAYPAL_CARD_NUMBER != null && dashboardData.Data.PAYPAL_CARD_NUMBER != "") {
+            $("#card-number-paypal").text(dashboardData.Data.PAYPAL_CARD_NUMBER);
+            $("#card-expiration-paypal").text(dashboardData.Data.PAYPAL_CARD_EXPIRY_DATE)
+            $("#card-type-paypal").text(dashboardData.Data.PAYPAL_CARD_TYPE);
+        } else {
+            $("#crd-wraper-3").hide();
         }
     }
 

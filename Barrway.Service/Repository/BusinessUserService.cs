@@ -448,7 +448,7 @@ namespace Barrway.Service.Repository
         public async Task<AddUpdateDelete> GetSingleCompanyById(string Id)
         {
             string query = $@"SELECT company.[Id], company.TEMPLATE_ID, company.PALETTE_ID, city.CITY_NAME as 'COMPANY_CITY_NAME', district.DISTRICT_NAME as 'COMPANY_DISTRICT_NAME', country.COUNTRY_NAME as 'COMPANY_COUNTRY_NAME', company.[created_at]      ,company.[updated_at]      ,company.[created_by]      ,company.[updated_by],company.Latitude,company.Longitude,[BUSINESS_ACCOUNT_ID]      ,[COMPANY_CODE],     [COMPANY_EMAIL]      ,[COMPANY_NAME_ENGLISH]      ,[COMPANY_NAME_CHINESE]      ,[COMPANY_LOGO_NAME]      ,[COMPANY_LOGO_PATH]      ,[COMPANY_BANNER_NAME]      ,[COMPANY_BANNER_PATH]      ,[COMPANY_PHONE]      ,[COMPANY_ADDRESS]      ,[FACEBOOK_URL]      ,[INSTAGRAM_URL]      ,[WECHAT_URL]      ,[TWITTER_URL]      ,[PAGE_URL]      ,[COMPANY_DESCRIPTION]      ,[COMPANY_SERVICE]      ,[TAGS]      ,[IS_SEARCHABLE_IN_MARKETPLACE],     [COMPANY_EMAIL]      ,company.[COMPANY_CATEGORY_ID]      ,[COMPANY_SUB_CATEGORY_ID]      ,company.[COUNTRY_ID]      ,company.[CITY_ID]      ,[DISTRICT_ID]      ,[TOTAL_WEBSITE_VISITS]      ,company.[IS_DEFAULT],[IS_ACTIVE],
-                                company.STRIPE_DEFAULT_PAYMENT_METHOD_ID, company.STRIPE_CUSTOMER_ID, company.COMPANY_POSTAL_CODE, company.STRIPE_SUBSCRIPTION_ID
+                                company.STRIPE_DEFAULT_PAYMENT_METHOD_ID, company.STRIPE_CUSTOMER_ID, company.COMPANY_POSTAL_CODE, company.STRIPE_SUBSCRIPTION_ID, company.PAYPAL_DEFAULT_PAYMENT_METHOD_ID, company.PAYPAL_SUBSCRIPTION_ID
                                 FROM [dbo].[BUSINESS_COMPANY_MASTER_1924] company
                                 left join DISTRICT_MASTER_1928 district on district.Id = company.DISTRICT_ID
                                 left join CITY_MASTER_1927 city on city.Id = company.CITY_ID
@@ -1280,13 +1280,6 @@ from BUSINESS_CALENDAR_MASTER_1925 calendar
                 {
                     IDictionary<string, object> data = companyData.Data;
                     model = data.ToObject<BusinessSubscriptionDashboardViewModel>();
-
-
-                    if (!string.IsNullOrEmpty(model.CARD_NUMBER))
-                    {
-                        model.CARD_NUMBER = "*****" + model.CARD_NUMBER.Substring(model.CARD_NUMBER.Length - 4, 4);
-                    }
-
                 }
 
                 return new AddUpdateDelete() { Status = true, Message = "Success", Data = model };
@@ -2353,7 +2346,7 @@ FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
                                 select * into #temptable from cte
 
                             select 
-                        subs.Id as 'SUBS_ID', subs.Id, subs.PACKAGE_ID, subs.ORDER_PRICE, subs.TRANSACTION_FEE, subs.IS_MONTHLY,
+                        subs.Id as 'SUBS_ID', subs.Id, subs.PACKAGE_ID, subs.ORDER_PRICE, subs.TRANSACTION_FEE, subs.IS_MONTHLY, subs.IS_FREE_PLAN, subs.PAYMENT_TYPE,
                         subs.CALENDAR_AVAILABLE as 'ASSIGNED_CALENDARS',
                         subs.BOOKING_SESSION_COMPANY as 'ASSIGNED_BOOKINGS',
                         subs.SESSION_MONTH_COMPANY as 'ASSIGNED_SESSIONS',
@@ -2418,7 +2411,7 @@ FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
                                 select * into #temptable from cte
 
                             select 
-                        subs.Id as 'SUBS_ID', subs.Id, subs.PACKAGE_ID, subs.ORDER_PRICE, subs.TRANSACTION_FEE,
+                        subs.Id as 'SUBS_ID', subs.Id, subs.PACKAGE_ID, subs.ORDER_PRICE, subs.TRANSACTION_FEE, subs.IS_FREE_PLAN, subs.PAYMENT_TYPE,
                         subs.CALENDAR_AVAILABLE as 'ASSIGNED_CALENDARS',
                         (select isNUll(subs.CALENDAR_AVAILABLE, 0) - cast((select isNull(count(*), 0) from BUSINESS_CALENDAR_MASTER_1925 cal where cal.COMPANY_CODE = @CompanyCode and cal.STATUS != 'DELETED') as integer)) as 'AVAILABLE_CALENDARS',
                         (select isNull(count(*), 0) from BUSINESS_CALENDAR_MASTER_1925 cal where cal.COMPANY_CODE = @CompanyCode and cal.STATUS != 'DELETED') as 'CALENDARS_CREATED',
@@ -3331,6 +3324,22 @@ FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
         public async Task<AddUpdateDelete> UpdateCompanyPaymentMethod(string CompanyId, string PaymentMethodId)
         {
             string query = $@"update BUSINESS_COMPANY_MASTER_1924 set STRIPE_DEFAULT_PAYMENT_METHOD_ID = '{PaymentMethodId}' where Id = '{CompanyId}'";
+
+            var Result = await sqlFunction.ExecuteSqlQuery(query);
+
+            if (Result.Count > 0)
+            {
+                return new AddUpdateDelete() { Status = false, Message = "Promotion code is alredy used!" };
+            }
+            else
+            {
+                return new AddUpdateDelete() { Status = true, Message = "Success" };
+            }
+        }
+
+        public async Task<AddUpdateDelete> UpdatePayPalPaymentMethod(string CompanyId, string PaymentMethodId)
+        {
+            string query = $@"update BUSINESS_COMPANY_MASTER_1924 set PAYPAL_DEFAULT_PAYMENT_METHOD_ID = '{PaymentMethodId}' where Id = '{CompanyId}'";
 
             var Result = await sqlFunction.ExecuteSqlQuery(query);
 
