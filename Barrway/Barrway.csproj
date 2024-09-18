@@ -247,6 +247,9 @@
     <Reference Include="PayPal, Version=1.9.1.0, Culture=neutral, PublicKeyToken=5b4afc1ccaef40fb, processorArchitecture=MSIL">
       <HintPath>..\packages\PayPal.1.9.1\lib\net451\PayPal.dll</HintPath>
     </Reference>
+    <Reference Include="PayPalHttp-Dotnet, Version=1.0.1.0, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\PayPalHttp.1.0.1\lib\netstandard2.0\PayPalHttp-Dotnet.dll</HintPath>
+    </Reference>
     <Reference Include="PresentationCore" />
     <Reference Include="PresentationFramework" />
     <Reference Include="QRCoder, Version=1.4.3.0, Culture=neutral, PublicKeyToken=c4ed5b9ae8358a28, processorArchitecture=MSIL">
@@ -3740,13 +3743,10 @@
     <Content Include="Views\Notification\Index.cshtml" />
     <Content Include="Views\BusinessAdmin\Notifications.cshtml" />
     <Content Include="service_account.json" />
-
     <Content Include="Views\Payment\BusinessCheckoutSession.cshtml" />
-
     <Content Include="Views\Report\GeneratePaySlip.cshtml" />
     <Content Include="Views\Report\PrintInvoice.cshtml" />
     <Content Include="Views\Notification\createNotification.cshtml" />
-
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\TempFileUploads\" />
@@ -3764,10 +3764,7 @@
     <Folder Include="UploadPublicUser\ProfilePhoto\" />
     <Folder Include="Views\Base\" />
     <Folder Include="Views\BusinessCalendar\" />
-
-    <Folder Include="Views\Report\" />
     <Folder Include="Views\Webhooks\" />
-
   </ItemGroup>
   <ItemGroup>
     <Content Include="fonts\glyphicons-halflings-regular.woff2" />

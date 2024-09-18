@@ -87,6 +87,22 @@
     .wraping {
         min-height: 225px;
     }
+
+    .subscription-status-label {
+        font-size: 12px;
+        padding: 3px 8px;
+        border-radius: 3px;
+    }
+
+        .subscription-status-label.active-status {
+            background: green;
+            color: white;
+        }
+
+        .subscription-status-label.canceled-status {
+            background: rgba(226, 71, 108);
+            color: white;
+        }
 </style>
 
 <main id="content" role="main" class="main" style="display:none;">
@@ -141,8 +157,14 @@
                             </div>
                             <div class="wrap-body">
                                 <div class="wb-top-2">
-                                    <div class="w-l2">
-                                        <h1 id="lblPlanName">Basic Plan</h1>
+                                    <div class="w-l2 d-flex align-items-center gap-2 pb-2">
+                                        <div>
+                                            <h1 id="lblPlanName" class="mb-0">Basic Plan</h1>
+                                        </div>
+                                        <span style="font-weight:bold; color: black;">&bull;</span>
+                                        <div>
+                                            <label class="subscription-status-label" id="subscription-status-label">Subscription Active</label>
+                                        </div>
                                     </div>
                                     <div class="w-d">
                                         Next bill on <span id="lblSubscriptionExiryDate"></span><br />
@@ -151,7 +173,7 @@
                                 </div>
                                 <div class="wb-bottom-2 subCard-superuser-action">
                                     <div>
-                                        <a class="btn btn-card-red hide" id="cancel-subscription-btn" style="margin-right: 16px;"  href="javascript:void(0)" onclick="cancelSubscription()"> Cancel Subscription</a>
+                                        <a class="btn btn-card-red hide" id="cancel-subscription-btn" style="margin-right: 16px;" href="javascript:void(0)" onclick="cancelSubscription()"> Cancel Subscription</a>
                                         <a class="btn btn-card-purple" href="javascript:void(0)" onclick="showSubscriptionPlansSections()"> Change Plan</a>
                                         <p style="display:inline-block; margin-left: 16px;"><a href="javascript:void(0)" onclick="showSubscriptionPlansSections()"> View all plans ></a></p>
                                     </div>
@@ -422,7 +444,7 @@
                                 </div>
                             </div>
                         </div>
-                        
+
                         <h4 class="pt-5" style="color: #4b4b4b;">Enter new card details</h4>
 
                         <form class="form-horizontal" id="final-payment-form">
@@ -437,7 +459,138 @@
                         </form>
                     </div>
                     <div class="tab-pane fade" id="paypal-tab-update" role="tabpanel" aria-labelledby="paypal-tab">
+                        <div id="crd-wraper-3">
+                            <h4 class="pt-5" style="color: #4b4b4b;">Existing card details</h4>
 
+                            <div class="credit-card">
+                                <div class="d-flex justify-content-between">
+                                    <div class="card-logo">
+                                        <span class="logo-text text-capitalize" id="card-type-paypal"></span>
+                                    </div>
+                                    <div class="card-chip"></div>
+                                </div>
+
+                                <div class="card-details">
+
+                                    <div class="card-info">
+                                        <div class="card-number" id="card-number-paypal"></div>
+                                        <div class="card-expiration-paypal">
+                                            <label>Expires</label>
+                                            <div id="card-expiration-paypal"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <h4 class="pt-5" style="color: #4b4b4b;">Enter new card details</h4>
+
+                        <style>
+
+                            .card-form {
+                                background-color: #fff;
+                                padding-top: 1rem;
+                                border-radius: 10px;
+                                box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+                                width: 100%;
+                                max-width: 400px;
+                            }
+
+                                .card-form h2 {
+                                    text-align: center;
+                                    margin-bottom: 1.5rem;
+                                    font-size: 24px;
+                                    color: #333;
+                                }
+
+                                .card-form .form-group {
+                                    margin-bottom: 1rem;
+                                    padding: 0px !important;
+                                }
+
+                                    .card-form .form-group label {
+                                        display: block;
+                                        font-size: 14px;
+                                        margin-bottom: 0.5rem;
+                                        color: #666;
+                                    }
+
+                                    .card-form .form-group input {
+                                        width: 100%;
+                                        padding: 0.75rem;
+                                        font-size: 14px;
+                                        border: 1px solid #ccc;
+                                        border-radius: 5px;
+                                        box-sizing: border-box;
+                                    }
+
+                                        .card-form .form-group input:focus {
+                                            border-color: #007bff;
+                                            outline: none;
+                                            box-shadow: 0 0 5px rgba(0, 123, 255, 0.5);
+                                        }
+
+                                .card-form .form-row {
+                                    display: flex;
+                                    justify-content: space-between;
+                                }
+
+                                    .card-form .form-row .form-group {
+                                        flex: 1;
+                                        margin-right: 10px;
+                                    }
+
+                                        .card-form .form-row .form-group:last-child {
+                                            margin-right: 0;
+                                        }
+                        </style>
+
+                        <div class="card-form">
+                            <form action="/Payment/ValidatePayPalCardDetails" method="post">
+                                <div class="form-group">
+                                    <label for="CardNumber">Card Number</label>
+                                    <input type="text" id="CardNumber" name="CardNumber" placeholder="1234 5678 9123 4567" required />
+                                </div>
+
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="ExpMonth">Expiration Month</label>
+                                        <input type="text" id="ExpMonth" name="ExpMonth" placeholder="MM" required />
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="ExpYear">Expiration Year</label>
+                                        <input type="text" id="ExpYear" name="ExpYear" placeholder="YY" required />
+                                    </div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="CVV">CVV</label>
+                                    <input type="text" id="CVV" name="CVV" placeholder="123" required />
+                                </div>
+                                <br />
+                                <button type="submit" class="btn btn-card-purple" style="width: 100%;"><i class="fa fa-plus" aria-hidden="true"></i> Update card details</button>
+                            </form>
+                        </div>
+
+                        @*<form class="form-horizontal" id="final-payment-form-2" action="/Payment/SaveCard" method="post">
+
+                                <label>Card Number:</label>
+                                <input type="text" name="CardNumber" required />
+
+                                <label>Expiration Month:</label>
+                                <input type="text" name="ExpMonth" required />
+
+                                <label>Expiration Year:</label>
+                                <input type="text" name="ExpYear" required />
+
+                                <label>CVV:</label>
+                                <input type="text" name="CVV" required />
+                                <div style="font-size: smaller;">
+                                    Your new payment method will be used in your active subscription created through paypal (If any).
+                                </div>
+                                <br />
+                                <button type="submit" class="btn btn-card-purple" style="width: 100%;"><i class="fa fa-plus" aria-hidden="true"></i> Update card details</button>
+                            </form>*@
                     </div>
                 </div>
 
