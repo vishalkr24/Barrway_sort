@@ -2515,19 +2515,34 @@ namespace Barrway.Controllers
 
                 if (subscriptionData.GATEWAY_TYPE == "STRIPE")
                 {
-                    if (!string.IsNullOrEmpty(companyDetails.Data["STRIPE_SUBSCRIPTION_ID"]?.ToString()))
+                    if (subscriptionData.IS_FREE_PLAN == "Y")
                     {
-                        var subscriptionService = new SubscriptionService();
-                        Subscription subscription = subscriptionService.Get(companyDetails.Data["STRIPE_SUBSCRIPTION_ID"]?.ToString());
-
-                        if (subscription.Status == "active" || subscription.Status == "trialing")
+                        if (DateTimeUtility.Now() > Convert.ToDateTime(subscriptionDetails.Data["EXPIRY_DATE"]?.ToString()))
                         {
-                            subscriptionData.SUBSCRIPTION_STATUS = "Auto debit Active";
-                        }else
-                        {
-                            subscriptionData.SUBSCRIPTION_STATUS = "Auto debit Cancelled";
+                            subscriptionData.SUBSCRIPTION_STATUS = "Free plan Expired";
                         }
+                        else
+                        {
+                            subscriptionData.SUBSCRIPTION_STATUS = "Free plan Active";
+                        }
+                    }
+                    else
+                    {
+                        if (!string.IsNullOrEmpty(companyDetails.Data["STRIPE_SUBSCRIPTION_ID"]?.ToString()))
+                        {
+                            var subscriptionService = new SubscriptionService();
+                            Subscription subscription = subscriptionService.Get(companyDetails.Data["STRIPE_SUBSCRIPTION_ID"]?.ToString());
 
+                            if (subscription.Status == "active" || subscription.Status == "trialing")
+                            {
+                                subscriptionData.SUBSCRIPTION_STATUS = "Auto debit Active";
+                            }
+                            else
+                            {
+                                subscriptionData.SUBSCRIPTION_STATUS = "Auto debit Cancelled";
+                            }
+
+                        }
                     }
                 }
                 else if (subscriptionData.GATEWAY_TYPE == "PAYPAL")
