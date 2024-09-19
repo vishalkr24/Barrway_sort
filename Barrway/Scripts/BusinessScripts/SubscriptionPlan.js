@@ -308,7 +308,7 @@ function setSubscriptionDashboardData() {
 
     if (dashboardData != null) {
         if (dashboardData.Status && dashboardData.Data != null) {
-
+            debugger;
             $("#lblCompanyAddress").text(dashboardData.Data.COMPANY_ADDRESS);
 
             if (dashboardData.Data.IS_FREE_PLAN == "Y") {

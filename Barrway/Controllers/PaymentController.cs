@@ -2367,12 +2367,14 @@ namespace Barrway.Controllers
                     var PackageData = JsonConvert.DeserializeObject<IDictionary<string, object>>(session.Metadata["Data"]);
 
                     string subscriptionId = session.SubscriptionId;
+                    string paymentMethodId = session.Invoice.DefaultPaymentMethodId;
+                    string CustomerId = session.CustomerId;
 
                     var cancelSubscriptionResult = await ExecuteCanceSubscription(PackageData["CompanyId"]?.ToString());
 
                     string query = $@"update BUSINESS_ORDER_MASTER_1970 set PAYMENT_STATUS = '{session.Status}', PROMOTION_CODE = '{PackageData["PromotionCode"]?.ToString()}', STRIPE_SUBSCRIPTION_ID = '{subscriptionId}' ,PAYMENT_ID = '{session.PaymentIntentId}', PAYMENT_DATE = '{DateTimeUtility.Now().ToString("yyyy-MM-dd HH:mm")}', IS_ACTIVE = 'Y' where ORDER_NO = '{PackageData["OrderNo"].ToString()}';
                                       update BUSINESS_ORDER_MASTER_1970 set IS_ACTIVE = 'N' where ORDER_NO != '{PackageData["OrderNo"].ToString()}' and USER_ID = '{UserIdentity.UserName}';
-                                      update BUSINESS_COMPANY_MASTER_1924 set STRIPE_SUBSCRIPTION_ID = '{subscriptionId}' where Id = '{PackageData["CompanyId"]?.ToString()}';";
+                                      update BUSINESS_COMPANY_MASTER_1924 set STRIPE_SUBSCRIPTION_ID = '{subscriptionId}', STRIPE_DEFAULT_PAYMENT_METHOD_ID = '{paymentMethodId}', STRIPE_CUSTOMER_ID = '{CustomerId}' where Id = '{PackageData["CompanyId"]?.ToString()}';";
                     var updateResult = await sqlFunction.ExecuteSqlCommandQuery(query);
 
                     PaymentTrackerModel tracker = new PaymentTrackerModel()
@@ -2876,7 +2878,6 @@ namespace Barrway.Controllers
                 orderDetailsViewModel.PromotionDetails = "Enjoy " + _validation.Data["FREE_DURATION_PERIOD"]?.ToString() + " Months of Free Subscription!";
                 return View("BusinessOrderDetails", orderDetailsViewModel);
             }
-
         }
 
         [HttpPost]
