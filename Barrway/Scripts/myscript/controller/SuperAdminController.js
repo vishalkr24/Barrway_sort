@@ -772,9 +772,9 @@ FormGeneratorApp.controller('SettlementController', function ($scope, $http, $ti
             { title: 'Comapny', field: 'COMPANY_NAME_ENGLISH', headerFilter: "input" },
             { title: 'From date', field: 'FROM_DATE', headerFilter: "input" },
             { title: 'To date', field: 'TO_DATE', headerFilter: "input" },
-            { title: 'Received from client', field: 'CLIENT_TOTAL_PAYMENT' },
-            { title: 'Company Received', field: 'TOTAL_COMPANY_PAYMENT' },
-            { title: 'Barrway Commission', field: 'TOTAL_BARRWAY_PAYMENT' },
+            { title: 'Received from client', field: 'CLIENT_TOTAL_PAYMENT', formatter: "money", formatterParams: { precision: 2 } },
+            { title: 'Company Received', field: 'TOTAL_COMPANY_PAYMENT', formatter: "money", formatterParams: { precision: 2 } },
+            { title: 'Barrway Commission', field: 'TOTAL_BARRWAY_PAYMENT', formatter: "money", formatterParams: { precision: 2 } },
             { title: 'STATUS', field: 'SETTLEMENT_STATUS', headerFilter: "input" }
         ];
 
