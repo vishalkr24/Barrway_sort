@@ -85,7 +85,7 @@
         }
 
     .wraping {
-        min-height: 225px;
+        min-height: 250px;
     }
 
     .subscription-status-label {
@@ -94,15 +94,71 @@
         border-radius: 3px;
     }
 
-        .subscription-status-label.active-status {
-            background: green;
-            color: white;
+    .subscription-gateway-label {
+        font-size: 12px;
+        padding: 3px 8px;
+        border-radius: 3px;
+        border: 1px dashed #7c7c7c;
+        color: #2b2b2b;
+        text-transform: capitalize;
+    }
+
+        .subscription-gateway-label i {
+            margin-right: 4px;
         }
 
-        .subscription-status-label.canceled-status {
-            background: rgba(226, 71, 108);
-            color: white;
+    .subscription-status-label.active-status {
+        /*background: green;
+            color: white;*/
+        border: 1px dashed #7c7c7c;
+        color: #2b2b2b;
+    }
+
+    .subscription-status-label.canceled-status {
+        /*background: rgba(226, 71, 108);
+        color: white;*/
+        border: 1px dashed lightgrey;
+    }
+
+    .company-list-ul {
+        list-style: none;
+        max-height: 171px;
+        overflow: auto;
+        padding: 1em;
+        margin-bottom: 0px;
+    }
+
+        .company-list-ul .company-list-element-container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            padding-bottom: 8px;
+            border-bottom: 1px dashed lightgrey;
         }
+
+        .company-list-ul li:last-child .company-list-element-container {
+            border-bottom: none;
+        }
+
+        .company-list-ul .company-list-element-name {
+            width: 100%;
+            text-overflow: ellipsis;
+            overflow: hidden;
+        }
+    .card-btn-scp {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        margin-top: 10px;
+        flex-wrap: wrap;
+    }
+        .card-btn-scp a, .card-btn-scp span {
+            margin-bottom: 5px;
+        }
+            /*.card-btn-scp a:focus, .card-btn-scp a:hover {
+                color: #ffffff;
+            }*/
 </style>
 
 <main id="content" role="main" class="main" style="display:none;">
@@ -111,7 +167,7 @@
         <div class="row">
             <div class="col-md-12">
                 <div class="bredcrump">
-                    <span><a href="javascript:void(0)" class="lbl-company-name">Company name</a></span>
+                    <span><a href="javascript:void(0)" class="lbl-user-name">Company name</a></span>
                     <span>/ <a href="javascript:void(0)">@Resource.Subscription @Resource.Dashboard</a></span>
                 </div>
             </div>
@@ -119,7 +175,7 @@
         <div class="row">
             <div class="col-md-12">
                 <div class="heading">
-                    <h2>Billing & Plans</h2>
+                    <h2>Subscription Plan & Payment</h2>
                 </div>
             </div>
             <div class="col-md-12 mt-3 mb-4">
@@ -127,7 +183,7 @@
                     <div class="col-md-4" style="max-width: 500px;">
                         <div class="wraping">
                             <div class="top-head light-purple">
-                                <h3>Payment method for your company</h3>
+                                <h3>Payment method</h3>
                             </div>
                             <div class="wrap-body">
                                 <div class="wb-top-2">
@@ -153,17 +209,22 @@
                     <div class="col-md-4" style="max-width: 500px;">
                         <div class="wraping">
                             <div class="top-head light-purple">
-                                <h3>Subscription plan for your company</h3>
+                                <h3>Subscription plan</h3>
                             </div>
                             <div class="wrap-body">
                                 <div class="wb-top-2">
-                                    <div class="w-l2 d-flex align-items-center gap-2 pb-2">
+                                    <div class="w-l2 pb-2">
                                         <div>
                                             <h1 id="lblPlanName" class="mb-0">Basic Plan</h1>
                                         </div>
+                                    </div>
+                                    <div class="w-l2 d-flex align-items-center gap-2 pb-2">
+                                        <div>
+                                            <label class="subscription-status-label" id="subscription-status-label"></label>
+                                        </div>
                                         <span style="font-weight:bold; color: black;">&bull;</span>
                                         <div>
-                                            <label class="subscription-status-label" id="subscription-status-label">Subscription Active</label>
+                                            <label class="subscription-gateway-label" id="subscription-gateway-type-label"></label>
                                         </div>
                                     </div>
                                     <div class="w-d">
@@ -171,11 +232,11 @@
                                         HK$ <span id="lblSubscriptionYearlyPrice"></span>
                                     </div>
                                 </div>
-                                <div class="wb-bottom-2 subCard-superuser-action">
-                                    <div>
-                                        <a class="btn btn-card-red hide" id="cancel-subscription-btn" style="margin-right: 16px;" href="javascript:void(0)" onclick="cancelSubscription()"> Cancel Subscription</a>
+                                <div class="subCard-superuser-action">
+                                    <div class="card-btn-scp">
+                                        <a class="btn btn-card-red hide" id="cancel-subscription-btn"  href="javascript:void(0)" onclick="cancelSubscription()"> Cancel Subscription</a>
                                         <a class="btn btn-card-purple" href="javascript:void(0)" onclick="showSubscriptionPlansSections()"> Change Plan</a>
-                                        <p style="display:inline-block; margin-left: 16px;"><a href="javascript:void(0)" onclick="showSubscriptionPlansSections()"> View all plans ></a></p>
+                                        <span><a href="javascript:void(0)" onclick="showSubscriptionPlansSections()"> View all plans ></a></span>
                                     </div>
                                 </div>
 
@@ -184,22 +245,12 @@
                     </div>
                     <div class="col-md-4" style="max-width: 500px;">
                         <div class="wraping">
-                            <div class="top-head light-purple">
-                                <h3>Billing Information</h3>
+                            <div class="top-head light-purple d-flex align-items-center justify-content-between">
+                                <h3>Company in this plan</h3>
+                                <a class="btn btn-card-purple" href="/BusinessAdmin/CompanyMaster">View All</a>
                             </div>
-                            <div class="wrap-body">
-                                <div class="wb-top-2">
-                                    <div class="w-l2">
-                                        <h1 id="lblCompanyName"></h1>
-                                    </div>
-                                    <div class="w-d" id="lblCompanyAddress"></div>
-                                </div>
-                                <div class="wb-bottom-2 subCard-superuser-action">
-                                    <div>
-                                        <a class="btn btn-card-purple" href="javascript:void(0)" onclick="showComapanyWebsiteDetails(1)"> Update billing info</a>
-                                    </div>
-                                </div>
-
+                            <div>
+                                <ul class="company-list-ul" id="companyInThisPlan"></ul>
                             </div>
                         </div>
                     </div>
@@ -267,7 +318,7 @@
         <div class="row">
             <div class="col-md-12">
                 <div class="bredcrump">
-                    <span><i class="fa fa-arrow-circle-o-left" onclick="showSubscriptionDashboardSection();" aria-hidden="true" style="font-size: 23px; color: black; position: absolute; margin-left: -26px; margin-top: -2px;"></i></span> <span><a href="javascript:void(0)" class="lbl-company-name">Company name</a></span> <span>/ <a href="javascript:void(0)" onclick="showSubscriptionDashboardSection()">@Resource.Subscription @Resource.Dashboard</span></a> <span><a href="javascript:void(0)">/ @Resource.Subscription_Plans</a> </span>
+                    <span><i class="fa fa-arrow-circle-o-left" onclick="showSubscriptionDashboardSection();" aria-hidden="true" style="font-size: 23px; color: black; position: absolute; margin-left: -26px; margin-top: -2px;"></i></span> <span><a href="javascript:void(0)" class="lbl-user-name">Company name</a></span> <span>/ <a href="javascript:void(0)" onclick="showSubscriptionDashboardSection()">@Resource.Subscription @Resource.Dashboard</span></a> <span><a href="javascript:void(0)">/ @Resource.Subscription_Plans</a> </span>
                 </div>
             </div>
         </div>
@@ -415,9 +466,9 @@
                     <li class="nav-item" role="presentation">
                         <button class="nav-link active" id="home-tab" data-bs-toggle="tab" data-bs-target="#stripe-tab-update" type="button" role="tab" aria-controls="home" aria-selected="true">Stripe</button>
                     </li>
-                    <li class="nav-item" role="presentation">
-                        <button class="nav-link" id="profile-tab" data-bs-toggle="tab" data-bs-target="#paypal-tab-update" type="button" role="tab" aria-controls="profile" aria-selected="false">Paypal</button>
-                    </li>
+                    @*<li class="nav-item" role="presentation">
+                            <button class="nav-link" id="profile-tab" data-bs-toggle="tab" data-bs-target="#paypal-tab-update" type="button" role="tab" aria-controls="profile" aria-selected="false">Paypal</button>
+                        </li>*@
                 </ul>
                 <div class="tab-content">
                     <div class="tab-pane fade show active" id="stripe-tab-update" role="tabpanel" aria-labelledby="stripe-tab">
@@ -458,7 +509,7 @@
                             <button type="submit" class="btn btn-card-purple" style="width: 100%;"><i class="fa fa-plus" aria-hidden="true"></i> Update card details</button>
                         </form>
                     </div>
-                    <div class="tab-pane fade" id="paypal-tab-update" role="tabpanel" aria-labelledby="paypal-tab">
+                    <!--<div class="tab-pane fade" id="paypal-tab-update" role="tabpanel" aria-labelledby="paypal-tab">
                         <div id="crd-wraper-3">
                             <h4 class="pt-5" style="color: #4b4b4b;">Existing card details</h4>
 
@@ -570,28 +621,27 @@
                                 <br />
                                 <button type="submit" class="btn btn-card-purple" style="width: 100%;"><i class="fa fa-plus" aria-hidden="true"></i> Update card details</button>
                             </form>
-                        </div>
+                        </div>-->
+                    @*<form class="form-horizontal" id="final-payment-form-2" action="/Payment/SaveCard" method="post">
 
-                        @*<form class="form-horizontal" id="final-payment-form-2" action="/Payment/SaveCard" method="post">
+                            <label>Card Number:</label>
+                            <input type="text" name="CardNumber" required />
 
-                                <label>Card Number:</label>
-                                <input type="text" name="CardNumber" required />
+                            <label>Expiration Month:</label>
+                            <input type="text" name="ExpMonth" required />
 
-                                <label>Expiration Month:</label>
-                                <input type="text" name="ExpMonth" required />
+                            <label>Expiration Year:</label>
+                            <input type="text" name="ExpYear" required />
 
-                                <label>Expiration Year:</label>
-                                <input type="text" name="ExpYear" required />
-
-                                <label>CVV:</label>
-                                <input type="text" name="CVV" required />
-                                <div style="font-size: smaller;">
-                                    Your new payment method will be used in your active subscription created through paypal (If any).
-                                </div>
-                                <br />
-                                <button type="submit" class="btn btn-card-purple" style="width: 100%;"><i class="fa fa-plus" aria-hidden="true"></i> Update card details</button>
-                            </form>*@
-                    </div>
+                            <label>CVV:</label>
+                            <input type="text" name="CVV" required />
+                            <div style="font-size: smaller;">
+                                Your new payment method will be used in your active subscription created through paypal (If any).
+                            </div>
+                            <br />
+                            <button type="submit" class="btn btn-card-purple" style="width: 100%;"><i class="fa fa-plus" aria-hidden="true"></i> Update card details</button>
+                        </form>*@
+                    <!--</div>-->
                 </div>
 
             </div>

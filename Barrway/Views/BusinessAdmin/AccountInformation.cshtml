@@ -1,0 +1,95 @@
+﻿@model Barrway.DTO.BusinessModels.CompanyAccountDetailsModel
+@{
+    ViewBag.Title = "AccountInformation";
+    Layout = "~/Views/Shared/_BusinessAdminLayout.cshtml";
+}
+
+<style>
+    .account-details-form {
+        max-width: 300px;
+        margin: auto;
+        width: 100%;
+    }
+
+    @@media screen and (max-width: 800px){
+        .form-inner {
+            max-width: 100%;
+            margin: 0 auto;
+            text-align: left;
+        }
+    }
+</style>
+
+<div class="content container-fluid">
+    <div class="row justify-content-lg-center mt-5">
+        <div class="bredcrump">
+            <span><a class="lbl-company-name" href="javascript:void(0)">Company name</a> / <a href="javascript:void(0)">@Resource.Manage</a> </span>
+        </div>
+    </div>
+</div>
+
+
+<main id="content" role="main" class="main">
+    <!-- Content -->
+    <div class="content container">
+        <div class="row justify-content-lg-center pt-lg-5">
+            <div class="col-lg-9">
+                <!-- Title -->
+                <div class="text-center">
+                    <div class="profile-form">
+                        
+                        <div class="form-inner">
+                            <div class="form-group">
+                                <h1 style="text-align: left">Company account details</h1>
+                            </div>
+                            
+                            <form class="js-validate needs-validation" id="company-creation-form" method="post" action="/BusinessAdmin/SaveCompanyAccountDetails" novalidate>
+                                
+                                @Html.HiddenFor(x => x.COMPANY_CODE, new { @class = "hide", @readonly="true" })
+
+                                <div class="form-group">
+                                    <label for="companyname">Bank name</label>
+
+                                    @Html.TextBoxFor(model => model.BANK_NAME, new { @class = "form-control", @placeholder = "bank name" })
+                                    @*@Html.ValidationMessageFor(model => model.COMPANY_NAME_ENGLISH, "", new { @class = "invalid-feedback-2" })*@
+                                    <div class="invalid-feedback-2" id="BANK_NAME_ERROR"></div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="companynamechinese">Bank code</label>
+
+                                    @Html.TextBoxFor(model => model.BANK_CODE, new { @class = "form-control", @placeholder = "bank code" })
+                                    @*@Html.ValidationMessageFor(model => model.COMPANY_NAME_CHINESE, "", new { @class = "invalid-feedback-2" })*@
+                                    <div class="invalid-feedback-2" id="BANK_CODE_ERROR"></div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="companyname">Account number</label>
+
+                                    @Html.TextBoxFor(model => model.ACCOUNT_NUMBER, new { @class = "form-control", @placeholder = "bank account no." })
+                                    @*@Html.ValidationMessageFor(model => model.COMPANY_NAME_ENGLISH, "", new { @class = "invalid-feedback-2" })*@
+                                    <div class="invalid-feedback-2" id="ACCOUNT_NUMBER_ERROR"></div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="companynamechinese">Account holder name</label>
+
+                                    @Html.TextBoxFor(model => model.ACCOUNT_HOLDER_NAME, new { @class = "form-control", @placeholder = "account holder name" })
+                                    @*@Html.ValidationMessageFor(model => model.COMPANY_NAME_CHINESE, "", new { @class = "invalid-feedback-2" })*@
+                                    <div class="invalid-feedback-2" id="ACCOUNT_HOLDER_NAME_ERROR"></div>
+                                </div>
+
+                                <div class="form-group pt-3">
+                                    <button type="submit" class="btn btn-primary">Update account details</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                <!-- End Title -->
+            </div>
+        </div>
+        <!-- End Row -->
+    </div>
+    <!-- End Content -->
+</main>
