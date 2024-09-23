@@ -25,6 +25,10 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Web.Mvc;
 using System.Web.Script.Serialization;
+using Barrway.Configuration;
+using Barrway.DTO.Paypal.Responses;
+using Barrway.DTO.Paypal.Requests;
+using Barrway.DTO.Paypal;
 
 namespace Barrway.Controllers
 {
@@ -35,9 +39,8 @@ namespace Barrway.Controllers
         private readonly ISqlFunction sqlFunction;
         private readonly IBusinessUserService businessUserService;
         private readonly IPublicUserService publicUserService;
-        private static string baseUrl = "https://api.sandbox.paypal.com"; // Use live URL for production: "https://api.paypal.com"
-        private static string clientId = "YOUR_PAYPAL_CLIENT_ID";
-        private static string secret = "YOUR_PAYPAL_SECRET";
+        private HttpClient _client;
+        private PayPal.Api.Payment payment;
 
         public PaymentController(IMasterService masterService, ISqlFunction sqlFunction, IBusinessUserService businessUserService, IPublicUserService publicUserService)
         {
@@ -45,7 +48,170 @@ namespace Barrway.Controllers
             this.sqlFunction = sqlFunction;
             this.businessUserService = businessUserService;
             this.publicUserService = publicUserService;
+
+            CreateHttpClient();
         }
+
+        #region paypal integration 
+
+        private void CreateHttpClient()
+        {
+            _client = new HttpClient();
+        }
+
+        private void EnsureHttpClientCreated()
+        {
+            if (_client == null)
+            {
+                CreateHttpClient();
+            }
+        }
+
+        public void SetToken(string token)
+        {
+            _client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
+        }
+
+        public async Task<AuthorizationResponseData> GetAuthorizationRequest()
+        {
+            EnsureHttpClientCreated();
+
+            var byteArray = Encoding.ASCII.GetBytes($"{PaypalConfigHelper.ClientId}:{PaypalConfigHelper.ClientSecret}");
+            _client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Basic", Convert.ToBase64String(byteArray));
+
+            var keyValueParis = new List<KeyValuePair<string, string>>
+                { new KeyValuePair<string, string>("grant_type", "client_credentials") };
+
+            var response = await _client.PostAsync($"{PaypalConfigHelper.BaseUrl}/v1/oauth2/token", new FormUrlEncodedContent(keyValueParis));
+
+            var responseAsString = await response.Content.ReadAsStringAsync();
+
+            var authorizationResponse = JsonConvert.DeserializeObject<AuthorizationResponseData>(responseAsString);
+
+            return authorizationResponse;
+        }
+
+        public async Task<CreateProductResponse> CreateProduct(CreateProductRequest request)
+        {
+            EnsureHttpClientCreated();
+
+            var requestContent = JsonConvert.SerializeObject(request);
+
+            var httpRequestMessage = new HttpRequestMessage
+            {
+                Content = new StringContent(requestContent, Encoding.UTF8, "application/json")
+            };
+
+            httpRequestMessage.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
+
+            var response = await _client.PostAsync($"{PaypalConfigHelper.BaseUrl}/v1/catalogs/products", httpRequestMessage.Content);
+
+            var responseAsString = await response.Content.ReadAsStringAsync();
+
+            var result = JsonConvert.DeserializeObject<CreateProductResponse>(responseAsString);
+
+            return result;
+        }
+
+        public async Task<CreatePlanResponse> CreatePlan(CreatePlanRequest request)
+        {
+            EnsureHttpClientCreated();
+
+            var requestContent = JsonConvert.SerializeObject(request);
+
+            var httpRequestMessage = new HttpRequestMessage
+            {
+                Content = new StringContent(requestContent, Encoding.UTF8, "application/json")
+            };
+
+            httpRequestMessage.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
+
+            var response = await _client.PostAsync($"{PaypalConfigHelper.BaseUrl}/v1/billing/plans", httpRequestMessage.Content);
+
+            var responseAsString = await response.Content.ReadAsStringAsync();
+
+            var result = JsonConvert.DeserializeObject<CreatePlanResponse>(responseAsString);
+
+            return result;
+        }
+
+        public async Task<CreatePlanResponse> GetPlanDetails(string planId)
+        {
+            EnsureHttpClientCreated();
+
+            var response = await _client.GetAsync($"{PaypalConfigHelper.BaseUrl}/v1/billing/plans/{planId}");
+
+            var responseAsString = await response.Content.ReadAsStringAsync();
+
+            var result = JsonConvert.DeserializeObject<CreatePlanResponse>(responseAsString);
+
+            return result;
+        }
+
+        public async Task<CreateSubscriptionResponse> CreateSubscription(CreateSubscriptionRequest request)
+        {
+            EnsureHttpClientCreated();
+
+            var requestContent = JsonConvert.SerializeObject(request);
+
+            var httpRequestMessage = new HttpRequestMessage
+            {
+                Content = new StringContent(requestContent, Encoding.UTF8, "application/json")
+            };
+
+            httpRequestMessage.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
+
+            var response = await _client.PostAsync($"{PaypalConfigHelper.BaseUrl}/v1/billing/subscriptions", httpRequestMessage.Content);
+
+            var responseAsString = await response.Content.ReadAsStringAsync();
+
+            var result = JsonConvert.DeserializeObject<CreateSubscriptionResponse>(responseAsString);
+
+            return result;
+        }
+
+        private async Task<dynamic> GetSubscriptionDetails(string subscriptionId)
+        {
+            try
+            {
+                EnsureHttpClientCreated();
+
+                var response = await _client.GetAsync($"{PaypalConfigHelper.BaseUrl}/v1/billing/subscriptions/{subscriptionId}");
+
+                var responseAsString = await response.Content.ReadAsStringAsync();
+
+                var result = JsonConvert.DeserializeObject<dynamic>(responseAsString);
+
+                return result;
+            }
+            catch (Exception ex)
+            {
+                // Log error and handle it
+                Console.WriteLine($"Error retrieving subscription details: {ex.Message}");
+            }
+
+            return null;
+        }
+
+        public async Task<bool> CancelSubscription(string id, SubscriptionStatusChangeRequest request)
+        {
+            EnsureHttpClientCreated();
+
+            var requestContent = JsonConvert.SerializeObject(request);
+
+            var httpRequestMessage = new HttpRequestMessage
+            {
+                Content = new StringContent(requestContent, Encoding.UTF8, "application/json")
+            };
+
+            httpRequestMessage.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
+
+            var response = await _client.PostAsync($"{PaypalConfigHelper.BaseUrl}/v1/billing/subscriptions/{id}/cancel", httpRequestMessage.Content);
+
+            return response.StatusCode == HttpStatusCode.NoContent;
+        }
+
+        #endregion
 
         // GET: Payment
         public ActionResult Index()
@@ -398,7 +564,7 @@ namespace Barrway.Controllers
                     quantity = "1"
                 });
             }
-            var amount = new Amount()
+            var amount = new PayPal.Api.Amount()
             {
                 currency = "HKD",
                 total = price
@@ -1328,7 +1494,7 @@ namespace Barrway.Controllers
                     quantity = "1"
                 });
             }
-            var amount = new Amount()
+            var amount = new PayPal.Api.Amount()
             {
                 currency = "HKD",
                 total = price
@@ -1762,7 +1928,7 @@ namespace Barrway.Controllers
         [HttpPost]
         public async Task<ActionResult> BusinessOrderDetails(string Id, bool isMonthly, string companyId)
         {
-            var userDetails = await businessUserService.GetSingleCompanyById(companyId);
+            var userDetails = await publicUserService.GetSinglePublicUserAccount(UserIdentity.UserName);
 
             var PackageData = await masterService.GetSingleCompanyPackage(Id);
 
@@ -1841,7 +2007,8 @@ namespace Barrway.Controllers
                 ADMIN_AVAILABLE = PackageData.Data["COMPANY_ADMIN"]?.ToString(),
                 COMPANY_AVAILABLE = PackageData.Data["AVAILABLE_COMPANY"]?.ToString(),
                 IS_ACTIVE = (PackageData.Data["IS_FREE_PLAN"]?.ToString() == "Y") ? "Y" : "N",
-                IS_FREE_PLAN = PackageData.Data["IS_FREE_PLAN"]?.ToString()
+                IS_FREE_PLAN = PackageData.Data["IS_FREE_PLAN"]?.ToString(),
+                CHANGE_TYPE = (await businessUserService.GetPackageChangeType(Id, UserIdentity.UserName)).Data
             };
 
             if (PackageData.Data["IS_FREE_PLAN"]?.ToString() == "Y")
@@ -1889,9 +2056,7 @@ namespace Barrway.Controllers
         [HttpPost]
         public async Task<ActionResult> CreateBusinessCheckoutSession(BusinessOrderModel model)
         {
-            //return View("BusinessCheckoutSession");
-
-            string UserId = User.Identity.Name;
+            string UserId = UserIdentity.UserName;
             string OrderNo = model.ORDER_NO;
 
             if (model.PAYMENT_TYPE == null || model.PAYMENT_TYPE == "")
@@ -1904,7 +2069,7 @@ namespace Barrway.Controllers
             {
                 // check if the promotion code is valid or not
 
-                var promotionCodeValidation = await businessUserService.ValidatePromotionCode(model.PROMOTION_CODE, UserIdentity.UserName);
+                var promotionCodeValidation = await businessUserService.ValidatePromotionCode(model.PROMOTION_CODE, UserIdentity.UserName, model.ORDER_NO);
 
                 if (!promotionCodeValidation.Status)
                 {
@@ -1973,7 +2138,7 @@ namespace Barrway.Controllers
                     string initialPriceId = "";
                     double setupFee = 0.0;
                     bool isSchedule = false;
-                    
+
                     if (priceAfterAdjustment <= 0)
                     {
                         // case upgrade or downgrade and user don't have to pay anything
@@ -1981,8 +2146,8 @@ namespace Barrway.Controllers
                         // case when purchase package price is less than previously paid price
                         // need to give a trial period of x months, min. 1 and subscribe to a new package
 
-                        promotionCodeDays = 0;
-                        trialPeriod = model.VALIDITY_MONTHS;
+                        TimeSpan ts1 = (DateTime.Now.AddMonths(Convert.ToInt32(model.VALIDITY_MONTHS)).Date - DateTimeUtility.Now().Date);
+                        trialPeriod = ts1.Days;
 
                         var priceOptions = new PriceCreateOptions
                         {
@@ -1998,26 +2163,6 @@ namespace Barrway.Controllers
                         var priceCreation = priceService.Create(priceOptions);
                         priceId = priceCreation.Id;
 
-                        //string query = $@"update BUSINESS_ORDER_MASTER_1970 set VALID_TILL = '{DateTimeUtility.Now().AddMonths(model.VALIDITY_MONTHS).ToString("yyyy-MM-dd HH:mm")}', PAYMENT_DATE = '{DateTimeUtility.Now().ToString("yyyy-MM-dd HH:mm")}', VALIDITY_MONTHS = {model.VALIDITY_MONTHS}, ORDER_PRICE = '{originalOrderPrice}', IS_ACTIVE = 'Y' where ORDER_NO = '{OrderNo}'
-                        //                  update BUSINESS_ORDER_MASTER_1970 set IS_ACTIVE = 'N' where ORDER_NO != '{OrderNo}' and USER_ID = '{UserIdentity.UserName}'";
-
-                        //var updateOrderResult = await sqlFunction.ExecuteSqlCommandQuery(query);
-
-                        //if (updateOrderResult > 0)
-                        //{
-                        //    TempData["SuccessMessage"] = "Your package has been changed successfully!";
-                        //    TempData["ReturnUrl"] = "/BusinessAdmin/Dashboard";
-
-                        //    return RedirectToAction("SubscriptionPlan", "BusinessAdmin");
-                        //}
-                        //else
-                        //{
-                        //    TempData["SuccessMessage"] = "Failed to change your package. Please try after some time!";
-                        //    TempData["ReturnUrl"] = "/BusinessAdmin/Dashboard";
-
-                        //    return RedirectToAction("SubscriptionPlan", "BusinessAdmin");
-                        //}
-
                     }
                     else
                     {
@@ -2029,7 +2174,6 @@ namespace Barrway.Controllers
                             // case upgrade or downgrade and user have to pay the balance for first installment and 
                             // in this case first payment will be different and rest of the payments will be different
 
-                            promotionCodeDays = 0;
                             trialPeriod = 0;
                             setupFee = priceAfterAdjustment;
 
@@ -2085,44 +2229,152 @@ namespace Barrway.Controllers
 
                     if (promotionCodeDays > 0 || trialPeriod > 0)
                     {
-                        isSchedule = false;
-                        sessionSubscriptionDataOption = new SessionSubscriptionDataOptions()
+                        if (setupFee > 0)
                         {
-                            TrialPeriodDays = (long)(promotionCodeDays + trialPeriod),
-                            TrialSettings = new SessionSubscriptionDataTrialSettingsOptions
+                            // create a schedule
+                            // customer id will always be present
+                            isSchedule = true;
+                            sessionSubscriptionDataOption = new SessionSubscriptionDataOptions()
                             {
-                                EndBehavior = new SessionSubscriptionDataTrialSettingsEndBehaviorOptions
+                                TrialPeriodDays = (long)(promotionCodeDays + trialPeriod),
+                                TrialSettings = new SessionSubscriptionDataTrialSettingsOptions
                                 {
-                                    MissingPaymentMethod = "cancel",
+                                    EndBehavior = new SessionSubscriptionDataTrialSettingsEndBehaviorOptions
+                                    {
+                                        MissingPaymentMethod = "cancel",
+                                    },
                                 },
-                            },
-                        };
-                    }
-                    else if (setupFee > 0)
-                    {
-                        // create a schedule
-                        // customer id will always be present
-                        isSchedule = true;
+                            };
+                        }
+                        else
+                        {
+                            isSchedule = false;
+                            sessionSubscriptionDataOption = new SessionSubscriptionDataOptions()
+                            {
+                                TrialPeriodDays = (long)(promotionCodeDays + trialPeriod),
+                                TrialSettings = new SessionSubscriptionDataTrialSettingsOptions
+                                {
+                                    EndBehavior = new SessionSubscriptionDataTrialSettingsEndBehaviorOptions
+                                    {
+                                        MissingPaymentMethod = "cancel",
+                                    },
+                                },
+                            };
+                        }
+
                     }
                     else
                     {
-                        // normal subscription
-                        isSchedule = false;
+                        if (setupFee > 0)
+                        {
+                            isSchedule = true;
+                        }
+                        else
+                        {
+                            isSchedule = false;
+                        }
                     }
 
                     var options = new SessionCreateOptions();
                     var subscriptionScheduleService = new SubscriptionScheduleService();
-                    var companyDetails = await businessUserService.GetSingleCompanyById(model.COMPANY_ID);
+                    var companyDetails = await publicUserService.GetSinglePublicUserAccount(UserIdentity.UserName);
 
                     if (isSchedule)
                     {
-                        // schedule type subscriptions
-                        var scheduleOptions = new SubscriptionScheduleCreateOptions
+                        // trial period will be 0
+                        // promotion can be there
+                        if (promotionCodeDays > 0)
                         {
-                            Customer = companyDetails.Data["STRIPE_CUSTOMER_ID"]?.ToString(),
-                            StartDate = DateTimeUtility.Now(), // Or a specific date
-                            Metadata = metaData,
-                            Phases = new List<SubscriptionSchedulePhaseOptions>
+                            // schedule type subscriptions
+                            var scheduleOptions = new SubscriptionScheduleCreateOptions
+                            {
+                                Customer = companyDetails.Data["STRIPE_CUSTOMER_ID"]?.ToString(),
+                                StartDate = DateTimeUtility.Now(), // Or a specific date
+                                Metadata = metaData,
+                                Phases = new List<SubscriptionSchedulePhaseOptions>
+                                {
+                                    // First phase for the trial period free months/days
+                                    new SubscriptionSchedulePhaseOptions
+                                    {
+                                        Items = new List<SubscriptionSchedulePhaseItemOptions>
+                                        {
+                                            new SubscriptionSchedulePhaseItemOptions
+                                            {
+                                                Price = null, // Price ID for the first payment
+                                            }
+                                        },
+                                        EndDate = DateTimeUtility.Now().AddDays(promotionCodeDays)
+                                    },
+                                    // Second phase for the initial payment 1 month/year
+                                    new SubscriptionSchedulePhaseOptions
+                                    {
+                                        Items = new List<SubscriptionSchedulePhaseItemOptions>
+                                        {
+                                            new SubscriptionSchedulePhaseItemOptions
+                                            {
+                                                Price = initialPriceId, // Price ID for the first payment
+                                            }
+                                        },
+                                        EndDate = (orderData.Data["IS_MONTHLY"]?.ToString() == "Y") ? DateTimeUtility.Now().AddMonths(1) : DateTimeUtility.Now().AddYears(1)
+                                    },
+                                    // Second phase for the regular recurring payments
+                                    new SubscriptionSchedulePhaseOptions
+                                    {
+                                        Items = new List<SubscriptionSchedulePhaseItemOptions>
+                                        {
+                                            new SubscriptionSchedulePhaseItemOptions
+                                            {
+                                                Price = priceId, // Price ID for the regular payments
+                                            }
+                                        },
+                                    },
+                                },
+                            };
+
+                            var schedule = await subscriptionScheduleService.CreateAsync(scheduleOptions);
+
+                            options = new SessionCreateOptions
+                            {
+                                LineItems = new List<SessionLineItemOptions>
+                                {
+                                    new SessionLineItemOptions
+                                    {
+                                        Price = initialPriceId,
+                                        Quantity = 1
+                                    }
+                                },
+                                Mode = "subscription",
+                                Metadata = metaData,
+                                SubscriptionData = sessionSubscriptionDataOption,
+                                Customer = companyDetails.Data["STRIPE_CUSTOMER_ID"]?.ToString(),
+                                SuccessUrl = ConfigurationManager.AppSettings["baseurl"] + "Payment/BzSuccess?SessionId={CHECKOUT_SESSION_ID}",
+                                CancelUrl = ConfigurationManager.AppSettings["baseurl"] + "Payment/BzCancel?SessionId={CHECKOUT_SESSION_ID}"
+                            };
+
+                            var service = new SessionService();
+                            Session session = service.Create(options);
+
+                            PaymentTrackerModel tracker = new PaymentTrackerModel()
+                            {
+                                ORDER_NO = OrderNo,
+                                PAYMENT_REQUEST_JSON = JsonConvert.SerializeObject(options),
+                                REQUEST_TIME = DateTimeUtility.Now(),
+                                PAYMENT_RESPONSE_JSON = ""
+                            };
+
+                            var resultTracker = await masterService.CreatePaymentTracker(tracker);
+
+                            Response.Headers.Add("Location", session.Url);
+                        }
+                        else
+                        {
+                            // schedule type subscriptions
+                            var scheduleOptions = new SubscriptionScheduleCreateOptions
+                            {
+                                Customer = companyDetails.Data["STRIPE_CUSTOMER_ID"]?.ToString(),
+                                StartDate = DateTimeUtility.Now(), // Or a specific date
+                                Metadata = metaData,
+                                Phases = new List<SubscriptionSchedulePhaseOptions>
                             {
                                 // First phase for the initial payment
                                 new SubscriptionSchedulePhaseOptions
@@ -2148,13 +2400,13 @@ namespace Barrway.Controllers
                                     },
                                 },
                             },
-                        };
+                            };
 
-                        var schedule = await subscriptionScheduleService.CreateAsync(scheduleOptions);
+                            var schedule = await subscriptionScheduleService.CreateAsync(scheduleOptions);
 
-                        options = new SessionCreateOptions
-                        {
-                            LineItems = new List<SessionLineItemOptions>
+                            options = new SessionCreateOptions
+                            {
+                                LineItems = new List<SessionLineItemOptions>
                                 {
                                     new SessionLineItemOptions
                                     {
@@ -2162,28 +2414,30 @@ namespace Barrway.Controllers
                                         Quantity = 1
                                     }
                                 },
-                            Mode = "subscription",
-                            Metadata = metaData,
-                            SubscriptionData = sessionSubscriptionDataOption,
-                            Customer = companyDetails.Data["STRIPE_CUSTOMER_ID"]?.ToString(),
-                            SuccessUrl = ConfigurationManager.AppSettings["baseurl"] + "Payment/BzSuccess?SessionId={CHECKOUT_SESSION_ID}",
-                            CancelUrl = ConfigurationManager.AppSettings["baseurl"] + "Payment/BzCancel?SessionId={CHECKOUT_SESSION_ID}"
-                        };
+                                Mode = "subscription",
+                                Metadata = metaData,
+                                SubscriptionData = sessionSubscriptionDataOption,
+                                Customer = companyDetails.Data["STRIPE_CUSTOMER_ID"]?.ToString(),
+                                SuccessUrl = ConfigurationManager.AppSettings["baseurl"] + "Payment/BzSuccess?SessionId={CHECKOUT_SESSION_ID}",
+                                CancelUrl = ConfigurationManager.AppSettings["baseurl"] + "Payment/BzCancel?SessionId={CHECKOUT_SESSION_ID}"
+                            };
 
-                        var service = new SessionService();
-                        Session session = service.Create(options);
+                            var service = new SessionService();
+                            Session session = service.Create(options);
 
-                        PaymentTrackerModel tracker = new PaymentTrackerModel()
-                        {
-                            ORDER_NO = OrderNo,
-                            PAYMENT_REQUEST_JSON = JsonConvert.SerializeObject(options),
-                            REQUEST_TIME = DateTimeUtility.Now(),
-                            PAYMENT_RESPONSE_JSON = ""
-                        };
+                            PaymentTrackerModel tracker = new PaymentTrackerModel()
+                            {
+                                ORDER_NO = OrderNo,
+                                PAYMENT_REQUEST_JSON = JsonConvert.SerializeObject(options),
+                                REQUEST_TIME = DateTimeUtility.Now(),
+                                PAYMENT_RESPONSE_JSON = ""
+                            };
 
-                        var resultTracker = await masterService.CreatePaymentTracker(tracker);
+                            var resultTracker = await masterService.CreatePaymentTracker(tracker);
 
-                        Response.Headers.Add("Location", session.Url);
+                            Response.Headers.Add("Location", session.Url);
+                        }
+                        
                     }
                     else
                     {
@@ -2259,18 +2513,513 @@ namespace Barrway.Controllers
                     };
                     var resultTracker = await masterService.CreatePaymentTracker(tracker);
 
-                    // Store the plan object in session
+                    // request authorization from paypal and set access token
+                    var response = await GetAuthorizationRequest();
+                    SetToken(response.access_token);
+
+                    var product = new CreateProductRequest()
+                    {
+                        name = $"Barrway {((orderData.Data["IS_MONTHLY"]?.ToString() == "Y") ? "Monthly" : "Yearly")} Subscription",
+                        description = $"{((orderData.Data["IS_MONTHLY"]?.ToString() == "Y") ? "Monthly" : "Yearly")} subscription",
+                        type = "SERVICE",
+                        category = "SOFTWARE"
+                    };
+
+                    // Create the product
+
+                    var createdProduct = await CreateProduct(product);
+
+                    string planId = "";
+                    double setupFee = 0.0;
+                    int promotionMonths = 0;
+                    bool isSchedule = false;
+
+                    if (promotionCodeData != null)
+                    {
+                        promotionMonths = Convert.ToInt32(promotionCodeData["FREE_DURATION_PERIOD"]?.ToString());
+                    }
+
+                    if (priceAfterAdjustment <= 0)
+                    {
+                        // case upgrade or downgrade and user don't have to pay anything
+                        // package upgrade no need to take payment
+                        // case when purchase package price is less than previously paid price
+                        // need to give a trial period of x months, min. 1 and subscribe to a new package
+
+                        TimeSpan ts1 = (DateTime.Now.AddMonths(Convert.ToInt32(model.VALIDITY_MONTHS)).Date - DateTimeUtility.Now().Date);
+                        trialPeriod = ts1.Days;
+
+                        var trialBillingCycle = new BillingCycle()
+                        {
+                            frequency = new Frequency()
+                            {
+                                interval_unit = "MONTH",
+                                interval_count = 1,
+                            },
+                            tenure_type = "TRIAL",
+                            sequence = 1,
+                            total_cycles = (model.VALIDITY_MONTHS + promotionMonths),
+                            pricing_scheme = new PricingScheme()
+                            {
+                                fixed_price = new FixedPrice()
+                                {
+                                    currency_code = "HKD",
+                                    value = "0.00"
+                                }
+                            }
+
+                        };
+                        var regularBillingCycle = new BillingCycle()
+                        {
+
+                            frequency = new Frequency()
+                            {
+                                interval_unit = ((orderData.Data["IS_MONTHLY"]?.ToString() == "Y") ? "MONTH" : "YEAR"),
+                                interval_count = 1,
+                            },
+                            tenure_type = "REGULAR",
+                            sequence = 2,
+                            total_cycles = 0,
+                            pricing_scheme = new PricingScheme()
+                            {
+                                fixed_price = new FixedPrice()
+                                {
+                                    currency_code = "HKD",
+                                    value = ((orderData.Data["IS_MONTHLY"]?.ToString() == "Y") ? Convert.ToDouble(PackageData.Data["PLAN_PRICE"]?.ToString()).ToString("F2") : Convert.ToDouble(originalOrderPrice).ToString("F2"))
+                                }
+                            }
+                        };
+
+                        var createPlanRequest = new CreatePlanRequest()
+                        {
+                            product_id = createdProduct.id, //Product Id
+                            name = PackageData.Data["PLAN_NAME"]?.ToString(),
+                            description = "Barrway subscription",
+                            status = "ACTIVE",
+                            billing_cycles = new List<BillingCycle>()
+                            {
+                                trialBillingCycle,
+                                regularBillingCycle
+                            },
+                            payment_preferences = new PaymentPreferences()
+                            {
+                                auto_bill_outstanding = true,
+                                setup_fee = new SetupFee()
+                                {
+                                    currency_code = "HKD",
+                                    value = "0"
+                                },
+                                setup_fee_failure_action = "CONTINUE",
+                                payment_failure_threshold = 3
+                            }
+
+                        };
+
+                        var createPlanResponse = await CreatePlan(createPlanRequest);
+
+                        planId = createPlanResponse.id;
+                    }
+                    else
+                    {
+                        // implement payment module
+
+                        if (Convert.ToDouble(orderData.Data["UPGRADE_PACKAGE_ADJUSTMENT"]?.ToString()) > 0)
+                        {
+                            // user is doing a price upgrade
+                            // case upgrade or downgrade and user have to pay the balance for first installment and 
+                            // in this case first payment will be different and rest of the payments will be different
+
+                            promotionCodeDays = 0;
+                            trialPeriod = 0;
+                            setupFee = priceAfterAdjustment;
+
+                            if (promotionMonths > 0)
+                            {
+                                var trialBillingCycle = new BillingCycle()
+                                {
+                                    frequency = new Frequency()
+                                    {
+                                        interval_unit = "MONTH",
+                                        interval_count = 1,
+                                    },
+                                    tenure_type = "TRIAL",
+                                    sequence = 1,
+                                    total_cycles = promotionMonths,
+                                    pricing_scheme = new PricingScheme()
+                                    {
+                                        fixed_price = new FixedPrice()
+                                        {
+                                            currency_code = "HKD",
+                                            value = "0.00"
+                                        }
+                                    }
+
+                                };
+
+                                var trialBillingCycle2 = new BillingCycle()
+                                {
+                                    frequency = new Frequency()
+                                    {
+                                        interval_unit = ((orderData.Data["IS_MONTHLY"]?.ToString() == "Y") ? "MONTH" : "YEAR"),
+                                        interval_count = 1,
+                                    },
+                                    tenure_type = "TRIAL",
+                                    sequence = 2,
+                                    total_cycles = 1,
+                                    pricing_scheme = new PricingScheme()
+                                    {
+                                        fixed_price = new FixedPrice()
+                                        {
+                                            currency_code = "HKD",
+                                            value = setupFee.ToString("F2")
+                                        }
+                                    }
+
+                                };
+
+                                var regularBillingCycle = new BillingCycle()
+                                {
+
+                                    frequency = new Frequency()
+                                    {
+                                        interval_unit = ((orderData.Data["IS_MONTHLY"]?.ToString() == "Y") ? "MONTH" : "YEAR"),
+                                        interval_count = 1,
+                                    },
+                                    tenure_type = "REGULAR",
+                                    sequence = 3,
+                                    total_cycles = 0,
+                                    pricing_scheme = new PricingScheme()
+                                    {
+                                        fixed_price = new FixedPrice()
+                                        {
+                                            currency_code = "HKD",
+                                            value = originalOrderPrice.ToString("F2")
+                                        }
+                                    }
+                                };
+
+                                var createPlanRequest = new CreatePlanRequest()
+                                {
+                                    product_id = createdProduct.id, //Product Id
+                                    name = PackageData.Data["PLAN_NAME"]?.ToString(),
+                                    description = "Barrway subscription",
+                                    status = "ACTIVE",
+                                    billing_cycles = new List<BillingCycle>()
+                                    {
+                                        trialBillingCycle,
+                                        trialBillingCycle2,
+                                        regularBillingCycle
+                                    },
+                                    payment_preferences = new PaymentPreferences()
+                                    {
+                                        auto_bill_outstanding = true,
+                                        setup_fee = new SetupFee()
+                                        {
+                                            currency_code = "HKD",
+                                            value = "0"
+                                        },
+                                        setup_fee_failure_action = "CONTINUE",
+                                        payment_failure_threshold = 3
+                                    }
+
+                                };
+
+                                var createPlanResponse = await CreatePlan(createPlanRequest);
+
+                                planId = createPlanResponse.id;
+                            }
+                            else
+                            {
+                                var trialBillingCycle = new BillingCycle()
+                                {
+                                    frequency = new Frequency()
+                                    {
+                                        interval_unit = ((orderData.Data["IS_MONTHLY"]?.ToString() == "Y") ? "MONTH" : "YEAR"),
+                                        interval_count = 1,
+                                    },
+                                    tenure_type = "TRIAL",
+                                    sequence = 1,
+                                    total_cycles = 1,
+                                    pricing_scheme = new PricingScheme()
+                                    {
+                                        fixed_price = new FixedPrice()
+                                        {
+                                            currency_code = "HKD",
+                                            value = setupFee.ToString("F2")
+                                        }
+                                    }
+
+                                };
+
+                                var regularBillingCycle = new BillingCycle()
+                                {
+
+                                    frequency = new Frequency()
+                                    {
+                                        interval_unit = ((orderData.Data["IS_MONTHLY"]?.ToString() == "Y") ? "MONTH" : "YEAR"),
+                                        interval_count = 1,
+                                    },
+                                    tenure_type = "REGULAR",
+                                    sequence = 2,
+                                    total_cycles = 0,
+                                    pricing_scheme = new PricingScheme()
+                                    {
+                                        fixed_price = new FixedPrice()
+                                        {
+                                            currency_code = "HKD",
+                                            value = originalOrderPrice.ToString("F2")
+                                        }
+                                    }
+                                };
+
+                                var createPlanRequest = new CreatePlanRequest()
+                                {
+                                    product_id = createdProduct.id, //Product Id
+                                    name = PackageData.Data["PLAN_NAME"]?.ToString(),
+                                    description = "Barrway subscription",
+                                    status = "ACTIVE",
+                                    billing_cycles = new List<BillingCycle>()
+                                {
+                                    trialBillingCycle,
+                                    regularBillingCycle
+                                },
+                                    payment_preferences = new PaymentPreferences()
+                                    {
+                                        auto_bill_outstanding = true,
+                                        setup_fee = new SetupFee()
+                                        {
+                                            currency_code = "HKD",
+                                            value = "0"
+                                        },
+                                        setup_fee_failure_action = "CONTINUE",
+                                        payment_failure_threshold = 3
+                                    }
+
+                                };
+
+                                var createPlanResponse = await CreatePlan(createPlanRequest);
+
+                                planId = createPlanResponse.id;
+                            }
+
+
+                        }
+                        else
+                        {
+                            // user has no previous balance need to setup his subscription from scratch and cancel any existing subscription
+
+                            trialPeriod = 0;
+
+                            if (promotionMonths > 0)
+                            {
+                                var trialBillingCycle = new BillingCycle()
+                                {
+                                    frequency = new Frequency()
+                                    {
+                                        interval_unit = "MONTH",
+                                        interval_count = 1,
+                                    },
+                                    tenure_type = "TRIAL",
+                                    sequence = 1,
+                                    total_cycles = promotionMonths,
+                                    pricing_scheme = new PricingScheme()
+                                    {
+                                        fixed_price = new FixedPrice()
+                                        {
+                                            currency_code = "HKD",
+                                            value = "0.00"
+                                        }
+                                    }
+
+                                };
+
+                                var regularBillingCycle = new BillingCycle()
+                                {
+
+                                    frequency = new Frequency()
+                                    {
+                                        interval_unit = ((orderData.Data["IS_MONTHLY"]?.ToString() == "Y") ? "MONTH" : "YEAR"),
+                                        interval_count = 1,
+                                    },
+                                    tenure_type = "REGULAR",
+                                    sequence = 2,
+                                    total_cycles = 0,
+                                    pricing_scheme = new PricingScheme()
+                                    {
+                                        fixed_price = new FixedPrice()
+                                        {
+                                            currency_code = "HKD",
+                                            value = originalOrderPrice.ToString("F2")
+                                        }
+                                    }
+                                };
+
+                                var createPlanRequest = new CreatePlanRequest()
+                                {
+                                    product_id = createdProduct.id, //Product Id
+                                    name = PackageData.Data["PLAN_NAME"]?.ToString(),
+                                    description = "Barrway subscription",
+                                    status = "ACTIVE",
+                                    billing_cycles = new List<BillingCycle>()
+                                {
+                                        trialBillingCycle,
+                                    regularBillingCycle
+                                },
+                                    payment_preferences = new PaymentPreferences()
+                                    {
+                                        auto_bill_outstanding = true,
+                                        setup_fee = new SetupFee()
+                                        {
+                                            currency_code = "HKD",
+                                            value = "0"
+                                        },
+                                        setup_fee_failure_action = "CONTINUE",
+                                        payment_failure_threshold = 3
+                                    }
+
+                                };
+
+                                var createPlanResponse = await CreatePlan(createPlanRequest);
+
+                                planId = createPlanResponse.id;
+                            }
+                            else
+                            {
+                                var regularBillingCycle = new BillingCycle()
+                                {
+
+                                    frequency = new Frequency()
+                                    {
+                                        interval_unit = ((orderData.Data["IS_MONTHLY"]?.ToString() == "Y") ? "MONTH" : "YEAR"),
+                                        interval_count = 1,
+                                    },
+                                    tenure_type = "REGULAR",
+                                    sequence = 1,
+                                    total_cycles = 0,
+                                    pricing_scheme = new PricingScheme()
+                                    {
+                                        fixed_price = new FixedPrice()
+                                        {
+                                            currency_code = "HKD",
+                                            value = originalOrderPrice.ToString("F2")
+                                        }
+                                    }
+                                };
+
+                                var createPlanRequest = new CreatePlanRequest()
+                                {
+                                    product_id = createdProduct.id, //Product Id
+                                    name = PackageData.Data["PLAN_NAME"]?.ToString(),
+                                    description = "Barrway subscription",
+                                    status = "ACTIVE",
+                                    billing_cycles = new List<BillingCycle>()
+                                {
+                                    regularBillingCycle
+                                },
+                                    payment_preferences = new PaymentPreferences()
+                                    {
+                                        auto_bill_outstanding = true,
+                                        setup_fee = new SetupFee()
+                                        {
+                                            currency_code = "HKD",
+                                            value = "0"
+                                        },
+                                        setup_fee_failure_action = "CONTINUE",
+                                        payment_failure_threshold = 3
+                                    }
+
+                                };
+
+                                var createPlanResponse = await CreatePlan(createPlanRequest);
+
+                                planId = createPlanResponse.id;
+                            }
+
+
+                        }
+                    }
+
+                    if (promotionCodeDays > 0 || trialPeriod > 0)
+                    {
+                        isSchedule = false;
+                    }
+                    else if (setupFee > 0)
+                    {
+                        // create a schedule
+                        isSchedule = true;
+                    }
+                    else
+                    {
+                        // normal subscription
+                        isSchedule = false;
+                    }
+
+
+                    // create a subscription
+
+                    var createSubscriptionRequest = new CreateSubscriptionRequest()
+                    {
+                        plan_id = planId,
+                        subscriber = new Subscriber()
+                        {
+                            email_address = "technicalvoice2013@outlook.com",
+                            name = new DTO.Paypal.Name()
+                            {
+                                full_name = $"Technical Voice",
+                                given_name = "Technical",
+                                surname = "Voice"
+                            },
+                            shipping_address = new DTO.Paypal.ShippingAddress()
+                            {
+                                name = new DTO.Paypal.Name()
+                                {
+                                    full_name = $"Technical Voice",
+                                    given_name = "Technical",
+                                    surname = "Voice"
+                                },
+                                address = new DTO.Paypal.Address()
+                                {
+                                    address_line_1 = "118-N Block",
+                                    country_code = "US",
+                                    postal_code = "21045"
+                                }
+                            }
+                        },
+                        application_context = new ApplicationContext()
+                        {
+                            brand_name = "Barrway",
+                            locale = "en-US",
+                            payment_method = new DTO.Paypal.PaymentMethod()
+                            {
+                                payee_preferred = "IMMEDIATE_PAYMENT_REQUIRED",
+                                payer_selected = "PAYPAL"
+                            },
+                            shipping_preference = "SET_PROVIDED_ADDRESS",
+                            user_action = "SUBSCRIBE_NOW",
+                            return_url = ConfigurationManager.AppSettings["baseurl"] + "Payment/PayPalsuccess", // Your app url success case
+                            cancel_url = ConfigurationManager.AppSettings["baseurl"] + "Payment/PayPalCancel/" + OrderNo, // Your app url if user cancels
+                        }
+                    };
+
+                    var createSubscriptionResponse = await CreateSubscription(createSubscriptionRequest);
+                    var approvalUrl = createSubscriptionResponse.links.FirstOrDefault(x => x.rel == "approve");
+
                     var data = new paypalpaymentsessionClass
                     {
                         Metadata = metaData,
                         Name = PackageData.Data["PLAN_NAME"]?.ToString(),
                         Description = PackageData.Data["PLAN_DESC"]?.ToString(),
                         //UnitAmount = decimal.Parse((price * 100).ToString())   //(long)price*100
-                        UnitAmount = decimal.Parse((priceAfterAdjustment).ToString())   //(long)price*100
+                        UnitAmount = decimal.Parse((priceAfterAdjustment).ToString()),   //(long)price*100
+                        SubscriptionId = createSubscriptionResponse.id
                     };
 
                     Session["PLAN"] = data;
-                    return RedirectToAction("PaymentWithPaypal");
+
+                    Response.Headers.Add("Location", approvalUrl.href);
+
+
+                    //return RedirectToAction("PaymentWithPaypal");
                 }
 
             }
@@ -2348,6 +3097,7 @@ namespace Barrway.Controllers
             public Dictionary<string, string> Metadata { get; set; }
             public string Name { get; set; }
             public string Description { get; set; }
+            public string SubscriptionId { get; set; }
             public decimal UnitAmount { get; set; }
         }
 
@@ -2367,14 +3117,18 @@ namespace Barrway.Controllers
                     var PackageData = JsonConvert.DeserializeObject<IDictionary<string, object>>(session.Metadata["Data"]);
 
                     string subscriptionId = session.SubscriptionId;
-                    string paymentMethodId = session.Invoice.DefaultPaymentMethodId;
+
+                    var subscriptionService = new SubscriptionService();
+                    var subscription = subscriptionService.Get(subscriptionId);
+
+                    string paymentMethodId = subscription.DefaultPaymentMethodId;
                     string CustomerId = session.CustomerId;
 
                     var cancelSubscriptionResult = await ExecuteCanceSubscription(PackageData["CompanyId"]?.ToString());
 
                     string query = $@"update BUSINESS_ORDER_MASTER_1970 set PAYMENT_STATUS = '{session.Status}', PROMOTION_CODE = '{PackageData["PromotionCode"]?.ToString()}', STRIPE_SUBSCRIPTION_ID = '{subscriptionId}' ,PAYMENT_ID = '{session.PaymentIntentId}', PAYMENT_DATE = '{DateTimeUtility.Now().ToString("yyyy-MM-dd HH:mm")}', IS_ACTIVE = 'Y' where ORDER_NO = '{PackageData["OrderNo"].ToString()}';
                                       update BUSINESS_ORDER_MASTER_1970 set IS_ACTIVE = 'N' where ORDER_NO != '{PackageData["OrderNo"].ToString()}' and USER_ID = '{UserIdentity.UserName}';
-                                      update BUSINESS_COMPANY_MASTER_1924 set STRIPE_SUBSCRIPTION_ID = '{subscriptionId}', STRIPE_DEFAULT_PAYMENT_METHOD_ID = '{paymentMethodId}', STRIPE_CUSTOMER_ID = '{CustomerId}' where Id = '{PackageData["CompanyId"]?.ToString()}';";
+                                      update USER_MASTER_1915 set set PAYPAL_SUBSCRIPTION_ID = null, STRIPE_SUBSCRIPTION_ID = '{subscriptionId}', STRIPE_DEFAULT_PAYMENT_METHOD_ID = '{paymentMethodId}', STRIPE_CUSTOMER_ID = '{CustomerId}' where USER_ID = '{UserIdentity.UserName}';";
                     var updateResult = await sqlFunction.ExecuteSqlCommandQuery(query);
 
                     PaymentTrackerModel tracker = new PaymentTrackerModel()
@@ -2457,29 +3211,46 @@ namespace Barrway.Controllers
                 {
                     if (assignList.Any(x => x["COMPANY_ID"]?.ToString() == CompanyId && x["ASSIGNED_USER"]?.ToString() == UserIdentity.UserID && x["ROLE_TYPE"]?.ToString() == "SUPERUSER"))
                     {
-                        var companyResult = await businessUserService.GetSingleCompanyById(CompanyId);
-                        if (string.IsNullOrEmpty(companyResult.Data["STRIPE_SUBSCRIPTION_ID"]?.ToString()))
+                        var userResult = await publicUserService.GetSinglePublicUserAccount(UserIdentity.UserName);
+                        if (!string.IsNullOrEmpty(userResult.Data["STRIPE_SUBSCRIPTION_ID"]?.ToString()))
                         {
-                            return new AddUpdateDelete() { Status = false, Message = "No active subscriptions found." };
-                        }
-                        else
-                        {
-                            string SubscriptionId = companyResult.Data["STRIPE_SUBSCRIPTION_ID"]?.ToString();
+                            string SubscriptionId = userResult.Data["STRIPE_SUBSCRIPTION_ID"]?.ToString();
                             var subscriptionService = new SubscriptionService();
                             var subscription = await subscriptionService.CancelAsync(SubscriptionId);
 
                             // Check the status of the PaymentIntent
                             if (subscription.Status == "canceled")
                             {
-                                //string query = $@"update BUSINESS_COMPANY_MASTER_1924 set STRIPE_SUBSCRIPTION_ID = '' where Id = '{CompanyId}';";
-                                //var updateResult = await sqlFunction.ExecuteSqlCommandQuery(query);
-
                                 return new AddUpdateDelete() { Status = true, Message = "Subscription cancelled successfully!" };
                             }
                             else
                             {
                                 return new AddUpdateDelete { Status = false, Message = "Unable to cancel your subscription. Contact customer support for more details." };
                             }
+                        }
+
+                        else if (!string.IsNullOrEmpty(userResult.Data["PAYPAL_SUBSCRIPTION_ID"]?.ToString()))
+                        {
+                            string SubscriptionId = userResult.Data["PAYPAL_SUBSCRIPTION_ID"]?.ToString();
+
+                            var cancelSubscriptionResult = await CancelSubscription(SubscriptionId, new SubscriptionStatusChangeRequest()
+                            {
+                                reason = "user cancelled subscription"
+                            });
+
+                            // Check the status of the PaymentIntent
+                            if (cancelSubscriptionResult)
+                            {
+                                return new AddUpdateDelete() { Status = true, Message = "Subscription cancelled successfully!" };
+                            }
+                            else
+                            {
+                                return new AddUpdateDelete { Status = false, Message = "Unable to cancel your subscription. Contact customer support for more details." };
+                            }
+                        }
+                        else
+                        {
+                            return new AddUpdateDelete() { Status = false, Message = "No active subscriptions found." };
                         }
 
                     }
@@ -2545,6 +3316,7 @@ namespace Barrway.Controllers
         }
         #endregion
 
+        #region Paypal Integration for non recurring payments
         public static class PaypalConfiguration
         {
             //Variables for storing the clientID and clientSecret key
@@ -2648,7 +3420,7 @@ namespace Barrway.Controllers
             //on successful payment, show success page to user.
             return View("SuccessView");
         }
-        private PayPal.Api.Payment payment;
+
         private Payment ExecutePayment(APIContext apiContext, string payerId, string paymentId)
         {
             var paymentExecution = new PaymentExecution() { payer_id = payerId };
@@ -2690,7 +3462,7 @@ namespace Barrway.Controllers
                     quantity = "1"
                 });
             }
-            var amount = new Amount()
+            var amount = new PayPal.Api.Amount()
             {
                 currency = "HKD",
                 total = price
@@ -2784,11 +3556,16 @@ namespace Barrway.Controllers
             {
                 try
                 {
+                    var response = await GetAuthorizationRequest();
+                    SetToken(response.access_token);
+
                     var PackageData = JsonConvert.DeserializeObject<IDictionary<string, object>>(plan.Metadata["Data"]);
 
+                    var cancelSubscriptionResult = await ExecuteCanceSubscription(PackageData["CompanyId"]?.ToString());
 
-                    string query = $@"update BUSINESS_ORDER_MASTER_1970 set PAYMENT_STATUS = 'complete', PAYMENT_DATE = '{DateTimeUtility.Now().ToString("yyyy-MM-dd HH:mm")}', IS_ACTIVE = 'Y' where ORDER_NO = '{PackageData["OrderNo"].ToString()}';
-                                        update BUSINESS_ORDER_MASTER_1970 set IS_ACTIVE = 'N' where ORDER_NO != '{PackageData["OrderNo"].ToString()}' and USER_ID = '{UserIdentity.UserName}'";
+                    string query = $@"  update BUSINESS_ORDER_MASTER_1970 set PAYMENT_STATUS = 'complete', PROMOTION_CODE = '{PackageData["PromotionCode"]?.ToString()}', PAYPAL_SUBSCRIPTION_ID = '{plan.SubscriptionId}' ,PAYMENT_ID = '{plan.SubscriptionId}', PAYMENT_DATE = '{DateTimeUtility.Now().ToString("yyyy-MM-dd HH:mm")}', IS_ACTIVE = 'Y' where ORDER_NO = '{PackageData["OrderNo"].ToString()}';
+                                        update BUSINESS_ORDER_MASTER_1970 set IS_ACTIVE = 'N' where ORDER_NO != '{PackageData["OrderNo"].ToString()}' and USER_ID = '{UserIdentity.UserName}';
+                                        update USER_MASTER_1915 set PAYPAL_SUBSCRIPTION_ID = '{plan.SubscriptionId}', STRIPE_SUBSCRIPTION_ID = null where USER_ID = '{UserIdentity.UserName}';";
                     var updateResult = await sqlFunction.ExecuteSqlCommandQuery(query);
 
                     PaymentTrackerModel tracker = new PaymentTrackerModel()
@@ -2799,6 +3576,8 @@ namespace Barrway.Controllers
                         PAYMENT_RESPONSE_JSON = ""
                     };
 
+                    var subscription = await GetSubscriptionDetails(plan.SubscriptionId);
+
                     var result = await masterService.CreatePaymentTracker(tracker);
 
                     CompanyPaymentHistoryModel paymentHistoryModel = new CompanyPaymentHistoryModel()
@@ -2807,7 +3586,7 @@ namespace Barrway.Controllers
                         PAYMENT_ID = "",
                         PLAN_ID = (PackageData["Id"]).ToString(),
                         COMPANY_ID = PackageData["CompanyId"]?.ToString(),
-                        HKD = long.Parse(plan.UnitAmount.ToString()),
+                        HKD = Convert.ToDouble(plan.UnitAmount.ToString()),
                         PAYMENT_STATUS = "complete",
                         PAYMENT_METHOD = "Card",
                         PAYMENT_DESCRIPTION = PackageData["PLAN_NAME"]?.ToString() + "/" + PackageData["PLAN_DESC"]?.ToString(),
@@ -2848,7 +3627,7 @@ namespace Barrway.Controllers
 
 
         }
-
+        #endregion
 
 
         #region Promotion Code & Payment Methods
@@ -2858,9 +3637,9 @@ namespace Barrway.Controllers
         {
             string UserId = User.Identity.Name;
 
-            var _validation = await businessUserService.ValidatePromotionCode(businessPromotionCode, UserId);
-
             BusinessOrderDetailsViewModel orderDetailsViewModel = Session["BusinessOrder"] as BusinessOrderDetailsViewModel;
+
+            var _validation = await businessUserService.ValidatePromotionCode(businessPromotionCode, UserId, orderDetailsViewModel.Order.ORDER_NO);
 
             orderDetailsViewModel.PromotionCode = businessPromotionCode;
             orderDetailsViewModel.Order.PROMOTION_CODE = "";
@@ -2886,14 +3665,14 @@ namespace Barrway.Controllers
             string UserId = User.Identity.Name;
 
             var service = new PaymentMethodService();
-            PaymentMethod paymentMethod = service.Get(paymentMethodId);
+            Stripe.PaymentMethod paymentMethod = service.Get(paymentMethodId);
 
             if (string.IsNullOrEmpty(paymentMethod.Id))
             {
                 return Json(new AddUpdateDelete() { Status = false, Message = "Payment method is not verified!" });
             }
 
-            var updateResult = await businessUserService.UpdateCompanyPaymentMethod(companyId, paymentMethod.Id);
+            var updateResult = await businessUserService.UpdateUserPaymentMethod(companyId, paymentMethod.Id);
 
             if (updateResult.Status)
             {
@@ -2930,35 +3709,36 @@ namespace Barrway.Controllers
         }
 
         [HttpPost]
-        public async Task<ActionResult> ValidateCardDetails(string paymentMethodId, string companyId)
+        public async Task<ActionResult> ValidateCardDetails(string paymentMethodId)
         {
             try
             {
-                var companyDetails = await businessUserService.GetSingleCompanyById(companyId);
+                var companyDetails = await publicUserService.GetSinglePublicUserAccount(UserIdentity.UserName);
                 string CustomerId = "";
 
                 if (string.IsNullOrEmpty(companyDetails.Data["STRIPE_CUSTOMER_ID"]?.ToString()))
                 {
-                    // Step 2.1: Create a customer
-                    var customerOptions = new CustomerCreateOptions
-                    {
-                        Name = companyDetails.Data["COMPANY_NAME_ENGLISH"]?.ToString(),
-                        Email = companyDetails.Data["COMPANY_EMAIL"]?.ToString(),
-                        Address = new AddressOptions()
-                        {
-                            Line1 = companyDetails.Data["COMPANY_ADDRESS"]?.ToString(),
-                            City = companyDetails.Data["COMPANY_DISTRICT_NAME"]?.ToString(),
-                            Country = companyDetails.Data["COMPANY_COUNTRY_NAME"]?.ToString(),
-                            PostalCode = companyDetails.Data["COMPANY_POSTAL_CODE"]?.ToString()
-                        }
-                    };
+                    //// Step 2.1: Create a customer
+                    //var customerOptions = new CustomerCreateOptions
+                    //{
+                    //    Name = companyDetails.Data["COMPANY_NAME_ENGLISH"]?.ToString(),
+                    //    Email = companyDetails.Data["COMPANY_EMAIL"]?.ToString(),
+                    //    Address = new AddressOptions()
+                    //    {
+                    //        Line1 = companyDetails.Data["COMPANY_ADDRESS"]?.ToString(),
+                    //        City = companyDetails.Data["COMPANY_DISTRICT_NAME"]?.ToString(),
+                    //        Country = companyDetails.Data["COMPANY_COUNTRY_NAME"]?.ToString(),
+                    //        PostalCode = companyDetails.Data["COMPANY_POSTAL_CODE"]?.ToString()
+                    //    }
+                    //};
 
-                    var customerService = new CustomerService();
-                    var customer = customerService.Create(customerOptions);
+                    //var customerService = new CustomerService();
+                    //var customer = customerService.Create(customerOptions);
 
-                    CustomerId = customer.Id;
+                    //CustomerId = customer.Id;
 
-                    var updateCustomerResult = await publicUserService.UpdateCompanyCustomerId(companyId, customer.Id?.ToString());
+                    //var updateCustomerResult = await publicUserService.UpdateUserCustomerId(UserIdentity.UserName, customer.Id?.ToString());
+                    return Json(new AddUpdateDelete() { Status = false, Message = "Payment method can not be changed" });
                 }
                 else
                 {

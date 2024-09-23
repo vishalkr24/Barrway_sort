@@ -557,6 +557,7 @@
     <Compile Include="App_Start\UnityConfig.cs" />
     <Compile Include="App_Start\UnityMvcActivator.cs" />
     <Compile Include="App_Start\WebApiConfig.cs" />
+    <Compile Include="Configuration\PaypayConfigHelper.cs" />
     <Compile Include="Controllers\AccountController.cs" />
     <Compile Include="Controllers\API\v1\AccountController.cs" />
     <Compile Include="Controllers\API\v1\ChatController.cs" />
@@ -3747,6 +3748,7 @@
     <Content Include="Views\Report\GeneratePaySlip.cshtml" />
     <Content Include="Views\Report\PrintInvoice.cshtml" />
     <Content Include="Views\Notification\createNotification.cshtml" />
+    <Content Include="Views\BusinessAdmin\AccountInformation.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\TempFileUploads\" />

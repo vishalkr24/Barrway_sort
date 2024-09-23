@@ -42,6 +42,7 @@
         $scope.disableTextInput = false;
         $scope.selectedFiles = [];
         $scope.selectedMessageId = "";
+        $scope.DisplayTab = 1;
 
         $scope.currentMessage = {
             text: "",
@@ -77,6 +78,8 @@
 
         $scope.Username = "";
         $scope.inboxList = [];
+
+        $scope.enrolledUsersList = [];
 
         $scope.config = {
             apiKey: "AIzaSyDLRGuFaguvrPEKEkNjAYjINEIu3wyj8Nc",
@@ -130,9 +133,10 @@
                 $rootScope.safeApply();
             }
         }
-
-
-
+        
+        $scope.ChangeTab = function (tId) {
+            $scope.DisplayTab = tId;
+        }
 
 
         // -------------- show hide section -------------- //
@@ -461,13 +465,28 @@
             }
 
             // search in inbox list
-            let tempList = angular.copy($scope.inboxList);
-            let temp = tempList.filter(y => y.name.toLowerCase().includes($scope.currentMessage.inboxSearchTerms.toLowerCase()));
-            if (temp.length > 0) {
-                temp.forEach(y => {
-                    $scope.searchInboxResults.push(y);
-                })
+
+            if ($scope.DisplayTab == 1) {
+                // search in inbox list
+                let tempList = angular.copy($scope.inboxList);
+                let temp = tempList.filter(y => y.name.toLowerCase().includes($scope.currentMessage.inboxSearchTerms.toLowerCase()));
+                if (temp.length > 0) {
+                    temp.forEach(y => {
+                        $scope.searchInboxResults.push(y);
+                    })
+                }
+            } else {
+                // search in enrolled users list
+                let tempList = angular.copy($scope.enrolledUsersList);
+                let temp = tempList.filter(y => y.name.toLowerCase().includes($scope.currentMessage.inboxSearchTerms.toLowerCase()));
+                if (temp.length > 0) {
+                    temp.forEach(y => {
+                        $scope.searchInboxResults.push(y);
+                    })
+                }
             }
+
+            
 
 
 
@@ -495,17 +514,35 @@
 
         $scope.scrollToInbox = function (messageId) {
 
-            const targetElement = $(`.inb-ul .user-wrapper[data-unb-nm="${messageId}"]`);
+            if ($scope.DisplayTab == 1) {
 
-            $(".user-wrapper").removeClass("current-search-msg");
+                const targetElement = $(`.inb-ul .user-wrapper[data-unb-nm="${messageId}"]`);
 
-            targetElement.addClass('current-search-msg');
+                $(".user-wrapper").removeClass("current-search-msg");
 
-            if (targetElement) {
-                targetElement[0].scrollIntoView({ behavior: 'smooth', block: 'center' });
+                targetElement.addClass('current-search-msg');
+
+                if (targetElement) {
+                    targetElement[0].scrollIntoView({ behavior: 'smooth', block: 'center' });
+                } else {
+                    console.log(`Element with data-message-id="${messageId}" not found.`);
+                }
             } else {
-                console.log(`Element with data-message-id="${messageId}" not found.`);
+
+                const targetElement = $(`.enr-ul .user-wrapper[data-unb-nm="${messageId}"]`);
+
+                $(".user-wrapper").removeClass("current-search-msg");
+
+                targetElement.addClass('current-search-msg');
+
+                if (targetElement) {
+                    targetElement[0].scrollIntoView({ behavior: 'smooth', block: 'center' });
+                } else {
+                    console.log(`Element with data-message-id="${messageId}" not found.`);
+                }
             }
+
+           
             
 
         }
@@ -723,6 +760,28 @@
             $rootScope.safeApply();
         };
 
+        $scope.GetEnrolledUsersList = function () {
+            // call api and get chat list from database
+
+            $.ajax({
+                url: "/Chat/GetEnrolledUsersList",
+                type: "POST",
+                async: false,
+                data: {
+                    CalendarCode: localStorage.getItem("CALENDAR_CODE")
+                },
+                success: function (response) {
+                    $scope.enrolledUsersList = [];
+
+                    if (response.Status) {
+                        $scope.enrolledUsersList = response.Data;
+                        $rootScope.safeApply();
+                    }
+
+                }
+            })
+        }
+
         //$scope.bindInboxList = function (Async = true) {
         //    // call api and get chat list from database
 
@@ -779,6 +838,8 @@
                     $scope.hideInboxList();
                 }
             }
+
+            $scope.GetEnrolledUsersList();
 
             const database = firebase.database();
             $scope.inboxRef = database.ref('recent_chat/' + CompanyCode);

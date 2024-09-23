@@ -439,7 +439,9 @@ namespace Barrway.Service.Repository
                               ,publicUser.[IS_ACTIVE]
                               ,publicUser.[PROFILE_STATUS]
                               ,publicUser.[ROLE_ID]
-                              ,publicUser.[SIGNUP_TYPE], publicUser.[Id]      ,publicUser.[created_at]      ,publicUser.[updated_at]      ,publicUser.[created_by]      ,publicUser.[updated_by]      ,publicUser.[USER_ID]      ,[SUBSCRIPTION_PLAN_ID]     ,[FIRST_NAME]      ,[LAST_NAME]      ,[PROFILE_PHOTO_PATH]      ,[PROFILE_PHOTO_NAME]      ,[CHINESE_NAME]      ,[NICK_NAME]      ,[GENDER]      ,[DATE_OF_BIRTH], [STRIPE_CUSTOMER_ID], [STRIPE_DEFAULT_PAYMENT_METHOD_ID]
+                              ,publicUser.[SIGNUP_TYPE], publicUser.[Id]      ,publicUser.[created_at]      ,publicUser.[updated_at]      ,publicUser.[created_by]      ,publicUser.[updated_by]      ,publicUser.[USER_ID]      ,[SUBSCRIPTION_PLAN_ID]     ,[FIRST_NAME]      ,[LAST_NAME]      ,[PROFILE_PHOTO_PATH]      ,[PROFILE_PHOTO_NAME]      ,[CHINESE_NAME]      ,[NICK_NAME]      ,[GENDER]      ,[DATE_OF_BIRTH]
+, publicUser.[STRIPE_CUSTOMER_ID], publicUser.[STRIPE_DEFAULT_PAYMENT_METHOD_ID], publicUser.[STRIPE_SUBSCRIPTION_ID]
+, publicUser.[PAYPAL_SUBSCRIPTION_ID], publicUser.[PAYPAL_DEFAULT_PAYMENT_METHOD_ID]
                         FROM[dbo].[PUBLIC_USER_ACCOUNT_1943] account 
                         join USER_MASTER_1915 publicUser on publicUser.USER_ID = account.USER_ID
                         where publicUser.USER_ID = N'" + UserId + "'";
@@ -457,9 +459,9 @@ namespace Barrway.Service.Repository
             }
         }
 
-        public async Task<AddUpdateDelete> UpdateCompanyCustomerId(string CompanyId, string CustomerId)
+        public async Task<AddUpdateDelete> UpdateUserCustomerId(string Username, string CustomerId)
         {
-            string query = $@"update BUSINESS_COMPANY_MASTER_1924 set [STRIPE_CUSTOMER_ID] = '{CustomerId}' where Id = '{CompanyId}'";
+            string query = $@"update USER_MASTER_1915 set [STRIPE_CUSTOMER_ID] = '{CustomerId}' where USER_ID = '{Username}'";
 
             var updateResult = await sqlFunction.ExecuteSqlCommandQuery(query);
 

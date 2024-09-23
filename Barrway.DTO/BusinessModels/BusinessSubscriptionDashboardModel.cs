@@ -25,13 +25,6 @@ namespace Barrway.DTO.BusinessModels
         public string CARD_NUMBER { get; set; } = String.Empty;
         public string CARD_EXPIRY_DATE { get; set; } = String.Empty;
         public string SUBSCRIPTION_STATUS { get; set; } = String.Empty;
-
-        public string PAYPAL_CARD_TYPE { get; set; } = String.Empty;
-        public string PAYPAL_CARD_NUMBER { get; set; } = String.Empty;
-        public string PAYPAL_CARD_EXPIRY_DATE { get; set; } = String.Empty;
-        public bool PAYPAL_IS_SUBSCRIPTION_ACTIVE { get; set; }
-
-
     }
 
 }

@@ -35,6 +35,7 @@ namespace Barrway.DTO.BusinessModels
         public double UPGRADE_PACKAGE_ADJUSTMENT { get; set; } = 0;
         public string PROMOTION_CODE { get; set; }
         public string STRIPE_DEFAULT_PAYMENT_METHOD_ID { get; set; }
+        public string CHANGE_TYPE { get; set; }
     }
 
     public class StripePaymentMethodViewModel

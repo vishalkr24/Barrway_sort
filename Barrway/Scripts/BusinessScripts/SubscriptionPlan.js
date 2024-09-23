@@ -9,7 +9,7 @@ $(document).ready(function () {
     elements = null;
     cardElement = null;
 
-    showNavbarNavigation('subscriptionsMegaMenu');
+    /*showNavbarNavigation('subscriptionsMegaMenu');*/
     currentPlanData = GetUserActiveSubscriptionPlan();
 
 
@@ -328,6 +328,9 @@ function setSubscriptionDashboardData() {
 
                 $("#subscription-status-label").text(dashboardData.Data.SUBSCRIPTION_STATUS);
 
+                $("#subscription-gateway-type-label").empty();
+                $("#subscription-gateway-type-label").append("<i class='fa fa-credit-card' aria-hidden='true'></i> " + dashboardData.Data.GATEWAY_TYPE.toLowerCase());
+
                 if (dashboardData.Data.SUBSCRIPTION_STATUS.includes("Active")) {
                     $("#cancel-subscription-btn").removeClass("hide");
                     $("#subscription-status-label").addClass("active-status");
@@ -371,6 +374,27 @@ function setSubscriptionDashboardData() {
     }
 
     $("#lblCompanyName").text(localStorage.getItem("COMPANY_NAME_ENGLISH"));
+
+    $(".lbl-user-name").text($("#userIdHidden").val());
+
+    var allCompanies = getAllCompanies();
+
+    $("#companyInThisPlan").empty();
+    if (allCompanies.Status) {
+        if (allCompanies.Data.length > 0) {
+            allCompanies.Data.forEach(x => {
+                $("#companyInThisPlan").append(`<li>
+                                        <div class="company-list-element-container">
+                                            <div class="company-list-element-name">
+                                                ${x.COMPANY_NAME_ENGLISH}
+                                            </div>
+                                        </div>
+                                    </li>`);
+            })
+        }
+    }
+
+    debugger;
 
     $("#lblPlanName").text(currentPlanData.Data.PLAN_NAME + " plan");
     $("#lblSubscriptionExiryDate").text(moment(currentPlanData.Data.EXPIRY_DATE).format("YYYY-MM-DD"));
