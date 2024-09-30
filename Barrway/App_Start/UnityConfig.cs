@@ -73,7 +73,7 @@ namespace Barrway
             container.RegisterSingleton<ICommonService, CommonService>();
             container.RegisterSingleton<INotificationService, NotificationService>();
             container.RegisterSingleton<IReportService, ReportService>();
-
+            container.RegisterSingleton<IWebhookService, WebhookService>();
 
             GlobalConfiguration.Configuration.DependencyResolver = new UnityDependencyResolver(container);
 

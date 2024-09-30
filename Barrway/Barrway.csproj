@@ -91,6 +91,9 @@
     <Reference Include="Google.Apis.Core, Version=1.67.0.0, Culture=neutral, PublicKeyToken=4b01fa6e34db77ab, processorArchitecture=MSIL">
       <HintPath>..\packages\Google.Apis.Core.1.67.0\lib\net462\Google.Apis.Core.dll</HintPath>
     </Reference>
+    <Reference Include="Hangfire.Core, Version=1.8.14.0, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Hangfire.Core.1.8.14\lib\net46\Hangfire.Core.dll</HintPath>
+    </Reference>
     <Reference Include="Microsoft.AspNet.Authentication, Version=1.0.0.0, Culture=neutral, PublicKeyToken=adb9793829ddae60, processorArchitecture=MSIL">
       <HintPath>..\packages\Microsoft.AspNet.Authentication.1.0.0-rc1-final\lib\net451\Microsoft.AspNet.Authentication.dll</HintPath>
     </Reference>
@@ -557,12 +560,15 @@
     <Compile Include="App_Start\UnityConfig.cs" />
     <Compile Include="App_Start\UnityMvcActivator.cs" />
     <Compile Include="App_Start\WebApiConfig.cs" />
-    <Compile Include="Configuration\PaypayConfigHelper.cs" />
+    <Compile Include="Configuration\PaypalClientApi.cs" />
+    <Compile Include="Configuration\PaypalConfigHelper.cs" />
     <Compile Include="Controllers\AccountController.cs" />
     <Compile Include="Controllers\API\v1\AccountController.cs" />
     <Compile Include="Controllers\API\v1\ChatController.cs" />
     <Compile Include="Controllers\API\v1\EventCalanderController.cs" />
     <Compile Include="Controllers\API\v1\NotificationController.cs" />
+    <Compile Include="Controllers\API\v1\PaypalWebhooksController.cs" />
+    <Compile Include="Controllers\API\v1\StripeWebhooksController.cs" />
     <Compile Include="Controllers\API\v1\UserProfileController.cs" />
     <Compile Include="Controllers\API\v1\CalendarController.cs" />
     <Compile Include="Controllers\API\v1\BookingController.cs" />
@@ -586,7 +592,6 @@
     <Compile Include="Controllers\ReportController.cs" />
     <Compile Include="Controllers\SuperAdminController.cs" />
     <Compile Include="Controllers\UserAdminController.cs" />
-    <Compile Include="Controllers\WebhooksController.cs" />
     <Compile Include="Global.asax.cs">
       <DependentUpon>Global.asax</DependentUpon>
     </Compile>
@@ -2406,7 +2411,11 @@
     <Content Include="Content\underscore.js\underscore.min.js" />
     <Content Include="EmailTemplates\BookingConfermationEmailTemplate_Chinese.html" />
     <Content Include="EmailTemplates\BookingConfermationEmailTemplate_English.html" />
+    <Content Include="EmailTemplates\ActiveSubscription.html" />
+    <Content Include="EmailTemplates\CancelSubscription.html" />
     <Content Include="EmailTemplates\InvitationTemplate.html" />
+    <Content Include="EmailTemplates\CancelSubscriptionDueToPaymentFailure.html" />
+    <Content Include="EmailTemplates\PaymentFailureTemplate.html" />
     <Content Include="EmailTemplates\ResetPasswordTemplate.html" />
     <Content Include="EmailTemplates\EmailVerificationTemplate.html" />
     <Content Include="EmailTemplates\fac.png" />
@@ -3834,7 +3843,7 @@
           <AutoAssignPort>True</AutoAssignPort>
           <DevelopmentServerPort>54672</DevelopmentServerPort>
           <DevelopmentServerVPath>/</DevelopmentServerVPath>
-          <IISUrl>https://localhost:44360/</IISUrl>
+          <IISUrl>http://localhost:44360/</IISUrl>
           <NTLMAuthentication>False</NTLMAuthentication>
           <UseCustomServer>False</UseCustomServer>
           <CustomServerUrl>

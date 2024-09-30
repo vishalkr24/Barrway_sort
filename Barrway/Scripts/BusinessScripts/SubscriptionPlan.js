@@ -149,8 +149,7 @@ async function createPayment() {
                                 url: "/Payment/UpdateCompanyPaymentMethod",
                                 type: "POST",
                                 data: {
-                                    paymentMethodId: paymentId,
-                                    companyId: localStorage.getItem("COMPANY_ID")
+                                    paymentMethodId: paymentId
                                 },
                                 success: function (response) {
 
@@ -315,6 +314,7 @@ function setSubscriptionDashboardData() {
 
                 $("#cancel-subscription-btn").remove();
                 $("#subscription-status-label").text(dashboardData.Data.SUBSCRIPTION_STATUS);
+                $("#subscription-gateway-type-label").remove();
 
                 if (dashboardData.Data.SUBSCRIPTION_STATUS.includes("Active")) {
                     $("#subscription-status-label").addClass("active-status");
@@ -325,17 +325,20 @@ function setSubscriptionDashboardData() {
                 }
 
             } else {
-
-                $("#subscription-status-label").text(dashboardData.Data.SUBSCRIPTION_STATUS);
+                
 
                 $("#subscription-gateway-type-label").empty();
                 $("#subscription-gateway-type-label").append("<i class='fa fa-credit-card' aria-hidden='true'></i> " + dashboardData.Data.GATEWAY_TYPE.toLowerCase());
 
                 if (dashboardData.Data.SUBSCRIPTION_STATUS.includes("Active")) {
+                    $("#subscription-status-label").empty();
+                    $("#subscription-status-label").append(`<i class="fa fa-check-circle-o" style="font-size: 13px; margin-right: 4px;" aria-hidden="true"></i> ${dashboardData.Data.SUBSCRIPTION_STATUS}`);
                     $("#cancel-subscription-btn").removeClass("hide");
                     $("#subscription-status-label").addClass("active-status");
                     $("#subscription-status-label").attr("title", "Your plan will be renewed on your next billing cycle.");
                 } else {
+                    $("#subscription-status-label").empty();
+                    $("#subscription-status-label").append(`<i class="fa fa-times-circle-o" style="font-size: 13px; margin-right: 4px;" aria-hidden="true"></i> ${dashboardData.Data.SUBSCRIPTION_STATUS}`);
                     $("#cancel-subscription-btn").addClass("hide");
                     $("#subscription-status-label").addClass("canceled-status");
                     $("#subscription-status-label").attr("title", "This plan will not get renewed on your next billing cycle.");

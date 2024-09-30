@@ -3355,9 +3355,10 @@ FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
 
         public async Task<AddUpdateDelete> GetSingleBusinessOrder(string OrderNo)
         {
-            string query = $@"select * from BUSINESS_ORDER_MASTER_1970 where ORDER_NO = '{OrderNo}'";
+            string query = $@"select bom.*, bpm.PLAN_NAME from BUSINESS_ORDER_MASTER_1970 bom
+                              join BUSINESS_PLAN_MASTER_1966 bpm on bom.PACKAGE_ID = bpm.Id where bom.ORDER_NO = '{OrderNo}'";
 
-            List<IDictionary<string, object>> Result = await sqlFunction.ExecuteSqlQuery(query);
+            var Result = await sqlFunction.ExecuteSqlQuery(query);
 
             if (Result.Count > 0)
             {
@@ -3387,9 +3388,9 @@ FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
             }
         }
 
-        public async Task<AddUpdateDelete> GetCompanyActiveOrder(string CompanyId)
+        public async Task<AddUpdateDelete> GetUserActiveOrder(string Username)
         {
-            string query = $@"select * from BUSINESS_ORDER_MASTER_1970 where COMPANY_ID = '{CompanyId}' and IS_ACTIVE = 'Y'";
+            string query = $@"select * from BUSINESS_ORDER_MASTER_1970 where USER_ID = '{Username}' and IS_ACTIVE = 'Y'";
 
             List<IDictionary<string, object>> Result = await sqlFunction.ExecuteSqlQuery(query);
 
@@ -3397,6 +3398,48 @@ FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
             {
                 var order = Result.FirstOrDefault();
                 return new AddUpdateDelete() { Status = true, Message = AppMessage.Success, Data = order };
+            }
+            else
+            {
+                return new AddUpdateDelete() { Status = false, Message = AppMessage.NotFound };
+            }
+        }
+
+        public async Task<AddUpdateDelete> GetUserActiveOrderBySubscriptionId(string SubscriptionId)
+        {
+            try
+            {
+                string query = $@"select * from BUSINESS_ORDER_MASTER_1970 where (STRIPE_SUBSCRIPTION_ID = '{SubscriptionId}' or PAYPAL_SUBSCRIPTION_ID = '{SubscriptionId}') and IS_ACTIVE = 'Y'";
+
+                var Result = await sqlFunction.ExecuteSqlQuery(query);
+
+                if (Result.Count > 0)
+                {
+                    var order = Result.FirstOrDefault();
+                    return new AddUpdateDelete() { Status = true, Message = AppMessage.Success, Data = order };
+                }
+                else
+                {
+                    return new AddUpdateDelete() { Status = false, Message = AppMessage.NotFound };
+                }
+            }
+            catch (Exception ex)
+            {
+                return new AddUpdateDelete() { Status = false, Message = AppMessage.NotFound };
+            }
+            
+        }
+
+        public async Task<AddUpdateDelete> GetUserAllOrderBySubscriptionId(string SubscriptionId)
+        {
+            string query = $@"select * from BUSINESS_ORDER_MASTER_1970 where (STRIPE_SUBSCRIPTION_ID = '{SubscriptionId}' or PAYPAL_SUBSCRIPTION_ID = '{SubscriptionId}')  and PAYMENT_DATE is not null";
+
+            List<IDictionary<string, object>> Result = await sqlFunction.ExecuteSqlQuery(query);
+
+            if (Result.Count > 0)
+            {
+                var orders = Result.ToList();
+                return new AddUpdateDelete() { Status = true, Message = AppMessage.Success, Data = orders };
             }
             else
             {
@@ -3833,7 +3876,7 @@ FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
 
             string sqlQuery = $@"declare @PageSize int={PageSize} ,  @PageNumber int={PageNumber} ; with formdata as (
                                                                        SELECT history.[Id]
-                                          ,history.[created_at] 
+                                          ,history.[created_at]
                                           ,history.[updated_at]
                                           ,history.[created_by]
                                           ,history.[updated_by]
@@ -3861,6 +3904,34 @@ FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
             if (result.Count > 0)
             {
                 return new AddUpdateDelete() { Status = true, Message = AppMessage.Success, Data = result };
+            }
+            else
+            {
+                return new AddUpdateDelete() { Status = false, Message = AppMessage.NotFound };
+            }
+        }
+
+        public async Task<AddUpdateDelete> GetCompanyPaymentHistoryByOrderId(string OrderId)
+        {
+            string sqlQuery = $@"SELECT history.[Id]
+                                          ,history.[created_at]
+                                          ,history.[updated_at]
+                                          ,history.[created_by]
+                                          ,history.[updated_by]
+                                          ,[ORDER_ID]
+                                          ,history.[PAYMENT_ID]
+                                          ,[PLAN_ID]
+                                          ,[PAYMENT_DESCRIPTION]
+                                          ,[PAYMENT_METHOD]
+                                          ,[HKD]
+                                          ,history.[PAYMENT_DATE]
+                                          ,history.[PAYMENT_STATUS]
+                                      FROM [dbo].[COMPANY_PAYMENT_HISTORY_MASTER_1937] history where history.ORDER_ID = '{OrderId}' and history.PAYMENT_STATUS = 'complete'";
+            var result = await sqlFunction.ExecuteSqlQuery(sqlQuery);
+
+            if (result.Count > 0)
+            {
+                return new AddUpdateDelete() { Status = true, Message = AppMessage.Success, Data = result.ToList() };
             }
             else
             {

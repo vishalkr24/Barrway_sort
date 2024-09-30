@@ -15,6 +15,7 @@ using Stripe;
 using System.Globalization;
 using Microsoft.AspNet.SignalR;
 using Barrway.WebSocket;
+using FirebaseAdmin.Messaging;
 
 namespace Barrway
 {
@@ -23,6 +24,8 @@ namespace Barrway
         private static readonly Logger logger = LogManager.GetCurrentClassLogger();
         protected void Application_Start(object sender, EventArgs e)
         {
+
+
             GlobalHost.Configuration.ConnectionTimeout = TimeSpan.FromSeconds(50);
             AreaRegistration.RegisterAllAreas();
             FilterConfig.RegisterGlobalFilters(GlobalFilters.Filters);
@@ -30,8 +33,8 @@ namespace Barrway
             RouteConfig.RegisterRoutes(RouteTable.Routes);
             BundleConfig.RegisterBundles(BundleTable.Bundles);
             //AntiForgeryConfig.UniqueClaimTypeIdentifier = ClaimTypes.NameIdentifier;
-            //var secretKey = WebConfigurationManager.AppSettings["StripeSecretKey"];
-            string secretKey = "sk_test_51NR9S5SHwMLetZw57BIRtJSXgVgu4UbR3wEBeceCSse26QIjh3XQD3scCxgWr2r2wQRIX1qJO7SofIxMiNjgwLdV00lTwcZNnq";
+            var secretKey = WebConfigurationManager.AppSettings["StripeSecretKey"];
+            //string secretKey = "sk_test_51NR9S5SHwMLetZw57BIRtJSXgVgu4UbR3wEBeceCSse26QIjh3XQD3scCxgWr2r2wQRIX1qJO7SofIxMiNjgwLdV00lTwcZNnq";
             StripeConfiguration.SetApiKey(secretKey);
             AntiForgeryConfig.SuppressIdentityHeuristicChecks = true;
         }
