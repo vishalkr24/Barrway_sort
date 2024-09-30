@@ -24,5 +24,7 @@ namespace Barrway.DTO.BusinessModels
         public string PAYMENT_STATUS { get; set; }
         public string COMPANY_ID { get; set; }
 
+        public string PAYMENT_FAILURE_REASON { get; set; }
+
     }
 }

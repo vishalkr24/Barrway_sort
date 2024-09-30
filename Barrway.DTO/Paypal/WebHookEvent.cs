@@ -14,7 +14,8 @@ namespace Barrway.DTO.Paypal
         public string event_type { get; set; }
         public string summary { get; set; }
 
-        public Resource resource { get; set; }
+        //public Resource resource { get; set; }
+        public dynamic resource { get; set; }
     }
 
     public class Resource

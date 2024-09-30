@@ -6,7 +6,7 @@ using System.Web;
 
 namespace Barrway.Configuration
 {
-    public class PaypalConfigHelper
+    public static class PaypalConfigHelper
     {
         public static string BaseUrl = "https://api-m.sandbox.paypal.com";
         public static string ClientId = "AY9QnM2rlrUine1Tmw_Cs33nvg32QT4wMNbyROSJ6ijERiT7XCQ4_S8KqlROqkM-gRFiZ-eNR6JD1z_g";

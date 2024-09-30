@@ -12,6 +12,7 @@ using Barrway.Utility.Common;
 using Barrway.DTO.PublicModels;
 using Barrway.DTO.UserAdminModels;
 using Barrway.DTO.MarketplaceModels;
+using Firebase.Auth;
 
 namespace Barrway.Service.Repository
 {
@@ -497,6 +498,42 @@ namespace Barrway.Service.Repository
                         FROM[dbo].[PUBLIC_USER_ACCOUNT_1943] account 
                         join USER_MASTER_1915 publicUser on publicUser.USER_ID = account.USER_ID
                         where publicUser.Id = N'" + UserId + "'";
+
+            List<IDictionary<string, object>> businessWebsiteResult = await sqlFunction.ExecuteSqlQuery(query);
+
+            if (businessWebsiteResult.Count > 0)
+            {
+                var businessWebsite = businessWebsiteResult.FirstOrDefault();
+                return new AddUpdateDelete() { Status = true, Message = AppMessage.Success, Data = businessWebsite };
+            }
+            else
+            {
+                return new AddUpdateDelete() { Status = false, Message = AppMessage.NotFound };
+            }
+        }
+
+        public async Task<AddUpdateDelete> GetSingleUserByStripeCustomerId(string StripeCustomerId)
+        {
+            string query = $@"SELECT publicUser.[Id]
+                              ,publicUser.[USER_ID]
+                              ,publicUser.[USER_EMAIL]
+                              ,publicUser.[USER_PASSWORD]
+                              ,publicUser.[Country_Code]
+                              ,publicUser.[USER_PHONE]
+                              ,publicUser.[IS_EXTERNAL_SIGNUP]
+                              ,publicUser.[IS_EMAIL_VERIFIED]
+                              ,publicUser.[IS_PHONE_VERIFIED]
+                              ,publicUser.[created_at]
+                              ,publicUser.[updated_at]
+                              ,publicUser.[created_by]
+                              ,publicUser.[updated_by]
+                              ,publicUser.[IS_ACTIVE]
+                              ,publicUser.[PROFILE_STATUS]
+                              ,publicUser.[ROLE_ID]
+                              ,publicUser.[SIGNUP_TYPE], publicUser.[Id]      ,publicUser.[created_at]      ,publicUser.[updated_at]      ,publicUser.[created_by]      ,publicUser.[updated_by]      ,publicUser.[USER_ID]      ,[SUBSCRIPTION_PLAN_ID]     ,[FIRST_NAME]      ,[LAST_NAME]      ,[PROFILE_PHOTO_PATH]      ,[PROFILE_PHOTO_NAME]      ,[CHINESE_NAME]      ,[NICK_NAME]      ,[GENDER]      ,[DATE_OF_BIRTH]  
+                        FROM[dbo].[PUBLIC_USER_ACCOUNT_1943] account 
+                        join USER_MASTER_1915 publicUser on publicUser.USER_ID = account.USER_ID
+                        where publicUser.STRIPE_CUSTOMER_ID = N'" + StripeCustomerId + "'";
 
             List<IDictionary<string, object>> businessWebsiteResult = await sqlFunction.ExecuteSqlQuery(query);
 

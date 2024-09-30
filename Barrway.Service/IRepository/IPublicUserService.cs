@@ -26,6 +26,7 @@ namespace Barrway.Service.IRepository
         Task<AddUpdateDelete> GetSinglePublicUserAccount(string UserId);
         Task<AddUpdateDelete> UpdateUserCustomerId(string Username, string CustomerId);
         Task<AddUpdateDelete> GetSinglePublicUserAccountById(string UserId);
+        Task<AddUpdateDelete> GetSingleUserByStripeCustomerId(string StripeCustomerId);
         //Task<AddUpdateDelete> GetListOfPublicUserAccount(List<string> UserId);
         Task<AddUpdateDelete> UpdatePublicUserProfilePic(PublicAccountModel model);
         Task<AddUpdateDelete> UpdatePublicUserProfileData(PublicUserProfileModel model, bool updatePassword = false);

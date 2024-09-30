@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Barrway: Reset password</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: "Poppins", sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f5f5f5;
+        }
+
+        a {
+            color: #E2476C;
+        }
+
+        .email-container {
+            width: 100%;
+            max-width: 600px;
+            margin: auto;
+            background-color: #ffffff;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .header {
+            background-color: #f44368;
+            color: white;
+            text-align: center;
+            padding: 40px 0px;
+        }
+
+        .content {
+            padding: 20px;
+            text-align: left;
+        }
+
+        .verification {
+            width: 100%;
+            text-align: center;
+        }
+
+            .verification .button {
+                display: inline-block;
+                background-color: #f44368;
+                color: white;
+                padding: 21px 25px;
+                text-decoration: none;
+                border-radius: 36px;
+                margin-top: 20px;
+            }
+
+        .footer {
+            background-color: #ffffff;
+            text-align: center;
+            padding: 35px 20px 20px;
+            border-top: 1px solid #E2476C;
+            margin-top: 25px;
+        }
+
+            .footer img {
+                margin: 0 5px;
+                /*width: 24px;
+        height: 24px;*/
+            }
+
+        .header-logo {
+            text-align: center;
+            width: 100%;
+            padding: 20px 0px;
+        }
+
+        .content p {
+            font-weight: 500;
+        }
+
+        .email-container-inner {
+            width: 100%;
+            float: left;
+            background-color: #ffffff;
+        }
+
+        @media screen and (max-width:767px) {
+            .email-container {
+                max-width: 100%;
+            }
+
+            .header h1 {
+                font-size: 22px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="email-container">
+        <div class="email-container-inner" style="background-color:#fff;">
+            <div class="header-logo">
+                <img src="<%BASE_URL%>/EmailTemplates/logo.png" alt="Barrway Logo" style="width: 250px;">
+            </div>
+            <div class="header">
+                <h1>Barrway: Subscription cancelled</h1>
+            </div>
+            <div class="content">
+                <!--<h3><b>Forgot Password</b></h3>-->
+                <p>Dear <%FIRST_NAME%> (user ID: <%USER_ID%>)</p>
+                <p>
+                    Your subscription plan - <b><%PLAN_NAME%></b> of <b>$<%PAYMENT_AMOUNT%> HKD</b> is cancelled due to payment failure.
+                    <br />
+                    Update your payment method to continue your subscription. Click the button below to update your payment method.
+                </p>
+                <div class="verification"><a href="<%RESET_LINK%>" class="button">Update payment method</a></div>
+
+                <p>
+                    If you have any questions or need further assistance, please feel free to email us at <a href="mailto:info@barrway.com">info@barrway.com</a>
+                </p>
+            </div>
+            <div class="footer">
+                <a href="https://www.linkedin.com/company/barrway"><img src="<%BASE_URL%>/EmailTemplates/link.png" alt="LinkedIn"></a>
+                <a href="https://www.facebook.com/barrway.biz"><img src="<%BASE_URL%>/EmailTemplates/fac.png" alt="Facebook"></a>
+                <a href="https://www.instagram.com/barrway_biz/"><img src="<%BASE_URL%>/EmailTemplates/ins.png" alt="Instagram"></a>
+                <p><a href="mailto:info@barrway.com">info@barrway.com</a></p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

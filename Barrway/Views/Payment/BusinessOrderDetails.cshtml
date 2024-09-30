@@ -2,6 +2,37 @@
 @{
     ViewBag.Title = Resource.Order_Details;
     Layout = "~/Views/Shared/_BusinessAdminLayout.cshtml";
+
+    bool isZeroBalance = false;
+    double differenceAmount = 0.00;
+
+    if (Model.Order.IS_MONTHLY == "Y")
+    {
+        if ((Model.Order.ORDER_PRICE * Model.Order.VALIDITY_MONTHS) - Model.Order.UPGRADE_PACKAGE_ADJUSTMENT <= 0)
+        {
+            isZeroBalance = true;
+            differenceAmount = Math.Abs((Model.Order.ORDER_PRICE * Model.Order.VALIDITY_MONTHS) - Model.Order.UPGRADE_PACKAGE_ADJUSTMENT);
+        }
+        else
+        {
+            isZeroBalance = false;
+            differenceAmount = (Model.Order.ORDER_PRICE * Model.Order.VALIDITY_MONTHS) - Model.Order.UPGRADE_PACKAGE_ADJUSTMENT;
+        }
+    }
+    else
+    {
+        if ((Model.Order.ORDER_PRICE) - Model.Order.UPGRADE_PACKAGE_ADJUSTMENT <= 0)
+        {
+            isZeroBalance = true;
+            differenceAmount = Math.Abs((Model.Order.ORDER_PRICE) - Model.Order.UPGRADE_PACKAGE_ADJUSTMENT);
+        }
+        else
+        {
+            isZeroBalance = false;
+            differenceAmount = (Model.Order.ORDER_PRICE) - Model.Order.UPGRADE_PACKAGE_ADJUSTMENT;
+        }
+    }
+
 }
 
 <style>
@@ -213,6 +244,7 @@
         font-size: 14px;
         width: 238px;
         display: block !important;
+        z-index: 1;
     }
 </style>
 <div style="min-height: 100vh;">
@@ -380,24 +412,22 @@
                                 </tr>
                             </table>
                             <table class="total-table mt-3" width="100%">
-                                @if (Model.Order.ORDER_PRICE - Model.Order.UPGRADE_PACKAGE_ADJUSTMENT > 0)
-                                {
-                                    <tr style="border-top: 1px dashed lightgrey;">
-                                        <td colspan="2" class="pt-3 pb-3">
-                                            <div style="font-size: 12px;">
-                                                Promotion Code
-                                            </div>
-                                            <form class="d-flex form-control p-0" method="post" action="/Payment/ValidatePromotionCode">
-                                                <input class="form-control text-uppercase" style="border: none; outline: none;" type="text" placeholder="Festive20" id="inputPromotionCode" value="@Model.PromotionCode" name="businessPromotionCode" />
-                                                <button class="btn btn-danger" style="border-top-left-radius: 0px; border-bottom-left-radius: 0px;" id="btnPromotionCode">Apply</button>
-                                            </form>
-                                        </td>
-                                    </tr>
-                                }
+
+                                <tr style="border-top: 1px dashed #7c7c7c;">
+                                    <td colspan="2" class="pt-3 pb-3">
+                                        <div style="font-size: 12px;">
+                                            Promotion Code
+                                        </div>
+                                        <form class="d-flex form-control p-0" method="post" action="/Payment/ValidatePromotionCode">
+                                            <input class="form-control text-uppercase" style="border: none; outline: none;" type="text" placeholder="Festive20" id="inputPromotionCode" value="@Model.PromotionCode" name="businessPromotionCode" />
+                                            <button class="btn btn-danger" style="border-top-left-radius: 0px; border-bottom-left-radius: 0px;" id="btnPromotionCode">Apply</button>
+                                        </form>
+                                    </td>
+                                </tr>
 
                                 @if (!string.IsNullOrEmpty(Model.Order.PROMOTION_CODE))
                                 {
-                                    <tr style="border-top: 1px dashed lightgrey;">
+                                    <tr style="border-top: 1px dashed #7c7c7c;">
                                         <td width="60%">
                                             <i class="fa fa-tag" aria-hidden="true"></i> <span>@Model.PromotionCode.ToUpper()</span>
                                             <br />
@@ -409,12 +439,21 @@
                                         </td>
                                     </tr>
                                 }
-                                <tr style="border-top: 1px dashed lightgrey;">
+                                <tr style="border-top: 1px dashed #7c7c7c;">
                                     <td width="60%">
                                         @Resource.Sub_Total:
                                     </td>
                                     <td class="text-right pt-3">
-                                        $<span class="common-price-value">@Model.Order.ORDER_PRICE.ToString("n2")</span> HKD
+                                        @{
+                                            double subTotal = Model.Order.ORDER_PRICE;
+
+                                            if (Model.Order.IS_MONTHLY == "Y")
+                                            {
+                                                subTotal = Model.Order.ORDER_PRICE * Model.Order.VALIDITY_MONTHS;
+                                            }
+
+                                        }
+                                        $<span class="common-price-value">@subTotal.ToString("n2")</span> HKD
                                     </td>
                                 </tr>
 
@@ -427,8 +466,20 @@
                                                 This amount is calculated on the basis of no. of days remaining in your current package.
                                             </div>
                                         </td>
-                                        <td class="text-right text-danger">
+                                        <td class="text-right">
                                             (-) $@Model.Order.UPGRADE_PACKAGE_ADJUSTMENT.ToString("n2") HKD
+                                        </td>
+                                    </tr>
+                                }
+
+                                @if (differenceAmount > 0 && Model.Order.UPGRADE_PACKAGE_ADJUSTMENT > 0)
+                                {
+                                    <tr>
+                                        <td width="100%" colspan="2" class="pt-0">
+                                            <div class="d-flex align-items-center justify-content-between pt-2 pb-2 mt-1 mb-1" style="border-top: 1px dashed #7c7c7c; border-bottom: 1px dashed #7c7c7c; border-radius: 4px; font-weight: bold; color: #ed4c78;">
+                                                <div><i class="fa fa-exclamation-triangle m-1" aria-hidden="true"></i> You will loose </div>
+                                                <div>$@differenceAmount.ToString("n2") HKD</div>
+                                            </div>
                                         </td>
                                     </tr>
                                 }
@@ -705,7 +756,7 @@
                     swal({
                         icon: 'warning',
                         title: "Alert",
-                        text: `You will loose ${parseFloat(upgradeValue - (price)).toFixed(2)} HKD. You can switch to monthly plan and cover this amount. Do you still wish to continue?`,
+                        text: `You will loose ${parseFloat(upgradeValue - (price)).toFixed(2)} HKD. Do you still wish to continue?`,
                         buttons: {
                             confirm: "Yes, Continue",
                             cancel: "No!"
@@ -727,7 +778,7 @@
                     swal({
                         icon: 'warning',
                         title: "Alert",
-                        text: `You can still add more months to your subscription or you will loose ${parseFloat(upgradeValue - (price * value)).toFixed(2)} HKD. Do you still wish to continue?`,
+                        text: `You can switch to yearly subscription or you will loose ${parseFloat(upgradeValue - (price * value)).toFixed(2)} HKD. Do you still wish to continue?`,
                         buttons: {
                             confirm: "Yes, Continue",
                             cancel: "No!"
@@ -844,8 +895,7 @@
                                         url: "/Payment/UpdateCompanyPaymentMethod",
                                         type: "POST",
                                         data: {
-                                            paymentMethodId: paymentId,
-                                            companyId: localStorage.getItem("COMPANY_ID")
+                                            paymentMethodId: paymentId
                                         },
                                         success: function (response) {
 
