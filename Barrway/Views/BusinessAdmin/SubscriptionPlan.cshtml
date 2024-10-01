@@ -84,6 +84,19 @@
             color: white;
         }
 
+    .btn-card-green {
+        border-radius: 50px;
+        background: rgb(33 136 58);
+        color: white;
+        font-size: 13px;
+    }
+
+        .btn-card-green:hover {
+            border-radius: 50px;
+            background: rgb(33 136 58);
+            color: white;
+        }
+
     .wraping {
         min-height: 250px;
     }
@@ -147,6 +160,7 @@
             text-overflow: ellipsis;
             overflow: hidden;
         }
+
     .card-btn-scp {
         display: flex;
         gap: 10px;
@@ -154,10 +168,11 @@
         margin-top: 10px;
         flex-wrap: wrap;
     }
+
         .card-btn-scp a, .card-btn-scp span {
             margin-bottom: 5px;
         }
-            /*.card-btn-scp a:focus, .card-btn-scp a:hover {
+    /*.card-btn-scp a:focus, .card-btn-scp a:hover {
                 color: #ffffff;
             }*/
 </style>
@@ -235,7 +250,11 @@
                                 </div>
                                 <div class="subCard-superuser-action">
                                     <div class="card-btn-scp">
-                                        <a class="btn btn-card-red hide" id="cancel-subscription-btn"  href="javascript:void(0)" onclick="cancelSubscription()"> Cancel Subscription</a>
+                                        <a class="btn btn-card-red hide" id="cancel-subscription-btn" href="javascript:void(0)" onclick="cancelSubscription()"> Cancel Subscription</a>
+                                        <form method="post" action="/Payment/ReactivateSubscription" id="reactive-subscription-form" class="hide" style="display:inline-block;">
+                                            <button type="submit" class="btn btn-card-green" id="reactive-subscription-btn">Reactivate Subscription</button>
+                                        </form>
+
                                         <a class="btn btn-card-purple" href="javascript:void(0)" onclick="showSubscriptionPlansSections()"> Change Plan</a>
                                         <span><a href="javascript:void(0)" onclick="showSubscriptionPlansSections()"> View all plans ></a></span>
                                     </div>
