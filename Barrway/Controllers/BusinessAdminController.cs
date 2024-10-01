@@ -2552,7 +2552,7 @@ namespace Barrway.Controllers
 
                 StripePaymentMethodViewModel paymentMethodViewModel = new StripePaymentMethodViewModel();
 
-                if (subscriptionDetails.Status)
+                if (subscriptionDetails.Data != null)
                 {
                     subscriptionData.IS_FREE_PLAN = subscriptionDetails.Data["IS_FREE_PLAN"]?.ToString();
                     subscriptionData.GATEWAY_TYPE = subscriptionDetails.Data["PAYMENT_TYPE"]?.ToString();
@@ -2632,7 +2632,7 @@ namespace Barrway.Controllers
                 }
                 else
                 {
-                    if (DateTimeUtility.Now() > Convert.ToDateTime(subscriptionDetails.Data["EXIPY_DATE"]?.ToString()))
+                    if (DateTimeUtility.Now() > Convert.ToDateTime(subscriptionDetails.Data["EXPIRY_DATE"]?.ToString()))
                     {
                         subscriptionData.SUBSCRIPTION_STATUS = "Free plan Expired";
                     }

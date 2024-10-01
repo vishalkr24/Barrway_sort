@@ -31,6 +31,7 @@ using System.Threading.Tasks;
 using System.Web;
 using System.Web.Http;
 using System.Web.Http.Description;
+using static ClosedXML.Excel.XLPredefinedFormat;
 
 namespace Barrway.Controllers.API.v1
 {
@@ -78,7 +79,12 @@ namespace Barrway.Controllers.API.v1
                 var stripeEvent = EventUtility.ConstructEvent(json,
                     headersDictionary["Stripe-Signature"], endpointSecret);
 
-                if (stripeEvent.Type == Events.InvoicePaid)
+                if (stripeEvent.Type == Events.InvoiceCreated)
+                {
+                    var invoice = stripeEvent.Data.Object as Invoice;
+                    await HandleInvoiceCreated(invoice);
+                }
+                else if (stripeEvent.Type == Events.InvoicePaid)
                 {
                     var invoice = stripeEvent.Data.Object as Invoice;
                     await HandlePaymentSuccess(invoice);
@@ -92,6 +98,11 @@ namespace Barrway.Controllers.API.v1
                 {
                     var subscription = stripeEvent.Data.Object as Stripe.Subscription;
                     await HandleSubscriptionCancelation(subscription);
+                }
+                else if (stripeEvent.Type == Events.CustomerSubscriptionCreated)
+                {
+                    var subscription = stripeEvent.Data.Object as Stripe.Subscription;
+                    await HandleSubscriptionCreated(subscription);
                 }
             }
             catch (StripeException e)
@@ -119,25 +130,25 @@ namespace Barrway.Controllers.API.v1
 
                 //var AllOrders = (await _businessUserService.GetUserAllOrderBySubscriptionId(SubscriptionId)).Data as List<IDictionary<string, object>>;
                 var orderRaw = await _businessUserService.GetUserActiveOrderBySubscriptionId(SubscriptionId);
-                var OrderDetails = orderRaw.Data;
+                var OrderDetails = orderRaw.Data as IDictionary<string, object>;
 
                 if (OrderDetails == null)
                 {
                     var metaData = JsonConvert.DeserializeObject<IDictionary<string, object>>(subscription.Metadata["Data"]);
                     orderRaw = await _businessUserService.GetSingleBusinessOrder(metaData["OrderNo"]?.ToString());
-                    OrderDetails = orderRaw.Data;
+                    OrderDetails = orderRaw.Data as IDictionary<string, object>;
                 }
 
                 if (OrderDetails == null)
                 {
                     return new AddUpdateDelete();
                 }
-                
+
                 //BusinessOrderModel ReferecenceOrderDetails = JsonConvert.DeserializeObject<BusinessOrderModel>(JsonConvert.SerializeObject(OrderDetails));
 
-                var paymentHistory = await _businessUserService.GetCompanyPaymentHistoryByOrderId(OrderDetails["ORDER_NO"]);
+                var paymentHistory = await _businessUserService.GetCompanyPaymentHistoryByOrderId(OrderDetails["ORDER_NO"]?.ToString());
 
-                Username = OrderDetails["USER_ID"];
+                Username = OrderDetails["USER_ID"]?.ToString();
 
                 string OrderNo = "";
                 bool isMonthly = (OrderDetails["IS_MONTHLY"] == "Y") ? true : false;
@@ -149,7 +160,24 @@ namespace Barrway.Controllers.API.v1
                     // cancel ReferecenceOrderDetails.ORDER_NO subscription
                     // Need to create a new order with payment history
 
-                    if (OrderDetails["PAYPAL_SUBSCRIPTION_ID"] == SubscriptionId || OrderDetails["STRIPE_SUBSCRIPTION_ID"] == SubscriptionId)
+                    string paypalSubscriptionId = "";
+                    string stripeSubscriptionId = "";
+
+                    try
+                    {
+                        if (!string.IsNullOrEmpty(OrderDetails["PAYPAL_SUBSCRIPTION_ID"]?.ToString()))
+                        {
+                            paypalSubscriptionId = OrderDetails["PAYPAL_SUBSCRIPTION_ID"]?.ToString();
+                        }
+
+                        if (!string.IsNullOrEmpty(OrderDetails["STRIPE_SUBSCRIPTION_ID"]?.ToString()))
+                        {
+                            stripeSubscriptionId = OrderDetails["STRIPE_SUBSCRIPTION_ID"]?.ToString();
+                        }
+                    }
+                    catch (Exception ex) {  };
+
+                    if (paypalSubscriptionId == SubscriptionId || stripeSubscriptionId == SubscriptionId)
                     {
                         // payment is for the current subscription no need to cancel the subscription
                     }
@@ -158,10 +186,10 @@ namespace Barrway.Controllers.API.v1
                         // payment is for a new subscription, new subscription is activated, need to cancel the subscription
                         try
                         {
-                            if (OrderDetails["PAYMENT_TYPE"] == "STRIPE")
+                            if (OrderDetails["PAYMENT_TYPE"]?.ToString() == "STRIPE")
                             {
                                 // cancel stripe subscription
-                                string OldSubscriptionId = OrderDetails["STRIPE_SUBSCRIPTION_ID"];
+                                string OldSubscriptionId = OrderDetails["STRIPE_SUBSCRIPTION_ID"]?.ToString();
 
                                 if (!string.IsNullOrEmpty(OldSubscriptionId))
                                 {
@@ -181,7 +209,7 @@ namespace Barrway.Controllers.API.v1
                             }
                             else
                             {
-                                string OldSubscriptionId = OrderDetails["PAYPAL_SUBSCRIPTION_ID"];
+                                string OldSubscriptionId = OrderDetails["PAYPAL_SUBSCRIPTION_ID"]?.ToString();
 
                                 if (!string.IsNullOrEmpty(OldSubscriptionId))
                                 {
@@ -216,32 +244,32 @@ namespace Barrway.Controllers.API.v1
                     order = new BusinessOrderModel()
                     {
                         PAYMENT_TYPE = "STRIPE",
-                        PACKAGE_ID = OrderDetails["PACKAGE_ID"],
-                        BOOKING_SESSION_COMPANY = OrderDetails["BOOKING_SESSION_COMPANY"],
-                        CALENDAR_AVAILABLE = OrderDetails["CALENDAR_AVAILABLE"],
-                        COMPANY_ID = OrderDetails["COMPANY_ID"],
-                        IS_MONTHLY = OrderDetails["IS_MONTHLY"],
-                        PLAN_DESCRIPTION = OrderDetails["PLAN_DESCRIPTION"],
-                        PLAN_NAME = OrderDetails["PLAN_NAME"],
-                        SESSION_MONTH_COMPANY = OrderDetails["SESSION_MONTH_COMPANY"],
+                        PACKAGE_ID = OrderDetails["PACKAGE_ID"]?.ToString(),
+                        BOOKING_SESSION_COMPANY = OrderDetails["BOOKING_SESSION_COMPANY"]?.ToString(),
+                        CALENDAR_AVAILABLE = OrderDetails["CALENDAR_AVAILABLE"]?.ToString(),
+                        COMPANY_ID = OrderDetails["COMPANY_ID"]?.ToString(),
+                        IS_MONTHLY = OrderDetails["IS_MONTHLY"]?.ToString(),
+                        PLAN_DESCRIPTION = OrderDetails["PLAN_DESCRIPTION"]?.ToString(),
+                        PLAN_NAME = OrderDetails["PLAN_NAME"]?.ToString(),
+                        SESSION_MONTH_COMPANY = OrderDetails["SESSION_MONTH_COMPANY"]?.ToString(),
                         VALIDITY_MONTHS = (isMonthly) ? 1 : 12,
-                        VALID_TILL = invoice.PeriodEnd.ToString("yyyy-MM-dd HH:mm"),
-                        ORDER_PRICE = Convert.ToDouble(invoice.AmountPaid),
+                        VALID_TILL = (isMonthly) ? System.DateTime.Now.AddMonths(1).ToString("yyyy-MM-dd HH:mm") : System.DateTime.Now.AddYears(1).ToString("yyyy-MM-dd HH:mm"),
+                        ORDER_PRICE = Convert.ToDouble(invoice.AmountPaid) / 100,
                         UPGRADE_PACKAGE_ADJUSTMENT = 0,
                         ORDER_QTY = 1,
-                        TRANSACTION_FEE = OrderDetails["TRANSACTION_FEE"],
-                        USER_ID = User.Identity.Name,
+                        TRANSACTION_FEE = Convert.ToDouble(OrderDetails["TRANSACTION_FEE"]?.ToString()),
+                        USER_ID = Username,
                         PAYMENT_ID = invoice.PaymentIntentId,
                         PAYMENT_STATUS = "complete",
-                        ADMIN_AVAILABLE = OrderDetails["ADMIN_AVAILABLE"],
-                        COMPANY_AVAILABLE = OrderDetails["COMPANY_AVAILABLE"],
+                        ADMIN_AVAILABLE = OrderDetails["ADMIN_AVAILABLE"]?.ToString(),
+                        COMPANY_AVAILABLE = OrderDetails["COMPANY_AVAILABLE"]?.ToString(),
                         IS_ACTIVE = "Y",
                         IS_FREE_PLAN = "N",
                         CHANGE_TYPE = "RENEW",
                         PAYMENT_DATE = DateTimeUtility.Now(),
                         PAYPAL_SUBSCRIPTION_ID = null,
                         STRIPE_SUBSCRIPTION_ID = SubscriptionId,
-                        PROMOTION_CODE = ""
+                        PROMOTION_CODE = "",
                     };
 
                     var result = await _masterService.CreateBusinessOrder(order);
@@ -254,12 +282,12 @@ namespace Barrway.Controllers.API.v1
                     // First payment response is not yet recorded
                     // need to update the existing order and create a new payment history
 
-                    OrderNo = OrderDetails["ORDER_NO"];
+                    OrderNo = OrderDetails["ORDER_NO"]?.ToString();
 
                 }
 
                 string query = $@"update BUSINESS_ORDER_MASTER_1970 set IS_ACTIVE = 'N' where ORDER_NO != '{OrderNo}' and USER_ID = '{Username}';
-                                    update BUSINESS_ORDER_MASTER_1970 set PAYMENT_STATUS = 'complete', PAYMENT_ID = '{invoice.PaymentIntentId}', PAYMENT_DATE = '{DateTimeUtility.Now().ToString("yyyy-MM-dd HH:mm")}', IS_ACTIVE = 'Y' where ORDER_NO = '{OrderNo}';
+                                    update BUSINESS_ORDER_MASTER_1970 set STRIPE_SUBSCRIPTION_ID = '{SubscriptionId}', PAYMENT_STATUS = 'complete', PAYMENT_ID = '{invoice.PaymentIntentId}', PAYMENT_DATE = '{DateTimeUtility.Now().ToString("yyyy-MM-dd HH:mm")}', IS_ACTIVE = 'Y' where ORDER_NO = '{OrderNo}';
                                     update USER_MASTER_1915 set PAYPAL_SUBSCRIPTION_ID = null, STRIPE_SUBSCRIPTION_ID = '{SubscriptionId}', STRIPE_DEFAULT_PAYMENT_METHOD_ID = '{subscription.DefaultPaymentMethodId}', STRIPE_CUSTOMER_ID = '{CustomerId}' where USER_ID = '{Username}';";
                 var updateResult = await _sqlFunction.ExecuteSqlCommandQuery(query);
 
@@ -306,22 +334,22 @@ namespace Barrway.Controllers.API.v1
 
             //var AllOrders = (await _businessUserService.GetUserAllOrderBySubscriptionId(SubscriptionId)).Data as List<IDictionary<string, object>>;
 
-            var OrderDetails = (await _businessUserService.GetUserActiveOrderBySubscriptionId(SubscriptionId)).Data;
+            var OrderDetails = (await _businessUserService.GetUserActiveOrderBySubscriptionId(SubscriptionId)).Data as IDictionary<string, object>;
 
             if (OrderDetails == null)
             {
                 var metaData = JsonConvert.DeserializeObject<IDictionary<string, object>>(subscription.Metadata["Data"]);
-                OrderDetails = (await _businessUserService.GetSingleBusinessOrder(metaData["OrderNo"]?.ToString())).Data;
+                OrderDetails = (await _businessUserService.GetSingleBusinessOrder(metaData["OrderNo"]?.ToString())).Data as IDictionary<string, object>;
             }
 
-            BusinessOrderModel ReferecenceOrderDetails = JsonConvert.DeserializeObject<BusinessOrderModel>(JsonConvert.SerializeObject(OrderDetails));
+            //BusinessOrderModel ReferecenceOrderDetails = JsonConvert.DeserializeObject<BusinessOrderModel>(JsonConvert.SerializeObject(OrderDetails));
 
-            var paymentHistory = await _businessUserService.GetCompanyPaymentHistoryByOrderId(ReferecenceOrderDetails.ORDER_NO);
+            var paymentHistory = await _businessUserService.GetCompanyPaymentHistoryByOrderId(OrderDetails["ORDER_NO"]?.ToString());
 
-            Username = ReferecenceOrderDetails.USER_ID;
+            Username = OrderDetails["USER_ID"]?.ToString();
 
             string OrderNo = "";
-            bool isMonthly = (ReferecenceOrderDetails.IS_MONTHLY == "Y") ? true : false;
+            bool isMonthly = (OrderDetails["IS_MONTHLY"]?.ToString() == "Y") ? true : false;
             BusinessOrderModel order = new BusinessOrderModel();
 
             if (paymentHistory.Status)
@@ -332,25 +360,25 @@ namespace Barrway.Controllers.API.v1
                 order = new BusinessOrderModel()
                 {
                     PAYMENT_TYPE = "STRIPE",
-                    PACKAGE_ID = ReferecenceOrderDetails.PACKAGE_ID,
-                    BOOKING_SESSION_COMPANY = ReferecenceOrderDetails.BOOKING_SESSION_COMPANY,
-                    CALENDAR_AVAILABLE = ReferecenceOrderDetails.CALENDAR_AVAILABLE,
-                    COMPANY_ID = ReferecenceOrderDetails.COMPANY_ID,
-                    IS_MONTHLY = ReferecenceOrderDetails.IS_MONTHLY,
-                    PLAN_DESCRIPTION = ReferecenceOrderDetails.PLAN_DESCRIPTION,
-                    PLAN_NAME = ReferecenceOrderDetails.PLAN_NAME,
-                    SESSION_MONTH_COMPANY = ReferecenceOrderDetails.SESSION_MONTH_COMPANY,
+                    PACKAGE_ID = OrderDetails["PACKAGE_ID"]?.ToString(),
+                    BOOKING_SESSION_COMPANY = OrderDetails["BOOKING_SESSION_COMPANY"]?.ToString(),
+                    CALENDAR_AVAILABLE = OrderDetails["CALENDAR_AVAILABLE"]?.ToString(),
+                    COMPANY_ID = OrderDetails["COMPANY_ID"]?.ToString(),
+                    IS_MONTHLY = OrderDetails["IS_MONTHLY"]?.ToString(),
+                    PLAN_DESCRIPTION = OrderDetails["PLAN_DESCRIPTION"]?.ToString(),
+                    PLAN_NAME = OrderDetails["PLAN_NAME"]?.ToString(),
+                    SESSION_MONTH_COMPANY = OrderDetails["SESSION_MONTH_COMPANY"]?.ToString(),
                     VALIDITY_MONTHS = (isMonthly) ? 1 : 12,
                     VALID_TILL = invoice.PeriodEnd.ToString("yyyy-MM-dd HH:mm"),
                     ORDER_PRICE = Convert.ToDouble(invoice.AmountPaid),
                     UPGRADE_PACKAGE_ADJUSTMENT = 0,
                     ORDER_QTY = 1,
-                    TRANSACTION_FEE = ReferecenceOrderDetails.TRANSACTION_FEE,
+                    TRANSACTION_FEE = Convert.ToDouble(OrderDetails["TRANSACTION_FEE"]?.ToString()),
                     USER_ID = User.Identity.Name,
                     PAYMENT_ID = invoice.PaymentIntentId,
                     PAYMENT_STATUS = "complete",
-                    ADMIN_AVAILABLE = ReferecenceOrderDetails.ADMIN_AVAILABLE,
-                    COMPANY_AVAILABLE = ReferecenceOrderDetails.COMPANY_AVAILABLE,
+                    ADMIN_AVAILABLE = OrderDetails["ADMIN_AVAILABLE"]?.ToString(),
+                    COMPANY_AVAILABLE = OrderDetails["COMPANY_AVAILABLE"]?.ToString(),
                     IS_ACTIVE = "N",
                     IS_FREE_PLAN = "N",
                     CHANGE_TYPE = "RENEW",
@@ -370,11 +398,11 @@ namespace Barrway.Controllers.API.v1
                 // First payment response is not yet recorded
                 // need to update the existing order and create a new payment history
 
-                OrderNo = ReferecenceOrderDetails.ORDER_NO;
+                OrderNo = OrderDetails["ORDER_NO"]?.ToString();
 
             }
 
-            string query = $@"update BUSINESS_ORDER_MASTER_1970 set PAYMENT_STATUS = 'complete', PAYMENT_ID = '{invoice.PaymentIntentId}', PAYMENT_DATE = '{DateTimeUtility.Now().ToString("yyyy-MM-dd HH:mm")}', IS_ACTIVE = 'Y' where ORDER_NO = '{OrderNo}';
+            string query = $@"update BUSINESS_ORDER_MASTER_1970 set STRIPE_SUBSCRIPTION_ID = '{SubscriptionId}', PAYMENT_STATUS = 'complete', PAYMENT_ID = '{invoice.PaymentIntentId}', PAYMENT_DATE = '{DateTimeUtility.Now().ToString("yyyy-MM-dd HH:mm")}', IS_ACTIVE = 'Y' where ORDER_NO = '{OrderNo}';
                                     update USER_MASTER_1915 set PAYPAL_SUBSCRIPTION_ID = null, STRIPE_SUBSCRIPTION_ID = '{SubscriptionId}', STRIPE_DEFAULT_PAYMENT_METHOD_ID = '{subscription.DefaultPaymentMethodId}', STRIPE_CUSTOMER_ID = '{CustomerId}' where USER_ID = '{Username}';";
             var updateResult = await _sqlFunction.ExecuteSqlCommandQuery(query);
 
@@ -391,9 +419,9 @@ namespace Barrway.Controllers.API.v1
             CompanyPaymentHistoryModel paymentHistoryModel = new CompanyPaymentHistoryModel()
             {
                 PAYMENT_ID = invoice.PaymentIntentId,
-                PLAN_ID = order.PACKAGE_ID,
-                COMPANY_ID = order.COMPANY_ID,
-                HKD = order.ORDER_PRICE,
+                PLAN_ID = OrderDetails["PACKAGE_ID"]?.ToString(),
+                COMPANY_ID = OrderDetails["COMPANY_ID"]?.ToString(),
+                HKD = Convert.ToDouble(OrderDetails["ORDER_PRICE"]),
                 PAYMENT_STATUS = "failed",
                 PAYMENT_METHOD = "Card",
                 PAYMENT_DESCRIPTION = order.PLAN_NAME + "/" + order.PLAN_DESCRIPTION,
@@ -428,7 +456,7 @@ namespace Barrway.Controllers.API.v1
                 strBody.Replace("<%RESET_LINK%>", (baseUrl + "BusinessAdmin/SubscriptionPlan") ?? "");
                 strBody.Replace("<%BASE_URL%>", baseUrl);
 
-                var emailResult = EmailNotification.SendEmailAsync(userDetails["USER_EMAIL"]?.ToString(), strBody.ToString(), "Barrway - Subscription Payment Failed");
+                var emailResult = await EmailNotification.SendEmailAsync(userDetails["USER_EMAIL"]?.ToString(), strBody.ToString(), "Barrway - Subscription Payment Failed");
             }
 
             var resultPaymentHistory = await _masterService.CreateCompanyPaymentHistory(paymentHistoryModel);
@@ -438,15 +466,15 @@ namespace Barrway.Controllers.API.v1
 
         private async Task<AddUpdateDelete> HandleSubscriptionCancelation(Stripe.Subscription subscription)
         {
-            var OrderDetails = (await _businessUserService.GetUserActiveOrderBySubscriptionId(subscription.Id)).Data;
+            var OrderDetails = (await _businessUserService.GetUserActiveOrderBySubscriptionId(subscription.Id)).Data as IDictionary<string, object>;
 
             var metaData = JsonConvert.DeserializeObject<IDictionary<string, object>>(subscription.Metadata["Data"]);
 
-            BusinessOrderModel ReferecenceOrderDetails = JsonConvert.DeserializeObject<BusinessOrderModel>(JsonConvert.SerializeObject(OrderDetails));
+            //BusinessOrderModel ReferecenceOrderDetails = JsonConvert.DeserializeObject<BusinessOrderModel>(JsonConvert.SerializeObject(OrderDetails));
 
-            var paymentHistory = await _businessUserService.GetCompanyPaymentHistoryByOrderId(OrderDetails["ORDER_NO"]);
+            var paymentHistory = await _businessUserService.GetCompanyPaymentHistoryByOrderId(OrderDetails["ORDER_NO"]?.ToString());
 
-            string Username = OrderDetails["USER_ID"];
+            string Username = OrderDetails["USER_ID"]?.ToString();
 
             // send email to user
 
@@ -475,7 +503,7 @@ namespace Barrway.Controllers.API.v1
                     strBody.Replace("<%RESET_LINK%>", (baseUrl + "BusinessAdmin/SubscriptionPlan") ?? "");
                     strBody.Replace("<%BASE_URL%>", baseUrl);
 
-                    var emailResult = EmailNotification.SendEmailAsync(userDetails["USER_EMAIL"]?.ToString(), strBody.ToString(), "Barrway - Subscription cancelled");
+                    var emailResult = await EmailNotification.SendEmailAsync(userDetails["USER_EMAIL"]?.ToString(), strBody.ToString(), "Barrway - Subscription cancelled");
                 }
                 else
                 {
@@ -498,11 +526,66 @@ namespace Barrway.Controllers.API.v1
                     strBody.Replace("<%PAYMENT_AMOUNT%>", subscription.LatestInvoice.AmountDue.ToString("N2") ?? "");
                     strBody.Replace("<%BASE_URL%>", baseUrl);
 
-                    var emailResult = EmailNotification.SendEmailAsync(userDetails["USER_EMAIL"]?.ToString(), strBody.ToString(), "Barrway - Subscription cancelled");
+                    var emailResult = await EmailNotification.SendEmailAsync(userDetails["USER_EMAIL"]?.ToString(), strBody.ToString(), "Barrway - Subscription cancelled");
                 }
 
 
             }
+
+            return new AddUpdateDelete() { Status = true, Message = "Success" };
+        }
+
+        private async Task<AddUpdateDelete> HandleSubscriptionCreated(Stripe.Subscription subscription)
+        {
+            var OrderDetails = (await _businessUserService.GetUserActiveOrderBySubscriptionId(subscription.Id)).Data as IDictionary<string, object>;
+
+            var metaData = JsonConvert.DeserializeObject<IDictionary<string, object>>(subscription.Metadata["Data"]);
+
+            if (OrderDetails == null)
+            {
+                OrderDetails = (await _businessUserService.GetSingleBusinessOrder(metaData["OrderNo"]?.ToString())).Data as IDictionary<string, object>;
+            }
+            
+            string Username = OrderDetails["USER_ID"]?.ToString();
+
+            // send email to user
+
+            var userDetails = (await _publicUserService.GetSinglePublicUserAccountById(Username)).Data;
+            if (userDetails != null)
+            {
+                StringBuilder strBody = new StringBuilder();
+
+                var baseUrl = string.Format("{0}://{1}/{2}", HttpContext.Current.Request.Url.Scheme, HttpContext.Current.Request.Url.Authority, $"/");
+
+                string emailTemplate = "";
+
+                using (StreamReader sr = new StreamReader(HttpContext.Current.Server.MapPath("~/EmailTemplates/ActiveSubscription.html")))
+                {
+                    emailTemplate = sr.ReadToEnd();
+                }
+
+                strBody.Append(emailTemplate);
+                strBody.Replace("<%FIRST_NAME%>", userDetails["FIRST_NAME"]?.ToString() ?? "");
+                strBody.Replace("<%USER_ID%>", userDetails["USER_ID"]?.ToString() ?? "");
+                strBody.Replace("<%PLAN_NAME%>", metaData["PlanName"]?.ToString() ?? "");
+                strBody.Replace("<%PAYMENT_AMOUNT%>", subscription.LatestInvoice.AmountDue.ToString("N2") ?? "");
+                strBody.Replace("<%RESET_LINK%>", (baseUrl + "BusinessAdmin/SubscriptionPlan") ?? "");
+                strBody.Replace("<%BASE_URL%>", baseUrl);
+
+                var emailResult = await EmailNotification.SendEmailAsync(userDetails["USER_EMAIL"]?.ToString(), strBody.ToString(), "Barrway - Subscription activated");
+
+
+            }
+
+            return new AddUpdateDelete() { Status = true, Message = "Success" };
+        }
+
+        private async Task<AddUpdateDelete> HandleInvoiceCreated(Invoice invoice)
+        {
+            var invoiceService = new InvoiceService();
+
+            invoiceService.FinalizeInvoice(invoice.Id);
+            //invoiceService.Pay(invoice.Id);
 
             return new AddUpdateDelete() { Status = true, Message = "Success" };
         }

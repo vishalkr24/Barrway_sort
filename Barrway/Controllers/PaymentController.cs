@@ -31,6 +31,9 @@ using Barrway.DTO.Paypal.Requests;
 using Barrway.DTO.Paypal;
 using NLog;
 using Unity;
+using DocumentFormat.OpenXml.Office2010.Excel;
+using DocumentFormat.OpenXml.Drawing.Charts;
+using System.Net.PeerToPeer;
 
 namespace Barrway.Controllers
 {
@@ -1944,7 +1947,7 @@ namespace Barrway.Controllers
             var orderData = await businessUserService.GetSingleBusinessOrder(OrderNo);
 
             var PackageData = await masterService.GetSingleCompanyPackage(model.PACKAGE_ID);
-            
+
             Session["OrderNo"] = OrderNo;
 
             PackageData.Data.Add("OrderNo", OrderNo);
@@ -2194,9 +2197,9 @@ namespace Barrway.Controllers
                             };
 
                             var schedule = await subscriptionScheduleService.CreateAsync(scheduleOptions);
-                            
+
                             sessionSubscriptionDataOption.Metadata = metaData;
-                            
+
                             options = new SessionCreateOptions
                             {
                                 LineItems = new List<SessionLineItemOptions>
@@ -2234,13 +2237,18 @@ namespace Barrway.Controllers
                         }
                         else
                         {
-                            // schedule type subscriptions
-                            var scheduleOptions = new SubscriptionScheduleCreateOptions
+
+                            if (!string.IsNullOrEmpty(companyDetails.Data["STRIPE_CUSTOMER_ID"]?.ToString()))
                             {
-                                Customer = companyDetails.Data["STRIPE_CUSTOMER_ID"]?.ToString(),
-                                StartDate = DateTimeUtility.Now(), // Or a specific date
-                                Metadata = metaData,
-                                Phases = new List<SubscriptionSchedulePhaseOptions>
+                                var customerService = new CustomerService();
+                                var customer = customerService.Get(companyDetails.Data["STRIPE_CUSTOMER_ID"]?.ToString());
+                                // schedule type subscriptions
+                                var scheduleOptions = new SubscriptionScheduleCreateOptions
+                                {
+                                    Customer = companyDetails.Data["STRIPE_CUSTOMER_ID"]?.ToString(),
+                                    StartDate = DateTimeUtility.Now(), // Or a specific date
+                                    Metadata = metaData,
+                                    Phases = new List<SubscriptionSchedulePhaseOptions>
                                 {
                                     // First phase for the initial payment
                                     new SubscriptionSchedulePhaseOptions
@@ -2263,18 +2271,19 @@ namespace Barrway.Controllers
                                             {
                                                 Price = priceId, // Price ID for the regular payments
                                             }
-                                        },
+                                        }
                                     },
                                 },
-                            };
+                                };
 
-                            var schedule = await subscriptionScheduleService.CreateAsync(scheduleOptions);
-                            
-                            sessionSubscriptionDataOption.Metadata = metaData;
-                            
-                            options = new SessionCreateOptions
-                            {
-                                LineItems = new List<SessionLineItemOptions>
+                                var schedule = await subscriptionScheduleService.CreateAsync(scheduleOptions);
+
+                                sessionSubscriptionDataOption.Metadata = metaData;
+
+
+                                options = new SessionCreateOptions
+                                {
+                                    LineItems = new List<SessionLineItemOptions>
                                 {
                                     new SessionLineItemOptions
                                     {
@@ -2282,13 +2291,70 @@ namespace Barrway.Controllers
                                         Quantity = 1
                                     }
                                 },
-                                Mode = "subscription",
-                                Metadata = metaData,
-                                SubscriptionData = sessionSubscriptionDataOption,
-                                Customer = companyDetails.Data["STRIPE_CUSTOMER_ID"]?.ToString(),
-                                SuccessUrl = ConfigurationManager.AppSettings["baseurl"] + "Payment/BzSuccess?SessionId={CHECKOUT_SESSION_ID}",
-                                CancelUrl = ConfigurationManager.AppSettings["baseurl"] + "Payment/BzCancel?SessionId={CHECKOUT_SESSION_ID}"
-                            };
+                                    Mode = "subscription",
+                                    Metadata = metaData,
+                                    SubscriptionData = sessionSubscriptionDataOption,
+                                    Customer = companyDetails.Data["STRIPE_CUSTOMER_ID"]?.ToString(),
+                                    SuccessUrl = ConfigurationManager.AppSettings["baseurl"] + "Payment/BzSuccess?SessionId={CHECKOUT_SESSION_ID}",
+                                    CancelUrl = ConfigurationManager.AppSettings["baseurl"] + "Payment/BzCancel?SessionId={CHECKOUT_SESSION_ID}"
+                                };
+                            }
+                            else
+                            {
+                                var scheduleOptions = new SubscriptionScheduleCreateOptions
+                                {
+                                    StartDate = DateTimeUtility.Now(), // Or a specific date
+                                    Metadata = metaData,
+                                    Phases = new List<SubscriptionSchedulePhaseOptions>
+                                    {
+                                        // First phase for the initial payment
+                                        new SubscriptionSchedulePhaseOptions
+                                        {
+                                            Items = new List<SubscriptionSchedulePhaseItemOptions>
+                                            {
+                                                new SubscriptionSchedulePhaseItemOptions
+                                                {
+                                                    Price = initialPriceId, // Price ID for the first payment
+                                                }
+                                            },
+                                            EndDate = (orderData.Data["IS_MONTHLY"]?.ToString() == "Y") ? DateTimeUtility.Now().AddMonths(1) : DateTimeUtility.Now().AddYears(1)
+                                        },
+                                        // Second phase for the regular recurring payments
+                                        new SubscriptionSchedulePhaseOptions
+                                        {
+                                            Items = new List<SubscriptionSchedulePhaseItemOptions>
+                                            {
+                                                new SubscriptionSchedulePhaseItemOptions
+                                                {
+                                                    Price = priceId, // Price ID for the regular payments
+                                                }
+                                            }
+                                        },
+                                    },
+                                };
+
+                                var schedule = await subscriptionScheduleService.CreateAsync(scheduleOptions);
+
+                                sessionSubscriptionDataOption.Metadata = metaData;
+
+                                options = new SessionCreateOptions
+                                {
+                                    LineItems = new List<SessionLineItemOptions>
+                                    {
+                                        new SessionLineItemOptions
+                                        {
+                                            Price = initialPriceId,
+                                            Quantity = 1
+                                        }
+                                    },
+                                    Mode = "subscription",
+                                    Metadata = metaData,
+                                    SubscriptionData = sessionSubscriptionDataOption,
+                                    SuccessUrl = ConfigurationManager.AppSettings["baseurl"] + "Payment/BzSuccess?SessionId={CHECKOUT_SESSION_ID}",
+                                    CancelUrl = ConfigurationManager.AppSettings["baseurl"] + "Payment/BzCancel?SessionId={CHECKOUT_SESSION_ID}"
+                                };
+                            }
+
 
                             var service = new SessionService();
                             Session session = service.Create(options);
@@ -2307,7 +2373,7 @@ namespace Barrway.Controllers
 
                             Response.Headers.Add("Location", session.Url);
                         }
-                        
+
                     }
                     else
                     {
@@ -2374,8 +2440,8 @@ namespace Barrway.Controllers
                     }
 
                     // Update subscription id in business order master
-                    string updateOrderQuery = $@"update BUSINESS_ORDER_MASTER_1970 set STRIPE_SUBSCRIPTION_ID = '{SubscriptionId}' where ORDER_NO = '{OrderNo}';";
-                    var updateResult = await sqlFunction.ExecuteSqlCommandQuery(updateOrderQuery);
+                    //string updateOrderQuery = $@"update BUSINESS_ORDER_MASTER_1970 set STRIPE_SUBSCRIPTION_ID = '{SubscriptionId}' where ORDER_NO = '{OrderNo}';";
+                    //var updateResult = await sqlFunction.ExecuteSqlCommandQuery(updateOrderQuery);
                 }
 
                 if (model.PAYMENT_TYPE == "PAYPAL")
@@ -2914,6 +2980,95 @@ namespace Barrway.Controllers
             return new HttpStatusCodeResult(303);
         }
 
+        [HttpPost]
+        public async Task<ActionResult> ReactivateSubscription()
+        {
+            var userDetails = await publicUserService.GetSinglePublicUserAccount(UserIdentity.UserName);
+
+            bool isMonthly = false;
+
+            var PackageData = (await businessUserService.GetUserActiveOrder(UserIdentity.UserName)).Data as IDictionary<string, object>;
+
+            if (PackageData != null)
+            {
+                if (PackageData["IS_FREE_PLAN"]?.ToString() == "Y")
+                {
+                    TempData["ErrorMessage"] = "Subscription can not be reactivated!";
+                    return RedirectToAction("SubscriptionPlan", "BusinessAdmin");
+                }
+
+                DateTime ValidityStartDate = DateTime.Now;
+
+                if (Convert.ToDateTime(PackageData["VALID_TILL"]?.ToString()).Date > DateTime.Now.Date)
+                {
+                    TempData["ErrorMessage"] = "You can only reactivate your subscription once your current package has expired.";
+                    return RedirectToAction("SubscriptionPlan", "BusinessAdmin");
+                    //ValidityStartDate = Convert.ToDateTime(PackageData["VALID_TILL"]?.ToString());
+                }
+
+                if (PackageData["IS_MONTHLY"]?.ToString() == "Y")
+                {
+                    isMonthly = true;
+                }
+                else
+                {
+                    isMonthly = false;
+                }
+
+                var order = new BusinessOrderModel()
+                {
+                    PAYMENT_TYPE = PackageData["PAYMENT_TYPE"]?.ToString(),
+                    PACKAGE_ID = PackageData["PACKAGE_ID"]?.ToString(),
+                    BOOKING_SESSION_COMPANY = PackageData["BOOKING_SESSION_COMPANY"]?.ToString(),
+                    CALENDAR_AVAILABLE = PackageData["CALENDAR_AVAILABLE"]?.ToString(),
+                    COMPANY_ID = PackageData["COMPANY_ID"]?.ToString(),
+                    IS_MONTHLY = PackageData["IS_MONTHLY"]?.ToString(),
+                    PLAN_DESCRIPTION = PackageData["PLAN_DESCRIPTION"]?.ToString(),
+                    PLAN_NAME = PackageData["PLAN_NAME"]?.ToString(),
+                    SESSION_MONTH_COMPANY = PackageData["SESSION_MONTH_COMPANY"]?.ToString(),
+                    VALIDITY_MONTHS = (isMonthly) ? 1 : 12,
+                    VALID_TILL = (isMonthly) ? ValidityStartDate.AddMonths(1).ToString("yyyy-MM-dd HH:mm") : ValidityStartDate.AddYears(1).ToString("yyyy-MM-dd HH:mm"),
+                    ORDER_PRICE = Convert.ToDouble(PackageData["ORDER_PRICE"]?.ToString()),
+                    UPGRADE_PACKAGE_ADJUSTMENT = 0,
+                    ORDER_QTY = 1,
+                    TRANSACTION_FEE = Convert.ToDouble(PackageData["TRANSACTION_FEE"]?.ToString()),
+                    USER_ID = UserIdentity.UserName,
+                    ADMIN_AVAILABLE = PackageData["ADMIN_AVAILABLE"]?.ToString(),
+                    COMPANY_AVAILABLE = PackageData["COMPANY_AVAILABLE"]?.ToString(),
+                    IS_ACTIVE = "N",
+                    IS_FREE_PLAN = "N",
+                    CHANGE_TYPE = PackageData["CHANGE_TYPE"]?.ToString(),
+                    PAYPAL_SUBSCRIPTION_ID = null,
+                    STRIPE_SUBSCRIPTION_ID = null,
+                    PROMOTION_CODE = "",
+                };
+
+                var result = await masterService.CreateBusinessOrder(order);
+                if (result.Status)
+                {
+                    order.ORDER_NO = result.Data;
+
+                    var result2 = await CreateBusinessCheckoutSession(order);
+
+                    return result2;
+
+                }
+                else
+                {
+                    return RedirectToAction("BusinessOrderFailed");
+                }
+
+            }
+            else
+            {
+                TempData["ErrorMessage"] = "Subscription Plan can not be reactivated.";
+                return RedirectToAction("SubscriptionPlan");
+            }
+
+
+
+        }
+
         public class paypalpaymentsessionClass
         {
             [JsonProperty("metadata")]
@@ -2935,7 +3090,7 @@ namespace Barrway.Controllers
             {
                 try
                 {
-                    
+
                     var service = new SessionService();
                     var session = service.Get(SessionId);
                     var PackageData = JsonConvert.DeserializeObject<IDictionary<string, object>>(session.Metadata["Data"]);
@@ -3406,7 +3561,7 @@ namespace Barrway.Controllers
                         PAYMENT_ID = "",
                         PLAN_ID = (PackageData["Id"]).ToString(),
                         COMPANY_ID = PackageData["CompanyId"]?.ToString(),
-                        HKD = (Convert.ToDouble(plan.UnitAmount.ToString()) < 0) ? 0.00: Convert.ToDouble(plan.UnitAmount.ToString()),
+                        HKD = (Convert.ToDouble(plan.UnitAmount.ToString()) < 0) ? 0.00 : Convert.ToDouble(plan.UnitAmount.ToString()),
                         PAYMENT_STATUS = "complete",
                         PAYMENT_METHOD = "Card",
                         PAYMENT_DESCRIPTION = PackageData["PLAN_NAME"]?.ToString() + "/" + PackageData["PLAN_DESC"]?.ToString(),
