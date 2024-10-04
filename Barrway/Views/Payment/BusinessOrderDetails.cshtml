@@ -472,7 +472,7 @@
                                     </tr>
                                 }
 
-                                @if (differenceAmount > 0 && Model.Order.UPGRADE_PACKAGE_ADJUSTMENT > 0)
+                                @if (differenceAmount > 0 && isZeroBalance)
                                 {
                                     <tr>
                                         <td width="100%" colspan="2" class="pt-0">

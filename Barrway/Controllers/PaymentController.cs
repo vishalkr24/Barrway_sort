@@ -1378,8 +1378,6 @@ namespace Barrway.Controllers
 
         }
 
-
-
         public async Task<ActionResult> SessionPaypalsuccess()
         {
 
@@ -2960,7 +2958,7 @@ namespace Barrway.Controllers
                     };
 
                     // Update subscription id in business order master
-                    string updateOrderQuery = $@"update BUSINESS_ORDER_MASTER_1970 set PAYPAL_SUBSCRIPTION_ID = '{SubscriptionId}' where ORDER_NO = '{OrderNo}';";
+                    string updateOrderQuery = $@"update BUSINESS_ORDER_MASTER_1970 set PAYPAL_SUBSCRIPTION_ID = '{data.SubscriptionId}' where ORDER_NO = '{OrderNo}';";
                     var updateResult = await sqlFunction.ExecuteSqlCommandQuery(updateOrderQuery);
 
                     Session["PLAN"] = data;
@@ -3480,37 +3478,37 @@ namespace Barrway.Controllers
             {
                 var plan = Session["PLAN"] as paypalpaymentsessionClass;
                 var PackageData = JsonConvert.DeserializeObject<IDictionary<string, object>>(plan.Metadata["Data"]);
-
-                string query = $@"update ORDER_MASTER_1953 set PAYMENT_STATUS = 'Open' where ORDER_NO = '{PackageData["OrderNo"].ToString()}' ";
+               
+                string query = $@"update ORDER_MASTER_1953 set PAYMENT_STATUS = 'failed' where ORDER_NO = '{PackageData["OrderNo"].ToString()}' ";
                 //string query = $@"update ORDER_MASTER_1953 set PAYMENT_STATUS = 'Open',PAYMENT_ID = '{session.PaymentIntentId}' where ORDER_NO = '{PackageData["OrderNo"].ToString()}' ";
                 var updateResult = await sqlFunction.ExecuteSqlCommandQuery(query);
 
-                PaymentTrackerModel tracker = new PaymentTrackerModel()
-                {
-                    ORDER_NO = PackageData["OrderNo"].ToString(),
-                    PAYMENT_REQUEST_JSON = "",
-                    RESPONSE_TIME = DateTimeUtility.Now(),
-                    PAYMENT_RESPONSE_JSON = ""
-                };
+                //PaymentTrackerModel tracker = new PaymentTrackerModel()
+                //{
+                //    ORDER_NO = PackageData["OrderNo"].ToString(),
+                //    PAYMENT_REQUEST_JSON = "",
+                //    RESPONSE_TIME = DateTimeUtility.Now(),
+                //    PAYMENT_RESPONSE_JSON = ""
+                //};
 
-                var data = await masterService.CreatePaymentTracker(tracker);
+                //var data = await masterService.CreatePaymentTracker(tracker);
 
-                CompanyPaymentHistoryModel paymentHistoryModel = new CompanyPaymentHistoryModel()
-                {
-                    PAYMENT_ID = "",
-                    PLAN_ID = (PackageData["Id"]).ToString(),
-                    COMPANY_ID = PackageData["CompanyId"]?.ToString(),
-                    // HKD = (long)session.AmountTotal / 100,
-                    //HKD = 0,
-                    HKD = (long)plan.UnitAmount,
-                    PAYMENT_STATUS = "open",
-                    PAYMENT_METHOD = "PayPal",
-                    PAYMENT_DESCRIPTION = PackageData["PLAN_NAME"]?.ToString() + "/" + PackageData["PLAN_DESC"]?.ToString(),
-                    PAYMENT_DATE = DateTimeUtility.Now(),
-                    ORDER_ID = PackageData["OrderNo"].ToString()
-                };
+                //CompanyPaymentHistoryModel paymentHistoryModel = new CompanyPaymentHistoryModel()
+                //{
+                //    PAYMENT_ID = "",
+                //    PLAN_ID = (PackageData["Id"]).ToString(),
+                //    COMPANY_ID = PackageData["CompanyId"]?.ToString(),
+                //    // HKD = (long)session.AmountTotal / 100,
+                //    //HKD = 0,
+                //    HKD = (long)plan.UnitAmount,
+                //    PAYMENT_STATUS = "open",
+                //    PAYMENT_METHOD = "PayPal",
+                //    PAYMENT_DESCRIPTION = PackageData["PLAN_NAME"]?.ToString() + "/" + PackageData["PLAN_DESC"]?.ToString(),
+                //    PAYMENT_DATE = DateTimeUtility.Now(),
+                //    ORDER_ID = PackageData["OrderNo"].ToString()
+                //};
 
-                var resultPaymentHistory = await masterService.CreateCompanyPaymentHistory(paymentHistoryModel);
+                //var resultPaymentHistory = await masterService.CreateCompanyPaymentHistory(paymentHistoryModel);
 
                 ViewBag.PaymentId = PackageData["OrderNo"].ToString();
                 Session["PLAN"] = null;
@@ -3531,45 +3529,51 @@ namespace Barrway.Controllers
             {
                 try
                 {
-                    var response = await _paypalClient.GetAuthorizationRequest();
-                    _paypalClient.SetToken(response.access_token);
-
                     var PackageData = JsonConvert.DeserializeObject<IDictionary<string, object>>(plan.Metadata["Data"]);
 
-                    var cancelSubscriptionResult = await ExecuteCanceSubscription(PackageData["CompanyId"]?.ToString());
-
-                    var subscription = await _paypalClient.GetSubscriptionDetails(plan.SubscriptionId);
-
-                    string query = $@"  update BUSINESS_ORDER_MASTER_1970 set PAYMENT_STATUS = 'complete', PROMOTION_CODE = '{PackageData["PromotionCode"]?.ToString()}', PAYPAL_SUBSCRIPTION_ID = '{plan.SubscriptionId}' ,PAYMENT_ID = '{plan.SubscriptionId}', PAYMENT_DATE = '{DateTimeUtility.Now().ToString("yyyy-MM-dd HH:mm")}', IS_ACTIVE = 'Y' where ORDER_NO = '{PackageData["OrderNo"].ToString()}';
-                                        update BUSINESS_ORDER_MASTER_1970 set IS_ACTIVE = 'N' where ORDER_NO != '{PackageData["OrderNo"].ToString()}' and USER_ID = '{UserIdentity.UserName}';
-                                        update USER_MASTER_1915 set PAYPAL_SUBSCRIPTION_ID = '{plan.SubscriptionId}', STRIPE_SUBSCRIPTION_ID = null where USER_ID = '{UserIdentity.UserName}';";
+                    string query = $@"update BUSINESS_ORDER_MASTER_1970 set PROMOTION_CODE = '{PackageData["PromotionCode"]?.ToString()}', PAYMENT_STATUS = 'processing' where ORDER_NO = '{PackageData["OrderNo"].ToString()}';
+                                      update USER_MASTER_1915 set STRIPE_SUBSCRIPTION_ID = null, PAYPAL_SUBSCRIPTION_ID = '{plan.SubscriptionId}' where USER_ID = '{UserIdentity.UserName}';";
                     var updateResult = await sqlFunction.ExecuteSqlCommandQuery(query);
 
-                    PaymentTrackerModel tracker = new PaymentTrackerModel()
-                    {
-                        ORDER_NO = PackageData["OrderNo"].ToString(),
-                        PAYMENT_REQUEST_JSON = "",
-                        RESPONSE_TIME = DateTimeUtility.Now(),
-                        PAYMENT_RESPONSE_JSON = ""
-                    };
+                    //var response = await _paypalClient.GetAuthorizationRequest();
+                    //_paypalClient.SetToken(response.access_token);
 
-                    var result = await masterService.CreatePaymentTracker(tracker);
+                    //var PackageData = JsonConvert.DeserializeObject<IDictionary<string, object>>(plan.Metadata["Data"]);
 
-                    CompanyPaymentHistoryModel paymentHistoryModel = new CompanyPaymentHistoryModel()
-                    {
-                        //PAYMENT_ID = session.PaymentIntentId,
-                        PAYMENT_ID = "",
-                        PLAN_ID = (PackageData["Id"]).ToString(),
-                        COMPANY_ID = PackageData["CompanyId"]?.ToString(),
-                        HKD = (Convert.ToDouble(plan.UnitAmount.ToString()) < 0) ? 0.00 : Convert.ToDouble(plan.UnitAmount.ToString()),
-                        PAYMENT_STATUS = "complete",
-                        PAYMENT_METHOD = "Card",
-                        PAYMENT_DESCRIPTION = PackageData["PLAN_NAME"]?.ToString() + "/" + PackageData["PLAN_DESC"]?.ToString(),
-                        PAYMENT_DATE = DateTimeUtility.Now(),
-                        ORDER_ID = PackageData["OrderNo"].ToString()
-                    };
+                    //var cancelSubscriptionResult = await ExecuteCanceSubscription(PackageData["CompanyId"]?.ToString());
 
-                    var resultPaymentHistory = await masterService.CreateCompanyPaymentHistory(paymentHistoryModel);
+                    //var subscription = await _paypalClient.GetSubscriptionDetails(plan.SubscriptionId);
+
+                    //string query = $@"  update BUSINESS_ORDER_MASTER_1970 set PAYMENT_STATUS = 'complete', PROMOTION_CODE = '{PackageData["PromotionCode"]?.ToString()}', PAYPAL_SUBSCRIPTION_ID = '{plan.SubscriptionId}' ,PAYMENT_ID = '{plan.SubscriptionId}', PAYMENT_DATE = '{DateTimeUtility.Now().ToString("yyyy-MM-dd HH:mm")}', IS_ACTIVE = 'Y' where ORDER_NO = '{PackageData["OrderNo"].ToString()}';
+                    //                    update BUSINESS_ORDER_MASTER_1970 set IS_ACTIVE = 'N' where ORDER_NO != '{PackageData["OrderNo"].ToString()}' and USER_ID = '{UserIdentity.UserName}';
+                    //                    update USER_MASTER_1915 set PAYPAL_SUBSCRIPTION_ID = '{plan.SubscriptionId}', STRIPE_SUBSCRIPTION_ID = null where USER_ID = '{UserIdentity.UserName}';";
+                    //var updateResult = await sqlFunction.ExecuteSqlCommandQuery(query);
+
+                    //PaymentTrackerModel tracker = new PaymentTrackerModel()
+                    //{
+                    //    ORDER_NO = PackageData["OrderNo"].ToString(),
+                    //    PAYMENT_REQUEST_JSON = "",
+                    //    RESPONSE_TIME = DateTimeUtility.Now(),
+                    //    PAYMENT_RESPONSE_JSON = ""
+                    //};
+
+                    //var result = await masterService.CreatePaymentTracker(tracker);
+
+                    //CompanyPaymentHistoryModel paymentHistoryModel = new CompanyPaymentHistoryModel()
+                    //{
+                    //    //PAYMENT_ID = session.PaymentIntentId,
+                    //    PAYMENT_ID = "",
+                    //    PLAN_ID = (PackageData["Id"]).ToString(),
+                    //    COMPANY_ID = PackageData["CompanyId"]?.ToString(),
+                    //    HKD = (Convert.ToDouble(plan.UnitAmount.ToString()) < 0) ? 0.00 : Convert.ToDouble(plan.UnitAmount.ToString()),
+                    //    PAYMENT_STATUS = "complete",
+                    //    PAYMENT_METHOD = "Card",
+                    //    PAYMENT_DESCRIPTION = PackageData["PLAN_NAME"]?.ToString() + "/" + PackageData["PLAN_DESC"]?.ToString(),
+                    //    PAYMENT_DATE = DateTimeUtility.Now(),
+                    //    ORDER_ID = PackageData["OrderNo"].ToString()
+                    //};
+
+                    //var resultPaymentHistory = await masterService.CreateCompanyPaymentHistory(paymentHistoryModel);
 
                     //CompanySubscriptionDetailsModel details = new CompanySubscriptionDetailsModel()
                     //{
@@ -3771,7 +3775,7 @@ namespace Barrway.Controllers
             catch (StripeException ex)
             {
                 // Handle any Stripe errors
-                return Json(new { error = ex.StripeError.Message });
+                return Json(new AddUpdateDelete() { Status = false, Message = ex.Message });
             }
         }
 

@@ -142,19 +142,22 @@ namespace Barrway.Controllers
 
                 List<RecentChatFirebaseModel> messages = new List<RecentChatFirebaseModel>();
 
-                foreach (var item in companyListData)
+                if (companyListData != null)
                 {
-                    messages.Add(new RecentChatFirebaseModel()
+                    foreach (var item in companyListData)
                     {
-                        user_id = item["USER_MASTER_ID"]?.ToString(),
-                        name = item["FIRST_NAME"]?.ToString() + " " + item["LAST_NAME"]?.ToString() + " (" + item["USER_ID"]?.ToString() + ")",
-                        message = "",
-                        time = 0,
-                        seen = false,
-                        image = ConfigurationManager.AppSettings["baseurl"] + item["PROFILE_PHOTO_PATH"]?.ToString()?.Replace("~", "")
-                    });
+                        messages.Add(new RecentChatFirebaseModel()
+                        {
+                            user_id = item["USER_MASTER_ID"]?.ToString(),
+                            name = item["FIRST_NAME"]?.ToString() + " " + item["LAST_NAME"]?.ToString() + " (" + item["USER_ID"]?.ToString() + ")",
+                            message = "",
+                            time = 0,
+                            seen = false,
+                            image = ConfigurationManager.AppSettings["baseurl"] + item["PROFILE_PHOTO_PATH"]?.ToString()?.Replace("~", "")
+                        });
+                    }
                 }
-
+                
                 return Json(new AddUpdateDelete() { Status = true, Message = "Success", Data = messages }, JsonRequestBehavior.AllowGet);
             }
             catch (Exception ex)
