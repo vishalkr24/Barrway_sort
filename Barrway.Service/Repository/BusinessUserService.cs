@@ -26,6 +26,7 @@ using System.Reflection;
 using Firebase.Auth;
 using System.Runtime.InteropServices.WindowsRuntime;
 using System.IO.Packaging;
+using PayPalCheckoutSdk.Orders;
 
 namespace Barrway.Service.Repository
 {
@@ -3355,8 +3356,26 @@ FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
 
         public async Task<AddUpdateDelete> GetSingleBusinessOrder(string OrderNo)
         {
-            string query = $@"select bom.*, bpm.PLAN_NAME from BUSINESS_ORDER_MASTER_1970 bom
+            string query = $@"select bom.*, bpm.PLAN_NAME, bpm.PLAN_PRICE, bpm.YEARLY_PRICE from BUSINESS_ORDER_MASTER_1970 bom
                               join BUSINESS_PLAN_MASTER_1966 bpm on bom.PACKAGE_ID = bpm.Id where bom.ORDER_NO = '{OrderNo}'";
+
+            var Result = await sqlFunction.ExecuteSqlQuery(query);
+
+            if (Result.Count > 0)
+            {
+                var order = Result.FirstOrDefault();
+                return new AddUpdateDelete() { Status = true, Message = AppMessage.Success, Data = order };
+            }
+            else
+            {
+                return new AddUpdateDelete() { Status = false, Message = AppMessage.NotFound };
+            }
+        }
+
+        public async Task<AddUpdateDelete> GetSingleBusinessOrderBySubscriptionId(string SubscriptionId)
+        {
+            string query = $@"select top 1 bom.*, bpm.PLAN_NAME, bpm.PLAN_PRICE, bpm.YEARLY_PRICE from BUSINESS_ORDER_MASTER_1970 bom
+                              join BUSINESS_PLAN_MASTER_1966 bpm on bom.PACKAGE_ID = bpm.Id where bom.PAYPAL_SUBSCRIPTION_ID = '{SubscriptionId}' or bom.STRIPE_SUBSCRIPTION_ID = '{SubscriptionId}'";
 
             var Result = await sqlFunction.ExecuteSqlQuery(query);
 
@@ -3409,7 +3428,8 @@ FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
         {
             try
             {
-                string query = $@"select * from BUSINESS_ORDER_MASTER_1970 where (STRIPE_SUBSCRIPTION_ID = '{SubscriptionId}' or PAYPAL_SUBSCRIPTION_ID = '{SubscriptionId}') and IS_ACTIVE = 'Y'";
+                string query = $@"select bom.*, bpm.PLAN_NAME, bpm.PLAN_PRICE, bpm.YEARLY_PRICE from BUSINESS_ORDER_MASTER_1970 bom
+                              join BUSINESS_PLAN_MASTER_1966 bpm on bom.PACKAGE_ID = bpm.Id where (bom.STRIPE_SUBSCRIPTION_ID = '{SubscriptionId}' or bom.PAYPAL_SUBSCRIPTION_ID = '{SubscriptionId}') and bom.IS_ACTIVE = 'Y'";
 
                 var Result = await sqlFunction.ExecuteSqlQuery(query);
 

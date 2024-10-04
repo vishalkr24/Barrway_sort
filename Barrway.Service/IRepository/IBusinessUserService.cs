@@ -150,6 +150,7 @@ namespace Barrway.Service.IRepository
         Task<AddUpdateDelete> GetPackageChangeType(string packageId, string Username);
 
         Task<AddUpdateDelete> GetSingleBusinessOrder(string OrderNo);
+        Task<AddUpdateDelete> GetSingleBusinessOrderBySubscriptionId(string SubscriptionId);
 
         Task<AddUpdateDelete> GetCompleteBusinessOrderPerUser(string Username);
 

@@ -499,7 +499,7 @@ namespace Barrway.Service.Repository
                         join USER_MASTER_1915 publicUser on publicUser.USER_ID = account.USER_ID
                         where publicUser.Id = N'" + UserId + "'";
 
-            List<IDictionary<string, object>> businessWebsiteResult = await sqlFunction.ExecuteSqlQuery(query);
+            var businessWebsiteResult = await sqlFunction.ExecuteSqlQuery(query);
 
             if (businessWebsiteResult.Count > 0)
             {

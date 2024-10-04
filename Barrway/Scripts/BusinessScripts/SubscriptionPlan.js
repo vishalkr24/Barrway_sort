@@ -62,6 +62,8 @@ function initStripe() {
         }).then(function (check) {
             if (check) {
                 createPayment();
+            } else {
+                hideLoader();
             }
         })
         
@@ -177,6 +179,12 @@ async function createPayment() {
                         });
                     }
 
+                } else if (!response.Status) {
+                    swal({
+                        icon: "error",
+                        text: response.Message
+                    });
+                    hideLoader();
                 }
 
             }

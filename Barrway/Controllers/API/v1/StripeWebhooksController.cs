@@ -79,6 +79,8 @@ namespace Barrway.Controllers.API.v1
                 var stripeEvent = EventUtility.ConstructEvent(json,
                     headersDictionary["Stripe-Signature"], endpointSecret);
 
+                logger.Info(stripeEvent.Type.ToString());
+
                 if (stripeEvent.Type == Events.InvoiceCreated)
                 {
                     var invoice = stripeEvent.Data.Object as Invoice;
@@ -154,28 +156,28 @@ namespace Barrway.Controllers.API.v1
                 bool isMonthly = (OrderDetails["IS_MONTHLY"] == "Y") ? true : false;
                 BusinessOrderModel order = new BusinessOrderModel();
 
-                if (paymentHistory.Status)
-                {
-                    // First payment response is already recorded
-                    // cancel ReferecenceOrderDetails.ORDER_NO subscription
-                    // Need to create a new order with payment history
+                // --------------- previous subscription cancellation module ------------------- //
 
+                var ActiveOrder = (await _businessUserService.GetUserActiveOrder(Username)).Data as IDictionary<string, object>;
+
+                if (ActiveOrder != null)
+                {
                     string paypalSubscriptionId = "";
                     string stripeSubscriptionId = "";
 
                     try
                     {
-                        if (!string.IsNullOrEmpty(OrderDetails["PAYPAL_SUBSCRIPTION_ID"]?.ToString()))
+                        if (!string.IsNullOrEmpty(ActiveOrder["PAYPAL_SUBSCRIPTION_ID"]?.ToString()))
                         {
-                            paypalSubscriptionId = OrderDetails["PAYPAL_SUBSCRIPTION_ID"]?.ToString();
+                            paypalSubscriptionId = ActiveOrder["PAYPAL_SUBSCRIPTION_ID"]?.ToString();
                         }
 
-                        if (!string.IsNullOrEmpty(OrderDetails["STRIPE_SUBSCRIPTION_ID"]?.ToString()))
+                        if (!string.IsNullOrEmpty(ActiveOrder["STRIPE_SUBSCRIPTION_ID"]?.ToString()))
                         {
-                            stripeSubscriptionId = OrderDetails["STRIPE_SUBSCRIPTION_ID"]?.ToString();
+                            stripeSubscriptionId = ActiveOrder["STRIPE_SUBSCRIPTION_ID"]?.ToString();
                         }
                     }
-                    catch (Exception ex) {  };
+                    catch (Exception ex) { };
 
                     if (paypalSubscriptionId == SubscriptionId || stripeSubscriptionId == SubscriptionId)
                     {
@@ -186,30 +188,37 @@ namespace Barrway.Controllers.API.v1
                         // payment is for a new subscription, new subscription is activated, need to cancel the subscription
                         try
                         {
-                            if (OrderDetails["PAYMENT_TYPE"]?.ToString() == "STRIPE")
+                            if (ActiveOrder["PAYMENT_TYPE"]?.ToString() == "STRIPE")
                             {
                                 // cancel stripe subscription
-                                string OldSubscriptionId = OrderDetails["STRIPE_SUBSCRIPTION_ID"]?.ToString();
+                                string OldSubscriptionId = ActiveOrder["STRIPE_SUBSCRIPTION_ID"]?.ToString();
 
                                 if (!string.IsNullOrEmpty(OldSubscriptionId))
                                 {
-                                    var cancelSubscription = await subscriptionService.CancelAsync(OldSubscriptionId);
+                                    var currentSubscription = subscriptionService.Get(OldSubscriptionId);
 
-                                    // Check the status of the PaymentIntent
-                                    if (subscription.Status == "canceled")
+                                    if (currentSubscription.Status != SubscriptionStatuses.Canceled)
                                     {
-                                        //subscription cancelled
+                                        var cancelSubscription = await subscriptionService.CancelAsync(OldSubscriptionId);
+
+                                        // Check the status of the PaymentIntent
+                                        if (subscription.Status == "canceled")
+                                        {
+                                            //subscription cancelled
+                                        }
+                                        else
+                                        {
+                                            //subscription not cancelled
+                                        }
                                     }
-                                    else
-                                    {
-                                        //subscription not cancelled
-                                    }
+
+
                                 }
 
                             }
                             else
                             {
-                                string OldSubscriptionId = OrderDetails["PAYPAL_SUBSCRIPTION_ID"]?.ToString();
+                                string OldSubscriptionId = ActiveOrder["PAYPAL_SUBSCRIPTION_ID"]?.ToString();
 
                                 if (!string.IsNullOrEmpty(OldSubscriptionId))
                                 {
@@ -240,6 +249,15 @@ namespace Barrway.Controllers.API.v1
                         }
 
                     }
+                }
+                
+                // -------------- end subscription cancellation --------------- //
+
+                if (paymentHistory.Status)
+                {
+                    // First payment response is already recorded
+                    // cancel ReferecenceOrderDetails.ORDER_NO subscription
+                    // Need to create a new order with payment history
 
                     order = new BusinessOrderModel()
                     {
@@ -374,7 +392,7 @@ namespace Barrway.Controllers.API.v1
                     UPGRADE_PACKAGE_ADJUSTMENT = 0,
                     ORDER_QTY = 1,
                     TRANSACTION_FEE = Convert.ToDouble(OrderDetails["TRANSACTION_FEE"]?.ToString()),
-                    USER_ID = User.Identity.Name,
+                    USER_ID = Username,
                     PAYMENT_ID = invoice.PaymentIntentId,
                     PAYMENT_STATUS = "complete",
                     ADMIN_AVAILABLE = OrderDetails["ADMIN_AVAILABLE"]?.ToString(),
@@ -402,7 +420,7 @@ namespace Barrway.Controllers.API.v1
 
             }
 
-            string query = $@"update BUSINESS_ORDER_MASTER_1970 set STRIPE_SUBSCRIPTION_ID = '{SubscriptionId}', PAYMENT_STATUS = 'complete', PAYMENT_ID = '{invoice.PaymentIntentId}', PAYMENT_DATE = '{DateTimeUtility.Now().ToString("yyyy-MM-dd HH:mm")}', IS_ACTIVE = 'Y' where ORDER_NO = '{OrderNo}';
+            string query = $@"update BUSINESS_ORDER_MASTER_1970 set STRIPE_SUBSCRIPTION_ID = '{SubscriptionId}', PAYMENT_STATUS = 'complete', PAYMENT_ID = '{invoice.PaymentIntentId}', PAYMENT_DATE = '{DateTimeUtility.Now().ToString("yyyy-MM-dd HH:mm")}', IS_ACTIVE = 'N' where ORDER_NO = '{OrderNo}';
                                     update USER_MASTER_1915 set PAYPAL_SUBSCRIPTION_ID = null, STRIPE_SUBSCRIPTION_ID = '{SubscriptionId}', STRIPE_DEFAULT_PAYMENT_METHOD_ID = '{subscription.DefaultPaymentMethodId}', STRIPE_CUSTOMER_ID = '{CustomerId}' where USER_ID = '{Username}';";
             var updateResult = await _sqlFunction.ExecuteSqlCommandQuery(query);
 
@@ -416,6 +434,9 @@ namespace Barrway.Controllers.API.v1
 
             var result2 = await _masterService.CreatePaymentTracker(tracker);
 
+            var paymentIntentService = new PaymentIntentService();
+            var paymentIntent = paymentIntentService.Get(invoice.PaymentIntentId);
+
             CompanyPaymentHistoryModel paymentHistoryModel = new CompanyPaymentHistoryModel()
             {
                 PAYMENT_ID = invoice.PaymentIntentId,
@@ -427,12 +448,12 @@ namespace Barrway.Controllers.API.v1
                 PAYMENT_DESCRIPTION = order.PLAN_NAME + "/" + order.PLAN_DESCRIPTION,
                 PAYMENT_DATE = Convert.ToDateTime(order.PAYMENT_DATE),
                 ORDER_ID = OrderNo,
-                PAYMENT_FAILURE_REASON = invoice.PaymentIntent.LastPaymentError.Message
+                PAYMENT_FAILURE_REASON = paymentIntent.LastPaymentError.Message
             };
 
             // send email to user
 
-            var userDetails = (await _publicUserService.GetSinglePublicUserAccountById(Username)).Data;
+            var userDetails = (await _publicUserService.GetSinglePublicUserAccount(Username)).Data;
             if (userDetails != null)
             {
                 StringBuilder strBody = new StringBuilder();
@@ -474,61 +495,34 @@ namespace Barrway.Controllers.API.v1
 
             var paymentHistory = await _businessUserService.GetCompanyPaymentHistoryByOrderId(OrderDetails["ORDER_NO"]?.ToString());
 
+            bool isMonthly = (OrderDetails["IS_MONTHLY"]?.ToString() == "Y") ? true : false;
             string Username = OrderDetails["USER_ID"]?.ToString();
 
             // send email to user
 
-            var userDetails = (await _publicUserService.GetSinglePublicUserAccountById(Username)).Data;
+            var userDetails = (await _publicUserService.GetSinglePublicUserAccount(Username)).Data;
             if (userDetails != null)
             {
-                if (subscription.Status == "unpaid" || subscription.Status == "past_due")
+                //"User opted to cancel the subscription immediately.";
+                StringBuilder strBody = new StringBuilder();
+
+                var baseUrl = string.Format("{0}://{1}/{2}", HttpContext.Current.Request.Url.Scheme, HttpContext.Current.Request.Url.Authority, $"/");
+
+                string emailTemplate = "";
+
+                using (StreamReader sr = new StreamReader(HttpContext.Current.Server.MapPath("~/EmailTemplates/CancelSubscription.html")))
                 {
-                    //"Canceled due to payment failure.";
-                    StringBuilder strBody = new StringBuilder();
-
-                    var baseUrl = string.Format("{0}://{1}/{2}", HttpContext.Current.Request.Url.Scheme, HttpContext.Current.Request.Url.Authority, $"/");
-
-                    string emailTemplate = "";
-
-                    using (StreamReader sr = new StreamReader(HttpContext.Current.Server.MapPath("~/EmailTemplates/CancelSubscriptionDueToPaymentFailure.html")))
-                    {
-                        emailTemplate = sr.ReadToEnd();
-                    }
-
-                    strBody.Append(emailTemplate);
-                    strBody.Replace("<%FIRST_NAME%>", userDetails["FIRST_NAME"]?.ToString() ?? "");
-                    strBody.Replace("<%USER_ID%>", userDetails["USER_ID"]?.ToString() ?? "");
-                    strBody.Replace("<%PLAN_NAME%>", metaData["PlanName"]?.ToString() ?? "");
-                    strBody.Replace("<%PAYMENT_AMOUNT%>", subscription.LatestInvoice.AmountDue.ToString("N2") ?? "");
-                    strBody.Replace("<%RESET_LINK%>", (baseUrl + "BusinessAdmin/SubscriptionPlan") ?? "");
-                    strBody.Replace("<%BASE_URL%>", baseUrl);
-
-                    var emailResult = await EmailNotification.SendEmailAsync(userDetails["USER_EMAIL"]?.ToString(), strBody.ToString(), "Barrway - Subscription cancelled");
-                }
-                else
-                {
-                    //"User opted to cancel the subscription immediately.";
-                    StringBuilder strBody = new StringBuilder();
-
-                    var baseUrl = string.Format("{0}://{1}/{2}", HttpContext.Current.Request.Url.Scheme, HttpContext.Current.Request.Url.Authority, $"/");
-
-                    string emailTemplate = "";
-
-                    using (StreamReader sr = new StreamReader(HttpContext.Current.Server.MapPath("~/EmailTemplates/CancelSubscription.html")))
-                    {
-                        emailTemplate = sr.ReadToEnd();
-                    }
-
-                    strBody.Append(emailTemplate);
-                    strBody.Replace("<%FIRST_NAME%>", userDetails["FIRST_NAME"]?.ToString() ?? "");
-                    strBody.Replace("<%USER_ID%>", userDetails["USER_ID"]?.ToString() ?? "");
-                    strBody.Replace("<%PLAN_NAME%>", metaData["PlanName"]?.ToString() ?? "");
-                    strBody.Replace("<%PAYMENT_AMOUNT%>", subscription.LatestInvoice.AmountDue.ToString("N2") ?? "");
-                    strBody.Replace("<%BASE_URL%>", baseUrl);
-
-                    var emailResult = await EmailNotification.SendEmailAsync(userDetails["USER_EMAIL"]?.ToString(), strBody.ToString(), "Barrway - Subscription cancelled");
+                    emailTemplate = sr.ReadToEnd();
                 }
 
+                strBody.Append(emailTemplate);
+                strBody.Replace("<%FIRST_NAME%>", userDetails["FIRST_NAME"]?.ToString() ?? "");
+                strBody.Replace("<%USER_ID%>", userDetails["USER_ID"]?.ToString() ?? "");
+                strBody.Replace("<%PLAN_NAME%>", metaData["PLAN_NAME"]?.ToString() ?? "");
+                strBody.Replace("<%PAYMENT_AMOUNT%>", ((isMonthly) ? Convert.ToDouble(OrderDetails["PLAN_PRICE"]?.ToString()) : Convert.ToDouble(OrderDetails["YEARLY_PRICE"]?.ToString())).ToString("N2") ?? "");
+                strBody.Replace("<%BASE_URL%>", baseUrl);
+
+                var emailResult = await EmailNotification.SendEmailAsync(userDetails["USER_EMAIL"]?.ToString(), strBody.ToString(), "Barrway - Subscription cancelled");
 
             }
 
@@ -545,12 +539,13 @@ namespace Barrway.Controllers.API.v1
             {
                 OrderDetails = (await _businessUserService.GetSingleBusinessOrder(metaData["OrderNo"]?.ToString())).Data as IDictionary<string, object>;
             }
-            
+
+            bool isMonthly = (OrderDetails["IS_MONTHLY"]?.ToString() == "Y") ? true : false;
             string Username = OrderDetails["USER_ID"]?.ToString();
 
             // send email to user
 
-            var userDetails = (await _publicUserService.GetSinglePublicUserAccountById(Username)).Data;
+            var userDetails = (await _publicUserService.GetSinglePublicUserAccount(Username)).Data;
             if (userDetails != null)
             {
                 StringBuilder strBody = new StringBuilder();
@@ -567,13 +562,12 @@ namespace Barrway.Controllers.API.v1
                 strBody.Append(emailTemplate);
                 strBody.Replace("<%FIRST_NAME%>", userDetails["FIRST_NAME"]?.ToString() ?? "");
                 strBody.Replace("<%USER_ID%>", userDetails["USER_ID"]?.ToString() ?? "");
-                strBody.Replace("<%PLAN_NAME%>", metaData["PlanName"]?.ToString() ?? "");
-                strBody.Replace("<%PAYMENT_AMOUNT%>", subscription.LatestInvoice.AmountDue.ToString("N2") ?? "");
+                strBody.Replace("<%PLAN_NAME%>", metaData["PLAN_NAME"]?.ToString() ?? "");
+                strBody.Replace("<%PAYMENT_AMOUNT%>", ((isMonthly) ? Convert.ToDouble(OrderDetails["PLAN_PRICE"]?.ToString()) : Convert.ToDouble(OrderDetails["YEARLY_PRICE"]?.ToString())).ToString("N2") ?? "");
                 strBody.Replace("<%RESET_LINK%>", (baseUrl + "BusinessAdmin/SubscriptionPlan") ?? "");
                 strBody.Replace("<%BASE_URL%>", baseUrl);
 
                 var emailResult = await EmailNotification.SendEmailAsync(userDetails["USER_EMAIL"]?.ToString(), strBody.ToString(), "Barrway - Subscription activated");
-
 
             }
 
