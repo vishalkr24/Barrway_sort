@@ -156,11 +156,13 @@ namespace Barrway.Service.IRepository
 
         Task<AddUpdateDelete> GetUserActiveOrder(string Username);
 
-        Task<AddUpdateDelete> GetUserAllOrderBySubscriptionId(string SubscriptionId);
-
         Task<AddUpdateDelete> GetUserActiveOrderBySubscriptionId(string SubscriptionId);
 
         Task<AddUpdateDelete> GetSinglePromotionCode(string PromotionCode);
+
+        Task<AddUpdateDelete> CreateWebhookLog(string WebhookId, string Status);
+
+        Task<AddUpdateDelete> UpdateWebhookStatus(string WebhookId, string Status);
 
         Task<AddUpdateDelete> CheckPromotionCodeByUsername(string Id, string Username);
 

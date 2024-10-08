@@ -175,10 +175,30 @@
     /*.card-btn-scp a:focus, .card-btn-scp a:hover {
                 color: #ffffff;
             }*/
+
+    .payment-processing-message {
+        text-align: center;
+        padding: 12px 18px;
+        /*width: max-content;*/
+        background: #e2476c;
+        color: white;
+        border-radius: 6px;
+        margin: auto;
+        margin-bottom: 16px;
+    }
 </style>
+
+
 
 <main id="content" role="main" class="main" style="display:none;">
     <div class="content container-fluid">
+
+        <div class="payment-processing-container hide" id="paymentProcessingContainer">
+            <div class="payment-processing-message">
+                Your payment is still processing your subscription details will be updated and subscription plan will be activated once we received confirmation from payment provider.
+            </div>
+        </div>
+
         <!-- row start -->
         <div class="row">
             <div class="col-md-12">
@@ -188,6 +208,8 @@
                 </div>
             </div>
         </div>
+
+
         <div class="row">
             <div class="col-md-12">
                 <div class="heading">

@@ -2997,13 +2997,6 @@ namespace Barrway.Controllers
 
                 DateTime ValidityStartDate = DateTime.Now;
 
-                if (Convert.ToDateTime(PackageData["VALID_TILL"]?.ToString()).Date > DateTime.Now.Date)
-                {
-                    TempData["ErrorMessage"] = "You can only reactivate your subscription once your current package has expired.";
-                    return RedirectToAction("SubscriptionPlan", "BusinessAdmin");
-                    //ValidityStartDate = Convert.ToDateTime(PackageData["VALID_TILL"]?.ToString());
-                }
-
                 if (PackageData["IS_MONTHLY"]?.ToString() == "Y")
                 {
                     isMonthly = true;
@@ -3011,6 +3004,13 @@ namespace Barrway.Controllers
                 else
                 {
                     isMonthly = false;
+                }
+
+                if (Convert.ToDateTime(PackageData["VALID_TILL"]?.ToString()).Date > DateTime.Now.Date)
+                {
+                    TempData["ErrorMessage"] = "You can only reactivate your subscription once your current package has expired.";
+                    return RedirectToAction("SubscriptionPlan", "BusinessAdmin");
+                    //ValidityStartDate = Convert.ToDateTime(PackageData["VALID_TILL"]?.ToString());
                 }
 
                 var order = new BusinessOrderModel()
@@ -3049,13 +3049,11 @@ namespace Barrway.Controllers
                     var result2 = await CreateBusinessCheckoutSession(order);
 
                     return result2;
-
                 }
                 else
                 {
                     return RedirectToAction("BusinessOrderFailed");
                 }
-
             }
             else
             {
@@ -3103,39 +3101,9 @@ namespace Barrway.Controllers
 
                     // --------------------- These modules will be handled through webhooks -------------------------- //
 
-                    //var cancelSubscriptionResult = await ExecuteCanceSubscription(PackageData["CompanyId"]?.ToString());
-
-                    // activate users subscription as confimation is received from stripe... even if it takes time to process payment user can continue enjoying subscription
                     string query = $@"update BUSINESS_ORDER_MASTER_1970 set PROMOTION_CODE = '{PackageData["PromotionCode"]?.ToString()}' where ORDER_NO = '{PackageData["OrderNo"].ToString()}';
                                       update USER_MASTER_1915 set PAYPAL_SUBSCRIPTION_ID = null, STRIPE_SUBSCRIPTION_ID = '{subscriptionId}', STRIPE_DEFAULT_PAYMENT_METHOD_ID = '{paymentMethodId}', STRIPE_CUSTOMER_ID = '{CustomerId}' where USER_ID = '{UserIdentity.UserName}';";
                     var updateResult = await sqlFunction.ExecuteSqlCommandQuery(query);
-
-                    // --------------------- These modules will be handled through webhooks -------------------------- //
-
-                    //PaymentTrackerModel tracker = new PaymentTrackerModel()
-                    //{
-                    //    ORDER_NO = PackageData["OrderNo"].ToString(),
-                    //    PAYMENT_REQUEST_JSON = "",
-                    //    RESPONSE_TIME = DateTimeUtility.Now(),
-                    //    PAYMENT_RESPONSE_JSON = session.StripeResponse.Content
-                    //};
-
-                    //var result = await masterService.CreatePaymentTracker(tracker);
-
-                    //CompanyPaymentHistoryModel paymentHistoryModel = new CompanyPaymentHistoryModel()
-                    //{
-                    //    PAYMENT_ID = session.PaymentIntentId,
-                    //    PLAN_ID = (PackageData["Id"]).ToString(),
-                    //    COMPANY_ID = PackageData["CompanyId"]?.ToString(),
-                    //    HKD = (long)session.AmountTotal / 100,
-                    //    PAYMENT_STATUS = session.Status,
-                    //    PAYMENT_METHOD = "Card",
-                    //    PAYMENT_DESCRIPTION = PackageData["PLAN_NAME"]?.ToString() + "/" + PackageData["PLAN_DESC"]?.ToString(),
-                    //    PAYMENT_DATE = DateTimeUtility.Now(),
-                    //    ORDER_ID = PackageData["OrderNo"].ToString()
-                    //};
-
-                    //var resultPaymentHistory = await masterService.CreateCompanyPaymentHistory(paymentHistoryModel);
 
                     ViewBag.PaymentId = PackageData["OrderNo"].ToString();
                 }

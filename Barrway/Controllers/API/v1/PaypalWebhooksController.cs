@@ -28,25 +28,25 @@ using Barrway.Service.Repository;
 using Barrway.Utility.Common;
 using Stripe;
 using System.Web;
+using DocumentFormat.OpenXml.Drawing.Charts;
 
 namespace Barrway.Controllers.API.v1
 {
     public class PaypalWebhooksController : ApiController
     {
-        private readonly IWebhookService _webhookService;
         private readonly IBusinessUserService _businessUserService;
         private readonly IMasterService _masterService;
         private readonly ISqlFunction _sqlFunction;
         private readonly IPublicUserService _publicUserService;
         private readonly PayPalClientApi _paypalClient;
 
-        public PaypalWebhooksController(IWebhookService webhookService, IBusinessUserService businessUserService, IMasterService masterService, ISqlFunction sqlFunction, IPublicUserService publicUserService)
+        public PaypalWebhooksController(IBusinessUserService businessUserService, IMasterService masterService, ISqlFunction sqlFunction, IPublicUserService publicUserService)
         {
-            _webhookService = webhookService;
             _businessUserService = businessUserService;
             _masterService = masterService;
             _sqlFunction = sqlFunction;
             _publicUserService = publicUserService;
+            _paypalClient = new PayPalClientApi();
         }
 
         private async Task<string> ReadRequestBody()
@@ -75,6 +75,12 @@ namespace Barrway.Controllers.API.v1
                 {
                     var webhookEvent = JsonConvert.DeserializeObject<WebHookEvent>(json);
 
+                    string webhookId = webhookEvent.id;
+                    var result = await _businessUserService.CreateWebhookLog(webhookId, "PROCESSING");
+
+                    if (!result.Status)
+                        return Ok();
+
                     string eventType = webhookEvent.event_type;
                     string subscriptionId = "";
 
@@ -87,30 +93,37 @@ namespace Barrway.Controllers.API.v1
                     if (string.IsNullOrEmpty(subscriptionId))
                         subscriptionId = webhookEvent.resource?.id;
 
-                    // For Payment Events (COMPLETED or DENIED), the subscription ID is in resource.billing_agreement_id
-
-
                     switch (webhookEvent.event_type)
                     {
                         case "PAYMENT.SALE.COMPLETED":
                             // Add Recurring Payment -- Use webhookEvent.resource to get event data
+                            // This will be called every month
                             await HandlePaymentSuccess(subscriptionId, webhookEvent);
                             break;
                         case "PAYMENT.SALE.DENIED":
+                            // This will also be called every month
                             await HandlePaymentFailure(subscriptionId, webhookEvent);
                             break;
                         case "BILLING.SUBSCRIPTION.ACTIVATED":
                             // Activate the subscription -- Use webhookEvent.resource to get event data
-                            await HandleSubscriptionCreated(subscriptionId, webhookEvent);
+                            // This will be triggered only once
+                            await HandleSubscriptionActivated(subscriptionId, webhookEvent);
                             break;
                         case "BILLING.SUBSCRIPTION.CANCELLED":
                             // Cancel the subscription -- Use webhookEvent.resource to get event data
+                            // This will be triggered only once
                             await HandleSubscriptionCancelation(subscriptionId, webhookEvent);
+                            break;
+                        case "BILLING.SUBSCRIPTION.UPDATED":
+                            // Cancel the subscription -- Use webhookEvent.resource to get event data
+                            // This will be triggered only once
+                            await HandleSubscriptionUpdated(subscriptionId, webhookEvent);
                             break;
 
                     }
-                    //https://api.sandbox.paypal.com/v1/payments/sale/94B86548SC282320N/refund
-                    //I-TBHAH1F8HLEM
+
+                    result = await _businessUserService.UpdateWebhookStatus(webhookId, "COMPLETED");
+
                     return Ok("Success");
                 }
 
@@ -132,7 +145,6 @@ namespace Barrway.Controllers.API.v1
             var isValidEvent = await paypalHelper.VerifyEvent(json, headerDictionary);
 
             return isValidEvent;
-
         }
 
         private async Task<AddUpdateDelete> HandlePaymentSuccess(string SubscriptionId, WebHookEvent webhookEvent)
@@ -144,27 +156,20 @@ namespace Barrway.Controllers.API.v1
             try
             {
                 var subscriptionService = new SubscriptionService();
-                //var subscription = subscriptionService.Get(SubscriptionId);
+                bool subscriptionAlreadyActive = true;
 
-                //var AllOrders = (await _businessUserService.GetUserAllOrderBySubscriptionId(SubscriptionId)).Data as List<IDictionary<string, object>>;
-                var orderRaw = await _businessUserService.GetUserActiveOrderBySubscriptionId(SubscriptionId);
-                var OrderDetails = orderRaw.Data as IDictionary<string, object>;
+                // if order is found means subscription is already activated
+                var OrderDetails = (await _businessUserService.GetUserActiveOrderBySubscriptionId(SubscriptionId)).Data as IDictionary<string, object>;
 
                 if (OrderDetails == null)
                 {
-                    //var metaData = JsonConvert.DeserializeObject<IDictionary<string, object>>(subscription.Metadata["Data"]);
-                    orderRaw = await _businessUserService.GetSingleBusinessOrderBySubscriptionId(SubscriptionId);
-                    OrderDetails = orderRaw.Data as IDictionary<string, object>;
+                    // if order is found here means subscription is a new plan
+                    subscriptionAlreadyActive = false;
+                    OrderDetails = (await _businessUserService.GetSingleBusinessOrderBySubscriptionId(SubscriptionId)).Data as IDictionary<string, object>;
                 }
 
                 if (OrderDetails == null)
-                {
                     return new AddUpdateDelete();
-                }
-
-                //BusinessOrderModel ReferecenceOrderDetails = JsonConvert.DeserializeObject<BusinessOrderModel>(JsonConvert.SerializeObject(OrderDetails));
-
-                var paymentHistory = await _businessUserService.GetCompanyPaymentHistoryByOrderId(OrderDetails["ORDER_NO"]?.ToString());
 
                 Username = OrderDetails["USER_ID"]?.ToString();
 
@@ -227,10 +232,7 @@ namespace Barrway.Controllers.API.v1
                                             //subscription not cancelled
                                         }
                                     }
-
-
                                 }
-
                             }
                             else
                             {
@@ -241,7 +243,7 @@ namespace Barrway.Controllers.API.v1
                                     var response = await _paypalClient.GetAuthorizationRequest();
                                     _paypalClient.SetToken(response.access_token);
 
-                                    var cancelSubscriptionResult = await _paypalClient.CancelSubscription(SubscriptionId, new SubscriptionStatusChangeRequest()
+                                    var cancelSubscriptionResult = await _paypalClient.CancelSubscription(OldSubscriptionId, new SubscriptionStatusChangeRequest()
                                     {
                                         reason = "New subscription activated."
                                     });
@@ -256,7 +258,6 @@ namespace Barrway.Controllers.API.v1
                                         //subscription not cancelled
                                     }
                                 }
-
                             }
                         }
                         catch (Exception ex)
@@ -269,7 +270,7 @@ namespace Barrway.Controllers.API.v1
 
                 // -------------- end subscription cancellation --------------- //
 
-                if (paymentHistory.Status)
+                if (subscriptionAlreadyActive)
                 {
                     // First payment response is already recorded
                     // cancel ReferecenceOrderDetails.ORDER_NO subscription
@@ -293,7 +294,7 @@ namespace Barrway.Controllers.API.v1
                         ORDER_QTY = 1,
                         TRANSACTION_FEE = Convert.ToDouble(OrderDetails["TRANSACTION_FEE"]?.ToString()),
                         USER_ID = Username,
-                        PAYMENT_ID = "invoice.PaymentIntentId",
+                        PAYMENT_ID = webhookEvent.resource?.id,
                         PAYMENT_STATUS = "complete",
                         ADMIN_AVAILABLE = OrderDetails["ADMIN_AVAILABLE"]?.ToString(),
                         COMPANY_AVAILABLE = OrderDetails["COMPANY_AVAILABLE"]?.ToString(),
@@ -321,7 +322,7 @@ namespace Barrway.Controllers.API.v1
                 }
 
                 string query = $@"update BUSINESS_ORDER_MASTER_1970 set IS_ACTIVE = 'N' where ORDER_NO != '{OrderNo}' and USER_ID = '{Username}';
-                                    update BUSINESS_ORDER_MASTER_1970 set PAYPAL_SUBSCRIPTION_ID = '{SubscriptionId}', PAYMENT_STATUS = 'complete', PAYMENT_ID = '{"invoice.PaymentIntentId"}', PAYMENT_DATE = '{DateTimeUtility.Now().ToString("yyyy-MM-dd HH:mm")}', IS_ACTIVE = 'Y' where ORDER_NO = '{OrderNo}';
+                                    update BUSINESS_ORDER_MASTER_1970 set PAYPAL_SUBSCRIPTION_ID = '{SubscriptionId}', PAYMENT_STATUS = 'complete', PAYMENT_ID = '{webhookEvent.resource?.id}', PAYMENT_DATE = '{DateTimeUtility.Now().ToString("yyyy-MM-dd HH:mm")}', IS_ACTIVE = 'Y' where ORDER_NO = '{OrderNo}';
                                     update USER_MASTER_1915 set PAYPAL_SUBSCRIPTION_ID = '{SubscriptionId}', STRIPE_SUBSCRIPTION_ID = null where USER_ID = '{Username}';";
                 var updateResult = await _sqlFunction.ExecuteSqlCommandQuery(query);
 
@@ -337,7 +338,7 @@ namespace Barrway.Controllers.API.v1
 
                 CompanyPaymentHistoryModel paymentHistoryModel = new CompanyPaymentHistoryModel()
                 {
-                    PAYMENT_ID = "invoice.PaymentIntentId",
+                    PAYMENT_ID = webhookEvent.resource?.id,
                     PLAN_ID = order.PACKAGE_ID,
                     COMPANY_ID = order.COMPANY_ID,
                     HKD = order.ORDER_PRICE,
@@ -361,27 +362,23 @@ namespace Barrway.Controllers.API.v1
         {
             string Username = "";
 
-            //var subscriptionService = new SubscriptionService();
-            //var subscription = await subscriptionService.GetAsync(SubscriptionId);
-
             string eventType = webhookEvent.event_type;
+
+            bool subscriptionAlreadyActive = true;
 
             // For Subscription Events like CREATED or CANCELLED, the subscription ID is in resource.id
             string paymentId = webhookEvent.resource?.id;
             string totalAmount = webhookEvent.resource?.total;
 
-            //var AllOrders = (await _businessUserService.GetUserAllOrderBySubscriptionId(SubscriptionId)).Data as List<IDictionary<string, object>>;
-
             var OrderDetails = (await _businessUserService.GetUserActiveOrderBySubscriptionId(SubscriptionId)).Data as IDictionary<string, object>;
 
             if (OrderDetails == null)
             {
+                subscriptionAlreadyActive = false;
                 OrderDetails = (await _businessUserService.GetSingleBusinessOrderBySubscriptionId(SubscriptionId)).Data as IDictionary<string, object>;
             }
 
             //BusinessOrderModel ReferecenceOrderDetails = JsonConvert.DeserializeObject<BusinessOrderModel>(JsonConvert.SerializeObject(OrderDetails));
-
-            var paymentHistory = await _businessUserService.GetCompanyPaymentHistoryByOrderId(OrderDetails["ORDER_NO"]?.ToString());
 
             Username = OrderDetails["USER_ID"]?.ToString();
 
@@ -389,7 +386,7 @@ namespace Barrway.Controllers.API.v1
             bool isMonthly = (OrderDetails["IS_MONTHLY"]?.ToString() == "Y") ? true : false;
             BusinessOrderModel order = new BusinessOrderModel();
 
-            if (paymentHistory.Status)
+            if (subscriptionAlreadyActive)
             {
                 // First payment response is already recorded
                 // Need to create a new order with payment history
@@ -439,8 +436,7 @@ namespace Barrway.Controllers.API.v1
 
             }
 
-            string query = $@"update BUSINESS_ORDER_MASTER_1970 set PAYPAL_SUBSCRIPTION_ID = '{SubscriptionId}', PAYMENT_STATUS = 'complete', PAYMENT_ID = '{paymentId}', PAYMENT_DATE = '{DateTimeUtility.Now().ToString("yyyy-MM-dd HH:mm")}', IS_ACTIVE = 'N' where ORDER_NO = '{OrderNo}';
-                                    update USER_MASTER_1915 set STRIPE_SUBSCRIPTION_ID = null, PAYPAL_SUBSCRIPTION_ID = '{SubscriptionId}' where USER_ID = '{Username}';";
+            string query = $@"update BUSINESS_ORDER_MASTER_1970 set PAYPAL_SUBSCRIPTION_ID = '{SubscriptionId}', PAYMENT_STATUS = 'complete', PAYMENT_ID = '{paymentId}', PAYMENT_DATE = '{DateTimeUtility.Now().ToString("yyyy-MM-dd HH:mm")}', IS_ACTIVE = 'N' where ORDER_NO = '{OrderNo}';";
             var updateResult = await _sqlFunction.ExecuteSqlCommandQuery(query);
 
             PaymentTrackerModel tracker = new PaymentTrackerModel()
@@ -507,12 +503,6 @@ namespace Barrway.Controllers.API.v1
         {
             var OrderDetails = (await _businessUserService.GetUserActiveOrderBySubscriptionId(SubscriptionId)).Data as IDictionary<string, object>;
 
-            //var metaData = JsonConvert.DeserializeObject<IDictionary<string, object>>(subscription.Metadata["Data"]);
-
-            //BusinessOrderModel ReferecenceOrderDetails = JsonConvert.DeserializeObject<BusinessOrderModel>(JsonConvert.SerializeObject(OrderDetails));
-
-            var paymentHistory = await _businessUserService.GetCompanyPaymentHistoryByOrderId(OrderDetails["ORDER_NO"]?.ToString());
-
             bool isMonthly = (OrderDetails["IS_MONTHLY"]?.ToString() == "Y") ? true : false;
             string Username = OrderDetails["USER_ID"]?.ToString();
 
@@ -521,7 +511,6 @@ namespace Barrway.Controllers.API.v1
             var userDetails = (await _publicUserService.GetSinglePublicUserAccount(Username)).Data;
             if (userDetails != null)
             {
-                //"User opted to cancel the subscription immediately.";
                 StringBuilder strBody = new StringBuilder();
 
                 var baseUrl = string.Format("{0}://{1}/{2}", HttpContext.Current.Request.Url.Scheme, HttpContext.Current.Request.Url.Authority, $"/");
@@ -547,7 +536,7 @@ namespace Barrway.Controllers.API.v1
             return new AddUpdateDelete() { Status = true, Message = "Success" };
         }
 
-        private async Task<AddUpdateDelete> HandleSubscriptionCreated(string SubscriptionId, WebHookEvent webhookEvent)
+        private async Task<AddUpdateDelete> HandleSubscriptionActivated(string SubscriptionId, WebHookEvent webhookEvent)
         {
             var OrderDetails = (await _businessUserService.GetUserActiveOrderBySubscriptionId(SubscriptionId)).Data as IDictionary<string, object>;
 
@@ -556,8 +545,153 @@ namespace Barrway.Controllers.API.v1
                 OrderDetails = (await _businessUserService.GetSingleBusinessOrderBySubscriptionId(SubscriptionId)).Data as IDictionary<string, object>;
             }
 
+            if (OrderDetails == null)
+                return new AddUpdateDelete();
+
             bool isMonthly = (OrderDetails["IS_MONTHLY"]?.ToString() == "Y") ? true : false;
             string Username = OrderDetails["USER_ID"]?.ToString();
+
+            if (OrderDetails["IS_ACTIVE"]?.ToString() == "N")
+            {
+                var subscriptionService = new SubscriptionService();
+                var ActiveOrder = (await _businessUserService.GetUserActiveOrder(Username)).Data as IDictionary<string, object>;
+
+                if (ActiveOrder != null)
+                {
+                    string paypalSubscriptionId = "";
+                    string stripeSubscriptionId = "";
+
+                    try
+                    {
+                        if (!string.IsNullOrEmpty(ActiveOrder["PAYPAL_SUBSCRIPTION_ID"]?.ToString()))
+                        {
+                            paypalSubscriptionId = ActiveOrder["PAYPAL_SUBSCRIPTION_ID"]?.ToString();
+                        }
+
+                        if (!string.IsNullOrEmpty(ActiveOrder["STRIPE_SUBSCRIPTION_ID"]?.ToString()))
+                        {
+                            stripeSubscriptionId = ActiveOrder["STRIPE_SUBSCRIPTION_ID"]?.ToString();
+                        }
+                    }
+                    catch (Exception ex) { };
+
+                    if (paypalSubscriptionId == SubscriptionId || stripeSubscriptionId == SubscriptionId)
+                    {
+                        // payment is for the current subscription no need to cancel the subscription
+                    }
+                    else
+                    {
+                        // payment is for a new subscription, new subscription is activated, need to cancel the subscription
+                        try
+                        {
+                            if (ActiveOrder["PAYMENT_TYPE"]?.ToString() == "STRIPE")
+                            {
+                                // cancel stripe subscription
+                                string OldSubscriptionId = ActiveOrder["STRIPE_SUBSCRIPTION_ID"]?.ToString();
+
+                                if (!string.IsNullOrEmpty(OldSubscriptionId))
+                                {
+                                    var currentSubscription = subscriptionService.Get(OldSubscriptionId);
+
+                                    if (currentSubscription.Status != SubscriptionStatuses.Canceled)
+                                    {
+                                        var cancelSubscription = await subscriptionService.CancelAsync(OldSubscriptionId);
+
+                                        // Check the status of the PaymentIntent
+                                        if ("subscription.Status" == "canceled")
+                                        {
+                                            //subscription cancelled
+                                        }
+                                        else
+                                        {
+                                            //subscription not cancelled
+                                        }
+                                    }
+                                }
+                            }
+                            else
+                            {
+                                string OldSubscriptionId = ActiveOrder["PAYPAL_SUBSCRIPTION_ID"]?.ToString();
+
+                                if (!string.IsNullOrEmpty(OldSubscriptionId))
+                                {
+                                    var response2 = await _paypalClient.GetAuthorizationRequest();
+                                    _paypalClient.SetToken(response2.access_token);
+
+                                    var cancelSubscriptionResult = await _paypalClient.CancelSubscription(OldSubscriptionId, new SubscriptionStatusChangeRequest()
+                                    {
+                                        reason = "New subscription activated."
+                                    });
+
+                                    // Check the status of the PaymentIntent
+                                    if (cancelSubscriptionResult)
+                                    {
+                                        //subscription cancelled
+                                    }
+                                    else
+                                    {
+                                        //subscription not cancelled
+                                    }
+                                }
+                            }
+                        }
+                        catch (Exception ex)
+                        {
+
+                        }
+                    }
+                }
+
+                var response = await _paypalClient.GetAuthorizationRequest();
+                _paypalClient.SetToken(response.access_token);
+
+                var transactions = await _paypalClient.GetSubscriptionRecentTransactions(SubscriptionId);
+
+                if (transactions.transactions != null)
+                {
+                    // activated subscription is paid. 
+                    // payment webhook will handle this case
+                }
+                else
+                {
+                    // activated subscription but trial is active
+                    string OrderNo = OrderDetails["ORDER_NO"]?.ToString();
+
+                    string query = $@"update BUSINESS_ORDER_MASTER_1970 set IS_ACTIVE = 'N' where ORDER_NO != '{OrderNo}' and USER_ID = '{Username}';
+                                    update BUSINESS_ORDER_MASTER_1970 set PAYPAL_SUBSCRIPTION_ID = '{SubscriptionId}', PAYMENT_STATUS = 'complete', PAYMENT_ID = '{webhookEvent.resource?.id}', PAYMENT_DATE = '{DateTimeUtility.Now().ToString("yyyy-MM-dd HH:mm")}', IS_ACTIVE = 'Y' where ORDER_NO = '{OrderNo}';
+                                    update USER_MASTER_1915 set PAYPAL_SUBSCRIPTION_ID = '{SubscriptionId}', STRIPE_SUBSCRIPTION_ID = null where USER_ID = '{Username}';";
+                    var updateResult = await _sqlFunction.ExecuteSqlCommandQuery(query);
+
+                    PaymentTrackerModel tracker = new PaymentTrackerModel()
+                    {
+                        ORDER_NO = OrderNo,
+                        PAYMENT_REQUEST_JSON = "",
+                        RESPONSE_TIME = DateTimeUtility.Now(),
+                        PAYMENT_RESPONSE_JSON = JsonConvert.SerializeObject(0.00)
+                    };
+
+                    var result2 = await _masterService.CreatePaymentTracker(tracker);
+
+                    CompanyPaymentHistoryModel paymentHistoryModel = new CompanyPaymentHistoryModel()
+                    {
+                        PAYMENT_ID = webhookEvent.resource?.id,
+                        PLAN_ID = OrderDetails["PACKAGE_ID"].ToString(),
+                        COMPANY_ID = OrderDetails["COMPANY_ID"]?.ToString(),
+                        HKD = 0.00,
+                        PAYMENT_STATUS = "complete",
+                        PAYMENT_METHOD = "Card",
+                        PAYMENT_DESCRIPTION = OrderDetails["PLAN_NAME"]?.ToString() + " / " + OrderDetails["PLAN_DESCRIPTION"]?.ToString(),
+                        PAYMENT_DATE = DateTimeUtility.Now(),
+                        ORDER_ID = OrderNo
+                    };
+
+                    var resultPaymentHistory = await _masterService.CreateCompanyPaymentHistory(paymentHistoryModel);
+                }
+
+
+
+            }
+
 
             // send email to user
 
@@ -588,6 +722,11 @@ namespace Barrway.Controllers.API.v1
             }
 
             return new AddUpdateDelete() { Status = true, Message = "Success" };
+        }
+
+        private async Task<AddUpdateDelete> HandleSubscriptionUpdated(string SubscriptionId, WebHookEvent webhookEvent)
+        {
+            return new AddUpdateDelete();
         }
     }
 }

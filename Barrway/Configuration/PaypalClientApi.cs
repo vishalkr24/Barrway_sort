@@ -10,6 +10,7 @@ using System.Threading.Tasks;
 using Newtonsoft.Json;
 using Barrway.Configuration;
 using System.Collections;
+using Barrway.Utility.Common;
 
 namespace Barrway.Configuration
 {
@@ -132,6 +133,29 @@ namespace Barrway.Configuration
                 EnsureHttpClientCreated();
 
                 var response = await _client.GetAsync($"{PaypalConfigHelper.BaseUrl}/v1/billing/subscriptions/{subscriptionId}");
+
+                var responseAsString = await response.Content.ReadAsStringAsync();
+
+                var result = JsonConvert.DeserializeObject<dynamic>(responseAsString);
+
+                return result;
+            }
+            catch (Exception ex)
+            {
+                // Log error and handle it
+                Console.WriteLine($"Error retrieving subscription details: {ex.Message}");
+            }
+
+            return null;
+        }
+
+        public async Task<dynamic> GetSubscriptionRecentTransactions(string subscriptionId)
+        {
+            try
+            {
+                EnsureHttpClientCreated();
+
+                var response = await _client.GetAsync($"{PaypalConfigHelper.BaseUrl}/v1/billing/subscriptions/{subscriptionId}/transactions?start_time={DateTimeUtility.Now().AddMonths(-1).ToString("yyyy-MM-ddTHH:mm:ss")}Z&end_time={DateTimeUtility.Now().ToString("yyyy-MM-ddTHH:mm:ss")}Z");
 
                 var responseAsString = await response.Content.ReadAsStringAsync();
 
