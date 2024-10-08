@@ -56,7 +56,8 @@ namespace Barrway.Utility.Common
         TICKET_MASTER = 2347,
         SESSION_REVIEWS = 2354,
         INBOX = 2356,
-        COMPANY_ACCOUNT_DETAILS = 2362
+        COMPANY_ACCOUNT_DETAILS = 2362,
+        WEBHOOK_LOG = 2363
     }
 
     public enum FormAction

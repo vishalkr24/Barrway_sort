@@ -27,6 +27,7 @@ using Firebase.Auth;
 using System.Runtime.InteropServices.WindowsRuntime;
 using System.IO.Packaging;
 using PayPalCheckoutSdk.Orders;
+using PayPalCheckoutSdk.Payments;
 
 namespace Barrway.Service.Repository
 {
@@ -1299,10 +1300,22 @@ from BUSINESS_CALENDAR_MASTER_1925 calendar
                 var companyData = await GetSingleCompanyById(CompanyId);
                 BusinessSubscriptionDashboardViewModel model = new BusinessSubscriptionDashboardViewModel();
 
+                string sqlQuery = $@"select * from BUSINESS_ORDER_MASTER_1970 where PAYMENT_STATUS = 'PROCESSING' and USER_ID = '{Username}';";
+                var result = await sqlFunction.ExecuteSqlQuery(sqlQuery);
+
                 if (companyData.Data != null)
                 {
                     IDictionary<string, object> data = companyData.Data;
                     model = data.ToObject<BusinessSubscriptionDashboardViewModel>();
+                }
+
+                if (result.Count > 0)
+                {
+                    model.IS_PAYMENT_PROCESSING = "Y";
+                }
+                else
+                {
+                    model.IS_PAYMENT_PROCESSING = "N";
                 }
 
                 return new AddUpdateDelete() { Status = true, Message = "Success", Data = model };
@@ -3375,7 +3388,7 @@ FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
         public async Task<AddUpdateDelete> GetSingleBusinessOrderBySubscriptionId(string SubscriptionId)
         {
             string query = $@"select top 1 bom.*, bpm.PLAN_NAME, bpm.PLAN_PRICE, bpm.YEARLY_PRICE from BUSINESS_ORDER_MASTER_1970 bom
-                              join BUSINESS_PLAN_MASTER_1966 bpm on bom.PACKAGE_ID = bpm.Id where bom.PAYPAL_SUBSCRIPTION_ID = '{SubscriptionId}' or bom.STRIPE_SUBSCRIPTION_ID = '{SubscriptionId}'";
+                              join BUSINESS_PLAN_MASTER_1966 bpm on bom.PACKAGE_ID = bpm.Id where bom.PAYPAL_SUBSCRIPTION_ID = '{SubscriptionId}' or bom.STRIPE_SUBSCRIPTION_ID = '{SubscriptionId}' order by created_at desc";
 
             var Result = await sqlFunction.ExecuteSqlQuery(query);
 
@@ -3450,22 +3463,6 @@ FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
             
         }
 
-        public async Task<AddUpdateDelete> GetUserAllOrderBySubscriptionId(string SubscriptionId)
-        {
-            string query = $@"select * from BUSINESS_ORDER_MASTER_1970 where (STRIPE_SUBSCRIPTION_ID = '{SubscriptionId}' or PAYPAL_SUBSCRIPTION_ID = '{SubscriptionId}')  and PAYMENT_DATE is not null";
-
-            List<IDictionary<string, object>> Result = await sqlFunction.ExecuteSqlQuery(query);
-
-            if (Result.Count > 0)
-            {
-                var orders = Result.ToList();
-                return new AddUpdateDelete() { Status = true, Message = AppMessage.Success, Data = orders };
-            }
-            else
-            {
-                return new AddUpdateDelete() { Status = false, Message = AppMessage.NotFound };
-            }
-        }
 
         public async Task<AddUpdateDelete> GetSinglePromotionCode(string PromotionCode)
         {
@@ -3481,6 +3478,51 @@ FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
             else
             {
                 return new AddUpdateDelete() { Status = false, Message = AppMessage.NotFound };
+            }
+        }
+
+        public async Task<AddUpdateDelete> CreateWebhookLog(string WebhookId, string Status)
+        {
+            string query = $@"select * from WEBHOOK_LOG_1993 where WEBHOOK_ID = '{WebhookId}'";
+
+            var Result = await sqlFunction.ExecuteSqlQuery(query);
+
+            if (Result.Count > 0)
+            {
+                return new AddUpdateDelete() { Status = false, Message = "webhook already exists" };
+            }
+            else
+            {
+                WebhookLogModel model = new WebhookLogModel()
+                {
+                    WEBHOOK_ID = WebhookId,
+                    WEBHOOK_STATUS = Status
+                };
+
+                Form_DataTable data = new Form_DataTable();
+                data.action = (int)FormAction.Save;
+                data.formId = (int)FormSetting.WEBHOOK_LOG;
+                data.formfieldDataListTemp = CustomMethods.ConvertDicToNameValuePair(model.ToDictionary());
+                data.formGroupKey = Guid.NewGuid().ToString();
+                var formResult = (await formAPIRepository.GeneratedFormData(data)).Data;
+
+                return new AddUpdateDelete() { Status = true, Message = "Success" };
+            }
+        }
+
+        public async Task<AddUpdateDelete> UpdateWebhookStatus(string WebhookId, string Status)
+        {
+            string query = $@"update WEBHOOK_LOG_1993 set WEBHOOK_STATUS = '{Status}' where WEBHOOK_ID = '{WebhookId}'";
+
+            var Result = await sqlFunction.ExecuteSqlCommandQuery(query);
+
+            if (Result > 0)
+            {
+                return new AddUpdateDelete() { Status = true, Message = "Success" };
+            }
+            else
+            {
+                return new AddUpdateDelete() { Status = false, Message = "webhook not found" };
             }
         }
 

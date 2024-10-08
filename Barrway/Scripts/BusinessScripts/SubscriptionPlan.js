@@ -318,7 +318,11 @@ function setSubscriptionDashboardData() {
             debugger;
             $("#lblCompanyAddress").text(dashboardData.Data.COMPANY_ADDRESS);
 
-            
+            if (dashboardData.Data.IS_PAYMENT_PROCESSING == "Y") {
+                $("#paymentProcessingContainer").removeClass("hide");
+            } else {
+                $("#paymentProcessingContainer").addClass("hide");
+            }
 
             if (dashboardData.Data.IS_FREE_PLAN == "Y") {
 
@@ -351,7 +355,7 @@ function setSubscriptionDashboardData() {
                     $("#subscription-status-label").append(`<i class="fa fa-times-circle-o" style="font-size: 13px; margin-right: 4px;" aria-hidden="true"></i> ${dashboardData.Data.SUBSCRIPTION_STATUS}`);
                     $("#cancel-subscription-btn").addClass("hide");
                     $("#subscription-status-label").addClass("canceled-status");
-                    if (dashboardData.Data.GATEWAY_TYPE == "STRIPE") {
+                    if (dashboardData.Data.GATEWAY_TYPE == "STRIPE" || dashboardData.Data.GATEWAY_TYPE == "PAYPAL") {
                         $("#reactive-subscription-form").removeClass("hide")
                     } else {
                         $("#reactive-subscription-form").remove()

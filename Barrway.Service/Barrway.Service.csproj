@@ -338,7 +338,6 @@
     <Reference Include="WindowsBase" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="IRepository\IWebhookService.cs" />
     <Compile Include="IRepository\ICommonService.cs" />
     <Compile Include="IRepository\IMessageRepository.cs" />
     <Compile Include="IRepository\IMobileAPIService.cs" />
@@ -351,7 +350,6 @@
     <Compile Include="IRepository\ISuperAdminUserService.cs" />
     <Compile Include="IRepository\IPublicUserService.cs" />
     <Compile Include="IRepository\ICalendarService.cs" />
-    <Compile Include="Repository\WebhookService.cs" />
     <Compile Include="Repository\CommonService.cs" />
     <Compile Include="Repository\MessageRepository.cs" />
     <Compile Include="Repository\MobileAPIService.cs" />

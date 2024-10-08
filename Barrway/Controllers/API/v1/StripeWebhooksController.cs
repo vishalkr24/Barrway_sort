@@ -38,7 +38,6 @@ namespace Barrway.Controllers.API.v1
     [AllowAnonymous]
     public class StripeWebhooksController : ApiController
     {
-        private readonly IWebhookService _webhookService;
         private readonly IBusinessUserService _businessUserService;
         private readonly IMasterService _masterService;
         private readonly ISqlFunction _sqlFunction;
@@ -49,9 +48,8 @@ namespace Barrway.Controllers.API.v1
 
         private const string endpointSecret = "whsec_c8700430c2e5ac4ae0c7ce7fb542783e8ace603bcc7e78f7158f3eec7af61e4c";
 
-        public StripeWebhooksController(IWebhookService webhookService, IBusinessUserService businessUserService, IMasterService masterService, ISqlFunction sqlFunction, IPublicUserService publicUserService)
+        public StripeWebhooksController(IBusinessUserService businessUserService, IMasterService masterService, ISqlFunction sqlFunction, IPublicUserService publicUserService)
         {
-            _webhookService = webhookService;
             _businessUserService = businessUserService;
             _masterService = masterService;
             _sqlFunction = sqlFunction;
