@@ -1374,7 +1374,7 @@ from BUSINESS_CALENDAR_MASTER_1925 calendar
             string applyFilterQuery = string.Join(" and ", applyFilter);
             applyFilterQuery = applyFilterQuery.TrimEnd("and ".ToCharArray());
 
-            int PageSize = data.size > 0 ? data.size : 20;
+            int PageSize = data.size > 0 ? data.size : 50;
             int PageNumber = data.page > 0 ? data.page : 1;
 
             //   string sqlQuery = $@"declare @PageSize int={PageSize} ,  @PageNumber int={PageNumber} ; with formdata as (

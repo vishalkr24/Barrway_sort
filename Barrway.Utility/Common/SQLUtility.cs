@@ -24,9 +24,20 @@ namespace Barrway.Utility.Common
             }
             else
             {
-                return "";
+                return data;
             }
-            
+        }
+        public static string DefaultNull(string data)
+        {
+            data = TreatSingleQuoteForQuery(data);
+            if (!string.IsNullOrEmpty(data))
+            {
+                return $"N'{data}'";
+            }
+            else
+            {
+                return "NULL";
+            }
         }
     }
 }

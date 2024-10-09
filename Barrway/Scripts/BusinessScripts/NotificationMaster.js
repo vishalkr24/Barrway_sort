@@ -1,33 +1,75 @@
 ﻿$(document).ready(function () { 
     SetNotificationMaster();
 
-    
 
+    $(document).on("click", "button.btndelete", function () {
+        if (!confirm("Are you sure delete this?")) {
+            return;
+        }
+        var id = $(this).data("id");
+
+        $.ajax({
+            type: "POST",
+            url: "/Notification/DeletePushNotification/"+id, // Update with the correct endpoint URL
+            contentType: "application/json",
+            success: function (response) {
+                if (response.Status) {
+                    alert("Notification deleted successfully!");
+                } else {
+                    alert(response.Message);
+                }
+                SetNotificationMaster();
+            },
+            error: function (xhr, status, error) {
+                console.error("An error occurred: " + xhr.responseText);
+            }
+        });
+    });
 })
 
 function SetNotificationMaster() {
     //var data = GetCompanyCalendars(localStorage.getItem("COMPANY_ID"), "", "");
     //console.log(data);
-    var companyId = localStorage.getItem("COMPANY_ID")
+    var companyId = localStorage.getItem("COMPANY_ID");
+    var statusInfo = { "person": "users", "upcoming_session": "upcomming session users", "session": "session users", "service": "service users", "all_user": "all user" };
     var NotificatioList = function () {
         var columns = [
             {
                 title: '', field: 'ACTION', formatter: function (cell, formatter) {
-                    console.log(cell.getRow().getData());
+
+                    var htmlLayout = "";
+                    htmlLayout += `<div class="btn-group"> <button class="btn btn-danger btndelete" data-id="${cell.getRow().getData().Id}"><i class="fa fa-trash"></i></button>`;
                     if (cell.getRow().getData().STATUS == 'SENT') {
-                        return `<a href='javascript:void(0)' onclick="ReSendPushNotification('${cell.getData().Id}')" class="btn btn-danger text-light" style="border-radius:300px;">Resend</a>`;
+                        htmlLayout += `<a href='javascript:void(0)' onclick="ReSendPushNotification('${cell.getData().Id}')" class="btn btn-info text-light">Resend</a></div>`;
                     }
                     else {
-                        return `<a href='javascript:void(0)' onclick="SendPushNotification('${cell.getData().Id}')" class="btn btn-danger text-light" style="border-radius:300px;">Send</a>`;
+                        htmlLayout += `<a href='javascript:void(0)' onclick="SendPushNotification('${cell.getData().Id}')" class="btn btn-info text-light">Send</a></div>`;
                     }
-
-                   
+                    return htmlLayout;
                 }, headerSort: false
             },
             
             
             { title: 'Status', field: 'STATUS', headerFilter: "input" },
-            { title: 'SEND TO', field: 'SEND_TO', headerFilter: "input" },
+            {
+                title: 'SEND TO', field: 'SEND_TO', headerFilter: "input", formatter: function (cell, formatter) {
+                    var status = cell.getRow().getData().SEND_TO;
+                    var COMPANY_CODE = cell.getRow().getData().COMPANY_CODE;
+                    var CALENDAR_CODE = cell.getRow().getData().CALENDAR_CODE;
+                    var prefix = "";
+                    if (!$.isEmpty(COMPANY_CODE) && !$.isEmpty(CALENDAR_CODE)) {
+                        prefix += cell.getRow().getData().CALENDAR_NAME;
+                    } else if (!$.isEmpty(COMPANY_CODE)) {
+                        if (COMPANY_CODE == 'All') {
+                            prefix += "All company";
+                        } else {
+                            prefix += cell.getRow().getData().COMPANY_NAME_ENGLISH;
+                        }
+                        
+                    }
+                    return prefix+" "+statusInfo[status];
+                }
+            },
             {
                 title: 'SENT DATE TIME', field: 'SEND_DATE_TIME', headerFilter: "input", formatter: function (cell, formatter) {
                     return moment(cell.getData().created_at).format("DD-MM-YYYY HH:mm:ss")
@@ -150,10 +192,6 @@ function SetNotificationMaster() {
 
 }
 
-
-
-
-
 function initTabulator(elementID, options) {
     if (!elementID) {
         alert("Tabulator element is not set.");
@@ -201,15 +239,9 @@ function initTabulator(elementID, options) {
     if (options !== '') {
         config = $.extend({}, basicConfig, options);
     }
-
     //$("#" + elementID).tabulator(config);
     return new Tabulator("#" + elementID, config);
 }
-
-
-
-
-
 
 function SendPushNotification(Id) {
    
@@ -218,4 +250,6 @@ function SendPushNotification(Id) {
 function ReSendPushNotification(Id) {
 
 }
-
+$.isEmpty = function (data) {
+    return !(data && data != "" && data != "null");
+}
