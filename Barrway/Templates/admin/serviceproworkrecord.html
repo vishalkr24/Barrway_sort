@@ -133,7 +133,7 @@
         viewSelect: 'month'       // Limit view to month selection
     }).on('changeMonth', function (e) {
         setTimeout(function () {
-            debugger;
+            
             var $scope = angular.element('#mypage').scope();
             if (e.currentTarget.id == 'fromdate') {
                 $scope.userForm.fromdate = moment(e.date).format("MM-YYYY");

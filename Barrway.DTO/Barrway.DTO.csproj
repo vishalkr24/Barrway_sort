@@ -178,6 +178,7 @@
     <Compile Include="MarketplaceModels\SearchResultViewModel.cs" />
     <Compile Include="MarketplaceModels\SearchResultModel.cs" />
     <Compile Include="MarketplaceModels\Service.cs" />
+    <Compile Include="Notification\PushCreateNotification.cs" />
     <Compile Include="Notification\Notification.cs" />
     <Compile Include="Notification\NotificationPerson.cs" />
     <Compile Include="Paypal\Address.cs" />
