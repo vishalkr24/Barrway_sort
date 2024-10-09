@@ -163,6 +163,23 @@ namespace Barrway.Controllers
             }
         }
 
+        [HttpPost]
+        public async Task<ActionResult> UpdateInvoiceStatus(UpdateInvoiceStatusRequestModel data)
+        {
+            try
+            {
+                var result = await reportService.UpdateInvoiceStatus(data);
+                return Json(result);
+            }
+            catch (Exception ex)
+            {
+                logger.Error(ex);
+                return Json(new AddUpdateDelete { Status = false, Message = AppMessage.SomeInternalError });
+            }
+        }
+
+        
+
         #region Generate Slip
         [HttpGet]
         public async Task<ActionResult> GeneratePaySlip(string startdate, string enddate,string companycode)

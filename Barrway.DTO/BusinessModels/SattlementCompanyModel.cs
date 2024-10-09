@@ -37,4 +37,10 @@ namespace Barrway.DTO.BusinessModels
         public string CALENDAR_CODE { get; set; }
         public List<SattlementCompanyModel> sattlementCompanyModels { get; set; }
     }
+    public class UpdateInvoiceStatusRequestModel
+    {
+        public string INVOICE_ID { get; set; }
+        public string INVOICE_STATUS { get; set; }
+        public string INVOICE_REMARKS { get; set; }
+    }
 }
