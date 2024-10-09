@@ -489,9 +489,43 @@ namespace Barrway.Service.Repository
             return new AddUpdateDelete() { Status = false, Message = AppMessage.SomeInternalError};
         }
 
+        public async Task<AddUpdateDelete> UpdateInvoiceStatus(UpdateInvoiceStatusRequestModel data)
+        {
+            try
+            {
+                if (string.IsNullOrEmpty(data.INVOICE_REMARKS))
+                {
+                    return new AddUpdateDelete() { Status = false, Message = "Remarks is required for updating settlement status." };
+                }
+
+                string sqlString = $@"update SETTELMENT_INVOICE_MASTER_1988
+                                        set SETTLEMENT_STATUS = '{data.INVOICE_STATUS}',
+                                        STATUS_UPDATE_REMARKS = '{data.INVOICE_REMARKS}',
+                                        updated_at = '{DateTimeUtility.Now().ToString("yyyy-MM-dd HH:mm")}'
+                                        where Id = '{data.INVOICE_ID}'";
+                var result = await sqlFunction.ExecuteSqlCommandQuery(sqlString);
+
+                if (result > 0)
+                {
+                    return new AddUpdateDelete() { Status = true, Message = "Invoice status updated successfully!" };
+                }
+                else
+                {
+                    return new AddUpdateDelete() { Status = false, Message = "Failed to update invoice status." };
+                }
+            }
+            catch (Exception ex)
+            {
+                return new AddUpdateDelete() { Status = false, Message = "Failed to update invoice status." };
+            }
+        }
+
         public async Task<AddUpdateDelete> GetPrintInvoiceDetail(string orderNo)
         {
-            string query = $@"select *from ORDER_MASTER_1969 where ORDER_NO='{orderNo}'";
+            string query = $@"select ord.*, comp.COMPANY_NAME_ENGLISH from ORDER_MASTER_1969 ord
+                              join BUSINESS_CALENDAR_MASTER_1925 cal on cal.CALENDAR_CODE = ord.CALENDAR_CODE
+                              join BUSINESS_COMPANY_MASTER_1924 comp on comp.COMPANY_CODE = cal.COMPANY_CODE 
+                              where ord.ORDER_NO='{orderNo}'";
             var order_master = (await sqlFunction.ExecuteSqlQuery(query)).FirstOrDefault();
             Dictionary<string,object> data= new Dictionary<string,object>();
             if (order_master != null)
