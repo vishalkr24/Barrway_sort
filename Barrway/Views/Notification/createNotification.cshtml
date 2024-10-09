@@ -364,7 +364,7 @@
             $('#ddlCompany').change(function () {
 
                 var companyId = $(this).val();
-                if (companyId && companyId != '' && companyId != '-1') {
+                if (companyId && companyId != '' && companyId != 'All') {
                     companyId = companyId.split("-")[0];
                     $('#ddlCalendars').empty();
                     var calendarsList = GetCompanyCalendars(companyId);
@@ -426,7 +426,14 @@
                     $("#myFormFilter").show();
                     $("#myFormFilterUpComming").hide();
                 }
-                bindSessionList();
+                if (notiType == "person") {
+                    $("#myFormFilter").hide();
+                    $("#myFormFilterUpComming").hide();
+                    bindClientist();
+                } else {
+                    bindSessionList();
+                }
+                
             });
             $('#btnProceed').click(function () {
                 proceedSelectedSession();
@@ -513,6 +520,45 @@
             $('#tabulator-section').addClass("tabulator-section");
         }
 
+        function bindClientist() {
+            $('#tabulator-section').removeClass("tabulator-section");
+            var notiType = $("#Notification_type").val();
+            var CalanderCode = $("#ddlCalendars").val();
+            var CompanyCode = getCompanyCode();
+            var columns = [
+                { title: 'USER ID', field: 'USER_ID', headerFilter: "input" },
+                { title: 'FIRST NAME', field: 'FIRST_NAME', headerFilter: "input" },
+                { title: 'LAST NAME', field: 'LAST_NAME', headerFilter: "input" },
+                { title: 'EMAIL', field: 'USER_EMAIL', headerFilter: "input" },
+                { title: 'PHONE', field: 'USER_PHONE', headerFilter: "input" }
+            ];
+
+            tabulator = new Tabulator("#form-records", {
+                layout: "fitDataFill", // Fit columns to width of the table
+                ajaxURL: BASE_URL + "notification/GetClientList", // replace with your actual API endpoint
+                ajaxConfig: "POST", // or "POST" based on your needs
+                ajaxParams: {
+                    COMPANY_CODE: CompanyCode,
+                    CALENDAR_CODE: CalanderCode
+                }, // Optional: initial parameters if needed
+                pagination: "remote", // Enable remote pagination
+                height: "530px",
+                ajaxResponse: function (url, params, response) {
+                    // Customize this to handle server response
+                    // response should return data in the format {last_page: x, data: [...]}
+                    debugger;
+                    // Handle custom pagination, sorting, filtering here if necessary
+                    if (response)
+
+                    return response; // Return table data array
+                },
+                columns: columns,
+                selectable: true
+            });
+
+            $('#tabulator-section').addClass("tabulator-section");
+        }
+
         function filterdates() {
             var form = $('#myFormFilter');
             form.validate();
@@ -536,14 +582,28 @@
         }
 
         function proceedSelectedSession() {
-            selectedSessions = "";
-            var selectedData = tabulator.getSelectedData();
-            if (selectedData.length == 0) {
-                $('#listlable').html('No session selected.');
-            } else {
-                selectedSessions = selectedData.map(x => x.Id.toString()).join(",");
-                $('#listlable').html("Session selected: " + selectedData.length);
-                $('#listlable').removeClass("text-danger");
+            var notiType = $("#Notification_type").val();
+            if (notiType == 'session' || notiType == 'upcoming_session') {
+                selectedSessions = "";
+                var selectedData = tabulator.getSelectedData();
+                if (selectedData.length == 0) {
+                    $('#listlable').html('No session selected.');
+                } else {
+                    selectedSessions = selectedData.map(x => x.Id.toString()).join(",");
+                    $('#listlable').html("Session selected: " + selectedData.length);
+                    $('#listlable').removeClass("text-danger");
+                }
+            }
+            if (notiType == 'person') {
+                selectedClients = "";
+                var selectedData = tabulator.getSelectedData();
+                if (selectedData.length == 0) {
+                    $('#listlable').html('No cleint selected.');
+                } else {
+                    selectedClients = selectedData.map(x => x.Id.toString()).join(",");
+                    $('#listlable').html("Cleint selected: " + selectedData.length);
+                    $('#listlable').removeClass("text-danger");
+                }
             }
         }
 
@@ -564,7 +624,7 @@
                 getSessionList(dateFilter);
             }
             if (notiType == 'person') {
-                getClientList();
+                getClientist();
             }
         }
 
@@ -617,7 +677,7 @@
                                                     </table>
                                             </div> <div class="modal-footer">
 
-                                                    <button type="button" class="btn btn-primary" onclick="getCheckedCheckboxes()">OK</button>
+                                                    <button type="button" class="btn btn-primary" data-bs-dismiss="modal">OK</button>
 
                                             </div>`);
                         }
@@ -636,119 +696,80 @@
             $('#SessionListPopupModel').modal('show');
         }
 
-        function getClientList() {
-            $.ajax({
-                url: '/Notification/GetClientList',
-                type: 'GET',
-                dataType: 'json',
-                async: false,
-                data: { calendarCode: CalenderCode },
-                success: function (response) {
-                    if (response.data) {
-
-                        console.log(response.data, "CalanderList");
-
-                    } else {
-                        console.error('Error:', response.Message);
-                    }
-                },
-                error: function (xhr, status, error) {
-                    console.error('AJAX Error:', error);
-                }
-            });
+        function getClientist() {
+            $('#SessionListPopupModel').modal('show');
         }
 
         function sendPushNotification() {
-
             var form = $('#myForm');
             form.validate();
-            if (!form.valid()) {
+            if (!form.valid()) return;
+
+            var NotificationType = $("#Notification_type").val();
+            var isEmpty = {
+                "service": selectedServices,
+                "session": selectedSessions,
+                "upcoming_session": selectedSessions,
+                "person": selectedClients
+            }[NotificationType] === '';
+
+            if (isEmpty) {
+                $('#listlable').addClass("text-danger");
                 return;
             }
 
+            var notificationHandlers = {
+                "all_user": PushNotificationCalendarWise,
+                "service": PushNotificationServiceWise,
+                "session": PushNotificationSessionWise,
+                "upcoming_session": PushNotificationSessionWise,
+                "person": PushNotificationClientWise
+            };
 
-
-            var NotificationType = $("#Notification_type").val();
-            if (NotificationType == "service") {
-                if (selectedServices == '') {
-                    $('#listlable').addClass("text-danger");
-                    return;
-                }
+            if (notificationHandlers[NotificationType]) {
+                notificationHandlers[NotificationType]();
             }
-
-            if (NotificationType == "all_user") {
-                PushNotificationCalanderWise();
-            }
-
-            if (NotificationType == "service") {
-                PushNotificationServiceWise();
-            }
-            if (NotificationType == "person") {
-
-            }
-
         }
 
         function getCompanyCode() {
             var companyCode = $("#ddlCompany").val();
-            if (companyCode.split("-").length == 2) {
-                companyCode = companyCode.split("-")[1];
-            }
-            return companyCode;
+            var parts = companyCode.split("-");
+            return parts.length === 2 ? parts[1] : companyCode;
         }
-        function PushNotificationCalanderWise() {
-            var messageEnglish = $("#Notification_in_English").val();
-            var messageChinese = $("#Notification_in_Chinese").val();
-            var CalanderCode = $("#ddlCalendars").val();
-            var CompanyCode = getCompanyCode();
-            var notiType = $("#Notification_type").val();
-            $.ajax({
-                type: "POST",
-                url: "/Notification/SendPushNotificationAllUsers", // Update with the correct endpoint URL
-                contentType: "application/json",
-                data: JSON.stringify({
-                    MESSAGE_ENGLISH: messageEnglish,
-                    MESSAGE_CHINESE: messageChinese,
-                    CALENDAR_CODE: CalanderCode,
-                    COMPANY_CODE: CompanyCode,
-                    NOTIFICATION_TYPE: notiType
-                }),
-                success: function (response) {
-                    if (response.Status) {
-                        alert("Notification sent successfully!");
-                        $('#myForm').validate().resetForm();
-                        $('#myForm')[0].reset();
-                        resetValues();
-                    } else {
-                        alert(response.Message);
-                    }
-                },
-                error: function (xhr, status, error) {
-                    console.error("An error occurred: " + xhr.responseText);
-                }
-            });
+
+        function createPostData(extraData) {
+            return {
+                MESSAGE_ENGLISH: $("#Notification_in_English").val(),
+                MESSAGE_CHINESE: $("#Notification_in_Chinese").val(),
+                CALENDAR_CODE: $("#ddlCalendars").val(),
+                COMPANY_CODE: getCompanyCode(),
+                NOTIFICATION_TYPE: $("#Notification_type").val(),
+                ...extraData
+            };
+        }
+
+        function PushNotificationCalendarWise() {
+            postSendNotification(createPostData());
         }
 
         function PushNotificationServiceWise() {
-            var messageEnglish = $("#Notification_in_English").val();
-            var messageChinese = $("#Notification_in_Chinese").val();
-            var CalanderCode = $("#ddlCalendars").val();
-            var CompanyCode = getCompanyCode();
-            var notiType = $("#Notification_type").val();
-            var ServiceIds = selectedServices;
+            postSendNotification(createPostData({ SERVICE_IDS: selectedServices }));
+        }
 
+        function PushNotificationSessionWise() {
+            postSendNotification(createPostData({ SESSION_IDS: selectedSessions }));
+        }
+
+        function PushNotificationClientWise() {
+            postSendNotification(createPostData({ CLIENT_IDS: selectedClients }));
+        }
+
+        function postSendNotification(postData) {
             $.ajax({
                 type: "POST",
-                url: "/Notification/SendpushnotificationPerService", // Update with the correct endpoint URL
+                url: "/Notification/SendPushNotification",
                 contentType: "application/json",
-                data: JSON.stringify({
-                    MESSAGE_ENGLISH: messageEnglish,
-                    MESSAGE_CHINESE: messageChinese,
-                    CALENDAR_CODE: CalanderCode,
-                    COMPANY_CODE: CompanyCode,
-                    SERVICE_IDS: ServiceIds,
-                    NOTIFICATION_TYPE: notiType
-                }),
+                data: JSON.stringify(postData),
                 success: function (response) {
                     if (response.Status) {
                         alert("Notification sent successfully!");
@@ -759,12 +780,11 @@
                         alert(response.Message);
                     }
                 },
-                error: function (xhr, status, error) {
+                error: function (xhr) {
                     console.error("An error occurred: " + xhr.responseText);
                 }
             });
         }
-
         function saveAsDraft() {
             var form = $('#myForm');
             form.validate();

@@ -39,7 +39,7 @@ namespace Barrway.Controllers
             var companyList = companyListResult as List<IDictionary<string, object>>;
             if (companyList != null)
             {
-                var _companyList = new List<System.Web.Mvc.SelectListItem>() { new System.Web.Mvc.SelectListItem() { Text = "All company", Value = "-1" } };
+                var _companyList = new List<System.Web.Mvc.SelectListItem>() { new System.Web.Mvc.SelectListItem() { Text = "All company", Value = "All" } };
                 _companyList.AddRange(companyList.Select(x => new System.Web.Mvc.SelectListItem { Text = x["COMPANY_NAME_ENGLISH"]?.ToString(), Value = x["Id"].ToString()+"-"+ x["COMPANY_CODE"].ToString() }).ToList());
                 ViewBag.companyList = _companyList;
             }
@@ -89,17 +89,18 @@ namespace Barrway.Controllers
             }
         }
 
-        public async Task<ActionResult> GetClientList(string companyCode)
+        [HttpPost]
+        public async Task<ActionResult> GetClientList(GenerateDynamicFormData data)
         {
             try
             {
-                var ClientList = await NotificationService.GetClientList(User.Identity.Name, companyCode);
+                var clientList = await NotificationService.GetClientList(User.Identity.Name, data.COMPANY_CODE, data.CALENDAR_CODE);
 
-                return Json(new { data = ClientList }, JsonRequestBehavior.AllowGet);
+                return Json(new { data = clientList.Data,Message=clientList.Message,Satus=clientList.Status });
             }
             catch (Exception ex)
             {
-                return Json(new AddUpdateDelete() { Status = false, Message = ex.ToString() }, JsonRequestBehavior.AllowGet);
+                return Json(new AddUpdateDelete() { Status = false, Message = ex.ToString() });
             }
         }
 
@@ -143,7 +144,7 @@ namespace Barrway.Controllers
         }
 
         [HttpPost]
-        public async Task<ActionResult> SendPushNotificationAllUsers(PushCreateNotification model)
+        public async Task<ActionResult> SendPushNotification(PushSendNotificationClient model)
         {
             try
             {
@@ -151,110 +152,81 @@ namespace Barrway.Controllers
                 {
                     return Json(new AddUpdateDelete() { Status = false, Message = AppMessage.InvaidRequest });
                 }
-                string levelType = string.IsNullOrEmpty(model.CALENDAR_CODE) ? "company" : "calendar";
-                var UserListPerCalander = await NotificationService.ParticiepentPerCalendar(model.CALENDAR_CODE, model.COMPANY_CODE, levelType);
-
-                if (UserListPerCalander.Count() > 0)
-                {
-                    for (int i = 0; i < UserListPerCalander.Count(); i++)
-                    {
-                        string Title = "Barrway";
-                        if (UserListPerCalander[i].FB_MESSAGE_TOKEN != null)
-                        {
-                            string Message = "";
-                            if (UserListPerCalander[i].Preferred_language != null && UserListPerCalander[i].Preferred_language == "Traditional Chinese")
-                            {
-                                Message = model.MESSAGE_CHINESE;
-                            }
-                            if (UserListPerCalander[i].Preferred_language != null && UserListPerCalander[i].Preferred_language == "Englsih")
-                            {
-                                Message = model.MESSAGE_ENGLISH;
-                            }
-                            else
-                            {
-                                Message = model.MESSAGE_ENGLISH;
-                            }
-                            IPushNotificationFCMService PushmobileMessagingClient = DependencyResolver.Current.GetService<PushNotificationFCMService>();
-                            var Notification_Result = PushmobileMessagingClient.SendToUser(UserListPerCalander[i].FB_MESSAGE_TOKEN, Title, Message);
-                        }
-                    }
-                    CreateNotification data = new CreateNotification();
-                    data.SendTo = model.NOTIFICATION_TYPE;
-                    data.CalendarCode = model.CALENDAR_CODE;
-                    data.Status = "SENT";
-                    data.CreateUser = User.Identity.Name;
-                    data.NotificationEnglish = model.MESSAGE_ENGLISH;
-                    data.NotificationChinese = model.MESSAGE_CHINESE;
-                    var result = await NotificationService.SeveNotificationDetails(data);
-                    return Json(new AddUpdateDelete() { Status = true, Message = "Success !" }, JsonRequestBehavior.AllowGet);
-                }
-                else
-                {
-                    return Json(new AddUpdateDelete() { Status = true, Message = "Success !" }, JsonRequestBehavior.AllowGet);
-                }
+                await SendNotification(model);
+                return Json(new AddUpdateDelete() { Status = true, Message = "Success !" });
             }
             catch (Exception ex)
             {
-                return Json(new AddUpdateDelete() { Status = false, Message = ex.ToString() }, JsonRequestBehavior.AllowGet);
+                return Json(new AddUpdateDelete() { Status = false, Message = ex.ToString() });
             }
         }
 
-        [HttpPost]
-        public async Task<ActionResult> SendPushNotificationPerService(PushCreateNotificationService model)
+        private async Task SendNotification(PushSendNotificationClient model)
         {
-            try
+            List<NotificationPerson> userList = new List<NotificationPerson>();
+            if (model.NOTIFICATION_TYPE == "person")
+            {
+                userList = await NotificationService.ParticiepenPerClient(model.CLIENT_IDS);
+            } else if (model.NOTIFICATION_TYPE == "session" || model.NOTIFICATION_TYPE == "upcoming_session")
+            {
+                userList = await NotificationService.ParticiepenPerSession(model.SESSION_IDS, model.CALENDAR_CODE);
+            } else if (model.NOTIFICATION_TYPE == "all_user")
+            {
+                string levelType = string.IsNullOrEmpty(model.CALENDAR_CODE) ? "company" : "calendar";
+                userList = await NotificationService.ParticiepentForAllUsers(User.Identity.Name,model.CALENDAR_CODE, model.COMPANY_CODE, levelType);
+            }
+            else if (model.NOTIFICATION_TYPE == "service")
+            {
+                userList= await NotificationService.ParticiepentPerService(model.SERVICE_IDS);
+            }
+
+            
+            if (userList.Count() > 0)
             {
 
-                if (!ModelState.IsValid)
+
+                for (int i = 0; i < userList.Count(); i++)
                 {
-                    return Json(new AddUpdateDelete() { Status = false, Message = AppMessage.InvaidRequest });
-                }
+                    string Title = "Barrway";
 
-                var UserListPerCalander = await NotificationService.ParticiepentPerService(model.SERVICE_IDS);
-
-                if (UserListPerCalander.Count() > 0)
-                {
-
-
-                    for (int i = 0; i < UserListPerCalander.Count(); i++)
+                    if (userList[i].FB_MESSAGE_TOKEN != null)
                     {
-                        string Title = "Barrway";
-
-                        if (UserListPerCalander[i].FB_MESSAGE_TOKEN != null)
+                        string Message = "";
+                        if (userList[i].Preferred_language != null && userList[i].Preferred_language == "Traditional Chinese")
                         {
-                            string Message = "";
-                            if (UserListPerCalander[i].Preferred_language != null && UserListPerCalander[i].Preferred_language == "Traditional Chinese")
-                            {
-                                Message = model.MESSAGE_CHINESE;
-                            }
-                            if (UserListPerCalander[i].Preferred_language != null && UserListPerCalander[i].Preferred_language == "Englsih")
-                            {
-                                Message = model.MESSAGE_ENGLISH;
-                            }
-                            else
-                            {
-                                Message = model.MESSAGE_ENGLISH;
-                            }
-
-                            IPushNotificationFCMService PushmobileMessagingClient = DependencyResolver.Current.GetService<PushNotificationFCMService>();
-                            var Notification_Result = PushmobileMessagingClient.SendToUser(UserListPerCalander[i].FB_MESSAGE_TOKEN, Title, Message);
+                            Message = model.MESSAGE_CHINESE;
                         }
+                        if (userList[i].Preferred_language != null && userList[i].Preferred_language == "Englsih")
+                        {
+                            Message = model.MESSAGE_ENGLISH;
+                        }
+                        else
+                        {
+                            Message = model.MESSAGE_ENGLISH;
+                        }
+
+                        IPushNotificationFCMService PushmobileMessagingClient = DependencyResolver.Current.GetService<PushNotificationFCMService>();
+                        var Notification_Result = PushmobileMessagingClient.SendToUser(userList[i].FB_MESSAGE_TOKEN, Title, Message);
                     }
                 }
-                CreateNotification data = new CreateNotification();
-                data.SendTo = model.NOTIFICATION_TYPE;
-                data.CalendarCode = model.CALENDAR_CODE;
-                data.Status = "SENT";
-                data.CreateUser = User.Identity.Name;
-                data.NotificationEnglish = model.MESSAGE_ENGLISH;
-                data.NotificationChinese = model.MESSAGE_CHINESE;
-                var result = await NotificationService.SeveNotificationDetails(data);
-                return Json(new AddUpdateDelete() { Status = true, Message = "Success !" }, JsonRequestBehavior.AllowGet);
             }
-            catch (Exception ex)
-            {
-                return Json(new AddUpdateDelete() { Status = false, Message = ex.ToString() }, JsonRequestBehavior.AllowGet);
-            }
+            CreateNotification data = new CreateNotification();
+            data.SendTo = model.NOTIFICATION_TYPE;
+            data.CalendarCode = model.CALENDAR_CODE;
+            data.CompanyCode = model.COMPANY_CODE;
+            data.Status = "SENT";
+            data.CreateUser = User.Identity.Name;
+            data.NotificationEnglish = model.MESSAGE_ENGLISH;
+            data.NotificationChinese = model.MESSAGE_CHINESE;
+            data.ClientUserId = model.CLIENT_IDS;
+            data.ServiceId = model.SERVICE_IDS;
+            data.SessionId = model.SESSION_IDS;
+            var result = await NotificationService.SeveNotificationDetails(data);
+        }
+
+        [HttpPost]
+        public async Task<ActionResult> DeletePushNotification(int id) {
+            return Json(await NotificationService.DeletePushNotification(id));
         }
 
         [HttpPost]

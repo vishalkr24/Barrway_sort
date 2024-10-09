@@ -834,12 +834,16 @@ FormGeneratorApp.controller('SettlementController', function ($scope, $http, $ti
     $scope.ClientBookingActivity = function (dateFilter) {
         var columns = [
             { title: 'Invoice no', field: 'INVOICE_NO', headerFilter: "input" },
+            { title: 'Company code', field: 'COMPANY_CODE', headerFilter: "input" },
             { title: 'Comapny', field: 'COMPANY_NAME_ENGLISH', headerFilter: "input" },
             { title: 'From date', field: 'FROM_DATE', headerFilter: "input" },
             { title: 'To date', field: 'TO_DATE', headerFilter: "input" },
             { title: 'Received from client', field: 'CLIENT_TOTAL_PAYMENT', formatter: "money", formatterParams: { precision: 2 } },
             { title: 'Company Received', field: 'TOTAL_COMPANY_PAYMENT', formatter: "money", formatterParams: { precision: 2 } },
             { title: 'Barrway Commission', field: 'TOTAL_BARRWAY_PAYMENT', formatter: "money", formatterParams: { precision: 2 } },
+            { title: 'Last update date', field: 'updated_at', headerFilter: "input", formatter: function (cell, formatter) {
+                    return moment(cell.getData().updated_at).format("DD-MM-YYYY HH:mm:ss")
+            }, headerFilterPlaceholder: "yyyy-mm-dd"},
             {
                 title: 'STATUS', field: 'SETTLEMENT_STATUS', headerFilter: "input", formatter: function (cell, formatter) {
                     let custSelect = `<select class="form-control" inv-status-selector="INV-STATUS-${cell.getData().Id}" onchange="angular.element($(this)).scope().ChangeInvoiceStatus(${cell.getData().Id})"><option ${((cell.getData().SETTLEMENT_STATUS == "PENDING") ? "Selected" : "")} value="PENDING">Pending</option><option ${((cell.getData().SETTLEMENT_STATUS == "PAID") ? "Selected" : "")} value="PAID">Paid</option></select>`;
