@@ -13,6 +13,7 @@ namespace Barrway.Service.IRepository
     {
         Task<List<IDictionary<string, object>>> GetClientBookingActivity(GenerateDynamicFormData data);
         Task<AddUpdateDelete> RunSettlementfromCompany(SettlementCompanyReqModel data);
+        Task<AddUpdateDelete> UpdateInvoiceStatus(UpdateInvoiceStatusRequestModel data);
         Task<List<IDictionary<string, object>>> GetSettlementInvoiceReport(GenerateDynamicFormData data);
         Task<List<IDictionary<string, object>>> GetCompanySettlementInvoiceReport(GenerateDynamicFormData data);
         Task<List<IDictionary<string, object>>> GetServiceProviderPaymentReport(GenerateDynamicFormData data);
