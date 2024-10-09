@@ -522,7 +522,10 @@ namespace Barrway.Service.Repository
 
         public async Task<AddUpdateDelete> GetPrintInvoiceDetail(string orderNo)
         {
-            string query = $@"select *from ORDER_MASTER_1969 where ORDER_NO='{orderNo}'";
+            string query = $@"select ord.*, comp.COMPANY_NAME_ENGLISH from ORDER_MASTER_1969 ord
+                              join BUSINESS_CALENDAR_MASTER_1925 cal on cal.CALENDAR_CODE = ord.CALENDAR_CODE
+                              join BUSINESS_COMPANY_MASTER_1924 comp on comp.COMPANY_CODE = cal.COMPANY_CODE 
+                              where ord.ORDER_NO='{orderNo}'";
             var order_master = (await sqlFunction.ExecuteSqlQuery(query)).FirstOrDefault();
             Dictionary<string,object> data= new Dictionary<string,object>();
             if (order_master != null)
