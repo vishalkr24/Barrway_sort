@@ -38,7 +38,7 @@
         <div class="main-banner-inner">
             <div class="main-banner-inner-content" style="background-image: url('@Model.COMPANY_BANNER_PATH.Replace("~", "")'); background-repeat: no-repeat; background-position: center center;">
                 <p class="banner-text-content">@Model.COMPANY_NAME_ENGLISH (@Model.COMPANY_NAME_CHINESE)</p>
-                <button class="banner-button">Book Now</button>
+                <button class="banner-button">@Resource.Book_Now</button>
             </div>
         </div>
     </div>
@@ -134,7 +134,7 @@
                     </p>
                 </div>
                 <div class="chat-button">
-                    <button onclick="openCompanyChat()"><img src="~/assets/marketplace/image/cahe-button.png" /><span>Chat</span></button>
+                    <button onclick="openCompanyChat()"><img src="~/assets/marketplace/image/cahe-button.png" /><span>@Resource.Chat</span></button>
                 </div>
             </div>
 

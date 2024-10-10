@@ -600,7 +600,7 @@
                                         else
                                         {
                                             
-                                            <h2>Please enter you email address</h2>
+                                            <h2>@Resource.Please_enter_you_email_address</h2>
                                             <form class="js-validate needs-validation" method="post" action="/Account/Enteryouremailaddress" novalidate>
                                                 @Html.AntiForgeryToken()
                                                 @Html.HiddenFor(x => x.UserName)
@@ -612,7 +612,7 @@
                                                     {
                                                         <p style="color:red;">@TempData["UpdateEmailFailure"]</p>
                                                     }
-                                                    <button type="submit" class="btn btn-default update_email">Save</button>
+                                                    <button type="submit" class="btn btn-default update_email">@Resource.Save</button>
                                                 </div>
                                             </form>
 

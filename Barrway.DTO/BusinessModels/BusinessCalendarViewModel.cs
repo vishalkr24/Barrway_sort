@@ -32,23 +32,23 @@ namespace Barrway.DTO.BusinessModels
         public string CALENDAR_TEMPLATE_ID { get; set; }
         public string SCHEDULAR_ID { get; set; }
 
-        [Required(ErrorMessage = "Calendar name is required")]
+        [Required(ErrorMessageResourceType = typeof(Barrway.DTO.Resources.Resource), ErrorMessage = "Calendar_name_is_required")]
         public string CALENDAR_NAME { get; set; }
         
-        [Required(ErrorMessage = "Please select your country")]
-        [ValidDropdownValue(ErrorMessage = "Please select your country")]
+        [Required(ErrorMessageResourceType = typeof(Barrway.DTO.Resources.Resource), ErrorMessage = "Please_select_your_country")]
+        [ValidDropdownValue(ErrorMessageResourceType = typeof(Barrway.DTO.Resources.Resource), ErrorMessage = "Please_select_your_country")]
         public string COUNTRY_ID { get; set; }
 
-        [Required(ErrorMessage = "Please select your city")]
-        [ValidDropdownValue(ErrorMessage = "Please select your city")]
+        [Required(ErrorMessageResourceType = typeof(Barrway.DTO.Resources.Resource), ErrorMessage = "Please_select_your_city" )]
+        [ValidDropdownValue(ErrorMessageResourceType = typeof(Barrway.DTO.Resources.Resource), ErrorMessage = "Please_select_your_city")]
         public string CITY_ID { get; set;}
 
-        [Required(ErrorMessage = "Please select your district")]
-        [ValidDropdownValue(ErrorMessage = "Please select your district")]
+        [Required(ErrorMessageResourceType = typeof(Barrway.DTO.Resources.Resource), ErrorMessage = "Please_select_your_district")]
+        [ValidDropdownValue(ErrorMessageResourceType = typeof(Barrway.DTO.Resources.Resource), ErrorMessage = "Please_select_your_district")]
         public string DISTRICT_ID { get; set; }
 
-        [Required(ErrorMessage = "Please select a calendar category")]
-        [ValidDropdownValue(ErrorMessage = "Please select a calendar category")]
+        [Required(ErrorMessageResourceType = typeof(Barrway.DTO.Resources.Resource), ErrorMessage = "Please_select_a_calendar_category")] 
+        [ValidDropdownValue(ErrorMessageResourceType = typeof(Barrway.DTO.Resources.Resource), ErrorMessage = "Please_select_a_calendar_category")]
         public string CALENDAR_CATEGORY_ID { get; set; }
        
         public string CALENDAR_COMMON_CATEGORY_ID { get; set; }
@@ -61,8 +61,8 @@ namespace Barrway.DTO.BusinessModels
         //[Required(ErrorMessage = "Please select a sub category")]
         //[ValidDropdownValue(ErrorMessage = "Please select a sub category")]
         public List<string> CALENDAR_SUB_CATEGORY { get; set; }
-
-        [Required(ErrorMessage = "Please select interval time")]
+         
+        [Required(ErrorMessageResourceType = typeof(Barrway.DTO.Resources.Resource), ErrorMessage = "Please_select_interval_time")]
         public string INTERVAL_TIME { get; set; }
         public List<string> TAGS { get; set; }
         

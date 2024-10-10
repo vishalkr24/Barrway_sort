@@ -199,7 +199,7 @@
             <div class="row">
                 <div class="col-md-12">
                     <div class="bredcrum-content">
-                        <span><a href="/Marketplace/Index" style="color: #222;">@Resource.Home </a> </span> / <span><a href="/Marketplace/Blogs">Blogs</a> </span>
+                        <span><a href="/Marketplace/Index" style="color: #222;">@Resource.Home </a> </span> / <span><a href="/Marketplace/Blogs">@Resource.Blogs</a> </span>
 
                     </div>
                 </div>
@@ -239,7 +239,7 @@
                                                 </div>
                                                 <div class="col-md-4">
                                                     <div class="pro-text">
-                                                        <p class="fature">Featured post</p>
+                                                        <p class="fature">@Resource.Featured_post</p>
                                                         @*<h3 class="post_tittle">@item.BLOG_CONTENT</h3>*@
                                                         <h3 class="post_tittle"><a href="/MarketPlace/BlogDetails/@item.Id">@item.BLOG_TITLE</a></h3>
                                                         <p class="date">@item.created_at.ToString("yyyy-MM-dd HH:mm")</p>
@@ -296,20 +296,17 @@
             <div class="row">
                 <div class="col-md-12">
                     <div class="filter fl-l">
-                        <button class="filter-btn" onclick="GetHotBlogs()"><img src="~/assets/img/filter_up.png" /> Hot </button>                        
+                        <button class="filter-btn" onclick="GetHotBlogs()"><img src="~/assets/img/filter_up.png" /> @Resource.Hot </button>                        
                     </div>
                 </div>
             </div>            
             <div class="row">
                 <div class="col-md-12">
                     <div class="inner-content blogslist" style="min-height:540px;"> 
-                        <div class="row" id="blogrow">
-                            
+                        <div class="row" id="blogrow">                           
 
 
                         </div>
-
-
                     </div>
                     <div class="pagination">
                         <button class="btn" onclick="setNewsData(1)"><img src="../assets/marketplace/image/p1.png"></button>

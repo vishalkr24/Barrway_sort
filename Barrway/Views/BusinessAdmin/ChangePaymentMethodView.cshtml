@@ -37,7 +37,7 @@
 
     <div class="row" style="max-width: 430px;">
         <div class="col-md-12">
-            <label class="lbl-card-form">Card Number</label>
+            <label class="lbl-card-form">@Resource.Card_Number</label>
             <div class="d-flex justify-content-between">
                 <input type="number" class="form-control" name="CARD_NUMBER-1" style="max-width: 120px" maxlength="4" id="CARD_NUMBER" placeholder="XXXX" value="@Model.CARD_NUMBER" />
                 <input type="number" class="form-control" name="CARD_NUMBER-2" style="max-width: 120px" maxlength="4" id="CARD_NUMBER" placeholder="XXXX" value="@Model.CARD_NUMBER" />
@@ -47,23 +47,23 @@
         </div>
 
         <div class="col-md-6 mt-3">
-            <label class="lbl-card-form">Card Type</label>
+            <label class="lbl-card-form">@Resource.Card_Type</label>
             <select class="form-control" name="CARD_TYPE" id="CARD_TYPE">
-                <option>Master Card</option>
-                <option>Visa</option>
-                <option>Rupay</option>
+                <option>@Resource.Master_Card</option>
+                <option>@Resource.Visa</option>
+                <option>@Resource.Rupay</option>
             </select>
 
         </div>
 
         <div class="col-md-6 mt-3">
-            <label class="lbl-card-form">Cvv</label>
+            <label class="lbl-card-form">@Resource.Cvv</label>
             <input type="password" maxlength="3" class="form-control" style="max-width: 90px" name="CARD_CVV" id="CARD_CVV" placeholder="***" value="@Model.CARD_CVV" />
 
         </div>
 
         <div class="col-md-12 mt-4">
-            <button type="button" onclick="updateCardDetails()" class="btn btn-card-setup">Save information</button>
+            <button type="button" onclick="updateCardDetails()" class="btn btn-card-setup">@Resource.Save_information</button>
         </div>
     </div>
 

@@ -58,14 +58,15 @@ namespace Barrway.Models
         public string Email { get; set; }
 
         [Required]
-        [StringLength(100, ErrorMessage = "The {0} must be at least {2} characters long.", MinimumLength = 6)]
+        [StringLength(100, ErrorMessageResourceType = typeof(Barrway.Resources.Resource), ErrorMessageResourceName = "The_password_must_be_at_least_characters_long", MinimumLength = 6)]  
+
         [DataType(DataType.Password)]
         [Display(Name = "Password")]
         public string Password { get; set; }
 
         [DataType(DataType.Password)]
         [Display(Name = "Confirm password")]
-        [Compare("Password", ErrorMessage = "The password and confirmation password do not match.")]
+        [Compare("Password", ErrorMessageResourceType = typeof(Barrway.Resources.Resource), ErrorMessageResourceName = "The_password_and_confirmation_password_did_not_matched")]  
         public string ConfirmPassword { get; set; }
     }
 
@@ -82,7 +83,7 @@ namespace Barrway.Models
        
         public string Country_Code { get; set; }
         public string Country_Origin_Code { get; set; }
-        [Required(ErrorMessage = "Please enter your mobile number")]
+        [Required(ErrorMessageResourceType = typeof(Barrway.Resources.Resource), ErrorMessageResourceName = "Please_enter_your_mobile_number")]
         public string USER_PHONE { get; set; }
 
     }

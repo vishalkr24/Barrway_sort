@@ -374,7 +374,7 @@
                         <div class="bred-nav">
                             <span><a href="/UserAdmin#/userdashboard">{{translation.User}}</a> / <span> <a href="#">{{translation.My_Calendar}}</a> </span></span>
                         </div>
-                        <button type="button" data-bs-toggle="modal" data-bs-target="#staticBackdrop" ng-disabled="!CMPCODE || CMPCODE==''" class="btn btn-success" style="float:left">Export</button>
+                        <button type="button" data-bs-toggle="modal" data-bs-target="#staticBackdrop" ng-disabled="!CMPCODE || CMPCODE==''" class="btn btn-success" style="float:left">{{translation.Export}} </button>
                     </div>
                     <div class="col-md-6 p-0">
 
@@ -436,7 +436,7 @@
         <div class="modal-dialog modal-dialog-slideout" role="document">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title" id="exampleModalLabel">Event Details</h5>
+                    <h5 class="modal-title" id="exampleModalLabel">>{{translation.Event_Details}} </h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
@@ -485,11 +485,11 @@
                                 <input id="newtag-input{{tag.name}}" type="text" value="{{selectEventDetails[tag.name]}}" placeholder="Add tags">
                             </div>
 
-                            <label ng-if="selectEventDetails.description != null && selectEventDetails.description != ''">Event Description:</label>
+                            <label ng-if="selectEventDetails.description != null && selectEventDetails.description != ''">{{translation.Event_Description}}:</label>
                             <label class="pr-2" style="font-weight: 400;" ng-bind-html="selectEventDetails.description | safeHtml"></label>
 
                             <div class="form-group mt-2 p-0" ng-if="selectEventDetails.DOWNLOADABLE_ATTACHMENT && selectEventDetails.DOWNLOADABLE_ATTACHMENT!='' && selectEventDetails.DOWNLOADABLE_ATTACHMENT!='null'">
-                                <label ng-show="selectEventDetails.downloadLabelShow">Document download</label>
+                                <label ng-show="selectEventDetails.downloadLabelShow">{{translation.Document_download}}</label>
                                 <ul style="list-style-type:none;margin:0;padding:0;margin-top:10px;">
                                     <li ng-repeat="item in selectEventDetails.DOWNLOADABLE_ATTACHMENT_FILES" ng-if="item.type=='public'"><a ng-href="{{item.url}}" target="_blank"><i class="fa fa-file"></i> {{item.name}}</a></li>
                                     <li ng-repeat="item in selectEventDetails.DOWNLOADABLE_ATTACHMENT_FILES" ng-if="item.type=='user' && selectEventDetails.IsAlreadyBooked == 'Y'"><a ng-href="{{item.url}}" target="_blank"><i class="fa fa-file"></i> {{item.name}}</a></li>
@@ -504,7 +504,7 @@
                     <div class="form-group mt-2 p-0" ng-if="selectEventDetails.isEnroll && selectEventDetails.IsAlreadyBooked == 'Y' && selectEventDetails.IS_UPLOAD_REQUIRED=='Y'
                          && (selectEventDetails.UPLOAD_TIME=='ANYTIME' || selectEventDetails.UPLOAD_TIME=='AFTER')">
                         <div class="form-group mt-2 p-0">
-                            <label for="SELECT_DOWNLOADABLE_ATTACHMENT">Upload Attachments</label>
+                            <label for="SELECT_DOWNLOADABLE_ATTACHMENT">{{translation.Upload_Attachments}}</label>
                             <input type="file" name="SELECT_DOWNLOADABLE_ATTACHMENT" class="form-control" onchange="angular.element(this).scope().validateForm('SELECT_DOWNLOADABLE_ATTACHMENT',false)" accept="image/*,.pdf,.doc,.docx,.xls,.xlsx" multiple id="SELECT_DOWNLOADABLE_ATTACHMENT" />
                             <span id="fileError2" style="color:red" class="error-message"></span><br>
                             <span id="fileSuccess" class="text-success"></span>
@@ -513,7 +513,7 @@
                         <input type="hidden" ng-model="selectEventDetails.ASSESSMENT_FILES_LIST" value="" id="DOWNLOAD_FILE_LIST" />
 
                         <div class="form-group mt-2 p-0">
-                            <button type="button" onclick="angular.element(this).scope().uploadFiles(true)" id="EventUploadBtn2" class="btn btn-primary disable" disabled>Upload</button>
+                            <button type="button" onclick="angular.element(this).scope().uploadFiles(true)" id="EventUploadBtn2" class="btn btn-primary disable" disabled>{{translation.Upload}}</button>
                         </div>
 
                         <ul>
@@ -529,8 +529,8 @@
 
                     <div class="div-list">
                         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" data-dismiss="modal">Close</button>
-                        <button type="button" class="btn btn-primary public-primary" ng-if="selectEventDetails.isEnroll && selectEventDetails.IsAlreadyBooked == 'Y' && selectEventDetails.IsReviewable == 'N'" ng-click="cancelPublicUserBooking()">Cancel Booking</button>
-                        <button type="button" class="btn btn-primary public-primary" ng-if="!selectEventDetails.isEnroll && selectEventDetails.IsAlreadyBooked == 'Y' && selectEventDetails.IsReviewable == 'Y'" ng-click="reviewSession()">Review Session</button>
+                        <button type="button" class="btn btn-primary public-primary" ng-if="selectEventDetails.isEnroll && selectEventDetails.IsAlreadyBooked == 'Y' && selectEventDetails.IsReviewable == 'N'" ng-click="cancelPublicUserBooking()">{{translation.Cancel_Booking}} </button>
+                        <button type="button" class="btn btn-primary public-primary" ng-if="!selectEventDetails.isEnroll && selectEventDetails.IsAlreadyBooked == 'Y' && selectEventDetails.IsReviewable == 'Y'" ng-click="reviewSession()"> {{translation.Review_Session}}</button>
                     </div>
                 </div>
 
@@ -545,7 +545,7 @@
         <div class="modal-dialog">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title" id="staticBackdropLabel">Export</h5>
+                    <h5 class="modal-title" id="staticBackdropLabel">{{translation.Export}} </h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
@@ -557,7 +557,7 @@
                                     <select ng-model="CLRCODE" class="form-control">
                                         <option ng-repeat="item in selectedCalendarData" value="{{item.CALENDAR_CODE}}">{{item.CALENDAR_NAME}}</option>
                                     </select>
-                                    <button class="btn btn-success" ng-disabled="!CLRCODE || CLRCODE==''" type="button" ng-click="PdfLink()"><i class="fa fa-download"></i> PDF</button>
+                                    <button class="btn btn-success" ng-disabled="!CLRCODE || CLRCODE==''" type="button" ng-click="PdfLink()"><i class="fa fa-download"></i>{{translation.PDF}} </button>
                                 </div>
                             </div>
                         </div>

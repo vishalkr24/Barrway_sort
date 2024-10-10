@@ -97,9 +97,9 @@
     <section id="main-forms">
         <div class="template-div">
 
-            <b>Select a template for your website</b>
-            <button class="btn btn-primary" style="margin-left:2em;" onclick="renderPage(5)">See Templates</button>
-            <a class="btn btn-danger" href="BusinessAdmin/CompanyPreview/@Model.COMPANY_CODE" target="_blank" id="btn_preview" style="background-color: #5181d9;display:none">Preview</a>
+            <b>@Resource.Select_a_template_for_your_website</b>
+            <button class="btn btn-primary" style="margin-left:2em;" onclick="renderPage(5)"> @Resource.See_Templates</button>
+            <a class="btn btn-danger" href="BusinessAdmin/CompanyPreview/@Model.COMPANY_CODE" target="_blank" id="btn_preview" style="background-color: #5181d9;display:none">@Resource.Preview </a>
 
             @*@if (Model.IS_SEARCHABLE_IN_MARKETPLACE == "N")
                 {
@@ -115,8 +115,8 @@
             <div class="heading">
                 <label class="slider" id="publish_slider">
                     <input type="checkbox" class="d-none" name="Is_Published" id="Is_Published">
-                    <label data-check-value="N" for="Is_Published" class="">Draft</label>
-                    <label class="active" data-check-value="Y" for="Is_Published">Publish</label>
+                    <label data-check-value="N" for="Is_Published" class="">@Resource.Draft</label>
+                    <label class="active" data-check-value="Y" for="Is_Published">@Resource.Publish</label>
                 </label>
             </div>
 
@@ -159,7 +159,7 @@
             </div>
 
             <div id="div2" style="display:none;">
-                <h2>Please feel free to include any details about your company, services, and more, both in text and through images.</h2>
+                <h2>@Resource.Please_feel_free_to_include_any_details_about_your_company_services_and_more_both_in_text_and_through_images</h2>
                 @RenderPage("~/Views/BusinessAdmin/_EditCompanyService.cshtml", Model)
             </div>
 
@@ -168,7 +168,7 @@
             </div>
 
             <div id="div4" style="display:none;">
-                <h2>Please feel free to include any details about your company, services, and more, both in text and through images. "You're welcome to upload any photos you'd like to showcase to your customers.</h2>
+                <h2>@Resource.Please_feel_free_to_include_any_details_about_your_company_services_and_more_both_in_text_and_through_images_You_are_welcome_to_upload_any_photos_youd_like_toshowcase_to_your_customers</h2>
                 @RenderPage("~/Views/BusinessAdmin/_CompanyPhotoAlbum.cshtml", Model)
             </div>
 

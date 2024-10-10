@@ -11,8 +11,8 @@
                                 <img src="../assets/img/one1.png">
                             </div>
                             <div class="rac-text">
-                                <h2>Class and workshop</h2>
-                                <p>eg. Yoga class, Piano class, Baking workshop</p>
+                                <h2>@Resource.Class_and_workshop</h2>
+                                <p>@Resource.eg_Yoga_class_Piano_class_Baking_workshop</p>
                             </div>
                         </div>
                     </div>
@@ -22,8 +22,8 @@
                                 <img src="../assets/img/two.png">
                             </div>
                             <div class="rac-text">
-                                <h2>Service appointment</h2>
-                                <p>eg. doctor, massage, hair cut, nail treatment</p>
+                                <h2>@Resource.Service_appointment</h2>
+                                <p>@Resource.eg_doctor_massage_hair_cut_nail_treatment</p>
                             </div>
                         </div>
                     </div>
@@ -33,8 +33,8 @@
                                 <img src="../assets/img/three.png">
                             </div>
                             <div class="rac-text">
-                                <h2>Room rental</h2>
-                                <p>eg. Party room, co-working space, dance studio</p>
+                                <h2>@Resource.Room_rental</h2>
+                                <p>@Resource.eg_Party_room_co_working_space_dance_studio</p>
                             </div>
                         </div>
                     </div>
@@ -44,7 +44,7 @@
                                 <img src="../assets/img/four.png">
                             </div>
                             <div class="rac-text">
-                                <h2>Private office room booking</h2>
+                                <h2> @Resource.Private_office_room_booking</h2>
                             </div>
                         </div>
                     </div>
@@ -54,8 +54,8 @@
                                 <img src="../assets/img/five.png">
                             </div>
                             <div class="rac-text">
-                                <h2>Event registration</h2>
-                                <p>eg. Volunteering event, Dinner event</p>
+                                <h2>@Resource.Event_registration </h2>
+                                <p>@Resource.eg_Volunteering_event_Dinner_event</p>
                             </div>
                         </div>
                     </div>
@@ -82,7 +82,7 @@
                             {
                                 @Html.TextBoxFor(model => model.COMPANY_CODE, new { @style = "display:none" })
                                 <div class="form-group">
-                                    <label for="calendarname">Calendar name *</label>
+                                    <label for="calendarname">@Resource.Calendar_Name *</label>
 
                                     @Html.TextBoxFor(model => model.CALENDAR_NAME, new { @class = "form-control", @placeholder = "Calendar name", @required = "true" })
                                     @Html.ValidationMessageFor(model => model.CALENDAR_NAME, "", new { @class = "invalid-feedback-2" })
@@ -92,7 +92,7 @@
                                 <div class="row">
                                     <div class="col-md-6">
                                         <div class="form-group">
-                                            <label for="country">Country *</label>
+                                            <label for="country">@Resource.Country *</label>
 
                                             @Html.DropDownListFor(model => model.COUNTRY_ID, new SelectList(Enum.GetValues(typeof(DropdownDefault))), new { @class = "form-control", @placeholder = "Select Country", @required = "true" })
                                             @Html.ValidationMessageFor(model => model.COUNTRY_ID, "", new { @class = "invalid-feedback-2" })
@@ -102,7 +102,7 @@
                                     </div>
                                     <div class="col-md-6">
                                         <div class="form-group">
-                                            <label for="city">City *</label>
+                                            <label for="city">@Resource.City *</label>
 
                                             @Html.DropDownListFor(model => model.CITY_ID, new SelectList(Enum.GetValues(typeof(DropdownDefault))), new { @class = "form-control", @placeholder = "Select City", @required = "true" })
                                             @Html.ValidationMessageFor(model => model.CITY_ID, "", new { @class = "invalid-feedback-2" })
@@ -112,7 +112,7 @@
                                     </div>
                                 </div>
                                 <div class="form-group">
-                                    <label for="district">District *</label>
+                                    <label for="district">@Resource.District *</label>
 
                                     @Html.DropDownListFor(model => model.DISTRICT_ID, new SelectList(Enum.GetValues(typeof(DropdownDefault))), new { @class = "form-control", @placeholder = "Select District", @required = "true" })
                                     @Html.ValidationMessageFor(model => model.DISTRICT_ID, "", new { @class = "invalid-feedback-2" })
@@ -121,7 +121,7 @@
                                 </div>
 
                                 <div class="form-group">
-                                    <label for="cala">Calendar category *</label>
+                                    <label for="cala">@Resource.Calendar_category  *</label>
 
                                     @Html.DropDownListFor(model => model.CALENDAR_CATEGORY_ID, new SelectList(Enum.GetValues(typeof(DropdownDefault))), new { @class = "form-control", @placeholder = "Select Calendar Category", @required = "true" })
                                     @Html.ValidationMessageFor(model => model.CALENDAR_CATEGORY_ID, "", new { @class = "invalid-feedback-2" })
@@ -129,7 +129,7 @@
 
                                 </div>
                                 <div class="form-group">
-                                    <label for="sub">Calendar Sub-category *</label>
+                                    <label for="sub">@Resource.Calendar_Sub_category *</label>
 
                                     @Html.DropDownListFor(model => model.CALENDAR_SUB_CATEGORY_ID, new SelectList(Enum.GetValues(typeof(DropdownDefault))), new { @class = "form-control", @placeholder = "Select Calendar Sub Category", @required = "true" })
                                     @Html.ValidationMessageFor(model => model.CALENDAR_SUB_CATEGORY_ID, "", new { @class = "invalid-feedback-2" })
@@ -137,7 +137,7 @@
 
                                 </div>
                                 <div class="form-group">
-                                    <label for="TAGS">Tags</label>
+                                    <label for="TAGS">@Resource.Tags</label>
                                     <div class="tom-select-custom">
                                         @Html.DropDownListFor(model => model.TAGS, new SelectList(Enum.GetValues(typeof(DropdownDefault))), new { @class = "js-select form-select", @multiple = "true", @autocomplete = "off" })
                                     </div>
@@ -154,13 +154,13 @@
                                     @*<input type="text" class="form-control" id="calendarname" placeholder="" name="calendarname">*@
                                 </div>
                                 <div class="form-group">
-                                    <p style="margin-bottom: 0px;"><label for="file">Calendar  photo</label></p>
+                                    <p style="margin-bottom: 0px;"><label for="file">@Resource.Calendar_photo </label></p>
                                     <div class="custome-uploade">
 
-                                        <label for="CALENDAR_PHOTO_PATH" id="CALENDAR_PHOTO_NAME" style="width:80%; max-width:300px; padding-left:16px;">This photo will be seen in market place</label>
+                                        <label for="CALENDAR_PHOTO_PATH" id="CALENDAR_PHOTO_NAME" style="width:80%; max-width:300px; padding-left:16px;">@Resource.This_photo_will_be_seen_in_market_place</label>
 
                                         <div class="fileUpload btn btn--browse">
-                                            <span>Browse</span>
+                                            <span>@Resource.Browse</span>
                                             @Html.TextBoxFor(model => model.CALENDAR_PHOTO_PATH, new { @class = "upload", Type = "File", @onchange = "BindLogoName('CALENDAR_PHOTO_PATH', 'CALENDAR_PHOTO_NAME')" })
 
                                         </div>
@@ -169,8 +169,8 @@
                                     @Html.ValidationMessageFor(model => model.CALENDAR_PHOTO_NAME, "", new { @class = "invalid-feedback-2" })
 
                                 </div>
-                                <button type="button" onclick="renderCategory()" class="back">Back</button>
-                                <button type="submit" class="btn btn-primary">Save</button>
+                                <button type="button" onclick="renderCategory()" class="back">@Resource.Back</button>
+                                <button type="submit" class="btn btn-primary">@Resource.Save</button>
                             }
                         </div>
                     </div>

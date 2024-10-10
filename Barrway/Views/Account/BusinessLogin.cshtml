@@ -562,9 +562,9 @@
                                     <div class="tabs">
 
                                         @*<label class="tab active" for="radio-1"><a href="/Account/BusinessLogin">Email</a></label>
-                                            <label class="tab" for="radio-2"><a href="/Account/BusinessPhoneLogin">Phone</a></label>*@
-                                        <a class="tab active" href="#">Email</a>
-                                        <a class="tab" href="/Account/BusinessPhoneLogin">Phone</a>
+                                          <label class="tab" for="radio-2"><a href="/Account/BusinessPhoneLogin">Phone</a></label>*@
+                                        <a class="tab active" href="#">@Resource.Email</a>
+                                        <a class="tab" href="/Account/BusinessPhoneLogin">@Resource.Phone</a>
                                     </div>
                                 </div>
 
@@ -581,7 +581,7 @@
                                                 @Html.PasswordFor(model => model.USER_PASSWORD, new { @class = "form-control", @placeholder = "Email", @readonly = "true" })
                                             </div>
                                             <div class="register-btn">
-                                                <button type="submit" class="btn btn-danger">Resend Email Verification Link</button>
+                                                <button type="submit" class="btn btn-danger">@Resource.Resend_Email_Verification_Link</button>
                                             </div>
                                         </form>
                                         <br /><br />
@@ -640,7 +640,7 @@
                                     </div>
                                     <br /><br />
                                     <div class="forgot-password-container text-center">
-                                        <a href="@Url.Action("ForgotPassword", "Account")">Forgot password?</a>
+                                        <a href="@Url.Action("ForgotPassword", "Account")">@Resource.Forgot_password</a>
                                     </div>
                                     <div style="margin-top: 16px;">
                                         <div style="height:1px; background:lightgrey; border-radius: 50%;"></div>

@@ -576,8 +576,8 @@
                                         @*<label class="tab" for="radio-1"><a href="/Account/BusinessSignUp">Email</a></label>
 
                                             <label class="tab active" for="radio-2"><a href="/Account/BusinessSignUpPhone">Phone</a></label>*@
-                                        <a class="tab" href="/Account/BusinessSignUp">Email</a>
-                                        <a class="tab active" href="#">Phone</a>
+                                        <a class="tab" href="/Account/BusinessSignUp">@Resource.Email</a>
+                                        <a class="tab active" href="#">@Resource.Phone</a>
                                     </div>
                                 </div>
                                 <div class="register">
@@ -598,7 +598,7 @@
                                         <div class="row">
                                             <div class="col-md-6">
                                                 <div class="form-group">
-                                                    <label for="FIRST_NAME">First Name</label>
+                                                    <label for="FIRST_NAME">@Resource.First_Name</label>
                                                     @*<input type="text" class="form-control" id="USER_NAME" name="USER_NAME" required placeholder="Username">*@
                                                     @Html.TextBoxFor(model => model.FIRST_NAME, new { @class = "form-control", @placeholder = "Peter", @required = "true", @autocomplete = "new-password" })
                                                     @Html.ValidationMessageFor(model => model.FIRST_NAME, "", new { @class = "invalid-feedback-2" })
@@ -607,7 +607,7 @@
                                             </div>
                                             <div class="col-md-6">
                                                 <div class="form-group">
-                                                    <label for="LAST_NAME">Last Name</label>
+                                                    <label for="LAST_NAME">@Resource.Last_Name</label>
                                                     @*<input type="text" class="form-control" id="USER_NAME" name="USER_NAME" required placeholder="Username">*@
                                                     @Html.TextBoxFor(model => model.LAST_NAME, new { @class = "form-control", @placeholder = "Parker", @autocomplete = "new-password" })
                                                     @Html.ValidationMessageFor(model => model.LAST_NAME, "", new { @class = "invalid-feedback-2" })
@@ -627,7 +627,7 @@
                                                 @*@Html.TextBoxFor(model => model.USER_PHONE, new { @class = "form-control", @placeholder = "Phone", @required = "true", @autocomplete = "new-password" })*@
                                                 <input type="text" name="USER_PHONE" id="USER_PHONE" placeholder="Phone" class="form-control" data-val="true" data-val-required="Please enter phone number !" value="" autocomplete="new-password" required />
                                                 @Html.ValidationMessageFor(model => model.USER_PHONE, "", new { @class = "invalid-feedback-2" })
-                                                <span id="valid-msg" class="hide">✓ Valid</span>
+                                                <span id="valid-msg" class="hide">✓ @Resource.Valid</span>
                                                 <span id="error-msg" class="hide"></span>
                                             </div>
                                         </div>

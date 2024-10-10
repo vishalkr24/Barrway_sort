@@ -117,32 +117,146 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
+  <data name="About_Barrway_Business" xml:space="preserve">
+    <value>About Barrway Business</value>
+  </data>
+  <data name="Accept" xml:space="preserve">
+    <value>Accept</value>
+  </data>
+  <data name="Access_comprehensive_reports_on_income_and_booking_statistics__providing_insights_into_business_performance_and_aiding_in_strategic_planning" xml:space="preserve">
+    <value>Access comprehensive reports on income and booking statistics, providing insights into business performance and aiding in strategic planning.</value>
+  </data>
   <data name="Account" xml:space="preserve">
     <value>帳戶</value>
+  </data>
+  <data name="Account_registration" xml:space="preserve">
+    <value>Account registration</value>
+  </data>
+  <data name="Account_Termination" xml:space="preserve">
+    <value>Account Termination</value>
   </data>
   <data name="Activities" xml:space="preserve">
     <value>活動</value>
   </data>
-  <data name="Add New Calendar" xml:space="preserve">
-    <value>添加新日曆</value>
+  <data name="Activities_Prohibited_on_the_Platform" xml:space="preserve">
+    <value>Activities Prohibited on the Platform</value>
+  </data>
+  <data name="Activity_stream" xml:space="preserve">
+    <value>Activity stream</value>
+  </data>
+  <data name="Add" xml:space="preserve">
+    <value>Add</value>
   </data>
   <data name="Add New Company" xml:space="preserve">
     <value>添加新公司</value>
   </data>
+  <data name="Additionally_Vendors_can_opt_to_purchase_services_such_as_program_modification" xml:space="preserve">
+    <value>Additionally, Vendors can opt to purchase services such as program modification, setup, and data entry through the Platform. All these services are governed by the terms of the agreement.</value>
+  </data>
+  <data name="Additional_form" xml:space="preserve">
+    <value>Additional form</value>
+  </data>
   <data name="Address" xml:space="preserve">
     <value>地址</value>
+  </data>
+  <data name="Add_new_calendar" xml:space="preserve">
+    <value>添加新日曆</value>
+  </data>
+  <data name="Add_User" xml:space="preserve">
+    <value>Add User</value>
+  </data>
+  <data name="Add_user_as_Admin" xml:space="preserve">
+    <value>Add User as Admin</value>
+  </data>
+  <data name="Adjusts_the_timeintervals_displayed_on_your_calendar" xml:space="preserve">
+    <value>Adjusts the time intervals displayed on your calendar.</value>
   </data>
   <data name="Admin" xml:space="preserve">
     <value>行政人員</value>
   </data>
-  <data name="Agenda View" xml:space="preserve">
+  <data name="Agenda_View" xml:space="preserve">
     <value>議程視圖</value>
+  </data>
+  <data name="Age_restrictions" xml:space="preserve">
+    <value>Age restrictions</value>
+  </data>
+  <data name="Alcohol_and_Alcoholic_Products" xml:space="preserve">
+    <value>Alcohol and Alcoholic Products</value>
+  </data>
+  <data name="All" xml:space="preserve">
+    <value>All</value>
+  </data>
+  <data name="Allow_user_to_book_overlapping_slots" xml:space="preserve">
+    <value>Allow user to book overlapping slots?</value>
+  </data>
+  <data name="All_trademarks_logos_images_and_service_marks_including_these_Terms_as_displayed_on_the_Platform_or_in_our_marketing_material_whether_registered_or_unregistered_are_the_intellectual_property_of_Barrway_and_or_third_parties_who_have_authorized_us_with_the_use_collectively_the" xml:space="preserve">
+    <value>All trademarks, logos, images, and service marks, including these Terms as displayed on the Platform or in our marketing material, whether registered or unregistered, are the intellectual property of Barrway and/or third parties who have authorized us with the use (collectively the “Trademarks”). You may not use, copy, reproduce, republish, upload, post, transmit, distribute, or modify these Trademarks in any way without our prior express written consent. The use of the Trademarks on any other website not approved by us is strictly prohibited. Barrway will aggressively enforce its intellectual property rights to the fullest extent of the law, including criminal prosecution. Barrway neither warrants nor represents that your use of materials displayed on the Platform will not infringe rights of third parties not owned by or affiliated with Barrway. Use of any materials on the Platform is at your own risk.</value>
+  </data>
+  <data name="All_users_have_access_to_their_booking_and_payment_history_on_the_Platform_If_a_user_s_account_is_terminated_whether_by_the_user_themselves_or_by_the_Platform_all_associated_data_will_become_inaccessible_to_the_user" xml:space="preserve">
+    <value>All users have access to their booking and payment history on the Platform. If a user's account is terminated—whether by the user themselves or by the Platform—all associated data will become inaccessible to the user.</value>
   </data>
   <data name="Already have an account" xml:space="preserve">
     <value>已有賬戶</value>
   </data>
   <data name="Amount" xml:space="preserve">
     <value>數量</value>
+  </data>
+  <data name="Analytics_and_Reporting" xml:space="preserve">
+    <value>Analytics and Reporting</value>
+  </data>
+  <data name="Any_business_entity_or_individual_that_subscribes_to_the_Platform_to_open_an_online_shop_or_service_outlet_where_they_can_offer_manage_and_sell_services_directly_to_Customers_Vendors_are_responsible_for_fulfilling_the_services_booked_by_Customers_through_the_Platform" xml:space="preserve">
+    <value>Any business entity or individual that subscribes to the Platform to open an online "shop" (or service outlet) where they can offer, manage, and sell services directly to Customers. Vendors are responsible for fulfilling the services booked by Customers through the Platform.</value>
+  </data>
+  <data name="Any_service_related_to_the_sale_and_delivery_of_Alcohol_and_Tobacco_is_void_where_prohibited_by_law_Vendors_are_prohibited" xml:space="preserve">
+    <value>Any service related to the sale and delivery of Alcohol and Tobacco is void where prohibited by law. Vendors are prohibited from offering or performing any services that involve the sale or distribution of illegal items or services, including but not limited to narcotics, illegal weapons, or services that are inherently illegal such as smuggling or fraud. Compliance with all local laws and regulations is mandatory, and failure to comply will result in penalties including but not limited to suspension or termination of the service provider’s ability to use the Barrway Platform.</value>
+  </data>
+  <data name="Any_task_function_or_activity_offered_and_performed_by_a_Vendor_for_a_Customer_which_can_be_booked_scheduled_and_paid_for_via_the_Platform_This_includes_but_is_not_limited_to_consultations_appointments_or_any_form_of_professional_engagement" xml:space="preserve">
+    <value>Any task, function, or activity offered and performed by a Vendor for a Customer, which can be booked, scheduled, and paid for via the Platform. This includes but is not limited to consultations, appointments, or any form of professional engagement.</value>
+  </data>
+  <data name="An_individual_or_entity_that_uses_the_Platform_to_explore_book_and_pay_for_services_offered_by_Vendors_Customers_engage_with_Vendors_through_the_Platform_to_receive_services" xml:space="preserve">
+    <value>An individual or entity that uses the Platform to explore, book, and pay for services offered by Vendors. Customers engage with Vendors through the Platform to receive services.</value>
+  </data>
+  <data name="an_Otp_message_has_been_sent_to_your_registered_mobile_number" xml:space="preserve">
+    <value>an Otp message has been sent to your registered mobile number !</value>
+  </data>
+  <data name="Apply_and_Publish" xml:space="preserve">
+    <value>Apply &amp; Publish</value>
+  </data>
+  <data name="Assigning_other_user_as_the_Super_user_of_the_company_will_ive_that_user_rights_to_add_or_remove_users_from_selected_company" xml:space="preserve">
+    <value>Assigning other user as the Super user of the company will give that user rights to add or remove users from selected company.</value>
+  </data>
+  <data name="Assign_as_Super_User" xml:space="preserve">
+    <value>Assign as Super User</value>
+  </data>
+  <data name="Assign_Company" xml:space="preserve">
+    <value>Assign Company</value>
+  </data>
+  <data name="Attend" xml:space="preserve">
+    <value>Attend</value>
+  </data>
+  <data name="Attendance" xml:space="preserve">
+    <value>Attendance</value>
+  </data>
+  <data name="Attend_your_booked_sessions_make_secure_payments_and_even_receive_updates_and_reminders_about_your_upcoming_bookings" xml:space="preserve">
+    <value>Attend your booked sessions, make secure payments, and even receive updates and reminders about your upcoming bookings.</value>
+  </data>
+  <data name="At_its_sole_and_absolute_discretion__Barrway_may_choose_to_forfeit__exclude__disqualify__or_deny_any_user_or_Vendor_the_use_of_Vouchers_at_any_time__without_providing_prior_notice" xml:space="preserve">
+    <value>At its sole and absolute discretion, Barrway may choose to forfeit, exclude, disqualify, or deny any user or Vendor the use of Vouchers at any time, without providing prior notice.</value>
+  </data>
+  <data name="Available_scheduler" xml:space="preserve">
+    <value>Available scheduler</value>
+  </data>
+  <data name="Available_session" xml:space="preserve">
+    <value>Available session</value>
+  </data>
+  <data name="A_fee_levied_by_the_Platform_on_each_transaction_made_between_a_Customer_and_a_Vendor_This_charge_is_calculated_as_a_percentage_of_the_payment_made_by_the_Customer_for_the_Service_provided" xml:space="preserve">
+    <value>A fee levied by the Platform on each transaction made between a Customer and a Vendor. This charge is calculated as a percentage of the payment made by the Customer for the Service provided.</value>
+  </data>
+  <data name="A_periodic_fee_charged_to_Vendors_for_using_the_Platform_This_fee_grants_access_to_the_platform_s_features_and_tools_necessary_for_managing_their_online_shop_and_interacting_with_Customers" xml:space="preserve">
+    <value>A periodic fee charged to Vendors for using the Platform. This fee grants access to the platform's features and tools necessary for managing their online shop and interacting with Customers.</value>
+  </data>
+  <data name="A_verification_email_has_been_sent_to" xml:space="preserve">
+    <value>A verification email has been sent to</value>
   </data>
   <data name="B coin balance" xml:space="preserve">
     <value>霸幣餘額</value>
@@ -153,11 +267,92 @@
   <data name="Back to Company dashboard" xml:space="preserve">
     <value>返回公司儀表板</value>
   </data>
-  <data name="Barrway business" xml:space="preserve">
+  <data name="Barrway" xml:space="preserve">
+    <value>Barrway</value>
+  </data>
+  <data name="Barrway_business" xml:space="preserve">
     <value>霸位商業</value>
+  </data>
+  <data name="Barrway_currently_accepts_payments_via_Visa_Mastercard_through_Stripe_and_PayPal" xml:space="preserve">
+    <value>Barrway currently accepts payments via Visa, Mastercard through Stripe, and PayPal. We reserve the right to introduce new payment methods or discontinue existing ones at any time, according to our sole discretion. When you choose an online payment method, the transaction will be processed by our third-party payment service providers. With your consent, your credit card or payment details may be stored by these providers for future transactions. Please note that Barrway does not store your credit card or payment information directly.</value>
+  </data>
+  <data name="Barrway_customized_setting" xml:space="preserve">
+    <value>Barrway customized setting</value>
+  </data>
+  <data name="Barrway_for_Business_Elevating_Your_Service_Management" xml:space="preserve">
+    <value>Barrway for Business: Elevating Your Service Management</value>
+  </data>
+  <data name="Barrway_is_a_comprehensive_SaaS_platform_designed_to_simplify_your_booking_experience_Whether_you_re_looking_to_attend_a_workshop_make_a_clinic_appointment_reserve_a_beauty_treatment_dine_at_top_restaurants_book_a_coworking_space_or_organize_a_party_Barrway_has_you_covered_Our_platform_manages_bookings_and_payments_efficiently_ensuring_a_seamless_interaction_with_your_favorite_local_businesses" xml:space="preserve">
+    <value>Barrway is a comprehensive SaaS platform designed to simplify your booking experience. Whether you're looking to attend a workshop, make a clinic appointment, reserve a beauty treatment, dine at top restaurants, book a co-working space, or organize a party, Barrway has you covered. Our platform manages bookings and payments efficiently, ensuring a seamless interaction with your favorite local businesses.</value>
+  </data>
+  <data name="Barrway_is_a_leading_SaaS_platform_that_offers_tailored_solutions_for_local_businesses_to_manage_bookings__payments__and_customer_interactions__Whether_you_operate_in_the_workshop_sector__health_clinic__beauty_industry__hospitality__or_manage_a_co_working_space__Barrway_is_designed_to_streamline_your_operations_and_enhance_customer_satisfaction" xml:space="preserve">
+    <value>Barrway is a leading SaaS platform that offers tailored solutions for local businesses to manage bookings, payments, and customer interactions. Whether you operate in the workshop sector, health clinic, beauty industry, hospitality, or manage a co-working space, Barrway is designed to streamline your operations and enhance customer satisfaction.</value>
+  </data>
+  <data name="Barrway_is_a_technology_company_that_offers_a_platform_enabling_users_to_access_various_types_of_services" xml:space="preserve">
+    <value>Barrway is a technology company that offers a platform enabling users to access various types of services.</value>
+  </data>
+  <data name="Barrway_is_not_a_party_to_nor_involved_in_any_disputes_or_negotiations_of_disputes_between_you_and_any_third_parties_including_Vendors_advertisers_or_sponsors_The_responsibility_for_decisions_made_regarding_services_and_or_products_offered_via_the_Platform_rests_solely_with_you_You_expressly_waive_and_release_Barrway_from_any_and_all_liability_claims_causes_of_action_or_damages" xml:space="preserve">
+    <value>Barrway is not a party to, nor involved in, any disputes or negotiations of disputes between you and any third parties, including Vendors, advertisers, or sponsors. The responsibility for decisions made regarding services and/or products offered via the Platform rests solely with you. You expressly waive and release Barrway from any and all liability, claims, causes of action, or damages arising from your use of the service or the Platform, or related to any third parties introduced to you through the service or the Platform.</value>
+  </data>
+  <data name="Barrway_is_not_liable_for_the_actions_or_failures_of_any_third_party_vendor_and_responsibility_for_any_issues_arising_from_such_services_rests_with_the_third_party_vendor" xml:space="preserve">
+    <value>Barrway is not liable for the actions or failures of any third-party vendor, and responsibility for any issues arising from such services rests with the third-party vendor.</value>
+  </data>
+  <data name="Barrway_Market_Place" xml:space="preserve">
+    <value>Barrway Market Place</value>
+  </data>
+  <data name="Barrway_occasionaly_initiates_marketing_and_promotional_campaigns_that_offer_voucher_codes_discounts_and_other_promotional_offers_for_use_on_our_Platform" xml:space="preserve">
+    <value>Barrway occasionally initiates marketing and promotional campaigns that offer voucher codes, discounts, and other promotional offers for use on our Platform (collectively referred to as "Vouchers"). These Vouchers are subject to specific validity and redemption periods, restrictions on use, and may be limited in quantity or availability. Unless explicitly stated otherwise, Vouchers are intended for use exclusively on the Barrway Platform.</value>
+  </data>
+  <data name="Barrway_platform_terms_and_conditions" xml:space="preserve">
+    <value>Barrway platform terms and conditions</value>
+  </data>
+  <data name="Barrway_provides_over_six_distinct_types_of_booking_calendars_each_designed_to_cater_to_various_business_requirements_Whether_you_need_to_manage_class_and_workshop_schedules_service_appointments_room_bookings_or_event_registrations_we_have_a_solution_tailored_for_you" xml:space="preserve">
+    <value>Barrway provides over six distinct types of booking calendars, each designed to cater to various business requirements. Whether you need to manage class and workshop schedules, service appointments, room bookings, or event registrations, we have a solution tailored for you.</value>
+  </data>
+  <data name="Barrway_reserves_the_right_but_is_not_obligated_to_do_any_or_all_of_the_following" xml:space="preserve">
+    <value>Barrway reserves the right, but is not obligated, to do any or all of the following</value>
+  </data>
+  <data name="Barrway_reserves_the_right_to_amend_or_update_these_Terms_including_any_supplementary_terms_conditions_or_policies_published_on_the_Platform_and_incorporated_by_reference_into_these_Terms_at_any_time" xml:space="preserve">
+    <value>Barrway reserves the right to amend or update these Terms (including any supplementary terms, conditions, or policies published on the Platform and incorporated by reference into these Terms) at any time.</value>
+  </data>
+  <data name="Barrway_reserves_the_right_to_withdraw_amend_or_modify_the_terms_and_conditions_applicable_to_Vouchers_at_any_time_without_prior_notice_We_also_retain_the_right_to_void_discontinue_or_reject_the_use_of_any_Voucher_at_our_discretion_without_prior_notification" xml:space="preserve">
+    <value>Barrway reserves the right to withdraw, amend, or modify the terms and conditions applicable to Vouchers at any time without prior notice. We also retain the right to void, discontinue, or reject the use of any Voucher at our discretion, without prior notification.</value>
+  </data>
+  <data name="Barrway_shall_not_be_liable_for_actions_or_omissions_of_the_Vendor_nor_you_regarding_the_provision_of_the_Services_and_or_Goods_Barrway_does_not_assume_any_liability" xml:space="preserve">
+    <value>Barrway shall not be liable for actions or omissions of the Vendor nor you regarding the provision of the Services and/or Goods. Barrway does not assume any liability for the quantity, quality, condition, or other representations of the Services and/or Goods provided by Vendors nor does it guarantee the accuracy or completeness of the information displayed on the Vendor’s listing/offering on the Platform. Nothing in these Terms shall exclude Vendor’s liability for death or personal injury arising from the Vendor’s gross negligence or willful misconduct. Where applicable, Barrway’s role as a payment collection agent is solely mechanical and administrative in nature, and Barrway does not owe to you a duty of care or any fiduciary duties.</value>
+  </data>
+  <data name="Barrway_strives_to_ensure_that_the_Platform_and_the_services_we_offer_are_consistently_available_but_we_do_not_guarantee_that_the_service_will_be_secure_timely_uninterrupted_or_free_of_errors_technical_difficulties_defects_or_viruses_You_should_expect_occasional_interruptions_due_to_scheduled_maintenance_internet_or_communication_issues_or_unforeseen_circumstances_such_as_events_of_force_majeure" xml:space="preserve">
+    <value>Barrway strives to ensure that the Platform and the services we offer are consistently available, but we do not guarantee that the service will be secure, timely, uninterrupted, or free of errors, technical difficulties, defects, or viruses. You should expect occasional interruptions due to scheduled maintenance, internet or communication issues, or unforeseen circumstances such as events of force majeure.</value>
   </data>
   <data name="Basic Information" xml:space="preserve">
     <value>基本信息</value>
+  </data>
+  <data name="Basic_Plan" xml:space="preserve">
+    <value>Basic Plan</value>
+  </data>
+  <data name="Begin_Managing_Bookings" xml:space="preserve">
+    <value>Begin Managing Bookings</value>
+  </data>
+  <data name="Below_is_a_non_exhaustive_list_of_actions_that_are_illegal_or_prohibited_on_the_Platform_Barrway_reserves_the_right_to_investigate_and_take_appropriate_legal_action_against_anyone_who_in_Barrway_s_sole_discretion_engages_in_any_of_the_prohibited_activities_These_activities_include_but_are_not_limited_to" xml:space="preserve">
+    <value>Below is a non-exhaustive list of actions that are illegal or prohibited on the Platform. Barrway reserves the right to investigate and take appropriate legal action against anyone who, in Barrway's sole discretion, engages in any of the prohibited activities. These activities include, but are not limited to</value>
+  </data>
+  <data name="Billing_and_Plans" xml:space="preserve">
+    <value>Billing &amp; Plans</value>
+  </data>
+  <data name="Billing_Information" xml:space="preserve">
+    <value>Billing Information</value>
+  </data>
+  <data name="Blogs" xml:space="preserve">
+    <value>Blogs</value>
+  </data>
+  <data name="Blog_contains" xml:space="preserve">
+    <value>Blog contains</value>
+  </data>
+  <data name="Booking failed" xml:space="preserve">
+    <value> Booking failed !</value>
+  </data>
+  <data name="Booking successful" xml:space="preserve">
+    <value>Booking successful !</value>
   </data>
   <data name="Booking this week" xml:space="preserve">
     <value>本週預訂</value>
@@ -165,11 +360,41 @@
   <data name="Booking todays" xml:space="preserve">
     <value>今天預訂</value>
   </data>
+  <data name="Booking_deadline" xml:space="preserve">
+    <value>Booking deadline:</value>
+  </data>
+  <data name="Booking_Deadline_In_days" xml:space="preserve">
+    <value>Booking Deadline (In days)</value>
+  </data>
+  <data name="Book_Now" xml:space="preserve">
+    <value>Book Now</value>
+  </data>
+  <data name="breach_of_these_Terms" xml:space="preserve">
+    <value>breach of these Terms.</value>
+  </data>
+  <data name="Break" xml:space="preserve">
+    <value>Break</value>
+  </data>
+  <data name="Browse" xml:space="preserve">
+    <value>Browse</value>
+  </data>
+  <data name="Browse_and_Book" xml:space="preserve">
+    <value>Browse and Book</value>
+  </data>
+  <data name="Bug_Fixing_and_Support" xml:space="preserve">
+    <value>Bug Fixing and Support</value>
+  </data>
   <data name="Business" xml:space="preserve">
     <value>商業</value>
   </data>
   <data name="Business Site" xml:space="preserve">
     <value>企業網站</value>
+  </data>
+  <data name="By_continuing_to_use_the_Platform_after_the_amended_Terms_have_been_posted_you_are_considered_to_have_accepted_the_revised_Terms" xml:space="preserve">
+    <value>By continuing to use the Platform after the amended Terms have been posted, you are considered to have accepted the revised Terms.</value>
+  </data>
+  <data name="By_streamlining_bookings_enhancing_customer_interactions_and_providing_insightful_analytics_Barrway_supports_your_growth_every_step_of_the_way_Join_a_community_of_thriving_businesses_that_are_already_seeing_the_benefits" xml:space="preserve">
+    <value>By streamlining bookings, enhancing customer interactions, and providing insightful analytics, Barrway supports your growth every step of the way. Join a community of thriving businesses that are already seeing the benefits.</value>
   </data>
   <data name="Calendar" xml:space="preserve">
     <value>日曆</value>
@@ -189,14 +414,74 @@
   <data name="Calendar Package" xml:space="preserve">
     <value>日曆套餐</value>
   </data>
-  <data name="Calendar photo" xml:space="preserve">
-    <value>日曆照片</value>
-  </data>
   <data name="Calendar Settings" xml:space="preserve">
     <value>日曆設置</value>
   </data>
+  <data name="Calendar_available" xml:space="preserve">
+    <value>Calendar available</value>
+  </data>
+  <data name="Calendar_category" xml:space="preserve">
+    <value>Calendar category</value>
+  </data>
+  <data name="Calendar_Created_Successfully" xml:space="preserve">
+    <value>Calendar created successfully!</value>
+  </data>
+  <data name="Calendar_Dashboard" xml:space="preserve">
+    <value>Calendar Dashboard</value>
+  </data>
+  <data name="Calendar_display_setting" xml:space="preserve">
+    <value>Calendar display setting</value>
+  </data>
+  <data name="Calendar_photo" xml:space="preserve">
+    <value>日曆照片</value>
+  </data>
+  <data name="Calendar_Setting" xml:space="preserve">
+    <value>Calendar Setting</value>
+  </data>
+  <data name="Calendar_Settings_Updated_Successfully" xml:space="preserve">
+    <value>Calendar Settings Updated Successfully!</value>
+  </data>
+  <data name="Calendar_Sub_category" xml:space="preserve">
+    <value>Calendar Sub-category</value>
+  </data>
+  <data name="Calendar_Summary" xml:space="preserve">
+    <value>Calendar Summary</value>
+  </data>
   <data name="Cancel" xml:space="preserve">
     <value>取消</value>
+  </data>
+  <data name="Cancel_Booking" xml:space="preserve">
+    <value>Cancel Booking</value>
+  </data>
+  <data name="Can_not_assign_you_as_admin" xml:space="preserve">
+    <value>Can't assign you as admin !</value>
+  </data>
+  <data name="Can_not_copy_this_schedule" xml:space="preserve">
+    <value>Can not copy this schedule</value>
+  </data>
+  <data name="Card_Number" xml:space="preserve">
+    <value>Card Number</value>
+  </data>
+  <data name="Card_Type" xml:space="preserve">
+    <value>Card_Type</value>
+  </data>
+  <data name="Category" xml:space="preserve">
+    <value>Category</value>
+  </data>
+  <data name="Certain_services_offered_on_the_Barrway_Platform_fall_under_the_category_of_Restricted_Services_due_to_legal_constraints_specific_to_the_jurisdiction_in_which_they_are_provided_These_include_but_are_not_limited_to_services_involving_the_sale_and_delivery_of_alcohol_tobacco_products_and_any_other_items_that_local_laws_may_deem_restricted_Service_providers_must_comply_with_all_current_legal_standards_including_minimum_age_requirements_and_other_relevant_regulations" xml:space="preserve">
+    <value>Certain services offered on the Barrway Platform fall under the category of "Restricted Services" due to legal constraints specific to the jurisdiction in which they are provided. These include, but are not limited to, services involving the sale and delivery of alcohol, tobacco products, and any other items that local laws may deem restricted. Service providers must comply with all current legal standards, including minimum age requirements and other relevant regulations.</value>
+  </data>
+  <data name="Change" xml:space="preserve">
+    <value>Change</value>
+  </data>
+  <data name="Change_password" xml:space="preserve">
+    <value>Change password</value>
+  </data>
+  <data name="change_password_email_has_been_sent_to" xml:space="preserve">
+    <value>change password email has been sent to</value>
+  </data>
+  <data name="Chat" xml:space="preserve">
+    <value>Chat</value>
   </data>
   <data name="Check here to accept the" xml:space="preserve">
     <value>勾選此處以接受</value>
@@ -204,17 +489,50 @@
   <data name="Choose category for new calendar" xml:space="preserve">
     <value>選擇新日曆的類別</value>
   </data>
+  <data name="Choose_a_card_type" xml:space="preserve">
+    <value>Choose a card type</value>
+  </data>
+  <data name="Choose_a_specific_date_to_display_on_your_calendar_if_your_event_is_tied_to_a_particular_date_week_or_month" xml:space="preserve">
+    <value>Choose a specific date to display on your calendar if your event is tied to a particular date, week, or month.</value>
+  </data>
+  <data name="Choose_from_four_display_options_for_your_services_events" xml:space="preserve">
+    <value>Choose from four display options for your services/events</value>
+  </data>
+  <data name="Choose_the_subscription_plan_that_fits_your_business_size_and_needs" xml:space="preserve">
+    <value>Choose the subscription plan that fits your business size and needs.</value>
+  </data>
+  <data name="Choose_the_sub_categories_that_align_with_your_calendars_services" xml:space="preserve">
+    <value>Choose the sub-categories that align with your calendar's services.</value>
+  </data>
+  <data name="Choose_Your_Plan" xml:space="preserve">
+    <value>Choose Your Plan</value>
+  </data>
+  <data name="Cigarettes_and_Tobacco_Products" xml:space="preserve">
+    <value>Cigarettes and Tobacco Products</value>
+  </data>
   <data name="City" xml:space="preserve">
     <value>城市</value>
   </data>
   <data name="Class and workshop" xml:space="preserve">
     <value>課程和工作坊</value>
   </data>
+  <data name="Clear_your_browser_cookies_and_cache_then_retry" xml:space="preserve">
+    <value>Clear your browser cookies and cache, then retry.</value>
+  </data>
   <data name="Click here to setup now" xml:space="preserve">
     <value>單擊此處立即設置</value>
   </data>
-  <data name="Client payment history" xml:space="preserve">
+  <data name="Click_here_to_a_new_verification_SMS" xml:space="preserve">
+    <value>Click here to a new verification SMS</value>
+  </data>
+  <data name="Client_booking_activity" xml:space="preserve">
+    <value>Client booking activity</value>
+  </data>
+  <data name="Client_payment_history" xml:space="preserve">
     <value>客戶付款記錄</value>
+  </data>
+  <data name="Close" xml:space="preserve">
+    <value>Close</value>
   </data>
   <data name="Coin" xml:space="preserve">
     <value>霸幣</value>
@@ -224,6 +542,9 @@
   </data>
   <data name="Coins Deducted" xml:space="preserve">
     <value>扣除霸幣</value>
+  </data>
+  <data name="collecting_or_harvesting_information_about_others_including_email_addresses_without_their_consent" xml:space="preserve">
+    <value>collecting or harvesting information about others, including email addresses, without their consent</value>
   </data>
   <data name="Company" xml:space="preserve">
     <value>公司</value>
@@ -267,8 +588,35 @@
   <data name="Company sub category" xml:space="preserve">
     <value>公司子類別</value>
   </data>
+  <data name="Company_Created_Successfully_Now_setup_the_Calendar" xml:space="preserve">
+    <value>Company Created Successfully. Now setup the Calendar!</value>
+  </data>
+  <data name="Company_Dashboard" xml:space="preserve">
+    <value>Company Dashboard</value>
+  </data>
+  <data name="Company_name_english_is_already_exist" xml:space="preserve">
+    <value>Company name english is already exist!</value>
+  </data>
+  <data name="Company_name_is_required" xml:space="preserve">
+    <value>Company name is required</value>
+  </data>
+  <data name="Company_not_found_Please_select_or_create_a_company" xml:space="preserve">
+    <value>Company not found. Please select or create a company.</value>
+  </data>
+  <data name="Company_Settlement" xml:space="preserve">
+    <value>Company Settlement</value>
+  </data>
   <data name="Complete your registration" xml:space="preserve">
     <value>完成您的註冊</value>
+  </data>
+  <data name="Confirm_booking" xml:space="preserve">
+    <value>Confirm booking</value>
+  </data>
+  <data name="Confirm_Password_did_to_matched" xml:space="preserve">
+    <value>Confirm Password did to matched !</value>
+  </data>
+  <data name="Confirm_password_is_required" xml:space="preserve">
+    <value>Confirm password is required !</value>
   </data>
   <data name="Congratulations" xml:space="preserve">
     <value>恭喜您</value>
@@ -279,23 +627,122 @@
   <data name="Contact us" xml:space="preserve">
     <value>聯繫我們</value>
   </data>
+  <data name="Counter_Service" xml:space="preserve">
+    <value>Counter Service</value>
+  </data>
   <data name="Country" xml:space="preserve">
     <value>國家</value>
+  </data>
+  <data name="Course_Details" xml:space="preserve">
+    <value>Course Details</value>
+  </data>
+  <data name="Create" xml:space="preserve">
+    <value>Create</value>
+  </data>
+  <data name="create_a_company" xml:space="preserve">
+    <value>create a company</value>
+  </data>
+  <data name="Create_a_professional_and_branded_website_and_calendar_that_showcases_your_business__services__and_availability__If_you_already_have_a_company_website__you_can_choose_to_embed_our_booking_interface_directly_into_your_existing_website" xml:space="preserve">
+    <value>Create a professional and branded website and calendar that showcases your business, services, and availability. If you already have a company website, you can choose to embed our booking interface directly into your existing website.</value>
+  </data>
+  <data name="Create_a_strong_password" xml:space="preserve">
+    <value>Create a strong password.</value>
+  </data>
+  <data name="Credit_expiry_date" xml:space="preserve">
+    <value>Credit expiry date</value>
+  </data>
+  <data name="Customer" xml:space="preserve">
+    <value>Customer</value>
+  </data>
+  <data name="Customers_must_meet_the_statutory_age_requirement_to_receive_Tobacco_related_services_Service_providers_are_obligated_to" xml:space="preserve">
+    <value>Customers must meet the statutory age requirement to receive Tobacco-related services. Service providers are obligated to</value>
+  </data>
+  <data name="Customer_Reviews" xml:space="preserve">
+    <value>Customer Reviews</value>
+  </data>
+  <data name="Customize_a_form_for_your_clients_with_our_Barrway_service_Contact_our_representatives_for_more_details" xml:space="preserve">
+    <value>Customize a form for your clients with our Barrway service. Contact our representatives for more details.</value>
+  </data>
+  <data name="Cvv" xml:space="preserve">
+    <value>Cvv</value>
   </data>
   <data name="Dashboard" xml:space="preserve">
     <value>儀表板</value>
   </data>
+  <data name="Data_Retention" xml:space="preserve">
+    <value>Data Retention</value>
+  </data>
+  <data name="Data_security_and_ownership" xml:space="preserve">
+    <value>Data security and ownership</value>
+  </data>
   <data name="Date" xml:space="preserve">
     <value>日期</value>
+  </data>
+  <data name="Day" xml:space="preserve">
+    <value>Day</value>
+  </data>
+  <data name="Dear_User" xml:space="preserve">
+    <value>Dear User</value>
+  </data>
+  <data name="Decide_if_users_can_book_multiple_events_during_the_same_timeslot_Typically_set_to_no" xml:space="preserve">
+    <value>Decide if users can book multiple events during the same timeslot. Typically set to "no."</value>
+  </data>
+  <data name="Default_Calendar_View" xml:space="preserve">
+    <value>Default Calendar View</value>
+  </data>
+  <data name="Default_Date" xml:space="preserve">
+    <value>Default Date</value>
+  </data>
+  <data name="Default_Resource" xml:space="preserve">
+    <value>Default Resource</value>
+  </data>
+  <data name="Definitions" xml:space="preserve">
+    <value>Definitions</value>
+  </data>
+  <data name="Description" xml:space="preserve">
+    <value>Description</value>
+  </data>
+  <data name="Design_your_website" xml:space="preserve">
+    <value>Design your website</value>
+  </data>
+  <data name="Details_not_saved" xml:space="preserve">
+    <value>Details not saved.</value>
+  </data>
+  <data name="Discretionary_Rights" xml:space="preserve">
+    <value>Discretionary Rights</value>
+  </data>
+  <data name="Displays_your_resources_and_time_vertically" xml:space="preserve">
+    <value>Displays your resources and time vertically.</value>
+  </data>
+  <data name="Displays_your_resources_service_provider_location_and_time_horizontally" xml:space="preserve">
+    <value>Displays your resources (service, provider, location) and time horizontally.</value>
+  </data>
+  <data name="Distribute_and_receive_necessary_documents_from_customers_before_events_or_services__streamlining_communication_and_preparation" xml:space="preserve">
+    <value>Distribute and receive necessary documents from customers before events or services, streamlining communication and preparation.</value>
   </data>
   <data name="District" xml:space="preserve">
     <value>區</value>
   </data>
+  <data name="Document_download" xml:space="preserve">
+    <value>Document download</value>
+  </data>
+  <data name="Document_Management" xml:space="preserve">
+    <value>Document Management</value>
+  </data>
   <data name="Don't have an account" xml:space="preserve">
     <value>沒有賬戶</value>
   </data>
+  <data name="Draft" xml:space="preserve">
+    <value>Draft</value>
+  </data>
   <data name="Easiest way to organize your events and participants in one stop" xml:space="preserve">
     <value>一站式管理活動和參與者平台</value>
+  </data>
+  <data name="Easily_mark_and_track_attendance_for_events__classes__or_appointments__enabling_efficient_management_and_record_keeping" xml:space="preserve">
+    <value>Easily mark and track attendance for events, classes, or appointments, enabling efficient management and record-keeping.</value>
+  </data>
+  <data name="edit_or_delete_any_content_posted_on_the_Platform_regardless_of_whether_such_content_violates_these_standards" xml:space="preserve">
+    <value>edit or delete any content posted on the Platform, regardless of whether such content violates these standards.</value>
   </data>
   <data name="eg. doctor, massage, hair cut, nail treatment" xml:space="preserve">
     <value>例如醫生診症、按摩、理髮、美甲治療</value>
@@ -309,8 +756,41 @@
   <data name="eg. Yoga class, Piano class, Baking workshop" xml:space="preserve">
     <value>例如瑜伽班、鋼琴班、烘焙工作坊</value>
   </data>
+  <data name="eg_appoint_booking_for_clinic_massage_hair_cut_nail_treatment" xml:space="preserve">
+    <value>eg. appoint booking for clinic, massage, hair cut, nail treatment</value>
+  </data>
+  <data name="eg__Party_room__co_working_space__dance_studio__private_office_room_booking" xml:space="preserve">
+    <value>eg. Party room, co-working space, dance studio, private office room booking</value>
+  </data>
   <data name="Email" xml:space="preserve">
     <value>電子郵件</value>
+  </data>
+  <data name="Email_Activation_Link_Expired" xml:space="preserve">
+    <value>Email Activation Link Expired!</value>
+  </data>
+  <data name="Email_already_registered" xml:space="preserve">
+    <value>Email already registered</value>
+  </data>
+  <data name="Email_Id_not_registered_to_send_link" xml:space="preserve">
+    <value>Email Id not registered to send link.</value>
+  </data>
+  <data name="Email_verification_successful" xml:space="preserve">
+    <value>Email verification successful</value>
+  </data>
+  <data name="encouraging_others_to_engage_in_any_prohibited_activities_as_described_above" xml:space="preserve">
+    <value>encouraging others to engage in any prohibited activities as described above.</value>
+  </data>
+  <data name="engaging_in_any_other_activity_that_restricts_or_inhibits_anyone_else_s_use_or_enjoyment_of_the_Platform_or_which_in_the_sole_discretion_of_Barrway_exposes_Barrway_or_any_of_its_customers_suppliers_or_any_other_parties_to_any_liability_or_detriment_of_any_type" xml:space="preserve">
+    <value>engaging in any other activity that restricts or inhibits anyone else's use or enjoyment of the Platform, or which, in the sole discretion of Barrway, exposes Barrway or any of its customers, suppliers, or any other parties to any liability or detriment of any type</value>
+  </data>
+  <data name="Enjoy_Your_Services" xml:space="preserve">
+    <value>Enjoy Your Services</value>
+  </data>
+  <data name="Enroll" xml:space="preserve">
+    <value>Enroll</value>
+  </data>
+  <data name="Enter_slot_duration_in_minutes_number" xml:space="preserve">
+    <value>Enter slot duration in minutes (number)</value>
   </data>
   <data name="Evaluation" xml:space="preserve">
     <value>評估</value>
@@ -321,26 +801,65 @@
   <data name="Event registration" xml:space="preserve">
     <value>活動報名</value>
   </data>
+  <data name="Event_Registration_Form" xml:space="preserve">
+    <value>Event Registration Form</value>
+  </data>
   <data name="Exit" xml:space="preserve">
     <value>離開</value>
+  </data>
+  <data name="Expires" xml:space="preserve">
+    <value>Expires</value>
+  </data>
+  <data name="External_login_failed" xml:space="preserve">
+    <value>External login failed</value>
+  </data>
+  <data name="Facebook_Url" xml:space="preserve">
+    <value>Facebook Url</value>
   </data>
   <data name="Failed" xml:space="preserve">
     <value>失敗</value>
   </data>
+  <data name="Failed_to_book_this_event" xml:space="preserve">
+    <value>Failed to book this event</value>
+  </data>
   <data name="Featured" xml:space="preserve">
     <value>精選</value>
+  </data>
+  <data name="Featured_post" xml:space="preserve">
+    <value>Featured post</value>
   </data>
   <data name="Features" xml:space="preserve">
     <value>特徵</value>
   </data>
+  <data name="Feature_your_business_on_Barrway_s_marketplace_website__increasing_visibility_and_attracting_more_customers_by_leveraging_the_platform_s_reach" xml:space="preserve">
+    <value>Feature your business on Barrway’s marketplace website, increasing visibility and  attracting more customers by leveraging the platform’s reach.</value>
+  </data>
+  <data name="Fill_in_some_details_for_your_Calendar" xml:space="preserve">
+    <value>Fill in some details for your Calendar.</value>
+  </data>
+  <data name="Fill_your_details" xml:space="preserve">
+    <value>Fill your details</value>
+  </data>
   <data name="Filter" xml:space="preserve">
     <value>篩選</value>
+  </data>
+  <data name="Financial_Responsibility" xml:space="preserve">
+    <value>Financial Responsibility</value>
+  </data>
+  <data name="Financial_Transactions" xml:space="preserve">
+    <value>Financial Transactions</value>
   </data>
   <data name="Find a service / activity in your area" xml:space="preserve">
     <value>查找您所在地區的服務/活動</value>
   </data>
   <data name="Find your service/ activity &amp; book it in one stop" xml:space="preserve">
     <value>找到您的服務/活動並一站式預訂</value>
+  </data>
+  <data name="First_Name" xml:space="preserve">
+    <value>First name</value>
+  </data>
+  <data name="Forgot_password" xml:space="preserve">
+    <value>Forgot password ?</value>
   </data>
   <data name="Form description" xml:space="preserve">
     <value>表格說明</value>
@@ -351,23 +870,77 @@
   <data name="Format" xml:space="preserve">
     <value>格式</value>
   </data>
+  <data name="For_any_issues_questions_or_bugs_encountered_while_using_the_Platform_please_reach_out_to_us_at_for_assistance" xml:space="preserve">
+    <value>For any issues, questions, or bugs encountered while using the Platform, please reach out to us at info@barrway.com for assistance</value>
+  </data>
+  <data name="Four_Steps_to_start_your_business_here" xml:space="preserve">
+    <value>4 Steps to start your business here</value>
+  </data>
+  <data name="From_date" xml:space="preserve">
+    <value>From date</value>
+  </data>
+  <data name="Getting_Started_with_Barrway" xml:space="preserve">
+    <value>Getting Started with Barrway</value>
+  </data>
   <data name="Go" xml:space="preserve">
     <value>去</value>
   </data>
   <data name="Go to dashboard" xml:space="preserve">
     <value>轉到儀表板</value>
   </data>
+  <data name="Go_to_Home" xml:space="preserve">
+    <value>Go to Home</value>
+  </data>
   <data name="Grand Total" xml:space="preserve">
     <value>累計</value>
+  </data>
+  <data name="Group_Records_By" xml:space="preserve">
+    <value>Group Records By</value>
+  </data>
+  <data name="Handle_all_customer_payments_securely_through_the_platform__ensuring_smooth_financial_transactions_and_timely_revenue_collection" xml:space="preserve">
+    <value>Handle all customer payments securely through the platform, ensuring smooth financial transactions and timely revenue collection.</value>
+  </data>
+  <data name="harassing_threatening_stalking_or_abusing_any_person_on_the_Platform" xml:space="preserve">
+    <value>harassing, threatening, stalking, or abusing any person on the Platform</value>
   </data>
   <data name="Have your free marketing website" xml:space="preserve">
     <value>擁有您的免費營銷網站</value>
   </data>
+  <data name="Have_your_free_marketing_website_embed_booking_interface_to_your_own_website" xml:space="preserve">
+    <value>Have your free marketing website / embed booking interface to your own website</value>
+  </data>
+  <data name="Hello_Business_Owners_Elevate_Your_Business_with_Barrway" xml:space="preserve">
+    <value>Hello Business Owners! Elevate Your Business with Barrway!</value>
+  </data>
+  <data name="History" xml:space="preserve">
+    <value>History</value>
+  </data>
   <data name="Home" xml:space="preserve">
     <value>家</value>
   </data>
+  <data name="Hot" xml:space="preserve">
+    <value>Hot</value>
+  </data>
   <data name="How does it work" xml:space="preserve">
     <value>它是如何工作的</value>
+  </data>
+  <data name="How_to_contact_us" xml:space="preserve">
+    <value>How to contact us</value>
+  </data>
+  <data name="If_the_issue_persists_please_contact_support_for_assistance" xml:space="preserve">
+    <value>If the issue persists, please contact support for assistance.</value>
+  </data>
+  <data name="If_you_decide_to_delete_your_Barrway_account_please_reach_out_to_us_through_the_Barrway_platform_We_reserve_the_right_to_restrict_suspend_or_terminate_your_account_and_or_use_of_the_Platform_if_we_reasonably_suspect_or_find_out_that_you_have_engaged_in_any_activity_or_conduct_that_violates_these_Terms_our_policies_or_guidelines_or_if_you_engage_in_any_conduct_that_we_at_our_sole_discretion_consider_to_be_an_abuse_of_the_Platform" xml:space="preserve">
+    <value>If you decide to delete your Barrway account, please reach out to us through the Barrway platform. We reserve the right to restrict, suspend, or terminate your account and/or use of the Platform if we reasonably suspect or find out that you have engaged in any activity or conduct that violates these Terms, our policies, or guidelines, or if you engage in any conduct that we, at our sole discretion, consider to be an abuse of the Platform.</value>
+  </data>
+  <data name="If_you_disagree_with_the_Terms_or_do_not_accept_them_you_should_refrain_from_accessing_or_using_the_Platform_and_the_Services" xml:space="preserve">
+    <value>If you disagree with the Terms, or do not accept them, you should refrain from accessing or using the Platform and the Services.</value>
+  </data>
+  <data name="If_you_have_multiple_tabs_open_try_closing_other_tabs_and_retrying" xml:space="preserve">
+    <value>If you have multiple tabs open, try closing other tabs and retrying</value>
+  </data>
+  <data name="impersonating_another_person_while_posting_content" xml:space="preserve">
+    <value>impersonating another person while posting content</value>
   </data>
   <data name="Income" xml:space="preserve">
     <value>收入</value>
@@ -375,8 +948,83 @@
   <data name="Income this week" xml:space="preserve">
     <value>本週收入</value>
   </data>
+  <data name="Indemnity" xml:space="preserve">
+    <value>Indemnity</value>
+  </data>
+  <data name="Instagram_Url" xml:space="preserve">
+    <value>Instagram Url</value>
+  </data>
+  <data name="Intellectual_Property" xml:space="preserve">
+    <value>Intellectual Property</value>
+  </data>
+  <data name="Internal_Server_Error" xml:space="preserve">
+    <value>Internal Server Error</value>
+  </data>
+  <data name="Internet_delays" xml:space="preserve">
+    <value>Internet delays</value>
+  </data>
+  <data name="Interval_Time" xml:space="preserve">
+    <value>Interval Time</value>
+  </data>
+  <data name="Invalid_activation_link" xml:space="preserve">
+    <value>Invalid activation link</value>
+  </data>
+  <data name="Invalid_company_Id" xml:space="preserve">
+    <value>Invalid company Id</value>
+  </data>
+  <data name="Invalid_Invitation_Link" xml:space="preserve">
+    <value>Invalid Invitation Link</value>
+  </data>
+  <data name="Invalid_OTP" xml:space="preserve">
+    <value>Invalid OTP !</value>
+  </data>
+  <data name="invalid_Request" xml:space="preserve">
+    <value>invalid Request</value>
+  </data>
+  <data name="Invalid_Token" xml:space="preserve">
+    <value>Invalid Token</value>
+  </data>
+  <data name="investigate_any_allegation_that_content_posted_on_the_Platform_does_not_adhere_to_these_Terms_and_decide_in_its_sole_discretion_whether_to_remove_or_request_the_removal_of_the_content" xml:space="preserve">
+    <value>investigate any allegation that content posted on the Platform does not adhere to these Terms and decide in its sole discretion whether to remove or request the removal of the content</value>
+  </data>
+  <data name="Invitations_Sent" xml:space="preserve">
+    <value>Invitations Sent</value>
+  </data>
+  <data name="In_cases_where_a_third_party_vendor_is_involved_Barrway_s_role_is_solely_to_connect_the_user_with_this_vendor" xml:space="preserve">
+    <value>In cases where a third-party vendor is involved, Barrway's role is solely to connect the user with this vendor.</value>
+  </data>
+  <data name="It_is_highly_recommended_that_you_review_these_Terms_periodically" xml:space="preserve">
+    <value>It is highly recommended that you review these Terms periodically.</value>
+  </data>
+  <data name="It_is_important_to_note_that_these_third_party_vendors_are_not_agents_employees_or_staff_members_of_Barrway_and_the_services_they_provide_should_not_be_considered_as_being_offered_by_Barrway" xml:space="preserve">
+    <value>It is important to note that these third-party vendorrs are not agents, employees, or staff members of Barrway, and the services they provide should not be considered as being offered by Barrway.</value>
+  </data>
   <data name="Kindly complete the Step 1 - Setup your company profile" xml:space="preserve">
     <value>請完成第 1 步 - 設置您的公司資料</value>
+  </data>
+  <data name="Kindly_Approve_or_Reject_the_invitation_below" xml:space="preserve">
+    <value>Kindly Approve or Reject the invitation below</value>
+  </data>
+  <data name="Kindly_login_and_try_again" xml:space="preserve">
+    <value>Kindly login and try again.</value>
+  </data>
+  <data name="Kindly_login_to_see_favorite_calendar" xml:space="preserve">
+    <value>Kindly login to see favorite calendar.</value>
+  </data>
+  <data name="Kindly_Refresh_and_Try_Again" xml:space="preserve">
+    <value>Kindly Refresh and Try Again!</value>
+  </data>
+  <data name="Last_Name" xml:space="preserve">
+    <value>Last name</value>
+  </data>
+  <data name="Latitude" xml:space="preserve">
+    <value>Latitude</value>
+  </data>
+  <data name="Learn_more" xml:space="preserve">
+    <value>Learn more</value>
+  </data>
+  <data name="Leave_a_comment" xml:space="preserve">
+    <value>Leave a comment</value>
   </data>
   <data name="Lets set up your company profile" xml:space="preserve">
     <value>讓我們設置您的公司資料</value>
@@ -384,8 +1032,29 @@
   <data name="Lets set up your website" xml:space="preserve">
     <value>讓我們設置您的網站</value>
   </data>
-  <data name="List View" xml:space="preserve">
+  <data name="Let_s_setup_calendar_location" xml:space="preserve">
+    <value>Let's setup calendar location.</value>
+  </data>
+  <data name="Let_s_set_up_a_calendar_for_your_business" xml:space="preserve">
+    <value>Let’s set up a calendar for your business</value>
+  </data>
+  <data name="Limitation_of_Liability" xml:space="preserve">
+    <value>Limitation of Liability</value>
+  </data>
+  <data name="Limit_e_ceeded_for_requesting_verification_mail_Please_try_again_after_2_hours" xml:space="preserve">
+    <value>Limit exceeded for requesting verification mail. Please try again after 2 hours.</value>
+  </data>
+  <data name="Lists_client_bookings_showing_appointment_dates_service_types_and_attendance" xml:space="preserve">
+    <value>Lists client bookings, showing appointment dates, service types and attendance</value>
+  </data>
+  <data name="List_of_all_your_calendars_under_this_company" xml:space="preserve">
+    <value>List of all your calendars under this company</value>
+  </data>
+  <data name="List_View" xml:space="preserve">
     <value>列表顯示</value>
+  </data>
+  <data name="Loading_Form_Tabulator" xml:space="preserve">
+    <value>Loading_Form_Tabulator</value>
   </data>
   <data name="Location" xml:space="preserve">
     <value>地點</value>
@@ -399,14 +1068,62 @@
   <data name="Logout" xml:space="preserve">
     <value>登出</value>
   </data>
+  <data name="Longitude" xml:space="preserve">
+    <value>Longitude</value>
+  </data>
+  <data name="Looking_for_ways_to_boost_efficiency_and_customer_satisfaction_Let_us_introduce_you_to_Barrway_More_than_just_a_tool_Barrway_is_a_comprehensive_solution_designed_to_help_your_business_thrive" xml:space="preserve">
+    <value>Looking for ways to boost efficiency and customer satisfaction? Let us introduce you to Barrway! More than just a tool, Barrway is a comprehensive solution designed to help your business thrive.</value>
+  </data>
+  <data name="Look_like_you_re_lost" xml:space="preserve">
+    <value>Look like you're lost</value>
+  </data>
   <data name="Manage" xml:space="preserve">
     <value>管理</value>
+  </data>
+  <data name="Map_marker" xml:space="preserve">
+    <value>Map marker</value>
   </data>
   <data name="Mark as favorite" xml:space="preserve">
     <value>標記為最愛</value>
   </data>
   <data name="Market Place" xml:space="preserve">
     <value>市場</value>
+  </data>
+  <data name="Marketplace" xml:space="preserve">
+    <value>Marketplace</value>
+  </data>
+  <data name="Marketplace_Exposure" xml:space="preserve">
+    <value>Marketplace Exposure</value>
+  </data>
+  <data name="Market_Place_Home" xml:space="preserve">
+    <value>Market Place Home</value>
+  </data>
+  <data name="Master_Card" xml:space="preserve">
+    <value>Master card</value>
+  </data>
+  <data name="min" xml:space="preserve">
+    <value>min</value>
+  </data>
+  <data name="Min_Time" xml:space="preserve">
+    <value>Min. Time</value>
+  </data>
+  <data name="mobile_number_is_not_registered" xml:space="preserve">
+    <value>mobile number is not registered</value>
+  </data>
+  <data name="Mobile_verification_completed_successfully" xml:space="preserve">
+    <value>Mobile verification completed successfully !</value>
+  </data>
+  <data name="Modifications_and_Withdrawals" xml:space="preserve">
+    <value>Modifications and Withdrawals</value>
+  </data>
+  <data name="monitor_edit_or_disclose_any_content_on_the_Platform_and" xml:space="preserve">
+    <value>monitor, edit, or disclose any content on the Platform; and</value>
+  </data>
+  <data name="Month" xml:space="preserve">
+    <value>Month</value>
+  </data>
+  <data name="Monthly" xml:space="preserve">
+    <value>Monthly</value>
   </data>
   <data name="My Attendance" xml:space="preserve">
     <value>我的出席</value>
@@ -429,17 +1146,56 @@
   <data name="My Profile" xml:space="preserve">
     <value>我的簡歷</value>
   </data>
+  <data name="My_bookings" xml:space="preserve">
+    <value>My Bookings</value>
+  </data>
+  <data name="My_Dashboard" xml:space="preserve">
+    <value>My Dashboard</value>
+  </data>
+  <data name="My_Wallet" xml:space="preserve">
+    <value>My Wallet</value>
+  </data>
   <data name="News" xml:space="preserve">
     <value>消息</value>
+  </data>
+  <data name="New_calendar" xml:space="preserve">
+    <value>New calendar</value>
+  </data>
+  <data name="new_OTP_has_been_sent" xml:space="preserve">
+    <value>new OTP has been sent !</value>
   </data>
   <data name="Next" xml:space="preserve">
     <value>下一個</value>
   </data>
+  <data name="Next_bill_on" xml:space="preserve">
+    <value>Next bill on</value>
+  </data>
   <data name="No" xml:space="preserve">
     <value>不</value>
   </data>
+  <data name="Non_Transferable_Vouchers" xml:space="preserve">
+    <value>Non-Transferable Vouchers</value>
+  </data>
+  <data name="Note" xml:space="preserve">
+    <value>Note</value>
+  </data>
+  <data name="Notification" xml:space="preserve">
+    <value>Notification</value>
+  </data>
   <data name="Notifications" xml:space="preserve">
     <value>通知</value>
+  </data>
+  <data name="now" xml:space="preserve">
+    <value>now</value>
+  </data>
+  <data name="No_active_package_found_for_this_company_Kindly_subscribe_to_a_package_and_try_again" xml:space="preserve">
+    <value>No active package found for this company. Kindly subscribe to a package and try again!</value>
+  </data>
+  <data name="No_files_uploaded" xml:space="preserve">
+    <value>No files uploaded.</value>
+  </data>
+  <data name="No_Sessions_Created_Session_limit_reached_as_per_your_plan_Upgrade_your_plan_to_create_more_sessions" xml:space="preserve">
+    <value>No Sessions Created. Session limit reached as per your plan. Upgrade your plan to create more sessions.</value>
   </data>
   <data name="Number of calendars" xml:space="preserve">
     <value>日曆數量</value>
@@ -456,8 +1212,26 @@
   <data name="Okay" xml:space="preserve">
     <value>好的</value>
   </data>
+  <data name="Once_the_user_is_assigned_as_the_Super_User_you_will_become_a_admin_of_the_same_company" xml:space="preserve">
+    <value>Once the user is assigned as the Super User you will become a admin of the same company</value>
+  </data>
   <data name="One-stop event sharing booking platform" xml:space="preserve">
     <value>一站式活動共享預訂平台</value>
+  </data>
+  <data name="Online_Class" xml:space="preserve">
+    <value>Online Class</value>
+  </data>
+  <data name="On_our_Platform_Barrway_connects_you_with_various_Vendors_so_you_can_book_a_range_of_services_When_you_make_a_reservation_for_services_through_our_Vendors_Barrway_serves_as_an_intermediary_to_assist_with_your_booking_on_behalf_of_the_Vendor" xml:space="preserve">
+    <value>On our Platform, Barrway connects you with various Vendors so you can book a range of services. When you make a reservation for services through our Vendors, Barrway serves as an intermediary to assist with your booking on behalf of the Vendor.</value>
+  </data>
+  <data name="Oops_Something_went_wrong_on_our_end_Please_try_again_later" xml:space="preserve">
+    <value>Oops! Something went wrong on our end. Please try again later.</value>
+  </data>
+  <data name="Optionally_restrict_users_from_reserving_events_beyond_a_certain_number_of_days_in_advance" xml:space="preserve">
+    <value>Optionally, restrict users from reserving events beyond a certain number of days in advance.</value>
+  </data>
+  <data name="or" xml:space="preserve">
+    <value>or</value>
   </data>
   <data name="Order" xml:space="preserve">
     <value>命令</value>
@@ -465,11 +1239,23 @@
   <data name="Order Details" xml:space="preserve">
     <value>訂單詳細信息</value>
   </data>
+  <data name="Our_Platform_is_accessible_to_users_who_are_at_least_13_years_old_Users_under_the_age_of_13_must_have_consent_from_their_parents_or_legal_guardians_who_by_accepting_these_Terms_agree_to_take_responsibility_for_the_minor_s_actions_and_any_charges_related_to_the_use_of_the_Platform_or_purchases_made_If_you_do_not_have_consent_from_your_parents_or_legal_guardians_you_must_cease_using_the_Platform_immediately" xml:space="preserve">
+    <value>Our Platform is accessible to users who are at least 13 years old. Users under the age of 13 must have consent from their parent(s) or legal guardian(s), who, by accepting these Terms, agree to take responsibility for the minor’s actions and any charges related to the use of the Platform or purchases made. If you do not have consent from your parent(s) or legal guardian(s), you must cease using the Platform immediately.</value>
+  </data>
   <data name="Package" xml:space="preserve">
     <value>包裹</value>
   </data>
   <data name="Package Details" xml:space="preserve">
     <value>套餐詳情</value>
+  </data>
+  <data name="Package_coin" xml:space="preserve">
+    <value>Package coin</value>
+  </data>
+  <data name="Package_name" xml:space="preserve">
+    <value>Packagename</value>
+  </data>
+  <data name="Page_url" xml:space="preserve">
+    <value>Page url</value>
   </data>
   <data name="Participant" xml:space="preserve">
     <value>參加者</value>
@@ -477,11 +1263,29 @@
   <data name="Participant Master" xml:space="preserve">
     <value>參賽大師</value>
   </data>
+  <data name="Participant_will_fill_this_form_before_booking" xml:space="preserve">
+    <value>Participant will fill this form before booking.</value>
+  </data>
   <data name="Particulars" xml:space="preserve">
     <value>細節</value>
   </data>
   <data name="Password" xml:space="preserve">
     <value>密碼</value>
+  </data>
+  <data name="Password_is_required" xml:space="preserve">
+    <value>Password is required !</value>
+  </data>
+  <data name="Password_length_should_be_greater_than_8_characters" xml:space="preserve">
+    <value>Password length should be greater than 8 characters</value>
+  </data>
+  <data name="Password_length_should_be_less_than_16_characters" xml:space="preserve">
+    <value>Password length should be less than 16 characters</value>
+  </data>
+  <data name="Password_must_be_at_least_8_characters_long_contain_both_letters_and_numbers_and_can_include_special_characters" xml:space="preserve">
+    <value>Password must be at least 8 characters long, contain both letters and numbers, and can include special characters (@, _, -, !).</value>
+  </data>
+  <data name="Password_updated_successfully" xml:space="preserve">
+    <value>Password updated successfully !</value>
   </data>
   <data name="Payment" xml:space="preserve">
     <value>支付</value>
@@ -498,11 +1302,26 @@
   <data name="Payment Successfull" xml:space="preserve">
     <value>付款成功</value>
   </data>
+  <data name="Payments_for_services_booked_via_the_Platform_are_processed_through_the_Platform_s_payment_system" xml:space="preserve">
+    <value>Payments for services booked via the Platform are processed through the Platform's payment system. The Platform deducts a Service Charge from payments made by Customers before remitting the balance to the Vendor. Payments to Vendors are distributed on a monthly or quarterly basis as agreed during the subscription process. It is important to note that Barrway does not handle the refund process between Vendors and Customers. Vendors are responsible for managing refunds directly with Customers according to their own policies and the terms agreed at the time of booking.</value>
+  </data>
+  <data name="Payment_method_for_your_company" xml:space="preserve">
+    <value>Payment method for your company</value>
+  </data>
   <data name="Phone" xml:space="preserve">
     <value>電話</value>
   </data>
+  <data name="Phone_is_already_registered" xml:space="preserve">
+    <value>Phone is already registered</value>
+  </data>
+  <data name="Phone_is_not_verified" xml:space="preserve">
+    <value>Phone_is_not_verified</value>
+  </data>
   <data name="Photo album" xml:space="preserve">
     <value>相片集</value>
+  </data>
+  <data name="Platform_Barrway" xml:space="preserve">
+    <value>Platform ("Barrway")</value>
   </data>
   <data name="Please choose image files ONLY" xml:space="preserve">
     <value>請僅選擇圖像文件</value>
@@ -510,14 +1329,101 @@
   <data name="Please follow the link inside to continue" xml:space="preserve">
     <value>請點擊裡面的鏈接繼續</value>
   </data>
+  <data name="Please_check_our_terms_and_conditions" xml:space="preserve">
+    <value>Please check our terms &amp; conditions</value>
+  </data>
+  <data name="Please_complete_the_form" xml:space="preserve">
+    <value>Please complete the form.</value>
+  </data>
+  <data name="Please_enter_a_registered_email_Id_and_try_again" xml:space="preserve">
+    <value>Please enter a registered email Id and try again!</value>
+  </data>
+  <data name="please_enter_Country_code" xml:space="preserve">
+    <value>please enter Country code !</value>
+  </data>
+  <data name="Please_Enter_Email" xml:space="preserve">
+    <value>請輸入郵箱！</value>
+  </data>
+  <data name="Please_enter_OTP" xml:space="preserve">
+    <value>Please enter OTP</value>
+  </data>
+  <data name="Please_enter_page_url" xml:space="preserve">
+    <value>Please enter page url !</value>
+  </data>
+  <data name="Please_Enter_Password" xml:space="preserve">
+    <value>請輸入密碼！</value>
+  </data>
+  <data name="Please_Enter_phone_number" xml:space="preserve">
+    <value>Please Enter phone number !</value>
+  </data>
+  <data name="Please_Enter_Valid_Email" xml:space="preserve">
+    <value>請輸入有效的電子郵件！</value>
+  </data>
+  <data name="Please_enter_your_mobile_number" xml:space="preserve">
+    <value>Please enter your mobile number</value>
+  </data>
+  <data name="Please_enter_you_email_address" xml:space="preserve">
+    <value>Please enter your email address</value>
+  </data>
+  <data name="please_fallow_instructions" xml:space="preserve">
+    <value>please fallow instructions !</value>
+  </data>
+  <data name="Please_feel_free_to_include_any_details_about_your_company_services_and_more_both_in_text_and_through_images" xml:space="preserve">
+    <value>Please feel free to include any details about your company, services, and more, both in text and through images</value>
+  </data>
+  <data name="Please_feel_free_to_include_any_details_about_your_company_services_and_more_both_in_text_and_through_images_You_are_welcome_to_upload_any_photos_youd_like_toshowcase_to_your_customers" xml:space="preserve">
+    <value>Please feel free to include any details about your company, services, and more, both in text and through images.You're welcome to upload any photos you'd like, toshowcase,to your,customers</value>
+  </data>
+  <data name="Please_follow_the_instructions" xml:space="preserve">
+    <value>Please follow the instructions.</value>
+  </data>
+  <data name="Please_give_a_rating" xml:space="preserve">
+    <value>Please give a rating</value>
+  </data>
+  <data name="Please_login_to_mark_your_attendance" xml:space="preserve">
+    <value>Please login to mark your attendance.</value>
+  </data>
+  <data name="Please_refresh_page_and_try_to_login_again" xml:space="preserve">
+    <value>Please refresh page and try to login again.</value>
+  </data>
+  <data name="Please_select_an_image" xml:space="preserve">
+    <value>Please select an image</value>
+  </data>
+  <data name="Please_select_a_calendar_photo" xml:space="preserve">
+    <value>Please select a calendar photo</value>
+  </data>
+  <data name="Please_try_the_following_steps" xml:space="preserve">
+    <value>Please try the following steps</value>
+  </data>
+  <data name="Please_upload_a_file" xml:space="preserve">
+    <value>Please upload a file</value>
+  </data>
+  <data name="Please_upload_a_valid_Excel_file" xml:space="preserve">
+    <value>Please upload a valid Excel file (.xlsx).</value>
+  </data>
   <data name="Post title" xml:space="preserve">
     <value>帖子標題</value>
   </data>
   <data name="Post your business" xml:space="preserve">
     <value>發佈您的業務</value>
   </data>
+  <data name="posting_any_form_of_HTML_or_programming_code_without_the_content_of_Barrway" xml:space="preserve">
+    <value>posting any form of HTML or programming code, without the content of Barrway</value>
+  </data>
+  <data name="posting_content_that_is_unlawful_obscene_defamatory_threatening_harassing_abusive_slanderous_hateful_or_embarrassing_to_any_other_person_or_entity_as_determined_by_Barrway_in_its_sole_discretion_or_according_to_local_community_standards" xml:space="preserve">
+    <value>posting content that is unlawful, obscene, defamatory, threatening, harassing, abusive, slanderous, hateful, or embarrassing to any other person or entity as determined by Barrway in its sole discretion or according to local community standards</value>
+  </data>
+  <data name="Post_Subscription_Access" xml:space="preserve">
+    <value>Post-Subscription Access</value>
+  </data>
+  <data name="Preview" xml:space="preserve">
+    <value>預習</value>
+  </data>
   <data name="Price" xml:space="preserve">
     <value>價格</value>
+  </data>
+  <data name="Price_per_slot" xml:space="preserve">
+    <value>Price per slot</value>
   </data>
   <data name="Pricing" xml:space="preserve">
     <value>價錢</value>
@@ -528,26 +1434,83 @@
   <data name="Privacy policy" xml:space="preserve">
     <value>隱私政策</value>
   </data>
+  <data name="Privacy_Compliance" xml:space="preserve">
+    <value>Privacy Compliance</value>
+  </data>
   <data name="Private office room booking" xml:space="preserve">
     <value>私人辦公室房間預訂</value>
   </data>
   <data name="Profile" xml:space="preserve">
     <value>個人資料</value>
   </data>
+  <data name="Prohibition_Under_Law" xml:space="preserve">
+    <value>Prohibition Under Law</value>
+  </data>
+  <data name="Promotional_Campaigns" xml:space="preserve">
+    <value>Promotional Campaigns</value>
+  </data>
+  <data name="Provides_a_history_of_all_client_payments_processed_including_all_the_payment_types_payment_dates_and_status" xml:space="preserve">
+    <value>Provides a history of all client payments processed, including all the payment types, payment dates and status.</value>
+  </data>
+  <data name="Provides_a_history_of_all_client_payment_summaries_via_the_Barrway_platform_including_commission_fees_net_amounts_paid_to_your_company_and_the_payment_status_to_your_company" xml:space="preserve">
+    <value>Provides a history of all client payment summaries via the Barrway platform, including commission fees, net amounts paid to your company, and the payment status to your company.</value>
+  </data>
   <data name="Public website link" xml:space="preserve">
     <value>公共網站鏈接</value>
+  </data>
+  <data name="Publish" xml:space="preserve">
+    <value>Publish</value>
+  </data>
+  <data name="publishing_anything_that_may_be_considered_spam_as_determined_by_Barrway_in_its_sole_discretion" xml:space="preserve">
+    <value>publishing anything that may be considered “spam,” as determined by Barrway in its sole discretion</value>
   </data>
   <data name="Quantity" xml:space="preserve">
     <value>數量</value>
   </data>
+  <data name="Quick_start_guide" xml:space="preserve">
+    <value>Quick start guide</value>
+  </data>
   <data name="Receipt" xml:space="preserve">
     <value>收據</value>
+  </data>
+  <data name="Receive_and_manage_customer_reviews_directly_through_the_platform__helping_you_maintain_high_service_quality_and_reputation_management" xml:space="preserve">
+    <value>Receive and manage customer reviews directly through the platform, helping you maintain high service quality and reputation management.</value>
+  </data>
+  <data name="Refers_to_the_software_as_a_service_SaaS_platform_owned_and_operated_by_Barrway_which_provides_an_online_interface_allowing_Vendors_to_manage_bookings_reservations_and_payments_for_Services_offered_to_Customers" xml:space="preserve">
+    <value>Refers to the software as a service (SaaS) platform owned and operated by Barrway, which provides an online interface allowing Vendors to manage bookings, reservations, and payments for Services offered to Customers.</value>
+  </data>
+  <data name="Refresh_the_page_and_try_again" xml:space="preserve">
+    <value>Refresh the page and try again</value>
+  </data>
+  <data name="Refuse_service_if_the_customer_cannot_validate_their_age_legally" xml:space="preserve">
+    <value>Refuse service if the customer cannot validate their age legally.</value>
+  </data>
+  <data name="Refuse_service_to_any_person_for_any_reason_deemed_necessary" xml:space="preserve">
+    <value>Refuse service to any person for any reason deemed necessary</value>
   </data>
   <data name="Register" xml:space="preserve">
     <value>註冊</value>
   </data>
+  <data name="Register_using_your_email_or_phone_number_at_no_cost" xml:space="preserve">
+    <value>Register using your email or phone number at no cost</value>
+  </data>
+  <data name="Register_with_Facebook" xml:space="preserve">
+    <value>Register with Facebook</value>
+  </data>
+  <data name="Register_with_Google" xml:space="preserve">
+    <value>Register with Google</value>
+  </data>
+  <data name="Register_Your_Business" xml:space="preserve">
+    <value>Register Your Business</value>
+  </data>
   <data name="Registration" xml:space="preserve">
     <value>註冊</value>
+  </data>
+  <data name="Regret_Deadline_Crossed" xml:space="preserve">
+    <value>Regret: Deadline Crossed</value>
+  </data>
+  <data name="Reject" xml:space="preserve">
+    <value>Reject</value>
   </data>
   <data name="Remember me" xml:space="preserve">
     <value>記住賬號</value>
@@ -555,26 +1518,89 @@
   <data name="Remove as favorite" xml:space="preserve">
     <value>刪除為最愛</value>
   </data>
+  <data name="remove_content_that_is_abusive_illegal_or_disruptive_or_that_otherwise_fails_to_conform_with_these_Terms" xml:space="preserve">
+    <value>remove content that is abusive, illegal, or disruptive, or that otherwise fails to conform with these Terms</value>
+  </data>
+  <data name="Remove_single_quote_from_the_contentand_Try_again" xml:space="preserve">
+    <value>Remove single quote from the content and Try again!</value>
+  </data>
+  <data name="Report" xml:space="preserve">
+    <value>Report</value>
+  </data>
   <data name="Reports" xml:space="preserve">
     <value>報告</value>
+  </data>
+  <data name="Reports_for_you_to_analyses_your_business" xml:space="preserve">
+    <value>Reports for you to analyses your business</value>
+  </data>
+  <data name="Representations_and_Warranties" xml:space="preserve">
+    <value>Representations and Warranties</value>
+  </data>
+  <data name="Representations__Warranties__and_Limitation_of_Liabilities" xml:space="preserve">
+    <value>Representations, Warranties, and Limitation of Liabilities</value>
+  </data>
+  <data name="Request_valid_proof_of_age_e_g_ID_card_before_providing_any_Tobacco_related_services" xml:space="preserve">
+    <value>Request valid proof of age (e.g., ID card) before providing any Tobacco-related services.</value>
+  </data>
+  <data name="Required_Calendar_Views" xml:space="preserve">
+    <value>Required Calendar Views</value>
+  </data>
+  <data name="Resend_Email_Verification_Link" xml:space="preserve">
+    <value>Resend Email Verification Link</value>
+  </data>
+  <data name="Resend_Otp" xml:space="preserve">
+    <value>Resend Otp</value>
+  </data>
+  <data name="Reset_password_link_expired" xml:space="preserve">
+    <value>Reset password link expired!</value>
   </data>
   <data name="Resources" xml:space="preserve">
     <value>資源</value>
   </data>
+  <data name="Restaurant" xml:space="preserve">
+    <value>Restaurant</value>
+  </data>
+  <data name="Restricted_Services" xml:space="preserve">
+    <value>Restricted Services</value>
+  </data>
+  <data name="Restrictions_on_Service_Provision" xml:space="preserve">
+    <value>Restrictions on Service Provision</value>
+  </data>
+  <data name="Return_to_Home" xml:space="preserve">
+    <value>Return to Home</value>
+  </data>
   <data name="Retype Password" xml:space="preserve">
     <value>重新輸入密碼</value>
+  </data>
+  <data name="Review_Session" xml:space="preserve">
+    <value>Review Session</value>
+  </data>
+  <data name="Role" xml:space="preserve">
+    <value>Role</value>
   </data>
   <data name="Room rental" xml:space="preserve">
     <value>房間出租</value>
   </data>
+  <data name="Room_booking" xml:space="preserve">
+    <value>Room booking</value>
+  </data>
+  <data name="Rupay" xml:space="preserve">
+    <value>Rupay</value>
+  </data>
   <data name="Save" xml:space="preserve">
     <value>儲存</value>
+  </data>
+  <data name="Save_information" xml:space="preserve">
+    <value>Save information</value>
   </data>
   <data name="Schedular Form" xml:space="preserve">
     <value>時間表表格</value>
   </data>
   <data name="Schedule" xml:space="preserve">
     <value>時間表</value>
+  </data>
+  <data name="scheduler" xml:space="preserve">
+    <value>Scheduler</value>
   </data>
   <data name="Search" xml:space="preserve">
     <value>搜索</value>
@@ -585,8 +1611,23 @@
   <data name="Searchable in Market Place" xml:space="preserve">
     <value>可在市場中搜索</value>
   </data>
+  <data name="Search_results_for" xml:space="preserve">
+    <value>Search results for</value>
+  </data>
+  <data name="Search_user_by_email" xml:space="preserve">
+    <value>Search user by email</value>
+  </data>
+  <data name="Secure_Payment_Processing" xml:space="preserve">
+    <value>Secure Payment Processing</value>
+  </data>
   <data name="See our features" xml:space="preserve">
     <value>查看我們的特色</value>
+  </data>
+  <data name="Seems_like_you_dont_have_any_active_subscription_plan" xml:space="preserve">
+    <value>Seems like you don't have any active subscription plan.</value>
+  </data>
+  <data name="See_Templates" xml:space="preserve">
+    <value>See Templates</value>
   </data>
   <data name="select a calendar" xml:space="preserve">
     <value>選擇日曆</value>
@@ -596,6 +1637,21 @@
   </data>
   <data name="Select your district" xml:space="preserve">
     <value>選擇您所在的地區</value>
+  </data>
+  <data name="Select_a_color_palette" xml:space="preserve">
+    <value>Select a color palette</value>
+  </data>
+  <data name="Select_a_scheduler" xml:space="preserve">
+    <value>Select a scheduler</value>
+  </data>
+  <data name="Select_a_template_for_your_website" xml:space="preserve">
+    <value>Select a template for your website</value>
+  </data>
+  <data name="Select_the_category_that_best_represents_the_services_offered_in_your_calendar" xml:space="preserve">
+    <value>Select the category that best represents the services offered in your calendar.</value>
+  </data>
+  <data name="Send_reset_link" xml:space="preserve">
+    <value>Send reset link</value>
   </data>
   <data name="Service" xml:space="preserve">
     <value>服務</value>
@@ -618,6 +1674,45 @@
   <data name="Service provider work record" xml:space="preserve">
     <value>服務提供者工作記錄</value>
   </data>
+  <data name="Service_Charge" xml:space="preserve">
+    <value>Service Charge</value>
+  </data>
+  <data name="Service_Not_Updated" xml:space="preserve">
+    <value>Service Not Updated!</value>
+  </data>
+  <data name="Service_Offering" xml:space="preserve">
+    <value>Service Offering</value>
+  </data>
+  <data name="Service_Provider" xml:space="preserve">
+    <value>Service Provider</value>
+  </data>
+  <data name="Service_providers_are_required_to_verify_the_age_of_customers_by_requesting_valid_identification_e_g_ID_card_before_completing_service_involving_Alcohol" xml:space="preserve">
+    <value>Service providers are required to verify the age of customers by requesting valid identification (e.g., ID card) before completing service involving Alcohol.</value>
+  </data>
+  <data name="Service_providers_may_refuse_to_provide_Alcohol_related_services_to_any_individual_at_their_discretion" xml:space="preserve">
+    <value>Service providers may refuse to provide Alcohol-related services to any individual at their discretion.</value>
+  </data>
+  <data name="Service_providers_reserve_the_right_to_refuse_the_provision_of_Alcohol_related_services_if_the_customer_fails_to_provide_satisfactory_proof_of_legal_age" xml:space="preserve">
+    <value>Service providers reserve the right to refuse the provision of Alcohol-related services if the customer fails to provide satisfactory proof of legal age.</value>
+  </data>
+  <data name="Service_Updated_Successfully" xml:space="preserve">
+    <value>Service Updated Successfully!</value>
+  </data>
+  <data name="Sessions_appear_in_a_list_format" xml:space="preserve">
+    <value>Sessions appear in a list format</value>
+  </data>
+  <data name="Sessions_are_shown_in_a_monthly_calendar_format" xml:space="preserve">
+    <value>Sessions are shown in a monthly calendar format.</value>
+  </data>
+  <data name="Sessions_Created_Session_limit_reached_as_per_your_plan_Upgrade_your_plan_to_create_more_sessions" xml:space="preserve">
+    <value>Sessions Created. Session limit reached as per your plan. Upgrade your plan to create more sessions</value>
+  </data>
+  <data name="sessions_for_this_month_Upgrade_your_plan_to_create_all_the_sessions" xml:space="preserve">
+    <value>sessions for this month. Upgrade your plan to create all the sessions.</value>
+  </data>
+  <data name="Session_expired" xml:space="preserve">
+    <value>Session expired!</value>
+  </data>
   <data name="Set up calendar" xml:space="preserve">
     <value>設置日曆</value>
   </data>
@@ -630,11 +1725,44 @@
   <data name="Set up now" xml:space="preserve">
     <value>立即設置</value>
   </data>
+  <data name="Sets_the_initial_view_users_will_see_when_they_load_your_calendar" xml:space="preserve">
+    <value>Sets the initial view users will see when they load your calendar.</value>
+  </data>
   <data name="Settings" xml:space="preserve">
     <value>設置</value>
   </data>
+  <data name="Settlement_from_company" xml:space="preserve">
+    <value>Settlement from company</value>
+  </data>
   <data name="Setup your business calendar" xml:space="preserve">
     <value>設置您的商務日曆</value>
+  </data>
+  <data name="Setup_up_business_schedule" xml:space="preserve">
+    <value>Setup up business schedule</value>
+  </data>
+  <data name="Set_up" xml:space="preserve">
+    <value>Set up</value>
+  </data>
+  <data name="Set_up_sale_package_for_your_customers_to_purchase_your_services" xml:space="preserve">
+    <value>Set up sale package for your customers to purchase your services.</value>
+  </data>
+  <data name="Set_Up_Your_Platform" xml:space="preserve">
+    <value>Set Up Your Platform</value>
+  </data>
+  <data name="sharing_any_content_that_violates_the_intellectual_property_rights_privacy_rights_publicity_rights_trade_secret_rights_or_any_other_rights_of_any_party" xml:space="preserve">
+    <value>sharing any content that violates the intellectual property rights, privacy rights, publicity rights, trade secret rights, or any other rights of any party</value>
+  </data>
+  <data name="sharing_content_that_constitutes_cyber_bullying_as_determined_by_Barrway_in_its_sole_discretion" xml:space="preserve">
+    <value>sharing content that constitutes cyber-bullying, as determined by Barrway in its sole discretion</value>
+  </data>
+  <data name="sharing_content_that_shows_any_dangerous_life_threatening_or_otherwise_risky_behavior" xml:space="preserve">
+    <value>sharing content that shows any dangerous, life-threatening, or otherwise risky behavior</value>
+  </data>
+  <data name="sharing_phone_numbers_addresses_other_information_of_any_person_without_their_consent" xml:space="preserve">
+    <value>sharing phone numbers, addresses, other information of any person, without their consent</value>
+  </data>
+  <data name="Showcasing_your_business_on_Barrway_Marketplace_platform_offers_increased_visibility__access_to_a_targeted_audience__enhanced_credibility__simplified_marketing_and_customer_acquisition__ready_to_use_infrastructure_and_support__and_expansion_opportunities__It_helps_you_reach_more_potential_customers__build_trust__and_leverage_the_platform_s_existing_marketing_efforts_while_accessing_a_wider_market_and_streamlining_business_operations" xml:space="preserve">
+    <value>Showcasing your business on Barrway Marketplace platform offers increased visibility, access to a targeted audience, enhanced credibility, simplified marketing and customer acquisition, ready-to-use infrastructure and support, and expansion opportunities. It helps you reach more potential customers, build trust, and leverage the platform's existing marketing efforts while accessing a wider market and streamlining business operations.</value>
   </data>
   <data name="Showing results for" xml:space="preserve">
     <value>顯示結果為</value>
@@ -642,20 +1770,47 @@
   <data name="Sign out" xml:space="preserve">
     <value>登出</value>
   </data>
+  <data name="Sign_Up_for_Free" xml:space="preserve">
+    <value>Sign Up for Free</value>
+  </data>
   <data name="Slot Duration in Mins" xml:space="preserve">
     <value>時段持續時間（分鐘）</value>
+  </data>
+  <data name="Slots_overlapping" xml:space="preserve">
+    <value>Slots overlapping!</value>
   </data>
   <data name="social media links" xml:space="preserve">
     <value>社交媒體鏈接</value>
   </data>
+  <data name="Something_went_wrong" xml:space="preserve">
+    <value>Something went wrong</value>
+  </data>
+  <data name="Some_error_occurred" xml:space="preserve">
+    <value>Some error occurred!</value>
+  </data>
+  <data name="Some_thing_went_wrong_please_try_again_later" xml:space="preserve">
+    <value>Some thing went wrong please try again later !</value>
+  </data>
   <data name="Sort" xml:space="preserve">
     <value>排序</value>
+  </data>
+  <data name="Specifies_which_resource_is_displayed_in_the_timeline_vertical_view" xml:space="preserve">
+    <value>Specifies which resource is displayed in the timeline/vertical view.</value>
+  </data>
+  <data name="Start_exploring_the_diverse_offerings_by_different_businesses_and_book_the_services_you_need" xml:space="preserve">
+    <value>Start exploring the diverse offerings by different businesses and book the services you need.</value>
   </data>
   <data name="Status" xml:space="preserve">
     <value>狀態</value>
   </data>
   <data name="Step" xml:space="preserve">
     <value>步</value>
+  </data>
+  <data name="Step_1_of_5" xml:space="preserve">
+    <value>Step 1 of 5</value>
+  </data>
+  <data name="Student_in_this_Slot" xml:space="preserve">
+    <value>Student in this Slot</value>
   </data>
   <data name="Sub Total" xml:space="preserve">
     <value>小計</value>
@@ -666,11 +1821,47 @@
   <data name="Submit" xml:space="preserve">
     <value>提交</value>
   </data>
+  <data name="Subscribe_as_a_Vendor" xml:space="preserve">
+    <value>Subscribe as a Vendor</value>
+  </data>
+  <data name="Subscribe_Today" xml:space="preserve">
+    <value>Subscribe Today</value>
+  </data>
   <data name="Subscription" xml:space="preserve">
     <value>訂閱</value>
   </data>
   <data name="Subscription Plans" xml:space="preserve">
     <value>訂閱計劃</value>
+  </data>
+  <data name="Subscription_Fee" xml:space="preserve">
+    <value>Subscription Fee</value>
+  </data>
+  <data name="Subscription_payment_history" xml:space="preserve">
+    <value>Subscription payment history</value>
+  </data>
+  <data name="Subscription_plan_for_your_company" xml:space="preserve">
+    <value>Subscription plan for your company</value>
+  </data>
+  <data name="Success" xml:space="preserve">
+    <value>Success</value>
+  </data>
+  <data name="Summarizes_the_tasks_completed_by_service_providers_along_with_corresponding_dates_and_compensation_details" xml:space="preserve">
+    <value>Summarizes the tasks completed by service providers, along with corresponding dates and compensation details.</value>
+  </data>
+  <data name="suspend_or_terminate_a_user_s_access_to_the_Platform_or_their_Barrway_Account_upon_any_breach_of_these_Terms" xml:space="preserve">
+    <value>suspend or terminate a user’s access to the Platform or their Barrway Account upon any breach of these Terms</value>
+  </data>
+  <data name="Table_for_users_who_can_manage_admin_portal" xml:space="preserve">
+    <value>Table for users who can manage admin portal</value>
+  </data>
+  <data name="Table_for_your_event_location_eg_Room_A_Shop_B" xml:space="preserve">
+    <value>Table for your event location (eg. Room A, Shop B)</value>
+  </data>
+  <data name="Table_for_your_service_eg_massage_dentist_hair_cut" xml:space="preserve">
+    <value>Table for your service (eg. massage, dentist, hair cut)</value>
+  </data>
+  <data name="Table_shows_your_customers_attendance_record" xml:space="preserve">
+    <value>Table shows your customers attendance record.</value>
   </data>
   <data name="Tags" xml:space="preserve">
     <value>標籤</value>
@@ -678,20 +1869,147 @@
   <data name="Terms &amp; condition" xml:space="preserve">
     <value>條款與細則</value>
   </data>
+  <data name="These_services_may_be_delivered_directly_by_Barrway_or_by_an_independent_third_party_vendor" xml:space="preserve">
+    <value>These services may be delivered directly by Barrway or by an independent third-party vendor.</value>
+  </data>
+  <data name="The_following_terms_and_conditions_are_governed_by_the_laws_of_the_Hong_Kong_One" xml:space="preserve">
+    <value>The following terms and conditions are governed by the laws of the Hong Kong SAR.
+                        These Terms of Use (including all referenced or linked policies, notices, guidelines, and forms, or those otherwise available on or through the Platform) ("Terms") regulate your use of the websites and mobile applications operated by Barrway Limited (also referred to as "Barrway," "we," or "us") (collectively, the "Platform"). These Terms and conditions govern the relationship between Vendors, Customers and the Platform. Please review these Terms attentively. By accessing and using the Platform, you acknowledge that you have read, understood, and accepted these Terms, and you consent to your personal data being processed as outlined in our</value>
+  </data>
+  <data name="The_is_the_calendar_for_all_your_events_booking_You_can_add_edit_any_booking_here" xml:space="preserve">
+    <value>The is the calendar for all your events/booking. You can add/edit any booking here.</value>
+  </data>
+  <data name="The_offering_of_services_related_to_the_sale_and_delivery_of_cigarettes_or_tobacco_products_Tobacco_is_subject_to_the_following_conditions" xml:space="preserve">
+    <value>The offering of services related to the sale and delivery of cigarettes or tobacco products ("Tobacco") is subject to the following conditions</value>
+  </data>
+  <data name="the_page_you_are_looking_for_not_avaible" xml:space="preserve">
+    <value>the_page_you_are_looking_for_not_avaible</value>
+  </data>
+  <data name="The_password_and_confirmation_password_did_not_matched" xml:space="preserve">
+    <value>The password and confirmation password did not matched.</value>
+  </data>
+  <data name="The_password_must_be_at_least_characters_long" xml:space="preserve">
+    <value>The password must be at least 6 characters long</value>
+  </data>
+  <data name="The_Platform_may_feature_links_to_third_party_products_websites_services_and_offers_By_engaging_with_these_third_party_links_you_acknowledge_and_agree_to_do_so_at_your_own_risk_These_links_lead" xml:space="preserve">
+    <value>The Platform may feature links to third-party products, websites, services, and offers. By engaging with these third-party links, you acknowledge and agree to do so at your own risk. These links lead to products, websites, and services that are not owned or controlled by us. Barrway does not exercise control over, nor does it endorse, these third-party websites or links. Consequently, Barrway is not responsible for the content, functionality, security, services, privacy policies, or other practices of these linked third-party pages. We accept no liability or responsibility for any loss or damage that you may incur as a result of your access to and use of these third-party links and websites.</value>
+  </data>
+  <data name="The_Platform_will_retain_data_belonging_to_Vendors_with_expired_subscriptions_for_a_period_of_six_calendar_months_If_Vendors_wish_to_regain_access_to_their_data_after_their_subscription_has_lapsed_they_may_contact_Barrway_However_they_will_be_required_to_pay_the_subscription_fee_covering_the_period_from_the_date_of_their_un_subscription_to_the_current_date" xml:space="preserve">
+    <value>The Platform will retain data belonging to Vendors with expired subscriptions for a period of six calendar months. If Vendors wish to regain access to their data after their subscription has lapsed, they may contact Barrway. However, they will be required to pay the subscription fee covering the period from the date of their un subscription to the current date.</value>
+  </data>
+  <data name="The_Service_and_Platform_may_experience_limitations_delays_and_other_issues_commonly_associated_with_internet_and_electronic_communications" xml:space="preserve">
+    <value>The Service and Platform may experience limitations, delays, and other issues commonly associated with internet and electronic communications, including problems such as your device or the third party provider's device being faulty, disconnected, out of range, switched off, or malfunctioning. Barrway is not responsible for any delays, failures in delivery, damages, or losses resulting from such issues.</value>
+  </data>
+  <data name="The_white_area_is_the_available_time_Please_click_on_the_available_time_to_book" xml:space="preserve">
+    <value>The white area is the available time. Please click on the available time to book.</value>
+  </data>
+  <data name="Third_Party_Links_and_Websites" xml:space="preserve">
+    <value>Third Party Links and Websites</value>
+  </data>
   <data name="This profile page will be visible by public if you choose yes" xml:space="preserve">
     <value>如果您選擇“是”，此個人資料頁面將是公眾可見</value>
   </data>
-  <data name="Timeline Resource View" xml:space="preserve">
+  <data name="This_image_will_appear_as_the_thumbnail_for_your_calendar_in_the_Marketplace" xml:space="preserve">
+    <value>This image will appear as the thumbnail for your calendar in the Marketplace.</value>
+  </data>
+  <data name="This_is_a_dashboard_for_the_information_related_to_your_company" xml:space="preserve">
+    <value>This is a dashboard for the information related to your company.</value>
+  </data>
+  <data name="This_is_a_dashboard_for_your_calendar_upcoming_booking_information" xml:space="preserve">
+    <value>This is a dashboard for your calendar upcoming booking information.</value>
+  </data>
+  <data name="This_is_your_subscription_with_our_Barrway_com_service" xml:space="preserve">
+    <value>This is your subscription with our Barrway.com service</value>
+  </data>
+  <data name="This_page_url_already_exist" xml:space="preserve">
+    <value>This page url already exist !</value>
+  </data>
+  <data name="This_photo_will_be_seen_in_market_place" xml:space="preserve">
+    <value>This photo will be seen in market place</value>
+  </data>
+  <data name="This_setting_determines_the_latest_time_your_calendar_displays_each_day_Events_scheduled_after_this_time_won_t_be_visible_to_users" xml:space="preserve">
+    <value>This setting determines the latest time your calendar displays each day. Events scheduled after this time won't be visible to users.</value>
+  </data>
+  <data name="through_your_new_online_portal_and_manage_all_aspects_of_customer_interactions_effortlessly" xml:space="preserve">
+    <value>through your new online portal and manage all aspects of customer interactions effortlessly.</value>
+  </data>
+  <data name="Ticketing_system_and_room_booking_forrestaurant" xml:space="preserve">
+    <value>Ticketing system and room booking for restaurant</value>
+  </data>
+  <data name="Ticketing_system_and_room_booking_for_restaurant" xml:space="preserve">
+    <value>Ticketing system and room booking for restaurant</value>
+  </data>
+  <data name="Ticketing_system_to_any_kind_of_counter_services" xml:space="preserve">
+    <value>Ticketing system to any kind of counter services</value>
+  </data>
+  <data name="Ticketing_system_to_any_kind_of_services" xml:space="preserve">
+    <value>Ticketing system to any kind of services</value>
+  </data>
+  <data name="Timeline_Resource_View" xml:space="preserve">
     <value>時間線資源視圖</value>
+  </data>
+  <data name="Timeline_View" xml:space="preserve">
+    <value>Timeline View</value>
+  </data>
+  <data name="Tobacco_related_services_are_only_offered_in_jurisdictions_where_it_is_legally_permissible_Barrway_does_not_endorse_promote_or_encourage_the_purchase_or_use_of_Tobacco_through_its_Platform" xml:space="preserve">
+    <value>Tobacco-related services are only offered in jurisdictions where it is legally permissible. Barrway does not endorse, promote, or encourage the purchase or use of Tobacco through its Platform.</value>
+  </data>
+  <data name="To_date" xml:space="preserve">
+    <value>To date</value>
+  </data>
+  <data name="to_Join_their_Company" xml:space="preserve">
+    <value>to Join their Company</value>
+  </data>
+  <data name="To_offer_services_related_to_the_sale_and_delivery_of_alcohol_Alcohol_service_providers_must_ensure_that_customers_meet_the_legal_age_requirement" xml:space="preserve">
+    <value>To offer services related to the sale and delivery of alcohol ("Alcohol"), service providers must ensure that customers meet the legal age requirement</value>
+  </data>
+  <data name="To_the_extent_permitted_by_law_Barrway_which_includes_its_employees_directors_agents_representatives_affiliates_and_parent_company_excludes_all_liability_for_loss_or_damage_" xml:space="preserve">
+    <value>To the extent permitted by law, Barrway (which includes its employees, directors, agents, representatives, affiliates, and parent company) excludes all liability for loss or damage that you or any third party may incur in connection with our Platform, our services, and any website linked to our Platform. Your sole remedy in relation to the use of the Platform is to discontinue its use. Barrway and its associated entities will not be liable for any indirect, special, incidental, consequential, or exemplary damages arising from your use of the Platform or any related claims, regardless of the form of action. These exclusions include, without limitation, damages for lost profits, lost data, loss of goodwill, work stoppage, computer failure, or malfunction, or any other commercial losses or damages, even if advised of the possibility of such damages. Where some jurisdictions do not allow the exclusion or limitation of liability for consequential or incidental damages, the liability of Barrway, its agents, representatives, and service providers is limited to the extent permitted by law. Any claims against Barrway by you are limited to the aggregate amounts paid by you during the event giving rise to such claims, unless otherwise stated and to the fullest extent allowed by law.</value>
+  </data>
+  <data name="To_use_the_Platform_you_must_create_a_Barrway_account_During_registration_you_will_be_required_to_provide_personal_information_including_a_valid_email_address_mobile_phone_number_and_a_unique_password_It_is_crucial_that_you_do_not_share_your_unique_password_with_anyone_and_keep_it_confidential_at_all_times_You_are_solely_responsible_for_the_security_of_your_password_Except_in_cases_of_fraud_or_abuse_for_which_you_are_not_at_fault_you_are_responsible_for_all_orders_made_under_your_Barrway_account" xml:space="preserve">
+    <value>To use the Platform, you must create a Barrway account. During registration, you will be required to provide personal information including a valid email address, mobile phone number, and a unique password. It is crucial that you do not share your unique password with anyone and keep it confidential at all times. You are solely responsible for the security of your password. Except in cases of fraud or abuse for which you are not at fault, you are responsible for all orders made under your Barrway account.</value>
   </data>
   <data name="Transactions" xml:space="preserve">
     <value>交易</value>
   </data>
+  <data name="Transform_how_you_manage_your_bookings__payments__and_customer_relations_with_Barrway__Sign_up_today_and_see_the_difference" xml:space="preserve">
+    <value>Transform how you manage your bookings, payments, and customer relations with Barrway. Sign up today and see the difference!</value>
+  </data>
   <data name="Trusted and enjoy by these companies" xml:space="preserve">
     <value>受到這些公司的信任</value>
   </data>
+  <data name="Twitter_Url" xml:space="preserve">
+    <value>Twitter Url</value>
+  </data>
+  <data name="Unable_to_register_this_user" xml:space="preserve">
+    <value>Unable to register this user</value>
+  </data>
+  <data name="Update_billing_info" xml:space="preserve">
+    <value>Update billing info</value>
+  </data>
+  <data name="Update_your_Card_details" xml:space="preserve">
+    <value>Update your Card details</value>
+  </data>
+  <data name="Upgrade_your_plan_to_creat_a_new_company" xml:space="preserve">
+    <value>Upgrade your plan to create a new company.</value>
+  </data>
+  <data name="Upgrade_you_plan_to_add_more_admin" xml:space="preserve">
+    <value>Upgrade your plan to add more admin(s).</value>
+  </data>
+  <data name="Upload" xml:space="preserve">
+    <value>Upload</value>
+  </data>
   <data name="Upload Photo" xml:space="preserve">
     <value>上傳圖片</value>
+  </data>
+  <data name="Upload_Attachments" xml:space="preserve">
+    <value>Upload Attachments</value>
+  </data>
+  <data name="Upon_completing_the_registration_process_Barrway_users_can_become_Vendors_by_subscribing_to_the_Platform_with_a_company_profile_Each_subscription_allows_for_the_creation_of_one_or_multiple_companies_depending_on_the_selected_package" xml:space="preserve">
+    <value>Upon completing the registration process, Barrway users can become Vendors by subscribing to the Platform with a "company" profile. Each subscription allows for the creation of one or multiple companies, depending on the selected package.</value>
+  </data>
+  <data name="Upon_the_termination_of_their_subscription_Vendors_will_lose_access_to_the_Platform_and_all_data_stored_within_it_once_the_subscription_period_concludes" xml:space="preserve">
+    <value>Upon the termination of their subscription, Vendors will lose access to the Platform and all data stored within it once the subscription period concludes.</value>
   </data>
   <data name="User" xml:space="preserve">
     <value>用戶</value>
@@ -699,14 +2017,113 @@
   <data name="User name" xml:space="preserve">
     <value>用戶名</value>
   </data>
+  <data name="Users_are_required_to_ensure_that_your_credit_and_debit_cards_have_sufficient_funds_to_cover_the_cost_of_an_order" xml:space="preserve">
+    <value>Users are required to ensure that your credit and debit cards have sufficient funds to cover the cost of an order. Barrway is responsible for managing payments on our Platform, including handling refunds, chargebacks, cancellations, and resolving disputes, provided these actions are reasonable, justifiable, and in line with our Terms.</value>
+  </data>
+  <data name="User_Access_to_Information" xml:space="preserve">
+    <value>User Access to Information</value>
+  </data>
+  <data name="User_Id" xml:space="preserve">
+    <value>User Id</value>
+  </data>
+  <data name="User_name_is_already_taken" xml:space="preserve">
+    <value>User name is already taken</value>
+  </data>
+  <data name="User_not_registered_with_barrway" xml:space="preserve">
+    <value>User not registered with barrway.</value>
+  </data>
+  <data name="use_of_the_Platform" xml:space="preserve">
+    <value>use of the Platform</value>
+  </data>
+  <data name="Use_of_the_platform_and_Barrway_account" xml:space="preserve">
+    <value>Use of the platform and Barrway account</value>
+  </data>
+  <data name="use_of_the_Services" xml:space="preserve">
+    <value>use of the Services</value>
+  </data>
+  <data name="Use_Restrictions" xml:space="preserve">
+    <value>Use Restrictions</value>
+  </data>
+  <data name="Use_this_to_up_multiple_events_in_the_calendar" xml:space="preserve">
+    <value>Use this to up multiple events in the calendar.</value>
+  </data>
+  <data name="using_the_Platform_in_any_way_that_violates_local_state_or_federal_laws_rules_or_regulations_or_for_any_false_deceptive_misleading_or_fraudulent_purposes" xml:space="preserve">
+    <value>using the Platform in any way that violates local, state, or federal laws, rules, or regulations, or for any false, deceptive, misleading, or fraudulent purposes</value>
+  </data>
+  <data name="Vaid_till" xml:space="preserve">
+    <value>Vaid till</value>
+  </data>
+  <data name="Valid" xml:space="preserve">
+    <value>Valid</value>
+  </data>
+  <data name="Validation_Error" xml:space="preserve">
+    <value>Validation Error</value>
+  </data>
+  <data name="Validity_in_months" xml:space="preserve">
+    <value>Validity in months</value>
+  </data>
+  <data name="varification_email_has_been_sent_to" xml:space="preserve">
+    <value>varification email has been sent to</value>
+  </data>
+  <data name="Vendors" xml:space="preserve">
+    <value>Vendors</value>
+  </data>
+  <data name="Vendors_are_required_to_pay_a_Subscription_Fee_to_access_the_Platform_This_fee_recurs_regularly_monthly" xml:space="preserve">
+    <value>Vendors are required to pay a Subscription Fee to access the Platform. This fee recurs regularly—monthly, quarterly, or annually—as chosen during the registration process. Vendors have the option to subscribe by purchasing a plan directly on Barrway.com, or through Platform Representatives in an offline manner. Please note that Subscription Fees are subject to change; any changes will be announced via platform updates or emails in advance. All fees are charged in Hong Kong dollars and company subscriptions are non-transferable.</value>
+  </data>
+  <data name="Vendors_are_solely_accountable_for_the_preparation_condition_and_quality_of_Services_and_or_Goods_provided_to_you" xml:space="preserve">
+    <value>Vendors are solely accountable for the preparation, condition, and quality of Services and/or Goods provided to you. Barrway is not responsible or liable for any loss, damage, expenses, costs, or fees that may arise from your contractual relationship with the Vendor.</value>
+  </data>
+  <data name="Vendors_must_provide_accurate_descriptions_of_their_services_on_the_Platform_including_any_relevant_terms_conditions_or_restrictions_They_are_responsible_for_ensuring_that_all_services_booked_by_Customers_are_delivered_in_accordance_with_the_provided_descriptions" xml:space="preserve">
+    <value>Vendors must provide accurate descriptions of their services on the Platform, including any relevant terms, conditions, or restrictions. They are responsible for ensuring that all services booked by Customers are delivered in accordance with the provided descriptions.</value>
+  </data>
+  <data name="Vendors_retain_ownership_of_their_Customers_data_During_their_subscription_period_Vendors_can_access_the_data_in_the_Platform_and_download_this_data_from_the_Platform_enabling_them_to_maintain_records_both_online_and_offline" xml:space="preserve">
+    <value>Vendors retain ownership of their Customers’ data. During their subscription period, Vendors can access the data in the Platform and download this data from the Platform, enabling them to maintain records both online and offline.</value>
+  </data>
+  <data name="Vendors_utilizing_our_payment_gateway_to_receive_payments_from_participants_Customers_must_cover" xml:space="preserve">
+    <value>Vendors utilizing our payment gateway to receive payments from participants (Customers) must cover both the payment gateway transaction fees and Barrway transaction fees. Payments from participants are processed and transferred to Vendors after deduction of these fees, on a monthly or quarterly basis.</value>
+  </data>
+  <data name="Vendor_Data_Ownership" xml:space="preserve">
+    <value>Vendor Data Ownership</value>
+  </data>
+  <data name="Vendor_s_Representations_and_Liability" xml:space="preserve">
+    <value>Vendor’s Representations and Liability</value>
+  </data>
+  <data name="Verification_email_not_sent_Please_try_again_after_some_time" xml:space="preserve">
+    <value>Verification email not sent. Please try again after some time.</value>
+  </data>
   <data name="Verify your email" xml:space="preserve">
     <value>驗證您的電子郵件</value>
+  </data>
+  <data name="Verify_OTP" xml:space="preserve">
+    <value>Verify OTP</value>
+  </data>
+  <data name="Verify_your_mobile_no" xml:space="preserve">
+    <value>Verify your mobile no</value>
   </data>
   <data name="Vertical Resource View" xml:space="preserve">
     <value>垂直資源視圖</value>
   </data>
+  <data name="Vertical_View" xml:space="preserve">
+    <value>Vertical View</value>
+  </data>
   <data name="View" xml:space="preserve">
     <value>看法</value>
+  </data>
+  <data name="ViewSee_plans" xml:space="preserve">
+    <value>ViewSee plans</value>
+  </data>
+  <data name="Visa" xml:space="preserve">
+    <value>Visa</value>
+  </data>
+  <data name="Vouchers_are_non_transferable_non_exchangeable_non_refundable_and_cannot_be_converted_into_cash" xml:space="preserve">
+    <value>Vouchers are non-transferable, non-exchangeable, non-refundable, and cannot be converted into cash.</value>
+  </data>
+  <data name="Vouchers_Discounts_Promotions_and_Gift_Cards" xml:space="preserve">
+    <value>Vouchers, Discounts, Promotions, and Gift Cards</value>
+  </data>
+  <data name="Vouchers_may_not_be_valid_in_conjunction_with_other_promotions_discounts_or_additional_vouchers" xml:space="preserve">
+    <value>Vouchers may not be valid in conjunction with other promotions, discounts, or additional vouchers. Furthermore, specific terms and conditions may apply to Vouchers, including those that are vendor-specific.</value>
   </data>
   <data name="Way of use" xml:space="preserve">
     <value>使用方式</value>
@@ -723,11 +2140,44 @@
   <data name="Website visits" xml:space="preserve">
     <value>網站訪問量</value>
   </data>
+  <data name="Website_Details_Saved_Successfully" xml:space="preserve">
+    <value>Website Details Saved Successfully!</value>
+  </data>
+  <data name="Website_is_in_progress_Stay_tuned" xml:space="preserve">
+    <value>Website is in progress. Stay tuned!</value>
+  </data>
+  <data name="Wechat_Url" xml:space="preserve">
+    <value>Wechat Url</value>
+  </data>
+  <data name="We_encountered_a_validation_error_while_processing_your_request_This_is_usually_due_to_a_mismatch_or_missing_anti_forgery_token" xml:space="preserve">
+    <value>We encountered a validation error while processing your request. This is usually due to a mismatch or missing anti-forgery token.</value>
+  </data>
+  <data name="What_is_the_purpose_of_your_calendar" xml:space="preserve">
+    <value>What is the purpose of your calendar?</value>
+  </data>
+  <data name="What_we_do" xml:space="preserve">
+    <value>What we do</value>
+  </data>
+  <data name="When_you_set_your_calendar_to_public_it_becomes_accessible_to_all_users_and_searchable_in_the_Marketplace" xml:space="preserve">
+    <value>When you set your calendar to public, it becomes accessible to all users and searchable in the Marketplace.</value>
+  </data>
+  <data name="Who_we_are" xml:space="preserve">
+    <value>Who we are</value>
+  </data>
   <data name="words" xml:space="preserve">
     <value>字</value>
   </data>
   <data name="Workload this week" xml:space="preserve">
     <value>本週工作量</value>
+  </data>
+  <data name="Year" xml:space="preserve">
+    <value>Year</value>
+  </data>
+  <data name="Yearly" xml:space="preserve">
+    <value>Yearly</value>
+  </data>
+  <data name="Year_View" xml:space="preserve">
+    <value>Year View</value>
   </data>
   <data name="Yes" xml:space="preserve">
     <value>是的</value>
@@ -743,5 +2193,62 @@
   </data>
   <data name="Your plans &amp; subscription" xml:space="preserve">
     <value>您的計劃和訂閱</value>
+  </data>
+  <data name="Your_comments" xml:space="preserve">
+    <value>Your comments</value>
+  </data>
+  <data name="Your_email" xml:space="preserve">
+    <value>Your email</value>
+  </data>
+  <data name="You_acknowledge_and_agree_that_all_content_on_the_Barrway_Platform_is_provided__as_is__and__as_available__and_that_your_use_of_or_reliance_on_the_Platform_and_any_content__goods__products__or_services_accessed_or_obtained_through_it_is_at_your_own_risk_and_discretion__Images_and_photographs_of_goods_on_the_Platform_are_for_illustrative_purposes_only_and_may_not_precisely_represent_the_actual_goods" xml:space="preserve">
+    <value>You acknowledge and agree that all content on the Barrway Platform is provided "as is" and "as available," and that your use of or reliance on the Platform and any content, goods, products, or services accessed or obtained through it is at your own risk and discretion. Images and photographs of goods on the Platform are for illustrative purposes only and may not precisely represent the actual goods.</value>
+  </data>
+  <data name="You_agree_and_consent_to_Barrway_and_any_of_its_affiliated_companies_collecting_using_processing_and_disclosing_your_Personal_Data_in_accordance_with_these_Terms_and_as_further_detailed_in_our" xml:space="preserve">
+    <value>You agree and consent to Barrway and any of its affiliated companies collecting, using, processing, and disclosing your Personal Data in accordance with these Terms and as further detailed in our</value>
+  </data>
+  <data name="You_are_assigned_a_new_Company" xml:space="preserve">
+    <value>You are assigned a new Company!</value>
+  </data>
+  <data name="You_can_contact_us_through_the_contact_page_on_the_Barrway_website" xml:space="preserve">
+    <value>You can contact us through the contact page on the Barrway website.</value>
+  </data>
+  <data name="You_can_create_custom_tags_to_enhance_searchability_in_the_Marketplace" xml:space="preserve">
+    <value>You can create custom tags to enhance searchability in the Marketplace.</value>
+  </data>
+  <data name="You_can_only_create" xml:space="preserve">
+    <value>You can only create</value>
+  </data>
+  <data name="You_can_set_up_a_website_to_showcase_your_service_and_company_information." xml:space="preserve">
+    <value>You can set up a website to showcase your service and company information.</value>
+  </data>
+  <data name="You_can_t_book_this_session" xml:space="preserve">
+    <value>You can't book this session</value>
+  </data>
+  <data name="You_can_t_invite_your_business" xml:space="preserve">
+    <value>You can't invite your business.</value>
+  </data>
+  <data name="You_do_not_haveany_package_for_your_customers" xml:space="preserve">
+    <value>You do not have any package for your customers.</value>
+  </data>
+  <data name="You_have_already_booked_this_course" xml:space="preserve">
+    <value>You have already booked this course!</value>
+  </data>
+  <data name="You_have_already_created_maximum_no_of_calendars_in_your_current_package_Please_upgrade_your_package_to_create_more_calendars" xml:space="preserve">
+    <value>You have already created maximum no. of calendars in your current package. Please upgrade you package to create more calendars.</value>
+  </data>
+  <data name="You_have_already_invited_maximum_admins_allowed" xml:space="preserve">
+    <value>You have already invited maximum admins allowed.</value>
+  </data>
+  <data name="You_have_reached_maximum_limit_of_verification_SMS_please_try_after_2_Hrs" xml:space="preserve">
+    <value>You have reached maximum limit of verification SMS please try after 2 Hrs.</value>
+  </data>
+  <data name="You_have_received_a_Business_Invite_from" xml:space="preserve">
+    <value>You have received a Business Invite from</value>
+  </data>
+  <data name="You_may_edit_your_calendar_setting_here_eg_calendar_display_time_format" xml:space="preserve">
+    <value>You may edit your calendar setting here (e.g. calendar display time, format)</value>
+  </data>
+  <data name="You_subscription_plan_is_expired_Renew_yoursubscription_to_continue" xml:space="preserve">
+    <value>You subscription plan is expired! Renew your subscription to continue.</value>
   </data>
 </root>

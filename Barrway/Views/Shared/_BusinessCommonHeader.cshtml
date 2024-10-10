@@ -168,15 +168,15 @@
 
                                 <div class="dropdown-menu dropdown-menu-end navbar-dropdown-menu navbar-dropdown-menu-borderless navbar-dropdown-account" aria-labelledby="accountNavbarDropdown" style="width: auto;">
                                     <div class="dropdown-item">
-                                        <a href="/UserAdmin#/userdashboard">My Dashboard</a>
+                                        <a href="/UserAdmin#/userdashboard"> @Resource.My_Dashboard</a>
                                     </div>
 
                                     <div class="dropdown-item">
-                                        <a href="@Url.Action("Index", "Marketplace")">Marketplace</a>
+                                        <a href="@Url.Action("Index", "Marketplace")"> @Resource.Marketplace </a>
                                     </div>
 
                                     <div class="dropdown-item">
-                                        <a href="@Url.Action("Index", "BusinessMarketplace")">Barrway Business</a>
+                                        <a href="@Url.Action("Index", "BusinessMarketplace")">@Resource.Barrway_business</a>
                                     </div>
 
                                     <div class="dropdown-divider"></div>
@@ -186,7 +186,7 @@
                                             <form action="/Marketplace/ChangeLanguage" method="post" id="langForm" style="display:inline;" class="ng-pristine ng-valid">
                                                 <select style="border:none; outline:none;" onchange="changeLanguage()" name="langId">
                                                     <option value="1" selected="">English</option>
-                                                    <option value="2">Chinese</option>
+                                                    <option value="2">中國人</option>
                                                 </select>
                                             </form>
                                         </span>
@@ -264,7 +264,7 @@
                                     <a class="dropdown-item hide-for-superadmin" href="/UserAdmin#/myprofile">@Resource.Profile &amp; @Resource.Account</a>
                                     <a class="dropdown-item hide-for-superadmin" href="/BusinessAdmin/SubscriptionPlan">@Resource.Subscription</a>
                                     @*<a class="dropdown-item hide-for-superadmin" href="javascript:void(0)" onclick="showComapanyWebsiteDetails(1)">@Resource.Settings</a>*@
-                                    <a class="dropdown-item" href="UserAdmin#/changePassword">Change password</a>
+                                <a class="dropdown-item" href="UserAdmin#/changePassword">@Resource.Change_password</a>
                                     @*<div class="dropdown-divider hide-for-superadmin"></div>*@
 
                                     @*<a class="dropdown-item hide-for-superadmin" href="javascript:void(0)">
@@ -343,7 +343,7 @@
                         <li class="nav-item overflow_v">
                             <div class="dropdown-me" onclick="toggleDropdown()">
                                 <div class="dropdown-toggle">
-                                    <span class="lbl-company-name">Company name</span>
+                                    <span class="lbl-company-name"> @Resource.Company_Name</span>
                                 </div>
                                 <div class="dropdown-men" id="disp-navbar-company-selector"></div>
                             </div>
@@ -354,7 +354,7 @@
                                 <div class="tooltip_cust">
                                     <img src="/assets/marketplace/image/graph.png" alt="" class="hns" />
                                     <img src="/assets/marketplace/image/graph1.png" alt="" class="hs" />
-                                    <span class="tooltiptext tooltip-bottom">Company Dashboard</span>
+                                    <span class="tooltiptext tooltip-bottom">@Resource.Company_Dashboard</span>
                                 </div>
                             </a>
                         </li>
@@ -363,7 +363,7 @@
                                 <div class="tooltip_cust">
                                     <img src="/assets/marketplace/image/web.png" alt="" class="hns" />
                                     <img src="/assets/marketplace/image/web1.png" alt="" class="hs" />
-                                    <span class="tooltiptext tooltip-bottom">Company </span>
+                                    <span class="tooltiptext tooltip-bottom">@Resource.Company  </span>
                                 </div>
                             </a>
                         </li>
@@ -372,7 +372,7 @@
                                 <div class="tooltip_cust">
                                     <img src="/assets/marketplace/image/cal_navp.png" alt="" class="hns" />
                                     <img src="/assets/marketplace/image/cal-navw.png" alt="" class="hs" />
-                                    <span class="tooltiptext tooltip-bottom">Calendar</span>
+                                    <span class="tooltiptext tooltip-bottom">@Resource.Calendar</span>
                                 </div>
                             </a>
                         </li>
@@ -444,7 +444,7 @@
                                 <div class="tooltip_cust">
                                     <img src="~/assets/marketplace/image/Business_Icons.png" alt="" class="hns" />
                                     <img src="~/assets/marketplace/image/siren_white.png" alt="" class="hs" />
-                                    <span class="tooltiptext tooltip-bottom">Notification</span>
+                                    <span class="tooltiptext tooltip-bottom">@Resource.Notification</span>
                                 </div>
                             </a>
                         </li>
@@ -484,7 +484,7 @@
                         <a href="/BusinessAdmin/CalendarMaster" style="padding-right: 8px;" class="selectable-calendar-item">See all calendars</a>
                         <div class="add-company">
                             <a href="javascript:void(0)" onclick="setupNewCompanyCalendar()">
-                                <button>+ Add new calendar</button>
+                                <button>+ {{translation.Add_new_calendar}}</button>
                             </a>
                         </div>
                     </div>
@@ -498,7 +498,7 @@
                     <!-- grid-->
                     <li class="nav-item">
                         <a class="qucik_tour" href="/BusinessAdmin/QuickStartGuide">
-                            <img src="/assets/marketplace/image/quick_g.png" alt="" class="qg" style="width: 20px;" /> <span>Quick start guide</span>
+                            <img src="/assets/marketplace/image/quick_g.png" alt="" class="qg" style="width: 20px;" /> <span> {{translation.Quick_start_guide}} </span>
                         </a>
                     </li>
                 </ul>
@@ -533,7 +533,7 @@
                             <div class="tooltip_cust">
                                 <img src="/assets/marketplace/image/cal.png" alt="" class="hns" />
                                 <img src="/assets/marketplace/image/cal1.png" alt="" class="hs" />
-                                <span class="tooltiptext tooltip-bottom">Calendar Summary </span>
+                                <span class="tooltiptext tooltip-bottom">{{translation.Calendar_Summary}}  </span>
                             </div>
                         </a>
                     </li>
@@ -574,7 +574,7 @@
                             <div class="tooltip_cust">
                                 <img src="/assets/marketplace/image/calse.png" alt="" class="hns" />
                                 <img src="/assets/marketplace/image/calse1.png" alt="" class="hs" />
-                                <span class="tooltiptext tooltip-bottom">Calendar Setting</span>
+                                <span class="tooltiptext tooltip-bottom">@Resource.Calendar_Setting</span>
                             </div>
                             @*<div class="button-body-wrap">
                                     <div class="button-body">
@@ -611,7 +611,7 @@
                             <div class="tooltip_cust">
                                 <img src="/assets/marketplace/image/trans.png" alt="" class="hns" />
                                 <img src="/assets/marketplace/image/trans1.png" alt="" class="hs" />
-                                <span class="tooltiptext tooltip-bottom">Attendance</span>
+                                <span class="tooltiptext tooltip-bottom">@Resource.Attendance</span>
                             </div>
                             @*<div class="button-body">
                                     <button class="cus-button">
@@ -628,7 +628,7 @@
                             <div class="tooltip_cust">
                                 <img src="/assets/marketplace/image/trans.png" alt="" class="hns" />
                                 <img src="/assets/marketplace/image/trans1.png" alt="" class="hs" />
-                                <span class="tooltiptext tooltip-bottom">Event Registration Form</span>
+                                <span class="tooltiptext tooltip-bottom">@Resource.Event_Registration_Form</span>
                             </div>
                             @*<div class="button-body">
                                     <button class="cus-button">

@@ -19,7 +19,7 @@ namespace Barrway.Resources {
     // class via a tool like ResGen or Visual Studio.
     // To add or remove a member, edit your .ResX file then rerun ResGen
     // with the /str option, or rebuild your VS project.
-    [global::System.CodeDom.Compiler.GeneratedCodeAttribute("System.Resources.Tools.StronglyTypedResourceBuilder", "17.0.0.0")]
+    [global::System.CodeDom.Compiler.GeneratedCodeAttribute("System.Resources.Tools.StronglyTypedResourceBuilder", "16.0.0.0")]
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
     [global::System.Runtime.CompilerServices.CompilerGeneratedAttribute()]
     public class Resource {
@@ -61,11 +61,88 @@ namespace Barrway.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to A fee levied by the Platform on each transaction made between a Customer and a Vendor. This charge is calculated as a percentage of the payment made by the Customer for the Service provided..
+        /// </summary>
+        public static string A_fee_levied_by_the_Platform_on_each_transaction_made_between_a_Customer_and_a_Vendor_This_charge_is_calculated_as_a_percentage_of_the_payment_made_by_the_Customer_for_the_Service_provided {
+            get {
+                return ResourceManager.GetString("A_fee_levied_by_the_Platform_on_each_transaction_made_between_a_Customer_and_a_Ve" +
+                        "ndor_This_charge_is_calculated_as_a_percentage_of_the_payment_made_by_the_Custom" +
+                        "er_for_the_Service_provided", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to A periodic fee charged to Vendors for using the Platform. This fee grants access to the platform&apos;s features and tools necessary for managing their online shop and interacting with Customers..
+        /// </summary>
+        public static string A_periodic_fee_charged_to_Vendors_for_using_the_Platform_This_fee_grants_access_to_the_platform_s_features_and_tools_necessary_for_managing_their_online_shop_and_interacting_with_Customers {
+            get {
+                return ResourceManager.GetString("A_periodic_fee_charged_to_Vendors_for_using_the_Platform_This_fee_grants_access_t" +
+                        "o_the_platform_s_features_and_tools_necessary_for_managing_their_online_shop_and" +
+                        "_interacting_with_Customers", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to A verification email has been sent to.
+        /// </summary>
+        public static string A_verification_email_has_been_sent_to {
+            get {
+                return ResourceManager.GetString("A_verification_email_has_been_sent_to", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to About Barrway Business.
+        /// </summary>
+        public static string About_Barrway_Business {
+            get {
+                return ResourceManager.GetString("About_Barrway_Business", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Accept.
+        /// </summary>
+        public static string Accept {
+            get {
+                return ResourceManager.GetString("Accept", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Access comprehensive reports on income and booking statistics, providing insights into business performance and aiding in strategic planning..
+        /// </summary>
+        public static string Access_comprehensive_reports_on_income_and_booking_statistics__providing_insights_into_business_performance_and_aiding_in_strategic_planning {
+            get {
+                return ResourceManager.GetString("Access_comprehensive_reports_on_income_and_booking_statistics__providing_insights" +
+                        "_into_business_performance_and_aiding_in_strategic_planning", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Account.
         /// </summary>
         public static string Account {
             get {
                 return ResourceManager.GetString("Account", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Account registration.
+        /// </summary>
+        public static string Account_registration {
+            get {
+                return ResourceManager.GetString("Account_registration", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Account Termination.
+        /// </summary>
+        public static string Account_Termination {
+            get {
+                return ResourceManager.GetString("Account_Termination", resourceCulture);
             }
         }
         
@@ -79,11 +156,38 @@ namespace Barrway.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Activities Prohibited on the Platform.
+        /// </summary>
+        public static string Activities_Prohibited_on_the_Platform {
+            get {
+                return ResourceManager.GetString("Activities_Prohibited_on_the_Platform", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Activity stream.
+        /// </summary>
+        public static string Activity_stream {
+            get {
+                return ResourceManager.GetString("Activity_stream", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Add.
+        /// </summary>
+        public static string Add {
+            get {
+                return ResourceManager.GetString("Add", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Add New Calendar.
         /// </summary>
-        public static string Add_New_Calendar {
+        public static string Add_new_calendar {
             get {
-                return ResourceManager.GetString("Add New Calendar", resourceCulture);
+                return ResourceManager.GetString("Add_new_calendar", resourceCulture);
             }
         }
         
@@ -97,11 +201,56 @@ namespace Barrway.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Add User.
+        /// </summary>
+        public static string Add_User {
+            get {
+                return ResourceManager.GetString("Add_User", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Add User as Admin.
+        /// </summary>
+        public static string Add_user_as_Admin {
+            get {
+                return ResourceManager.GetString("Add_user_as_Admin", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Additional form.
+        /// </summary>
+        public static string Additional_form {
+            get {
+                return ResourceManager.GetString("Additional_form", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Additionally, Vendors can opt to purchase services such as program modification, setup, and data entry through the Platform. All these services are governed by the terms of the agreement..
+        /// </summary>
+        public static string Additionally_Vendors_can_opt_to_purchase_services_such_as_program_modification {
+            get {
+                return ResourceManager.GetString("Additionally_Vendors_can_opt_to_purchase_services_such_as_program_modification", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Address.
         /// </summary>
         public static string Address {
             get {
                 return ResourceManager.GetString("Address", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Adjusts the time intervals displayed on your calendar..
+        /// </summary>
+        public static string Adjusts_the_timeintervals_displayed_on_your_calendar {
+            get {
+                return ResourceManager.GetString("Adjusts_the_timeintervals_displayed_on_your_calendar", resourceCulture);
             }
         }
         
@@ -115,11 +264,67 @@ namespace Barrway.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Age restrictions.
+        /// </summary>
+        public static string Age_restrictions {
+            get {
+                return ResourceManager.GetString("Age_restrictions", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Agenda View.
         /// </summary>
         public static string Agenda_View {
             get {
-                return ResourceManager.GetString("Agenda View", resourceCulture);
+                return ResourceManager.GetString("Agenda_View", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Alcohol and Alcoholic Products.
+        /// </summary>
+        public static string Alcohol_and_Alcoholic_Products {
+            get {
+                return ResourceManager.GetString("Alcohol_and_Alcoholic_Products", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to All.
+        /// </summary>
+        public static string All {
+            get {
+                return ResourceManager.GetString("All", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to All trademarks, logos, images, and service marks, including these Terms as displayed on the Platform or in our marketing material, whether registered or unregistered, are the intellectual property of Barrway and/or third parties who have authorized us with the use (collectively the “Trademarks”). You may not use, copy, reproduce, republish, upload, post, transmit, distribute, or modify these Trademarks in any way without our prior express written consent. The use of the Trademarks on any other website not a [rest of string was truncated]&quot;;.
+        /// </summary>
+        public static string All_trademarks_logos_images_and_service_marks_including_these_Terms_as_displayed_on_the_Platform_or_in_our_marketing_material_whether_registered_or_unregistered_are_the_intellectual_property_of_Barrway_and_or_third_parties_who_have_authorized_us_with_the_use_collectively_the {
+            get {
+                return ResourceManager.GetString(@"All_trademarks_logos_images_and_service_marks_including_these_Terms_as_displayed_on_the_Platform_or_in_our_marketing_material_whether_registered_or_unregistered_are_the_intellectual_property_of_Barrway_and_or_third_parties_who_have_authorized_us_with_the_use_collectively_the", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to All users have access to their booking and payment history on the Platform. If a user&apos;s account is terminated—whether by the user themselves or by the Platform—all associated data will become inaccessible to the user..
+        /// </summary>
+        public static string All_users_have_access_to_their_booking_and_payment_history_on_the_Platform_If_a_user_s_account_is_terminated_whether_by_the_user_themselves_or_by_the_Platform_all_associated_data_will_become_inaccessible_to_the_user {
+            get {
+                return ResourceManager.GetString("All_users_have_access_to_their_booking_and_payment_history_on_the_Platform_If_a_u" +
+                        "ser_s_account_is_terminated_whether_by_the_user_themselves_or_by_the_Platform_al" +
+                        "l_associated_data_will_become_inaccessible_to_the_user", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Allow user to book overlapping slots?.
+        /// </summary>
+        public static string Allow_user_to_book_overlapping_slots {
+            get {
+                return ResourceManager.GetString("Allow_user_to_book_overlapping_slots", resourceCulture);
             }
         }
         
@@ -142,6 +347,26 @@ namespace Barrway.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to An individual or entity that uses the Platform to explore, book, and pay for services offered by Vendors. Customers engage with Vendors through the Platform to receive services..
+        /// </summary>
+        public static string An_individual_or_entity_that_uses_the_Platform_to_explore_book_and_pay_for_services_offered_by_Vendors_Customers_engage_with_Vendors_through_the_Platform_to_receive_services {
+            get {
+                return ResourceManager.GetString("An_individual_or_entity_that_uses_the_Platform_to_explore_book_and_pay_for_servic" +
+                        "es_offered_by_Vendors_Customers_engage_with_Vendors_through_the_Platform_to_rece" +
+                        "ive_services", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to an Otp message has been sent to your registered mobile number !.
+        /// </summary>
+        public static string an_Otp_message_has_been_sent_to_your_registered_mobile_number {
+            get {
+                return ResourceManager.GetString("an_Otp_message_has_been_sent_to_your_registered_mobile_number", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Analytics.
         /// </summary>
         public static string Analytics {
@@ -151,11 +376,153 @@ namespace Barrway.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Analytics and Reporting.
+        /// </summary>
+        public static string Analytics_and_Reporting {
+            get {
+                return ResourceManager.GetString("Analytics_and_Reporting", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Any business entity or individual that subscribes to the Platform to open an online &quot;shop&quot; (or service outlet) where they can offer, manage, and sell services directly to Customers. Vendors are responsible for fulfilling the services booked by Customers through the Platform..
+        /// </summary>
+        public static string Any_business_entity_or_individual_that_subscribes_to_the_Platform_to_open_an_online_shop_or_service_outlet_where_they_can_offer_manage_and_sell_services_directly_to_Customers_Vendors_are_responsible_for_fulfilling_the_services_booked_by_Customers_through_the_Platform {
+            get {
+                return ResourceManager.GetString(@"Any_business_entity_or_individual_that_subscribes_to_the_Platform_to_open_an_online_shop_or_service_outlet_where_they_can_offer_manage_and_sell_services_directly_to_Customers_Vendors_are_responsible_for_fulfilling_the_services_booked_by_Customers_through_the_Platform", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Any service related to the sale and delivery of Alcohol and Tobacco is void where prohibited by law. Vendors are prohibited from offering or performing any services that involve the sale or distribution of illegal items or services, including but not limited to narcotics, illegal weapons, or services that are inherently illegal such as smuggling or fraud. Compliance with all local laws and regulations is mandatory, and failure to comply will result in penalties including but not limited to suspension or ter [rest of string was truncated]&quot;;.
+        /// </summary>
+        public static string Any_service_related_to_the_sale_and_delivery_of_Alcohol_and_Tobacco_is_void_where_prohibited_by_law_Vendors_are_prohibited {
+            get {
+                return ResourceManager.GetString("Any_service_related_to_the_sale_and_delivery_of_Alcohol_and_Tobacco_is_void_where" +
+                        "_prohibited_by_law_Vendors_are_prohibited", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Any task, function, or activity offered and performed by a Vendor for a Customer, which can be booked, scheduled, and paid for via the Platform. This includes but is not limited to consultations, appointments, or any form of professional engagement..
+        /// </summary>
+        public static string Any_task_function_or_activity_offered_and_performed_by_a_Vendor_for_a_Customer_which_can_be_booked_scheduled_and_paid_for_via_the_Platform_This_includes_but_is_not_limited_to_consultations_appointments_or_any_form_of_professional_engagement {
+            get {
+                return ResourceManager.GetString("Any_task_function_or_activity_offered_and_performed_by_a_Vendor_for_a_Customer_wh" +
+                        "ich_can_be_booked_scheduled_and_paid_for_via_the_Platform_This_includes_but_is_n" +
+                        "ot_limited_to_consultations_appointments_or_any_form_of_professional_engagement", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Apply &amp; Publish.
+        /// </summary>
+        public static string Apply_and_Publish {
+            get {
+                return ResourceManager.GetString("Apply_and_Publish", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Approvals.
         /// </summary>
         public static string Approvals {
             get {
                 return ResourceManager.GetString("Approvals", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Assign as Super User.
+        /// </summary>
+        public static string Assign_as_Super_User {
+            get {
+                return ResourceManager.GetString("Assign_as_Super_User", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Assign Company.
+        /// </summary>
+        public static string Assign_Company {
+            get {
+                return ResourceManager.GetString("Assign_Company", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Assigning other user as the Super user of the company will give that user rights to add or remove users from selected company..
+        /// </summary>
+        public static string Assigning_other_user_as_the_Super_user_of_the_company_will_ive_that_user_rights_to_add_or_remove_users_from_selected_company {
+            get {
+                return ResourceManager.GetString("Assigning_other_user_as_the_Super_user_of_the_company_will_ive_that_user_rights_t" +
+                        "o_add_or_remove_users_from_selected_company", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to At its sole and absolute discretion, Barrway may choose to forfeit, exclude, disqualify, or deny any user or Vendor the use of Vouchers at any time, without providing prior notice..
+        /// </summary>
+        public static string At_its_sole_and_absolute_discretion__Barrway_may_choose_to_forfeit__exclude__disqualify__or_deny_any_user_or_Vendor_the_use_of_Vouchers_at_any_time__without_providing_prior_notice {
+            get {
+                return ResourceManager.GetString("At_its_sole_and_absolute_discretion__Barrway_may_choose_to_forfeit__exclude__disq" +
+                        "ualify__or_deny_any_user_or_Vendor_the_use_of_Vouchers_at_any_time__without_prov" +
+                        "iding_prior_notice", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Attend.
+        /// </summary>
+        public static string Attend {
+            get {
+                return ResourceManager.GetString("Attend", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Attend your booked sessions, make secure payments, and even receive updates and reminders about your upcoming bookings..
+        /// </summary>
+        public static string Attend_your_booked_sessions_make_secure_payments_and_even_receive_updates_and_reminders_about_your_upcoming_bookings {
+            get {
+                return ResourceManager.GetString("Attend_your_booked_sessions_make_secure_payments_and_even_receive_updates_and_rem" +
+                        "inders_about_your_upcoming_bookings", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Attendance.
+        /// </summary>
+        public static string Attendance {
+            get {
+                return ResourceManager.GetString("Attendance", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Attendance Marking.
+        /// </summary>
+        public static string Attendance_Marking {
+            get {
+                return ResourceManager.GetString("Attendance_Marking", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Available scheduler.
+        /// </summary>
+        public static string Available_scheduler {
+            get {
+                return ResourceManager.GetString("Available_scheduler", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Available session.
+        /// </summary>
+        public static string Available_session {
+            get {
+                return ResourceManager.GetString("Available_session", resourceCulture);
             }
         }
         
@@ -187,11 +554,182 @@ namespace Barrway.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Barrway.
+        /// </summary>
+        public static string Barrway {
+            get {
+                return ResourceManager.GetString("Barrway", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Barrway business.
         /// </summary>
         public static string Barrway_business {
             get {
-                return ResourceManager.GetString("Barrway business", resourceCulture);
+                return ResourceManager.GetString("Barrway_business", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Barrway currently accepts payments via Visa, Mastercard through Stripe, and PayPal. We reserve the right to introduce new payment methods or discontinue existing ones at any time, according to our sole discretion. When you choose an online payment method, the transaction will be processed by our third-party payment service providers. With your consent, your credit card or payment details may be stored by these providers for future transactions. Please note that Barrway does not store your credit card or pay [rest of string was truncated]&quot;;.
+        /// </summary>
+        public static string Barrway_currently_accepts_payments_via_Visa_Mastercard_through_Stripe_and_PayPal {
+            get {
+                return ResourceManager.GetString("Barrway_currently_accepts_payments_via_Visa_Mastercard_through_Stripe_and_PayPal", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Barrway customized setting.
+        /// </summary>
+        public static string Barrway_customized_setting {
+            get {
+                return ResourceManager.GetString("Barrway_customized_setting", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Barrway for Business: Elevating Your Service Management.
+        /// </summary>
+        public static string Barrway_for_Business_Elevating_Your_Service_Management {
+            get {
+                return ResourceManager.GetString("Barrway_for_Business_Elevating_Your_Service_Management", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Barrway is a comprehensive SaaS platform designed to simplify your booking experience. Whether you&apos;re looking to attend a workshop, make a clinic appointment, reserve a beauty treatment, dine at top restaurants, book a co-working space, or organize a party, Barrway has you covered. Our platform manages bookings and payments efficiently, ensuring a seamless interaction with your favorite local businesses..
+        /// </summary>
+        public static string Barrway_is_a_comprehensive_SaaS_platform_designed_to_simplify_your_booking_experience_Whether_you_re_looking_to_attend_a_workshop_make_a_clinic_appointment_reserve_a_beauty_treatment_dine_at_top_restaurants_book_a_coworking_space_or_organize_a_party_Barrway_has_you_covered_Our_platform_manages_bookings_and_payments_efficiently_ensuring_a_seamless_interaction_with_your_favorite_local_businesses {
+            get {
+                return ResourceManager.GetString(@"Barrway_is_a_comprehensive_SaaS_platform_designed_to_simplify_your_booking_experience_Whether_you_re_looking_to_attend_a_workshop_make_a_clinic_appointment_reserve_a_beauty_treatment_dine_at_top_restaurants_book_a_coworking_space_or_organize_a_party_Barrway_has_you_covered_Our_platform_manages_bookings_and_payments_efficiently_ensuring_a_seamless_interaction_with_your_favorite_local_businesses", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Barrway is a leading SaaS platform that offers tailored solutions for local businesses to manage bookings, payments, and customer interactions. Whether you operate in the workshop sector, health clinic, beauty industry, hospitality, or manage a co-working space, Barrway is designed to streamline your operations and enhance customer satisfaction..
+        /// </summary>
+        public static string Barrway_is_a_leading_SaaS_platform_that_offers_tailored_solutions_for_local_businesses_to_manage_bookings__payments__and_customer_interactions__Whether_you_operate_in_the_workshop_sector__health_clinic__beauty_industry__hospitality__or_manage_a_co_working_space__Barrway_is_designed_to_streamline_your_operations_and_enhance_customer_satisfaction {
+            get {
+                return ResourceManager.GetString(@"Barrway_is_a_leading_SaaS_platform_that_offers_tailored_solutions_for_local_businesses_to_manage_bookings__payments__and_customer_interactions__Whether_you_operate_in_the_workshop_sector__health_clinic__beauty_industry__hospitality__or_manage_a_co_working_space__Barrway_is_designed_to_streamline_your_operations_and_enhance_customer_satisfaction", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Barrway is a technology company that offers a platform enabling users to access various types of services..
+        /// </summary>
+        public static string Barrway_is_a_technology_company_that_offers_a_platform_enabling_users_to_access_various_types_of_services {
+            get {
+                return ResourceManager.GetString("Barrway_is_a_technology_company_that_offers_a_platform_enabling_users_to_access_v" +
+                        "arious_types_of_services", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Barrway is not a party to, nor involved in, any disputes or negotiations of disputes between you and any third parties, including Vendors, advertisers, or sponsors. The responsibility for decisions made regarding services and/or products offered via the Platform rests solely with you. You expressly waive and release Barrway from any and all liability, claims, causes of action, or damages arising from your use of the service or the Platform, or related to any third parties introduced to you through the servi [rest of string was truncated]&quot;;.
+        /// </summary>
+        public static string Barrway_is_not_a_party_to_nor_involved_in_any_disputes_or_negotiations_of_disputes_between_you_and_any_third_parties_including_Vendors_advertisers_or_sponsors_The_responsibility_for_decisions_made_regarding_services_and_or_products_offered_via_the_Platform_rests_solely_with_you_You_expressly_waive_and_release_Barrway_from_any_and_all_liability_claims_causes_of_action_or_damages {
+            get {
+                return ResourceManager.GetString(@"Barrway_is_not_a_party_to_nor_involved_in_any_disputes_or_negotiations_of_disputes_between_you_and_any_third_parties_including_Vendors_advertisers_or_sponsors_The_responsibility_for_decisions_made_regarding_services_and_or_products_offered_via_the_Platform_rests_solely_with_you_You_expressly_waive_and_release_Barrway_from_any_and_all_liability_claims_causes_of_action_or_damages", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Barrway is not liable for the actions or failures of any third-party vendor, and responsibility for any issues arising from such services rests with the third-party vendor..
+        /// </summary>
+        public static string Barrway_is_not_liable_for_the_actions_or_failures_of_any_third_party_vendor_and_responsibility_for_any_issues_arising_from_such_services_rests_with_the_third_party_vendor {
+            get {
+                return ResourceManager.GetString("Barrway_is_not_liable_for_the_actions_or_failures_of_any_third_party_vendor_and_r" +
+                        "esponsibility_for_any_issues_arising_from_such_services_rests_with_the_third_par" +
+                        "ty_vendor", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Barrway Market Place.
+        /// </summary>
+        public static string Barrway_Market_Place {
+            get {
+                return ResourceManager.GetString("Barrway_Market_Place", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Barrway occasionally initiates marketing and promotional campaigns that offer voucher codes, discounts, and other promotional offers for use on our Platform (collectively referred to as &quot;Vouchers&quot;). These Vouchers are subject to specific validity and redemption periods, restrictions on use, and may be limited in quantity or availability. Unless explicitly stated otherwise, Vouchers are intended for use exclusively on the Barrway Platform..
+        /// </summary>
+        public static string Barrway_occasionaly_initiates_marketing_and_promotional_campaigns_that_offer_voucher_codes_discounts_and_other_promotional_offers_for_use_on_our_Platform {
+            get {
+                return ResourceManager.GetString("Barrway_occasionaly_initiates_marketing_and_promotional_campaigns_that_offer_vouc" +
+                        "her_codes_discounts_and_other_promotional_offers_for_use_on_our_Platform", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Barrway platform terms and conditions.
+        /// </summary>
+        public static string Barrway_platform_terms_and_conditions {
+            get {
+                return ResourceManager.GetString("Barrway_platform_terms_and_conditions", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Barrway provides over six distinct types of booking calendars, each designed to cater to various business requirements. Whether you need to manage class and workshop schedules, service appointments, room bookings, or event registrations, we have a solution tailored for you..
+        /// </summary>
+        public static string Barrway_provides_over_six_distinct_types_of_booking_calendars_each_designed_to_cater_to_various_business_requirements_Whether_you_need_to_manage_class_and_workshop_schedules_service_appointments_room_bookings_or_event_registrations_we_have_a_solution_tailored_for_you {
+            get {
+                return ResourceManager.GetString(@"Barrway_provides_over_six_distinct_types_of_booking_calendars_each_designed_to_cater_to_various_business_requirements_Whether_you_need_to_manage_class_and_workshop_schedules_service_appointments_room_bookings_or_event_registrations_we_have_a_solution_tailored_for_you", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Barrway reserves the right, but is not obligated, to do any or all of the following.
+        /// </summary>
+        public static string Barrway_reserves_the_right_but_is_not_obligated_to_do_any_or_all_of_the_following {
+            get {
+                return ResourceManager.GetString("Barrway_reserves_the_right_but_is_not_obligated_to_do_any_or_all_of_the_following" +
+                        "", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Barrway reserves the right to amend or update these Terms (including any supplementary terms, conditions, or policies published on the Platform and incorporated by reference into these Terms) at any time..
+        /// </summary>
+        public static string Barrway_reserves_the_right_to_amend_or_update_these_Terms_including_any_supplementary_terms_conditions_or_policies_published_on_the_Platform_and_incorporated_by_reference_into_these_Terms_at_any_time {
+            get {
+                return ResourceManager.GetString("Barrway_reserves_the_right_to_amend_or_update_these_Terms_including_any_supplemen" +
+                        "tary_terms_conditions_or_policies_published_on_the_Platform_and_incorporated_by_" +
+                        "reference_into_these_Terms_at_any_time", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Barrway reserves the right to withdraw, amend, or modify the terms and conditions applicable to Vouchers at any time without prior notice. We also retain the right to void, discontinue, or reject the use of any Voucher at our discretion, without prior notification..
+        /// </summary>
+        public static string Barrway_reserves_the_right_to_withdraw_amend_or_modify_the_terms_and_conditions_applicable_to_Vouchers_at_any_time_without_prior_notice_We_also_retain_the_right_to_void_discontinue_or_reject_the_use_of_any_Voucher_at_our_discretion_without_prior_notification {
+            get {
+                return ResourceManager.GetString(@"Barrway_reserves_the_right_to_withdraw_amend_or_modify_the_terms_and_conditions_applicable_to_Vouchers_at_any_time_without_prior_notice_We_also_retain_the_right_to_void_discontinue_or_reject_the_use_of_any_Voucher_at_our_discretion_without_prior_notification", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Barrway shall not be liable for actions or omissions of the Vendor nor you regarding the provision of the Services and/or Goods. Barrway does not assume any liability for the quantity, quality, condition, or other representations of the Services and/or Goods provided by Vendors nor does it guarantee the accuracy or completeness of the information displayed on the Vendor’s listing/offering on the Platform. Nothing in these Terms shall exclude Vendor’s liability for death or personal injury arising from the V [rest of string was truncated]&quot;;.
+        /// </summary>
+        public static string Barrway_shall_not_be_liable_for_actions_or_omissions_of_the_Vendor_nor_you_regarding_the_provision_of_the_Services_and_or_Goods_Barrway_does_not_assume_any_liability {
+            get {
+                return ResourceManager.GetString("Barrway_shall_not_be_liable_for_actions_or_omissions_of_the_Vendor_nor_you_regard" +
+                        "ing_the_provision_of_the_Services_and_or_Goods_Barrway_does_not_assume_any_liabi" +
+                        "lity", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Barrway strives to ensure that the Platform and the services we offer are consistently available, but we do not guarantee that the service will be secure, timely, uninterrupted, or free of errors, technical difficulties, defects, or viruses. You should expect occasional interruptions due to scheduled maintenance, internet or communication issues, or unforeseen circumstances such as events of force majeure..
+        /// </summary>
+        public static string Barrway_strives_to_ensure_that_the_Platform_and_the_services_we_offer_are_consistently_available_but_we_do_not_guarantee_that_the_service_will_be_secure_timely_uninterrupted_or_free_of_errors_technical_difficulties_defects_or_viruses_You_should_expect_occasional_interruptions_due_to_scheduled_maintenance_internet_or_communication_issues_or_unforeseen_circumstances_such_as_events_of_force_majeure {
+            get {
+                return ResourceManager.GetString(@"Barrway_strives_to_ensure_that_the_Platform_and_the_services_we_offer_are_consistently_available_but_we_do_not_guarantee_that_the_service_will_be_secure_timely_uninterrupted_or_free_of_errors_technical_difficulties_defects_or_viruses_You_should_expect_occasional_interruptions_due_to_scheduled_maintenance_internet_or_communication_issues_or_unforeseen_circumstances_such_as_events_of_force_majeure", resourceCulture);
             }
         }
         
@@ -201,6 +739,123 @@ namespace Barrway.Resources {
         public static string Basic_Information {
             get {
                 return ResourceManager.GetString("Basic Information", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Basic Plan.
+        /// </summary>
+        public static string Basic_Plan {
+            get {
+                return ResourceManager.GetString("Basic Plan", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Begin Managing Bookings.
+        /// </summary>
+        public static string Begin_Managing_Bookings {
+            get {
+                return ResourceManager.GetString("Begin_Managing_Bookings", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Below is a non-exhaustive list of actions that are illegal or prohibited on the Platform. Barrway reserves the right to investigate and take appropriate legal action against anyone who, in Barrway&apos;s sole discretion, engages in any of the prohibited activities. These activities include, but are not limited to.
+        /// </summary>
+        public static string Below_is_a_non_exhaustive_list_of_actions_that_are_illegal_or_prohibited_on_the_Platform_Barrway_reserves_the_right_to_investigate_and_take_appropriate_legal_action_against_anyone_who_in_Barrway_s_sole_discretion_engages_in_any_of_the_prohibited_activities_These_activities_include_but_are_not_limited_to {
+            get {
+                return ResourceManager.GetString(@"Below_is_a_non_exhaustive_list_of_actions_that_are_illegal_or_prohibited_on_the_Platform_Barrway_reserves_the_right_to_investigate_and_take_appropriate_legal_action_against_anyone_who_in_Barrway_s_sole_discretion_engages_in_any_of_the_prohibited_activities_These_activities_include_but_are_not_limited_to", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Billing &amp; Plans.
+        /// </summary>
+        public static string Billing_and_Plans {
+            get {
+                return ResourceManager.GetString("Billing_and_Plans", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Billing Information.
+        /// </summary>
+        public static string Billing_Information {
+            get {
+                return ResourceManager.GetString("Billing_Information", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Blog contains.
+        /// </summary>
+        public static string Blog_contains {
+            get {
+                return ResourceManager.GetString("Blog_contains", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Blogs.
+        /// </summary>
+        public static string Blogs {
+            get {
+                return ResourceManager.GetString("Blogs", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Book Now.
+        /// </summary>
+        public static string Book_Now {
+            get {
+                return ResourceManager.GetString("Book_Now", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Booking deadline:.
+        /// </summary>
+        public static string Booking_deadline {
+            get {
+                return ResourceManager.GetString("Booking_deadline", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Booking Deadline (In days).
+        /// </summary>
+        public static string Booking_Deadline_In_days {
+            get {
+                return ResourceManager.GetString("Booking_Deadline_In_days", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Booking Details.
+        /// </summary>
+        public static string Booking_Details {
+            get {
+                return ResourceManager.GetString("Booking_Details", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to  Booking failed !.
+        /// </summary>
+        public static string Booking_failed {
+            get {
+                return ResourceManager.GetString("Booking failed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Booking successful !.
+        /// </summary>
+        public static string Booking_successful {
+            get {
+                return ResourceManager.GetString("Booking successful", resourceCulture);
             }
         }
         
@@ -219,6 +874,51 @@ namespace Barrway.Resources {
         public static string Booking_todays {
             get {
                 return ResourceManager.GetString("Booking todays", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to breach of these Terms..
+        /// </summary>
+        public static string breach_of_these_Terms {
+            get {
+                return ResourceManager.GetString("breach_of_these_Terms", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Break.
+        /// </summary>
+        public static string Break {
+            get {
+                return ResourceManager.GetString("Break", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Browse.
+        /// </summary>
+        public static string Browse {
+            get {
+                return ResourceManager.GetString("Browse", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Browse and Book.
+        /// </summary>
+        public static string Browse_and_Book {
+            get {
+                return ResourceManager.GetString("Browse_and_Book", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Bug Fixing and Support.
+        /// </summary>
+        public static string Bug_Fixing_and_Support {
+            get {
+                return ResourceManager.GetString("Bug_Fixing_and_Support", resourceCulture);
             }
         }
         
@@ -250,11 +950,86 @@ namespace Barrway.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Buy Course.
+        /// </summary>
+        public static string Buy_Course {
+            get {
+                return ResourceManager.GetString("Buy_Course", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to By continuing to use the Platform after the amended Terms have been posted, you are considered to have accepted the revised Terms..
+        /// </summary>
+        public static string By_continuing_to_use_the_Platform_after_the_amended_Terms_have_been_posted_you_are_considered_to_have_accepted_the_revised_Terms {
+            get {
+                return ResourceManager.GetString("By_continuing_to_use_the_Platform_after_the_amended_Terms_have_been_posted_you_ar" +
+                        "e_considered_to_have_accepted_the_revised_Terms", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to By streamlining bookings, enhancing customer interactions, and providing insightful analytics, Barrway supports your growth every step of the way. Join a community of thriving businesses that are already seeing the benefits..
+        /// </summary>
+        public static string By_streamlining_bookings_enhancing_customer_interactions_and_providing_insightful_analytics_Barrway_supports_your_growth_every_step_of_the_way_Join_a_community_of_thriving_businesses_that_are_already_seeing_the_benefits {
+            get {
+                return ResourceManager.GetString("By_streamlining_bookings_enhancing_customer_interactions_and_providing_insightful" +
+                        "_analytics_Barrway_supports_your_growth_every_step_of_the_way_Join_a_community_o" +
+                        "f_thriving_businesses_that_are_already_seeing_the_benefits", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Calendar.
         /// </summary>
         public static string Calendar {
             get {
                 return ResourceManager.GetString("Calendar", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Calendar available.
+        /// </summary>
+        public static string Calendar_available {
+            get {
+                return ResourceManager.GetString("Calendar_available", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Calendar category.
+        /// </summary>
+        public static string Calendar_category {
+            get {
+                return ResourceManager.GetString("Calendar_category", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Calendar created successfully!.
+        /// </summary>
+        public static string Calendar_Created_Successfully {
+            get {
+                return ResourceManager.GetString("Calendar_Created_Successfully", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Calendar Dashboard.
+        /// </summary>
+        public static string Calendar_Dashboard {
+            get {
+                return ResourceManager.GetString("Calendar_Dashboard", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Calendar display setting.
+        /// </summary>
+        public static string Calendar_display_setting {
+            get {
+                return ResourceManager.GetString("Calendar_display_setting", resourceCulture);
             }
         }
         
@@ -304,11 +1079,20 @@ namespace Barrway.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Calendar photo.
+        ///   Looks up a localized string similar to Calendar  photo.
         /// </summary>
         public static string Calendar_photo {
             get {
-                return ResourceManager.GetString("Calendar photo", resourceCulture);
+                return ResourceManager.GetString("Calendar_photo", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Calendar Setting.
+        /// </summary>
+        public static string Calendar_Setting {
+            get {
+                return ResourceManager.GetString("Calendar_Setting", resourceCulture);
             }
         }
         
@@ -322,11 +1106,137 @@ namespace Barrway.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Calendar Settings Updated Successfully!.
+        /// </summary>
+        public static string Calendar_Settings_Updated_Successfully {
+            get {
+                return ResourceManager.GetString("Calendar_Settings_Updated_Successfully", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Calendar Sub-category.
+        /// </summary>
+        public static string Calendar_Sub_category {
+            get {
+                return ResourceManager.GetString("Calendar_Sub_category", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Calendar Summary.
+        /// </summary>
+        public static string Calendar_Summary {
+            get {
+                return ResourceManager.GetString("Calendar_Summary", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Can&apos;t assign you as admin !.
+        /// </summary>
+        public static string Can_not_assign_you_as_admin {
+            get {
+                return ResourceManager.GetString("Can_not_assign_you_as_admin", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Can not copy this schedule.
+        /// </summary>
+        public static string Can_not_copy_this_schedule {
+            get {
+                return ResourceManager.GetString("Can_not_copy_this_schedule", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Cancel.
         /// </summary>
         public static string Cancel {
             get {
                 return ResourceManager.GetString("Cancel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Cancel Booking.
+        /// </summary>
+        public static string Cancel_Booking {
+            get {
+                return ResourceManager.GetString("Cancel_Booking", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Card Number.
+        /// </summary>
+        public static string Card_Number {
+            get {
+                return ResourceManager.GetString("Card_Number", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Card_Type.
+        /// </summary>
+        public static string Card_Type {
+            get {
+                return ResourceManager.GetString("Card_Type", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Category.
+        /// </summary>
+        public static string Category {
+            get {
+                return ResourceManager.GetString("Category", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Certain services offered on the Barrway Platform fall under the category of &quot;Restricted Services&quot; due to legal constraints specific to the jurisdiction in which they are provided. These include, but are not limited to, services involving the sale and delivery of alcohol, tobacco products, and any other items that local laws may deem restricted. Service providers must comply with all current legal standards, including minimum age requirements and other relevant regulations..
+        /// </summary>
+        public static string Certain_services_offered_on_the_Barrway_Platform_fall_under_the_category_of_Restricted_Services_due_to_legal_constraints_specific_to_the_jurisdiction_in_which_they_are_provided_These_include_but_are_not_limited_to_services_involving_the_sale_and_delivery_of_alcohol_tobacco_products_and_any_other_items_that_local_laws_may_deem_restricted_Service_providers_must_comply_with_all_current_legal_standards_including_minimum_age_requirements_and_other_relevant_regulations {
+            get {
+                return ResourceManager.GetString(@"Certain_services_offered_on_the_Barrway_Platform_fall_under_the_category_of_Restricted_Services_due_to_legal_constraints_specific_to_the_jurisdiction_in_which_they_are_provided_These_include_but_are_not_limited_to_services_involving_the_sale_and_delivery_of_alcohol_tobacco_products_and_any_other_items_that_local_laws_may_deem_restricted_Service_providers_must_comply_with_all_current_legal_standards_including_minimum_age_requirements_and_other_relevant_regulations", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Change.
+        /// </summary>
+        public static string Change {
+            get {
+                return ResourceManager.GetString("Change", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Change password.
+        /// </summary>
+        public static string Change_password {
+            get {
+                return ResourceManager.GetString("Change_password", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to change password email has been sent to.
+        /// </summary>
+        public static string change_password_email_has_been_sent_to {
+            get {
+                return ResourceManager.GetString("change_password_email_has_been_sent_to", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Chat.
+        /// </summary>
+        public static string Chat {
+            get {
+                return ResourceManager.GetString("Chat", resourceCulture);
             }
         }
         
@@ -340,11 +1250,75 @@ namespace Barrway.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Choose a card type.
+        /// </summary>
+        public static string Choose_a_card_type {
+            get {
+                return ResourceManager.GetString("Choose_a_card_type", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Choose a specific date to display on your calendar if your event is tied to a particular date, week, or month..
+        /// </summary>
+        public static string Choose_a_specific_date_to_display_on_your_calendar_if_your_event_is_tied_to_a_particular_date_week_or_month {
+            get {
+                return ResourceManager.GetString("Choose_a_specific_date_to_display_on_your_calendar_if_your_event_is_tied_to_a_par" +
+                        "ticular_date_week_or_month", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Choose category for new calendar.
         /// </summary>
         public static string Choose_category_for_new_calendar {
             get {
                 return ResourceManager.GetString("Choose category for new calendar", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Choose from four display options for your services/events.
+        /// </summary>
+        public static string Choose_from_four_display_options_for_your_services_events {
+            get {
+                return ResourceManager.GetString("Choose_from_four_display_options_for_your_services_events", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Choose the sub-categories that align with your calendar&apos;s services..
+        /// </summary>
+        public static string Choose_the_sub_categories_that_align_with_your_calendars_services {
+            get {
+                return ResourceManager.GetString("Choose_the_sub_categories_that_align_with_your_calendars_services", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Choose the subscription plan that fits your business size and needs..
+        /// </summary>
+        public static string Choose_the_subscription_plan_that_fits_your_business_size_and_needs {
+            get {
+                return ResourceManager.GetString("Choose_the_subscription_plan_that_fits_your_business_size_and_needs", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Choose Your Plan.
+        /// </summary>
+        public static string Choose_Your_Plan {
+            get {
+                return ResourceManager.GetString("Choose_Your_Plan", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Cigarettes and Tobacco Products.
+        /// </summary>
+        public static string Cigarettes_and_Tobacco_Products {
+            get {
+                return ResourceManager.GetString("Cigarettes_and_Tobacco_Products", resourceCulture);
             }
         }
         
@@ -362,7 +1336,25 @@ namespace Barrway.Resources {
         /// </summary>
         public static string Class_and_workshop {
             get {
-                return ResourceManager.GetString("Class and workshop", resourceCulture);
+                return ResourceManager.GetString("Class_and_workshop", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Clear your browser cookies and cache, then retry..
+        /// </summary>
+        public static string Clear_your_browser_cookies_and_cache_then_retry {
+            get {
+                return ResourceManager.GetString("Clear_your_browser_cookies_and_cache_then_retry", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Click here to a new verification SMS.
+        /// </summary>
+        public static string Click_here_to_a_new_verification_SMS {
+            get {
+                return ResourceManager.GetString("Click_here_to_a_new_verification_SMS", resourceCulture);
             }
         }
         
@@ -376,11 +1368,29 @@ namespace Barrway.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Client booking activity.
+        /// </summary>
+        public static string Client_booking_activity {
+            get {
+                return ResourceManager.GetString("Client_booking_activity", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Client payment history.
         /// </summary>
         public static string Client_payment_history {
             get {
-                return ResourceManager.GetString("Client payment history", resourceCulture);
+                return ResourceManager.GetString("Client_payment_history", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Close.
+        /// </summary>
+        public static string Close {
+            get {
+                return ResourceManager.GetString("Close", resourceCulture);
             }
         }
         
@@ -408,6 +1418,16 @@ namespace Barrway.Resources {
         public static string Coins_Deducted {
             get {
                 return ResourceManager.GetString("Coins Deducted", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to collecting or harvesting information about others, including email addresses, without their consent.
+        /// </summary>
+        public static string collecting_or_harvesting_information_about_others_including_email_addresses_without_their_consent {
+            get {
+                return ResourceManager.GetString("collecting_or_harvesting_information_about_others_including_email_addresses_witho" +
+                        "ut_their_consent", resourceCulture);
             }
         }
         
@@ -448,6 +1468,24 @@ namespace Barrway.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Company Created Successfully. Now setup the Calendar!.
+        /// </summary>
+        public static string Company_Created_Successfully_Now_setup_the_Calendar {
+            get {
+                return ResourceManager.GetString("Company_Created_Successfully_Now_setup_the_Calendar", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Company Dashboard.
+        /// </summary>
+        public static string Company_Dashboard {
+            get {
+                return ResourceManager.GetString("Company_Dashboard", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Company description.
         /// </summary>
         public static string Company_description {
@@ -475,11 +1513,38 @@ namespace Barrway.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Company Name.
+        ///   Looks up a localized string similar to Company name chinese is already exist.
         /// </summary>
-        public static string Company_Name {
+        public static string Company_name_chinese_is_already_exist {
             get {
-                return ResourceManager.GetString("Company Name", resourceCulture);
+                return ResourceManager.GetString("Company_name_chinese_is_already_exist", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Company name english is already exist!.
+        /// </summary>
+        public static string Company_name_english_is_already_exist {
+            get {
+                return ResourceManager.GetString("Company_name_english_is_already_exist", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Company name is required.
+        /// </summary>
+        public static string Company_name_is_required {
+            get {
+                return ResourceManager.GetString("Company_name_is_required", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Company not found. Please select or create a company..
+        /// </summary>
+        public static string Company_not_found_Please_select_or_create_a_company {
+            get {
+                return ResourceManager.GetString("Company_not_found_Please_select_or_create_a_company", resourceCulture);
             }
         }
         
@@ -529,6 +1594,15 @@ namespace Barrway.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Company Settlement.
+        /// </summary>
+        public static string Company_Settlement {
+            get {
+                return ResourceManager.GetString("Company_Settlement", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Company sub category.
         /// </summary>
         public static string Company_sub_category {
@@ -543,6 +1617,33 @@ namespace Barrway.Resources {
         public static string Complete_your_registration {
             get {
                 return ResourceManager.GetString("Complete your registration", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Confirm booking.
+        /// </summary>
+        public static string Confirm_booking {
+            get {
+                return ResourceManager.GetString("Confirm_booking", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Confirm Password did to matched !.
+        /// </summary>
+        public static string Confirm_Password_did_to_matched {
+            get {
+                return ResourceManager.GetString("Confirm_Password_did_to_matched", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Confirm password is required !.
+        /// </summary>
+        public static string Confirm_password_is_required {
+            get {
+                return ResourceManager.GetString("Confirm_password_is_required", resourceCulture);
             }
         }
         
@@ -574,11 +1675,132 @@ namespace Barrway.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Counter Service.
+        /// </summary>
+        public static string Counter_Service {
+            get {
+                return ResourceManager.GetString("Counter_Service", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Country.
         /// </summary>
         public static string Country {
             get {
                 return ResourceManager.GetString("Country", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Course Details.
+        /// </summary>
+        public static string Course_Details {
+            get {
+                return ResourceManager.GetString("Course_Details", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Create.
+        /// </summary>
+        public static string Create {
+            get {
+                return ResourceManager.GetString("Create", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to create a company.
+        /// </summary>
+        public static string create_a_company {
+            get {
+                return ResourceManager.GetString("create_a_company", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Create a professional and branded website and calendar that showcases your business, services, and availability. If you already have a company website, you can choose to embed our booking interface directly into your existing website..
+        /// </summary>
+        public static string Create_a_professional_and_branded_website_and_calendar_that_showcases_your_business__services__and_availability__If_you_already_have_a_company_website__you_can_choose_to_embed_our_booking_interface_directly_into_your_existing_website {
+            get {
+                return ResourceManager.GetString("Create_a_professional_and_branded_website_and_calendar_that_showcases_your_busine" +
+                        "ss__services__and_availability__If_you_already_have_a_company_website__you_can_c" +
+                        "hoose_to_embed_our_booking_interface_directly_into_your_existing_website", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Create a strong password..
+        /// </summary>
+        public static string Create_a_strong_password {
+            get {
+                return ResourceManager.GetString("Create_a_strong_password", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Credit expiry date.
+        /// </summary>
+        public static string Credit_expiry_date {
+            get {
+                return ResourceManager.GetString("Credit_expiry_date", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Customer.
+        /// </summary>
+        public static string Customer {
+            get {
+                return ResourceManager.GetString("Customer", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Customer Reviews.
+        /// </summary>
+        public static string Customer_Reviews {
+            get {
+                return ResourceManager.GetString("Customer_Reviews", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Customers must meet the statutory age requirement to receive Tobacco-related services. Service providers are obligated to.
+        /// </summary>
+        public static string Customers_must_meet_the_statutory_age_requirement_to_receive_Tobacco_related_services_Service_providers_are_obligated_to {
+            get {
+                return ResourceManager.GetString("Customers_must_meet_the_statutory_age_requirement_to_receive_Tobacco_related_serv" +
+                        "ices_Service_providers_are_obligated_to", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Customizable_Booking_Calendars_for_Every_Business_Need.
+        /// </summary>
+        public static string Customizable_Booking_Calendars_for_Every_Business_Need {
+            get {
+                return ResourceManager.GetString("Customizable_Booking_Calendars_for_Every_Business_Need", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Customize a form for your clients with our Barrway service. Contact our representatives for more details..
+        /// </summary>
+        public static string Customize_a_form_for_your_clients_with_our_Barrway_service_Contact_our_representatives_for_more_details {
+            get {
+                return ResourceManager.GetString("Customize_a_form_for_your_clients_with_our_Barrway_service_Contact_our_representa" +
+                        "tives_for_more_details", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Cvv.
+        /// </summary>
+        public static string Cvv {
+            get {
+                return ResourceManager.GetString("Cvv", resourceCulture);
             }
         }
         
@@ -592,11 +1814,157 @@ namespace Barrway.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Data Retention.
+        /// </summary>
+        public static string Data_Retention {
+            get {
+                return ResourceManager.GetString("Data_Retention", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Data security and ownership.
+        /// </summary>
+        public static string Data_security_and_ownership {
+            get {
+                return ResourceManager.GetString("Data_security_and_ownership", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Date.
         /// </summary>
         public static string Date {
             get {
                 return ResourceManager.GetString("Date", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Day.
+        /// </summary>
+        public static string Day {
+            get {
+                return ResourceManager.GetString("Day", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Dear User.
+        /// </summary>
+        public static string Dear_User {
+            get {
+                return ResourceManager.GetString("Dear_User", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Decide if users can book multiple events during the same timeslot. Typically set to &quot;no.&quot;.
+        /// </summary>
+        public static string Decide_if_users_can_book_multiple_events_during_the_same_timeslot_Typically_set_to_no {
+            get {
+                return ResourceManager.GetString("Decide_if_users_can_book_multiple_events_during_the_same_timeslot_Typically_set_t" +
+                        "o_no", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Default Calendar View.
+        /// </summary>
+        public static string Default_Calendar_View {
+            get {
+                return ResourceManager.GetString("Default_Calendar_View", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Default Date.
+        /// </summary>
+        public static string Default_Date {
+            get {
+                return ResourceManager.GetString("Default_Date", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Default Resource.
+        /// </summary>
+        public static string Default_Resource {
+            get {
+                return ResourceManager.GetString("Default_Resource", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Definitions.
+        /// </summary>
+        public static string Definitions {
+            get {
+                return ResourceManager.GetString("Definitions", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Description.
+        /// </summary>
+        public static string Description {
+            get {
+                return ResourceManager.GetString("Description", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Design your website.
+        /// </summary>
+        public static string Design_your_website {
+            get {
+                return ResourceManager.GetString("Design_your_website", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Details not saved..
+        /// </summary>
+        public static string Details_not_saved {
+            get {
+                return ResourceManager.GetString("Details_not_saved", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Discretionary Rights.
+        /// </summary>
+        public static string Discretionary_Rights {
+            get {
+                return ResourceManager.GetString("Discretionary_Rights", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Displays your resources and time vertically..
+        /// </summary>
+        public static string Displays_your_resources_and_time_vertically {
+            get {
+                return ResourceManager.GetString("Displays_your_resources_and_time_vertically", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Displays your resources (service, provider, location) and time horizontally..
+        /// </summary>
+        public static string Displays_your_resources_service_provider_location_and_time_horizontally {
+            get {
+                return ResourceManager.GetString("Displays_your_resources_service_provider_location_and_time_horizontally", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Distribute and receive necessary documents from customers before events or services, streamlining communication and preparation..
+        /// </summary>
+        public static string Distribute_and_receive_necessary_documents_from_customers_before_events_or_services__streamlining_communication_and_preparation {
+            get {
+                return ResourceManager.GetString("Distribute_and_receive_necessary_documents_from_customers_before_events_or_servic" +
+                        "es__streamlining_communication_and_preparation", resourceCulture);
             }
         }
         
@@ -610,11 +1978,38 @@ namespace Barrway.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Document download.
+        /// </summary>
+        public static string Document_download {
+            get {
+                return ResourceManager.GetString("Document_download", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Document Management.
+        /// </summary>
+        public static string Document_Management {
+            get {
+                return ResourceManager.GetString("Document_Management", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Don&apos;t have an account.
         /// </summary>
         public static string Don_t_have_an_account {
             get {
                 return ResourceManager.GetString("Don\'t have an account", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Draft.
+        /// </summary>
+        public static string Draft {
+            get {
+                return ResourceManager.GetString("Draft", resourceCulture);
             }
         }
         
@@ -628,38 +2023,85 @@ namespace Barrway.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Easily mark and track attendance for events, classes, or appointments, enabling efficient management and record-keeping..
+        /// </summary>
+        public static string Easily_mark_and_track_attendance_for_events__classes__or_appointments__enabling_efficient_management_and_record_keeping {
+            get {
+                return ResourceManager.GetString("Easily_mark_and_track_attendance_for_events__classes__or_appointments__enabling_e" +
+                        "fficient_management_and_record_keeping", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to edit or delete any content posted on the Platform, regardless of whether such content violates these standards..
+        /// </summary>
+        public static string edit_or_delete_any_content_posted_on_the_Platform_regardless_of_whether_such_content_violates_these_standards {
+            get {
+                return ResourceManager.GetString("edit_or_delete_any_content_posted_on_the_Platform_regardless_of_whether_such_cont" +
+                        "ent_violates_these_standards", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to eg. Party room, co-working space, dance studio, private office room booking.
+        /// </summary>
+        public static string eg__Party_room__co_working_space__dance_studio__private_office_room_booking {
+            get {
+                return ResourceManager.GetString("eg__Party_room__co_working_space__dance_studio__private_office_room_booking", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to eg Yoga_class__Piano_class__Baking_workshop.
+        /// </summary>
+        public static string eg__Yoga_class__Piano_class__Baking_workshop {
+            get {
+                return ResourceManager.GetString("eg__Yoga_class__Piano_class__Baking_workshop", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to eg. appoint booking for clinic, massage, hair cut, nail treatment.
+        /// </summary>
+        public static string eg_appoint_booking_for_clinic_massage_hair_cut_nail_treatment {
+            get {
+                return ResourceManager.GetString("eg_appoint_booking_for_clinic_massage_hair_cut_nail_treatment", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to eg. doctor, massage, hair cut, nail treatment.
         /// </summary>
-        public static string eg__doctor__massage__hair_cut__nail_treatment {
+        public static string eg_doctor_massage_hair_cut_nail_treatment {
             get {
-                return ResourceManager.GetString("eg. doctor, massage, hair cut, nail treatment", resourceCulture);
+                return ResourceManager.GetString("eg_doctor_massage_hair_cut_nail_treatment", resourceCulture);
             }
         }
         
         /// <summary>
         ///   Looks up a localized string similar to eg. Party room, co-working space, dance studio.
         /// </summary>
-        public static string eg__Party_room__co_working_space__dance_studio {
+        public static string eg_Party_room_co_working_space_dance_studio {
             get {
-                return ResourceManager.GetString("eg. Party room, co-working space, dance studio", resourceCulture);
+                return ResourceManager.GetString("eg_Party_room_co_working_space_dance_studio", resourceCulture);
             }
         }
         
         /// <summary>
         ///   Looks up a localized string similar to eg. Volunteering event, Dinner event.
         /// </summary>
-        public static string eg__Volunteering_event__Dinner_event {
+        public static string eg_Volunteering_event_Dinner_event {
             get {
-                return ResourceManager.GetString("eg. Volunteering event, Dinner event", resourceCulture);
+                return ResourceManager.GetString("eg_Volunteering_event_Dinner_event", resourceCulture);
             }
         }
         
         /// <summary>
         ///   Looks up a localized string similar to eg. Yoga class, Piano class, Baking workshop.
         /// </summary>
-        public static string eg__Yoga_class__Piano_class__Baking_workshop {
+        public static string eg_Yoga_class_Piano_class_Baking_workshop {
             get {
-                return ResourceManager.GetString("eg. Yoga class, Piano class, Baking workshop", resourceCulture);
+                return ResourceManager.GetString("eg_Yoga_class_Piano_class_Baking_workshop", resourceCulture);
             }
         }
         
@@ -669,6 +2111,87 @@ namespace Barrway.Resources {
         public static string Email {
             get {
                 return ResourceManager.GetString("Email", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Email Activation Link Expired!.
+        /// </summary>
+        public static string Email_Activation_Link_Expired {
+            get {
+                return ResourceManager.GetString("Email_Activation_Link_Expired", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Email already registered.
+        /// </summary>
+        public static string Email_already_registered {
+            get {
+                return ResourceManager.GetString("Email_already_registered", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Email Id not registered to send link..
+        /// </summary>
+        public static string Email_Id_not_registered_to_send_link {
+            get {
+                return ResourceManager.GetString("Email_Id_not_registered_to_send_link", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Email verification successful.
+        /// </summary>
+        public static string Email_verification_successful {
+            get {
+                return ResourceManager.GetString("Email_verification_successful", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to encouraging others to engage in any prohibited activities as described above..
+        /// </summary>
+        public static string encouraging_others_to_engage_in_any_prohibited_activities_as_described_above {
+            get {
+                return ResourceManager.GetString("encouraging_others_to_engage_in_any_prohibited_activities_as_described_above", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to engaging in any other activity that restricts or inhibits anyone else&apos;s use or enjoyment of the Platform, or which, in the sole discretion of Barrway, exposes Barrway or any of its customers, suppliers, or any other parties to any liability or detriment of any type.
+        /// </summary>
+        public static string engaging_in_any_other_activity_that_restricts_or_inhibits_anyone_else_s_use_or_enjoyment_of_the_Platform_or_which_in_the_sole_discretion_of_Barrway_exposes_Barrway_or_any_of_its_customers_suppliers_or_any_other_parties_to_any_liability_or_detriment_of_any_type {
+            get {
+                return ResourceManager.GetString(@"engaging_in_any_other_activity_that_restricts_or_inhibits_anyone_else_s_use_or_enjoyment_of_the_Platform_or_which_in_the_sole_discretion_of_Barrway_exposes_Barrway_or_any_of_its_customers_suppliers_or_any_other_parties_to_any_liability_or_detriment_of_any_type", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Enjoy Your Services.
+        /// </summary>
+        public static string Enjoy_Your_Services {
+            get {
+                return ResourceManager.GetString("Enjoy_Your_Services", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Enroll.
+        /// </summary>
+        public static string Enroll {
+            get {
+                return ResourceManager.GetString("Enroll", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Enter slot duration in minutes (number).
+        /// </summary>
+        public static string Enter_slot_duration_in_minutes_number {
+            get {
+                return ResourceManager.GetString("Enter_slot_duration_in_minutes_number", resourceCulture);
             }
         }
         
@@ -695,7 +2218,16 @@ namespace Barrway.Resources {
         /// </summary>
         public static string Event_registration {
             get {
-                return ResourceManager.GetString("Event registration", resourceCulture);
+                return ResourceManager.GetString("Event_registration", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Event Registration Form.
+        /// </summary>
+        public static string Event_Registration_Form {
+            get {
+                return ResourceManager.GetString("Event_Registration_Form", resourceCulture);
             }
         }
         
@@ -709,11 +2241,57 @@ namespace Barrway.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Expires.
+        /// </summary>
+        public static string Expires {
+            get {
+                return ResourceManager.GetString("Expires", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to External login failed.
+        /// </summary>
+        public static string External_login_failed {
+            get {
+                return ResourceManager.GetString("External_login_failed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Facebook Url.
+        /// </summary>
+        public static string Facebook_Url {
+            get {
+                return ResourceManager.GetString("Facebook_Url", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Failed.
         /// </summary>
         public static string Failed {
             get {
                 return ResourceManager.GetString("Failed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Failed to book this event.
+        /// </summary>
+        public static string Failed_to_book_this_event {
+            get {
+                return ResourceManager.GetString("Failed_to_book_this_event", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Feature your business on Barrway’s marketplace website, increasing visibility and  attracting more customers by leveraging the platform’s reach..
+        /// </summary>
+        public static string Feature_your_business_on_Barrway_s_marketplace_website__increasing_visibility_and_attracting_more_customers_by_leveraging_the_platform_s_reach {
+            get {
+                return ResourceManager.GetString("Feature_your_business_on_Barrway_s_marketplace_website__increasing_visibility_and" +
+                        "_attracting_more_customers_by_leveraging_the_platform_s_reach", resourceCulture);
             }
         }
         
@@ -727,6 +2305,15 @@ namespace Barrway.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Featured post.
+        /// </summary>
+        public static string Featured_post {
+            get {
+                return ResourceManager.GetString("Featured_post", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Features.
         /// </summary>
         public static string Features {
@@ -736,11 +2323,47 @@ namespace Barrway.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Fill in some details for your Calendar..
+        /// </summary>
+        public static string Fill_in_some_details_for_your_Calendar {
+            get {
+                return ResourceManager.GetString("Fill_in_some_details_for_your_Calendar", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Fill your details.
+        /// </summary>
+        public static string Fill_your_details {
+            get {
+                return ResourceManager.GetString("Fill_your_details", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Filter.
         /// </summary>
         public static string Filter {
             get {
                 return ResourceManager.GetString("Filter", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Financial Responsibility.
+        /// </summary>
+        public static string Financial_Responsibility {
+            get {
+                return ResourceManager.GetString("Financial_Responsibility", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Financial Transactions.
+        /// </summary>
+        public static string Financial_Transactions {
+            get {
+                return ResourceManager.GetString("Financial_Transactions", resourceCulture);
             }
         }
         
@@ -759,6 +2382,34 @@ namespace Barrway.Resources {
         public static string Find_your_service__activity___book_it_in_one_stop {
             get {
                 return ResourceManager.GetString("Find your service/ activity & book it in one stop", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to First Name.
+        /// </summary>
+        public static string First_Name {
+            get {
+                return ResourceManager.GetString("First_Name", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to For any issues, questions, or bugs encountered while using the Platform, please reach out to us at info@barrway.com for assistance.
+        /// </summary>
+        public static string For_any_issues_questions_or_bugs_encountered_while_using_the_Platform_please_reach_out_to_us_at_for_assistance {
+            get {
+                return ResourceManager.GetString("For_any_issues_questions_or_bugs_encountered_while_using_the_Platform_please_reac" +
+                        "h_out_to_us_at_for_assistance", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Forgot password ?.
+        /// </summary>
+        public static string Forgot_password {
+            get {
+                return ResourceManager.GetString("Forgot_password", resourceCulture);
             }
         }
         
@@ -790,6 +2441,33 @@ namespace Barrway.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to 4 Steps to start your business here.
+        /// </summary>
+        public static string Four_Steps_to_start_your_business_here {
+            get {
+                return ResourceManager.GetString("Four_Steps_to_start_your_business_here", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to From date.
+        /// </summary>
+        public static string From_date {
+            get {
+                return ResourceManager.GetString("From_date", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Getting Started with Barrway.
+        /// </summary>
+        public static string Getting_Started_with_Barrway {
+            get {
+                return ResourceManager.GetString("Getting_Started_with_Barrway", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Go.
         /// </summary>
         public static string Go {
@@ -808,11 +2486,48 @@ namespace Barrway.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Go to Home.
+        /// </summary>
+        public static string Go_to_Home {
+            get {
+                return ResourceManager.GetString("Go_to_Home", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Grand Total.
         /// </summary>
         public static string Grand_Total {
             get {
                 return ResourceManager.GetString("Grand Total", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Group Records By.
+        /// </summary>
+        public static string Group_Records_By {
+            get {
+                return ResourceManager.GetString("Group_Records_By", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Handle all customer payments securely through the platform, ensuring smooth financial transactions and timely revenue collection..
+        /// </summary>
+        public static string Handle_all_customer_payments_securely_through_the_platform__ensuring_smooth_financial_transactions_and_timely_revenue_collection {
+            get {
+                return ResourceManager.GetString("Handle_all_customer_payments_securely_through_the_platform__ensuring_smooth_finan" +
+                        "cial_transactions_and_timely_revenue_collection", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to harassing, threatening, stalking, or abusing any person on the Platform.
+        /// </summary>
+        public static string harassing_threatening_stalking_or_abusing_any_person_on_the_Platform {
+            get {
+                return ResourceManager.GetString("harassing_threatening_stalking_or_abusing_any_person_on_the_Platform", resourceCulture);
             }
         }
         
@@ -826,6 +2541,33 @@ namespace Barrway.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Have your free marketing website / embed booking interface to your own website.
+        /// </summary>
+        public static string Have_your_free_marketing_website_embed_booking_interface_to_your_own_website {
+            get {
+                return ResourceManager.GetString("Have_your_free_marketing_website_embed_booking_interface_to_your_own_website", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Hello Business Owners! Elevate Your Business with Barrway!.
+        /// </summary>
+        public static string Hello_Business_Owners_Elevate_Your_Business_with_Barrway {
+            get {
+                return ResourceManager.GetString("Hello_Business_Owners_Elevate_Your_Business_with_Barrway", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to History.
+        /// </summary>
+        public static string History {
+            get {
+                return ResourceManager.GetString("History", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Home.
         /// </summary>
         public static string Home {
@@ -835,11 +2577,85 @@ namespace Barrway.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Hot.
+        /// </summary>
+        public static string Hot {
+            get {
+                return ResourceManager.GetString("Hot", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to How does it work.
         /// </summary>
         public static string How_does_it_work {
             get {
                 return ResourceManager.GetString("How does it work", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to How to contact us.
+        /// </summary>
+        public static string How_to_contact_us {
+            get {
+                return ResourceManager.GetString("How_to_contact_us", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to If the issue persists, please contact support for assistance..
+        /// </summary>
+        public static string If_the_issue_persists_please_contact_support_for_assistance {
+            get {
+                return ResourceManager.GetString("If_the_issue_persists_please_contact_support_for_assistance", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to If you decide to delete your Barrway account, please reach out to us through the Barrway platform. We reserve the right to restrict, suspend, or terminate your account and/or use of the Platform if we reasonably suspect or find out that you have engaged in any activity or conduct that violates these Terms, our policies, or guidelines, or if you engage in any conduct that we, at our sole discretion, consider to be an abuse of the Platform..
+        /// </summary>
+        public static string If_you_decide_to_delete_your_Barrway_account_please_reach_out_to_us_through_the_Barrway_platform_We_reserve_the_right_to_restrict_suspend_or_terminate_your_account_and_or_use_of_the_Platform_if_we_reasonably_suspect_or_find_out_that_you_have_engaged_in_any_activity_or_conduct_that_violates_these_Terms_our_policies_or_guidelines_or_if_you_engage_in_any_conduct_that_we_at_our_sole_discretion_consider_to_be_an_abuse_of_the_Platform {
+            get {
+                return ResourceManager.GetString(@"If_you_decide_to_delete_your_Barrway_account_please_reach_out_to_us_through_the_Barrway_platform_We_reserve_the_right_to_restrict_suspend_or_terminate_your_account_and_or_use_of_the_Platform_if_we_reasonably_suspect_or_find_out_that_you_have_engaged_in_any_activity_or_conduct_that_violates_these_Terms_our_policies_or_guidelines_or_if_you_engage_in_any_conduct_that_we_at_our_sole_discretion_consider_to_be_an_abuse_of_the_Platform", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to If you disagree with the Terms, or do not accept them, you should refrain from accessing or using the Platform and the Services..
+        /// </summary>
+        public static string If_you_disagree_with_the_Terms_or_do_not_accept_them_you_should_refrain_from_accessing_or_using_the_Platform_and_the_Services {
+            get {
+                return ResourceManager.GetString("If_you_disagree_with_the_Terms_or_do_not_accept_them_you_should_refrain_from_acce" +
+                        "ssing_or_using_the_Platform_and_the_Services", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to If you have multiple tabs open, try closing other tabs and retrying..
+        /// </summary>
+        public static string If_you_have_multiple_tabs_open_try_closing_other_tabs_and_retrying {
+            get {
+                return ResourceManager.GetString("If_you_have_multiple_tabs_open_try_closing_other_tabs_and_retrying", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to impersonating another person while posting content.
+        /// </summary>
+        public static string impersonating_another_person_while_posting_content {
+            get {
+                return ResourceManager.GetString("impersonating_another_person_while_posting_content", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to In cases where a third-party vendor is involved, Barrway&apos;s role is solely to connect the user with this vendor..
+        /// </summary>
+        public static string In_cases_where_a_third_party_vendor_is_involved_Barrway_s_role_is_solely_to_connect_the_user_with_this_vendor {
+            get {
+                return ResourceManager.GetString("In_cases_where_a_third_party_vendor_is_involved_Barrway_s_role_is_solely_to_conne" +
+                        "ct_the_user_with_this_vendor", resourceCulture);
             }
         }
         
@@ -862,11 +2678,249 @@ namespace Barrway.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Indemnity.
+        /// </summary>
+        public static string Indemnity {
+            get {
+                return ResourceManager.GetString("Indemnity", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Instagram Url.
+        /// </summary>
+        public static string Instagram_Url {
+            get {
+                return ResourceManager.GetString("Instagram_Url", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Intellectual Property.
+        /// </summary>
+        public static string Intellectual_Property {
+            get {
+                return ResourceManager.GetString("Intellectual_Property", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Internal Server Error.
+        /// </summary>
+        public static string Internal_Server_Error {
+            get {
+                return ResourceManager.GetString("Internal_Server_Error", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Internet delays.
+        /// </summary>
+        public static string Internet_delays {
+            get {
+                return ResourceManager.GetString("Internet_delays", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Interval Time.
+        /// </summary>
+        public static string Interval_Time {
+            get {
+                return ResourceManager.GetString("Interval_Time", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Invalid activation link.
+        /// </summary>
+        public static string Invalid_activation_link {
+            get {
+                return ResourceManager.GetString("Invalid_activation_link", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Invalid company Id.
+        /// </summary>
+        public static string Invalid_company_Id {
+            get {
+                return ResourceManager.GetString("Invalid_company_Id", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Invalid Invitation Link.
+        /// </summary>
+        public static string Invalid_Invitation_Link {
+            get {
+                return ResourceManager.GetString("Invalid_Invitation_Link", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Invalid OTP !.
+        /// </summary>
+        public static string Invalid_OTP {
+            get {
+                return ResourceManager.GetString("Invalid_OTP", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to invalid Request.
+        /// </summary>
+        public static string invalid_Request {
+            get {
+                return ResourceManager.GetString("invalid_Request", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Invalid Token.
+        /// </summary>
+        public static string Invalid_Token {
+            get {
+                return ResourceManager.GetString("Invalid_Token", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to investigate any allegation that content posted on the Platform does not adhere to these Terms and decide in its sole discretion whether to remove or request the removal of the content.
+        /// </summary>
+        public static string investigate_any_allegation_that_content_posted_on_the_Platform_does_not_adhere_to_these_Terms_and_decide_in_its_sole_discretion_whether_to_remove_or_request_the_removal_of_the_content {
+            get {
+                return ResourceManager.GetString("investigate_any_allegation_that_content_posted_on_the_Platform_does_not_adhere_to" +
+                        "_these_Terms_and_decide_in_its_sole_discretion_whether_to_remove_or_request_the_" +
+                        "removal_of_the_content", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Invitations Sent.
+        /// </summary>
+        public static string Invitations_Sent {
+            get {
+                return ResourceManager.GetString("Invitations_Sent", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to It is highly recommended that you review these Terms periodically..
+        /// </summary>
+        public static string It_is_highly_recommended_that_you_review_these_Terms_periodically {
+            get {
+                return ResourceManager.GetString("It_is_highly_recommended_that_you_review_these_Terms_periodically", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to It is important to note that these third-party vendorrs are not agents, employees, or staff members of Barrway, and the services they provide should not be considered as being offered by Barrway..
+        /// </summary>
+        public static string It_is_important_to_note_that_these_third_party_vendors_are_not_agents_employees_or_staff_members_of_Barrway_and_the_services_they_provide_should_not_be_considered_as_being_offered_by_Barrway {
+            get {
+                return ResourceManager.GetString("It_is_important_to_note_that_these_third_party_vendors_are_not_agents_employees_o" +
+                        "r_staff_members_of_Barrway_and_the_services_they_provide_should_not_be_considere" +
+                        "d_as_being_offered_by_Barrway", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Kindly Approve or Reject the invitation below.
+        /// </summary>
+        public static string Kindly_Approve_or_Reject_the_invitation_below {
+            get {
+                return ResourceManager.GetString("Kindly_Approve_or_Reject_the_invitation_below", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Kindly complete the Step 1 - Setup your company profile.
         /// </summary>
         public static string Kindly_complete_the_Step_1___Setup_your_company_profile {
             get {
                 return ResourceManager.GetString("Kindly complete the Step 1 - Setup your company profile", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Kindly login and try again..
+        /// </summary>
+        public static string Kindly_login_and_try_again {
+            get {
+                return ResourceManager.GetString("Kindly_login_and_try_again", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Kindly login to see favorite calendar..
+        /// </summary>
+        public static string Kindly_login_to_see_favorite_calendar {
+            get {
+                return ResourceManager.GetString("Kindly_login_to_see_favorite_calendar", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Kindly Refresh and Try Again!.
+        /// </summary>
+        public static string Kindly_Refresh_and_Try_Again {
+            get {
+                return ResourceManager.GetString("Kindly_Refresh_and_Try_Again", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Last name.
+        /// </summary>
+        public static string Last_Name {
+            get {
+                return ResourceManager.GetString("Last_Name", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Latitude.
+        /// </summary>
+        public static string Latitude {
+            get {
+                return ResourceManager.GetString("Latitude", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Learn more.
+        /// </summary>
+        public static string Learn_more {
+            get {
+                return ResourceManager.GetString("Learn_more", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Leave a comment.
+        /// </summary>
+        public static string Leave_a_comment {
+            get {
+                return ResourceManager.GetString("Leave_a_comment", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Let’s set up a calendar for your business.
+        /// </summary>
+        public static string Let_s_set_up_a_calendar_for_your_business {
+            get {
+                return ResourceManager.GetString("Let_s set_up_a_calendar_for_your_business", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Let&apos;s setup calendar location..
+        /// </summary>
+        public static string Let_s_setup_calendar_location {
+            get {
+                return ResourceManager.GetString("Let_s_setup_calendar_location", resourceCulture);
             }
         }
         
@@ -889,11 +2943,56 @@ namespace Barrway.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Limit exceeded for requesting verification mail. Please try again after 2 hours..
+        /// </summary>
+        public static string Limit_e_ceeded_for_requesting_verification_mail_Please_try_again_after_2_hours {
+            get {
+                return ResourceManager.GetString("Limit_e_ceeded_for_requesting_verification_mail_Please_try_again_after_2_hours", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Limitation of Liability.
+        /// </summary>
+        public static string Limitation_of_Liability {
+            get {
+                return ResourceManager.GetString("Limitation_of_Liability", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to List of all your calendars under this company.
+        /// </summary>
+        public static string List_of_all_your_calendars_under_this_company {
+            get {
+                return ResourceManager.GetString("List_of_all_your_calendars_under_this_company", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to List View.
         /// </summary>
         public static string List_View {
             get {
-                return ResourceManager.GetString("List View", resourceCulture);
+                return ResourceManager.GetString("List_View", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Lists client bookings, showing appointment dates, service types and attendance.
+        /// </summary>
+        public static string Lists_client_bookings_showing_appointment_dates_service_types_and_attendance {
+            get {
+                return ResourceManager.GetString("Lists_client_bookings_showing_appointment_dates_service_types_and_attendance", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Loading_Form_Tabulator.
+        /// </summary>
+        public static string Loading_Form_Tabulator {
+            get {
+                return ResourceManager.GetString("Loading_Form_Tabulator", resourceCulture);
             }
         }
         
@@ -934,11 +3033,49 @@ namespace Barrway.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Longitude.
+        /// </summary>
+        public static string Longitude {
+            get {
+                return ResourceManager.GetString("Longitude", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Look like you&apos;re lost.
+        /// </summary>
+        public static string Look_like_you_re_lost {
+            get {
+                return ResourceManager.GetString("Look_like_you_re_lost", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Looking for ways to boost efficiency and customer satisfaction? Let us introduce you to Barrway! More than just a tool, Barrway is a comprehensive solution designed to help your business thrive..
+        /// </summary>
+        public static string Looking_for_ways_to_boost_efficiency_and_customer_satisfaction_Let_us_introduce_you_to_Barrway_More_than_just_a_tool_Barrway_is_a_comprehensive_solution_designed_to_help_your_business_thrive {
+            get {
+                return ResourceManager.GetString("Looking_for_ways_to_boost_efficiency_and_customer_satisfaction_Let_us_introduce_y" +
+                        "ou_to_Barrway_More_than_just_a_tool_Barrway_is_a_comprehensive_solution_designed" +
+                        "_to_help_your_business_thrive", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Manage.
         /// </summary>
         public static string Manage {
             get {
                 return ResourceManager.GetString("Manage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Map marker.
+        /// </summary>
+        public static string Map_marker {
+            get {
+                return ResourceManager.GetString("Map_marker", resourceCulture);
             }
         }
         
@@ -961,11 +3098,128 @@ namespace Barrway.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Market Place Home.
+        /// </summary>
+        public static string Market_Place_Home {
+            get {
+                return ResourceManager.GetString("Market_Place_Home", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Marketplace.
+        /// </summary>
+        public static string Marketplace {
+            get {
+                return ResourceManager.GetString("Marketplace", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Marketplace Exposure.
+        /// </summary>
+        public static string Marketplace_Exposure {
+            get {
+                return ResourceManager.GetString("Marketplace_Exposure", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Master card.
+        /// </summary>
+        public static string Master_Card {
+            get {
+                return ResourceManager.GetString("Master_Card", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to min.
+        /// </summary>
+        public static string min {
+            get {
+                return ResourceManager.GetString("min", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Min. Time.
+        /// </summary>
+        public static string Min_Time {
+            get {
+                return ResourceManager.GetString("Min_Time", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to mobile number is not registered.
+        /// </summary>
+        public static string mobile_number_is_not_registered {
+            get {
+                return ResourceManager.GetString("mobile_number_is_not_registered", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Mobile verification completed successfully !.
+        /// </summary>
+        public static string Mobile_verification_completed_successfully {
+            get {
+                return ResourceManager.GetString("Mobile_verification_completed_successfully", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Modifications and Withdrawals.
+        /// </summary>
+        public static string Modifications_and_Withdrawals {
+            get {
+                return ResourceManager.GetString("Modifications_and_Withdrawals", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to monitor, edit, or disclose any content on the Platform; and.
+        /// </summary>
+        public static string monitor_edit_or_disclose_any_content_on_the_Platform_and {
+            get {
+                return ResourceManager.GetString("monitor_edit_or_disclose_any_content_on_the_Platform_and", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Month.
+        /// </summary>
+        public static string Month {
+            get {
+                return ResourceManager.GetString("Month", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Monthly.
+        /// </summary>
+        public static string Monthly {
+            get {
+                return ResourceManager.GetString("Monthly", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to My Attendance.
         /// </summary>
         public static string My_Attendance {
             get {
                 return ResourceManager.GetString("My Attendance", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to My Bookings.
+        /// </summary>
+        public static string My_bookings {
+            get {
+                return ResourceManager.GetString("My_bookings", resourceCulture);
             }
         }
         
@@ -984,6 +3238,15 @@ namespace Barrway.Resources {
         public static string My_Calendar {
             get {
                 return ResourceManager.GetString("My Calendar", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to My Dashboard.
+        /// </summary>
+        public static string My_Dashboard {
+            get {
+                return ResourceManager.GetString("My_Dashboard", resourceCulture);
             }
         }
         
@@ -1024,6 +3287,33 @@ namespace Barrway.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to My Wallet.
+        /// </summary>
+        public static string My_Wallet {
+            get {
+                return ResourceManager.GetString("My_Wallet", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to New calendar.
+        /// </summary>
+        public static string New_calendar {
+            get {
+                return ResourceManager.GetString("New_calendar", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to new OTP has been sent !.
+        /// </summary>
+        public static string new_OTP_has_been_sent {
+            get {
+                return ResourceManager.GetString("new_OTP_has_been_sent", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to News.
         /// </summary>
         public static string News {
@@ -1042,6 +3332,15 @@ namespace Barrway.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Next bill on.
+        /// </summary>
+        public static string Next_bill_on {
+            get {
+                return ResourceManager.GetString("Next_bill_on", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to No.
         /// </summary>
         public static string No {
@@ -1051,11 +3350,76 @@ namespace Barrway.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to No active package found for this company. Kindly subscribe to a package and try again!.
+        /// </summary>
+        public static string No_active_package_found_for_this_company_Kindly_subscribe_to_a_package_and_try_again {
+            get {
+                return ResourceManager.GetString("No_active_package_found_for_this_company_Kindly_subscribe_to_a_package_and_try_ag" +
+                        "ain", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No files uploaded..
+        /// </summary>
+        public static string No_files_uploaded {
+            get {
+                return ResourceManager.GetString("No_files_uploaded", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No Sessions Created. Session limit reached as per your plan. Upgrade your plan to create more sessions..
+        /// </summary>
+        public static string No_Sessions_Created_Session_limit_reached_as_per_your_plan_Upgrade_your_plan_to_create_more_sessions {
+            get {
+                return ResourceManager.GetString("No_Sessions_Created_Session_limit_reached_as_per_your_plan_Upgrade_your_plan_to_c" +
+                        "reate_more_sessions", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Non-Transferable Vouchers.
+        /// </summary>
+        public static string Non_Transferable_Vouchers {
+            get {
+                return ResourceManager.GetString("Non_Transferable_Vouchers", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Note.
+        /// </summary>
+        public static string Note {
+            get {
+                return ResourceManager.GetString("Note", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Notification.
+        /// </summary>
+        public static string Notification {
+            get {
+                return ResourceManager.GetString("Notification", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Notifications.
         /// </summary>
         public static string Notifications {
             get {
                 return ResourceManager.GetString("Notifications", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to now.
+        /// </summary>
+        public static string now {
+            get {
+                return ResourceManager.GetString("now", resourceCulture);
             }
         }
         
@@ -1105,11 +3469,69 @@ namespace Barrway.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to On our Platform, Barrway connects you with various Vendors so you can book a range of services. When you make a reservation for services through our Vendors, Barrway serves as an intermediary to assist with your booking on behalf of the Vendor..
+        /// </summary>
+        public static string On_our_Platform_Barrway_connects_you_with_various_Vendors_so_you_can_book_a_range_of_services_When_you_make_a_reservation_for_services_through_our_Vendors_Barrway_serves_as_an_intermediary_to_assist_with_your_booking_on_behalf_of_the_Vendor {
+            get {
+                return ResourceManager.GetString("On_our_Platform_Barrway_connects_you_with_various_Vendors_so_you_can_book_a_range" +
+                        "_of_services_When_you_make_a_reservation_for_services_through_our_Vendors_Barrwa" +
+                        "y_serves_as_an_intermediary_to_assist_with_your_booking_on_behalf_of_the_Vendor", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Once the user is assigned as the Super User you will become a admin of the same company.
+        /// </summary>
+        public static string Once_the_user_is_assigned_as_the_Super_User_you_will_become_a_admin_of_the_same_company {
+            get {
+                return ResourceManager.GetString("Once_the_user_is_assigned_as_the_Super_User_you_will_become_a_admin_of_the_same_c" +
+                        "ompany", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to One-stop event sharing booking platform.
         /// </summary>
         public static string One_stop_event_sharing_booking_platform {
             get {
                 return ResourceManager.GetString("One-stop event sharing booking platform", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Online Class.
+        /// </summary>
+        public static string Online_Class {
+            get {
+                return ResourceManager.GetString("Online_Class", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Oops! Something went wrong on our end. Please try again later..
+        /// </summary>
+        public static string Oops_Something_went_wrong_on_our_end_Please_try_again_later {
+            get {
+                return ResourceManager.GetString("Oops_Something_went_wrong_on_our_end_Please_try_again_later", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Optionally, restrict users from reserving events beyond a certain number of days in advance..
+        /// </summary>
+        public static string Optionally_restrict_users_from_reserving_events_beyond_a_certain_number_of_days_in_advance {
+            get {
+                return ResourceManager.GetString("Optionally_restrict_users_from_reserving_events_beyond_a_certain_number_of_days_i" +
+                        "n_advance", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to or.
+        /// </summary>
+        public static string or {
+            get {
+                return ResourceManager.GetString("or", resourceCulture);
             }
         }
         
@@ -1132,6 +3554,15 @@ namespace Barrway.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Our Platform is accessible to users who are at least 13 years old. Users under the age of 13 must have consent from their parent(s) or legal guardian(s), who, by accepting these Terms, agree to take responsibility for the minor’s actions and any charges related to the use of the Platform or purchases made. If you do not have consent from your parent(s) or legal guardian(s), you must cease using the Platform immediately..
+        /// </summary>
+        public static string Our_Platform_is_accessible_to_users_who_are_at_least_13_years_old_Users_under_the_age_of_13_must_have_consent_from_their_parents_or_legal_guardians_who_by_accepting_these_Terms_agree_to_take_responsibility_for_the_minor_s_actions_and_any_charges_related_to_the_use_of_the_Platform_or_purchases_made_If_you_do_not_have_consent_from_your_parents_or_legal_guardians_you_must_cease_using_the_Platform_immediately {
+            get {
+                return ResourceManager.GetString(@"Our_Platform_is_accessible_to_users_who_are_at_least_13_years_old_Users_under_the_age_of_13_must_have_consent_from_their_parents_or_legal_guardians_who_by_accepting_these_Terms_agree_to_take_responsibility_for_the_minor_s_actions_and_any_charges_related_to_the_use_of_the_Platform_or_purchases_made_If_you_do_not_have_consent_from_your_parents_or_legal_guardians_you_must_cease_using_the_Platform_immediately", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Package.
         /// </summary>
         public static string Package {
@@ -1141,11 +3572,38 @@ namespace Barrway.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Package coin.
+        /// </summary>
+        public static string Package_coin {
+            get {
+                return ResourceManager.GetString("Package_coin", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Package Details.
         /// </summary>
         public static string Package_Details {
             get {
                 return ResourceManager.GetString("Package Details", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Packagename.
+        /// </summary>
+        public static string Package_name {
+            get {
+                return ResourceManager.GetString("Package_name", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Page url.
+        /// </summary>
+        public static string Page_url {
+            get {
+                return ResourceManager.GetString("Page_url", resourceCulture);
             }
         }
         
@@ -1168,6 +3626,15 @@ namespace Barrway.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Participant will fill this form before booking..
+        /// </summary>
+        public static string Participant_will_fill_this_form_before_booking {
+            get {
+                return ResourceManager.GetString("Participant_will_fill_this_form_before_booking", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Particulars.
         /// </summary>
         public static string Particulars {
@@ -1182,6 +3649,52 @@ namespace Barrway.Resources {
         public static string Password {
             get {
                 return ResourceManager.GetString("Password", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Password is required !.
+        /// </summary>
+        public static string Password_is_required {
+            get {
+                return ResourceManager.GetString("Password_is_required", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Password length should be greater than 8 characters.
+        /// </summary>
+        public static string Password_length_should_be_greater_than_8_characters {
+            get {
+                return ResourceManager.GetString("Password_length_should_be_greater_than_8_characters", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Password length should be less than 16 characters.
+        /// </summary>
+        public static string Password_length_should_be_less_than_16_characters {
+            get {
+                return ResourceManager.GetString("Password_length_should_be_less_than_16_characters", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Password must be at least 8 characters long, contain both letters and numbers, and can include special characters (@, _, -, !)..
+        /// </summary>
+        public static string Password_must_be_at_least_8_characters_long_contain_both_letters_and_numbers_and_can_include_special_characters {
+            get {
+                return ResourceManager.GetString("Password_must_be_at_least_8_characters_long_contain_both_letters_and_numbers_and_" +
+                        "can_include_special_characters", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Password updated successfully !.
+        /// </summary>
+        public static string Password_updated_successfully {
+            get {
+                return ResourceManager.GetString("Password_updated_successfully", resourceCulture);
             }
         }
         
@@ -1222,11 +3735,30 @@ namespace Barrway.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Payment method for your company.
+        /// </summary>
+        public static string Payment_method_for_your_company {
+            get {
+                return ResourceManager.GetString("Payment_method_for_your_company", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Payment Successfull.
         /// </summary>
         public static string Payment_Successfull {
             get {
                 return ResourceManager.GetString("Payment Successfull", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Payments for services booked via the Platform are processed through the Platform&apos;s payment system. The Platform deducts a Service Charge from payments made by Customers before remitting the balance to the Vendor. Payments to Vendors are distributed on a monthly or quarterly basis as agreed during the subscription process. It is important to note that Barrway does not handle the refund process between Vendors and Customers. Vendors are responsible for managing refunds directly with Customers according to the [rest of string was truncated]&quot;;.
+        /// </summary>
+        public static string Payments_for_services_booked_via_the_Platform_are_processed_through_the_Platform_s_payment_system {
+            get {
+                return ResourceManager.GetString("Payments_for_services_booked_via_the_Platform_are_processed_through_the_Platform_" +
+                        "s_payment_system", resourceCulture);
             }
         }
         
@@ -1258,11 +3790,47 @@ namespace Barrway.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Phone is already registered.
+        /// </summary>
+        public static string Phone_is_already_registered {
+            get {
+                return ResourceManager.GetString("Phone_is_already_registered", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Phone_is_not_verified.
+        /// </summary>
+        public static string Phone_is_not_verified {
+            get {
+                return ResourceManager.GetString("Phone_is_not_verified", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Photo album.
         /// </summary>
         public static string Photo_album {
             get {
                 return ResourceManager.GetString("Photo album", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Platform (&quot;Barrway&quot;).
+        /// </summary>
+        public static string Platform_Barrway {
+            get {
+                return ResourceManager.GetString("Platform_Barrway", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Please check our terms &amp; conditions.
+        /// </summary>
+        public static string Please_check_our_terms_and_conditions {
+            get {
+                return ResourceManager.GetString("Please_check_our_terms_and_conditions", resourceCulture);
             }
         }
         
@@ -1276,11 +3844,230 @@ namespace Barrway.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Please complete the form..
+        /// </summary>
+        public static string Please_complete_the_form {
+            get {
+                return ResourceManager.GetString("Please_complete_the_form", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Please enter a registered email Id and try again!.
+        /// </summary>
+        public static string Please_enter_a_registered_email_Id_and_try_again {
+            get {
+                return ResourceManager.GetString("Please_enter_a_registered_email_Id_and_try_again", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to please enter Country code !.
+        /// </summary>
+        public static string please_enter_Country_code {
+            get {
+                return ResourceManager.GetString("please_enter_Country_code", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Please Enter Email!.
+        /// </summary>
+        public static string Please_Enter_Email {
+            get {
+                return ResourceManager.GetString("Please_Enter_Email", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Please enter OTP.
+        /// </summary>
+        public static string Please_enter_OTP {
+            get {
+                return ResourceManager.GetString("Please_enter_OTP", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Please enter page url !.
+        /// </summary>
+        public static string Please_enter_page_url {
+            get {
+                return ResourceManager.GetString("Please_enter_page_url", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Please Enter Password!.
+        /// </summary>
+        public static string Please_Enter_Password {
+            get {
+                return ResourceManager.GetString("Please_Enter_Password", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Please Enter phone number !.
+        /// </summary>
+        public static string Please_Enter_phone_number {
+            get {
+                return ResourceManager.GetString("Please_Enter_phone_number", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Please Enter Valid Email!.
+        /// </summary>
+        public static string Please_Enter_Valid_Email {
+            get {
+                return ResourceManager.GetString("Please_Enter_Valid_Email", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Please enter your email address.
+        /// </summary>
+        public static string Please_enter_you_email_address {
+            get {
+                return ResourceManager.GetString("Please_enter_you_email_address", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Please enter your mobile number.
+        /// </summary>
+        public static string Please_enter_your_mobile_number {
+            get {
+                return ResourceManager.GetString("Please_enter_your_mobile_number", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to please fallow instructions !.
+        /// </summary>
+        public static string please_fallow_instructions {
+            get {
+                return ResourceManager.GetString("please_fallow_instructions", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Please feel free to include any details about your company, services, and more, both in text and through images.
+        /// </summary>
+        public static string Please_feel_free_to_include_any_details_about_your_company_services_and_more_both_in_text_and_through_images {
+            get {
+                return ResourceManager.GetString("Please_feel_free_to_include_any_details_about_your_company_services_and_more_both" +
+                        "_in_text_and_through_images", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Please feel free to include any details about your company, services, and more, both in text and through images.You&apos;re welcome to upload any photos you&apos;d like, toshowcase,to your,customers.
+        /// </summary>
+        public static string Please_feel_free_to_include_any_details_about_your_company_services_and_more_both_in_text_and_through_images_You_are_welcome_to_upload_any_photos_youd_like_toshowcase_to_your_customers {
+            get {
+                return ResourceManager.GetString("Please_feel_free_to_include_any_details_about_your_company_services_and_more_both" +
+                        "_in_text_and_through_images_You_are_welcome_to_upload_any_photos_youd_like_tosho" +
+                        "wcase_to_your_customers", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Please follow the instructions..
+        /// </summary>
+        public static string Please_follow_the_instructions {
+            get {
+                return ResourceManager.GetString("Please_follow_the_instructions", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Please follow the link inside to continue.
         /// </summary>
         public static string Please_follow_the_link_inside_to_continue {
             get {
                 return ResourceManager.GetString("Please follow the link inside to continue", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Please give a rating.
+        /// </summary>
+        public static string Please_give_a_rating {
+            get {
+                return ResourceManager.GetString("Please_give_a_rating", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Please login to mark your attendance..
+        /// </summary>
+        public static string Please_login_to_mark_your_attendance {
+            get {
+                return ResourceManager.GetString("Please_login_to_mark_your_attendance", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Please refresh page and try to login again..
+        /// </summary>
+        public static string Please_refresh_page_and_try_to_login_again {
+            get {
+                return ResourceManager.GetString("Please_refresh_page_and_try_to_login_again", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Please select a calendar photo.
+        /// </summary>
+        public static string Please_select_a_calendar_photo {
+            get {
+                return ResourceManager.GetString("Please_select_a_calendar_photo", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Please select an image.
+        /// </summary>
+        public static string Please_select_an_image {
+            get {
+                return ResourceManager.GetString("Please_select_an_image", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Please try the following steps.
+        /// </summary>
+        public static string Please_try_the_following_steps {
+            get {
+                return ResourceManager.GetString("Please_try_the_following_steps", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Please upload a file.
+        /// </summary>
+        public static string Please_upload_a_file {
+            get {
+                return ResourceManager.GetString("Please_upload_a_file", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Please upload a valid Excel file (.xlsx)..
+        /// </summary>
+        public static string Please_upload_a_valid_Excel_file {
+            get {
+                return ResourceManager.GetString("Please_upload_a_valid_Excel_file", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Post-Subscription Access.
+        /// </summary>
+        public static string Post_Subscription_Access {
+            get {
+                return ResourceManager.GetString("Post_Subscription_Access", resourceCulture);
             }
         }
         
@@ -1303,11 +4090,49 @@ namespace Barrway.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to posting any form of HTML or programming code, without the content of Barrway.
+        /// </summary>
+        public static string posting_any_form_of_HTML_or_programming_code_without_the_content_of_Barrway {
+            get {
+                return ResourceManager.GetString("posting_any_form_of_HTML_or_programming_code_without_the_content_of_Barrway", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to posting content that is unlawful, obscene, defamatory, threatening, harassing, abusive, slanderous, hateful, or embarrassing to any other person or entity as determined by Barrway in its sole discretion or according to local community standards.
+        /// </summary>
+        public static string posting_content_that_is_unlawful_obscene_defamatory_threatening_harassing_abusive_slanderous_hateful_or_embarrassing_to_any_other_person_or_entity_as_determined_by_Barrway_in_its_sole_discretion_or_according_to_local_community_standards {
+            get {
+                return ResourceManager.GetString("posting_content_that_is_unlawful_obscene_defamatory_threatening_harassing_abusive" +
+                        "_slanderous_hateful_or_embarrassing_to_any_other_person_or_entity_as_determined_" +
+                        "by_Barrway_in_its_sole_discretion_or_according_to_local_community_standards", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Preview.
+        /// </summary>
+        public static string Preview {
+            get {
+                return ResourceManager.GetString("Preview", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Price.
         /// </summary>
         public static string Price {
             get {
                 return ResourceManager.GetString("Price", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Price per slot.
+        /// </summary>
+        public static string Price_per_slot {
+            get {
+                return ResourceManager.GetString("Price_per_slot", resourceCulture);
             }
         }
         
@@ -1330,6 +4155,15 @@ namespace Barrway.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Privacy Compliance.
+        /// </summary>
+        public static string Privacy_Compliance {
+            get {
+                return ResourceManager.GetString("Privacy_Compliance", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Privacy policy.
         /// </summary>
         public static string Privacy_policy {
@@ -1343,7 +4177,7 @@ namespace Barrway.Resources {
         /// </summary>
         public static string Private_office_room_booking {
             get {
-                return ResourceManager.GetString("Private office room booking", resourceCulture);
+                return ResourceManager.GetString("Private_office_room_booking", resourceCulture);
             }
         }
         
@@ -1353,6 +4187,45 @@ namespace Barrway.Resources {
         public static string Profile {
             get {
                 return ResourceManager.GetString("Profile", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Prohibition Under Law.
+        /// </summary>
+        public static string Prohibition_Under_Law {
+            get {
+                return ResourceManager.GetString("Prohibition_Under_Law", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Promotional Campaigns.
+        /// </summary>
+        public static string Promotional_Campaigns {
+            get {
+                return ResourceManager.GetString("Promotional_Campaigns", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Provides a history of all client payment summaries via the Barrway platform, including commission fees, net amounts paid to your company, and the payment status to your company..
+        /// </summary>
+        public static string Provides_a_history_of_all_client_payment_summaries_via_the_Barrway_platform_including_commission_fees_net_amounts_paid_to_your_company_and_the_payment_status_to_your_company {
+            get {
+                return ResourceManager.GetString("Provides_a_history_of_all_client_payment_summaries_via_the_Barrway_platform_inclu" +
+                        "ding_commission_fees_net_amounts_paid_to_your_company_and_the_payment_status_to_" +
+                        "your_company", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Provides a history of all client payments processed, including all the payment types, payment dates and status..
+        /// </summary>
+        public static string Provides_a_history_of_all_client_payments_processed_including_all_the_payment_types_payment_dates_and_status {
+            get {
+                return ResourceManager.GetString("Provides_a_history_of_all_client_payments_processed_including_all_the_payment_typ" +
+                        "es_payment_dates_and_status", resourceCulture);
             }
         }
         
@@ -1375,11 +4248,39 @@ namespace Barrway.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Publish.
+        /// </summary>
+        public static string Publish {
+            get {
+                return ResourceManager.GetString("Publish", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to publishing anything that may be considered “spam,” as determined by Barrway in its sole discretion.
+        /// </summary>
+        public static string publishing_anything_that_may_be_considered_spam_as_determined_by_Barrway_in_its_sole_discretion {
+            get {
+                return ResourceManager.GetString("publishing_anything_that_may_be_considered_spam_as_determined_by_Barrway_in_its_s" +
+                        "ole_discretion", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Quantity.
         /// </summary>
         public static string Quantity {
             get {
                 return ResourceManager.GetString("Quantity", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Quick start guide.
+        /// </summary>
+        public static string Quick_start_guide {
+            get {
+                return ResourceManager.GetString("Quick_start_guide", resourceCulture);
             }
         }
         
@@ -1393,6 +4294,54 @@ namespace Barrway.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Receive and manage customer reviews directly through the platform, helping you maintain high service quality and reputation management..
+        /// </summary>
+        public static string Receive_and_manage_customer_reviews_directly_through_the_platform__helping_you_maintain_high_service_quality_and_reputation_management {
+            get {
+                return ResourceManager.GetString("Receive_and_manage_customer_reviews_directly_through_the_platform__helping_you_ma" +
+                        "intain_high_service_quality_and_reputation_management", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Refers to the software as a service (SaaS) platform owned and operated by Barrway, which provides an online interface allowing Vendors to manage bookings, reservations, and payments for Services offered to Customers..
+        /// </summary>
+        public static string Refers_to_the_software_as_a_service_SaaS_platform_owned_and_operated_by_Barrway_which_provides_an_online_interface_allowing_Vendors_to_manage_bookings_reservations_and_payments_for_Services_offered_to_Customers {
+            get {
+                return ResourceManager.GetString("Refers_to_the_software_as_a_service_SaaS_platform_owned_and_operated_by_Barrway_w" +
+                        "hich_provides_an_online_interface_allowing_Vendors_to_manage_bookings_reservatio" +
+                        "ns_and_payments_for_Services_offered_to_Customers", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Refresh the page and try again..
+        /// </summary>
+        public static string Refresh_the_page_and_try_again {
+            get {
+                return ResourceManager.GetString("Refresh_the_page_and_try_again", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Refuse service if the customer cannot validate their age legally..
+        /// </summary>
+        public static string Refuse_service_if_the_customer_cannot_validate_their_age_legally {
+            get {
+                return ResourceManager.GetString("Refuse_service_if_the_customer_cannot_validate_their_age_legally", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Refuse service to any person for any reason deemed necessary.
+        /// </summary>
+        public static string Refuse_service_to_any_person_for_any_reason_deemed_necessary {
+            get {
+                return ResourceManager.GetString("Refuse_service_to_any_person_for_any_reason_deemed_necessary", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Register.
         /// </summary>
         public static string Register {
@@ -1402,11 +4351,65 @@ namespace Barrway.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Register using your email or phone number at no cost.
+        /// </summary>
+        public static string Register_using_your_email_or_phone_number_at_no_cost {
+            get {
+                return ResourceManager.GetString("Register_using_your_email_or_phone_number_at_no_cost", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Register with Facebook.
+        /// </summary>
+        public static string Register_with_Facebook {
+            get {
+                return ResourceManager.GetString("Register_with_Facebook", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Register with Google.
+        /// </summary>
+        public static string Register_with_Google {
+            get {
+                return ResourceManager.GetString("Register_with_Google", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Register Your Business.
+        /// </summary>
+        public static string Register_Your_Business {
+            get {
+                return ResourceManager.GetString("Register_Your_Business", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Registration.
         /// </summary>
         public static string Registration {
             get {
                 return ResourceManager.GetString("Registration", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Regret: Deadline Crossed.
+        /// </summary>
+        public static string Regret_Deadline_Crossed {
+            get {
+                return ResourceManager.GetString("Regret_Deadline_Crossed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Reject.
+        /// </summary>
+        public static string Reject {
+            get {
+                return ResourceManager.GetString("Reject", resourceCulture);
             }
         }
         
@@ -1429,11 +4432,112 @@ namespace Barrway.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to remove content that is abusive, illegal, or disruptive, or that otherwise fails to conform with these Terms.
+        /// </summary>
+        public static string remove_content_that_is_abusive_illegal_or_disruptive_or_that_otherwise_fails_to_conform_with_these_Terms {
+            get {
+                return ResourceManager.GetString("remove_content_that_is_abusive_illegal_or_disruptive_or_that_otherwise_fails_to_c" +
+                        "onform_with_these_Terms", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Remove single quote from the content and Try again!.
+        /// </summary>
+        public static string Remove_single_quote_from_the_contentand_Try_again {
+            get {
+                return ResourceManager.GetString("Remove_single_quote_from_the_contentand_Try_again", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Report.
+        /// </summary>
+        public static string Report {
+            get {
+                return ResourceManager.GetString("Report", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Reports.
         /// </summary>
         public static string Reports {
             get {
                 return ResourceManager.GetString("Reports", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Reports for you to analyses your business.
+        /// </summary>
+        public static string Reports_for_you_to_analyses_your_business {
+            get {
+                return ResourceManager.GetString("Reports_for_you_to_analyses_your_business", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Representations, Warranties, and Limitation of Liabilities.
+        /// </summary>
+        public static string Representations__Warranties__and_Limitation_of_Liabilities {
+            get {
+                return ResourceManager.GetString("Representations__Warranties__and_Limitation_of_Liabilities", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Representations and Warranties.
+        /// </summary>
+        public static string Representations_and_Warranties {
+            get {
+                return ResourceManager.GetString("Representations_and_Warranties", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Request valid proof of age (e.g., ID card) before providing any Tobacco-related services..
+        /// </summary>
+        public static string Request_valid_proof_of_age_e_g_ID_card_before_providing_any_Tobacco_related_services {
+            get {
+                return ResourceManager.GetString("Request_valid_proof_of_age_e_g_ID_card_before_providing_any_Tobacco_related_servi" +
+                        "ces", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Required Calendar Views.
+        /// </summary>
+        public static string Required_Calendar_Views {
+            get {
+                return ResourceManager.GetString("Required_Calendar_Views", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Resend Email Verification Link.
+        /// </summary>
+        public static string Resend_Email_Verification_Link {
+            get {
+                return ResourceManager.GetString("Resend_Email_Verification_Link", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Resend Otp.
+        /// </summary>
+        public static string Resend_Otp {
+            get {
+                return ResourceManager.GetString("Resend_Otp", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Reset password link expired!.
+        /// </summary>
+        public static string Reset_password_link_expired {
+            get {
+                return ResourceManager.GetString("Reset_password_link_expired", resourceCulture);
             }
         }
         
@@ -1447,6 +4551,42 @@ namespace Barrway.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Restaurant.
+        /// </summary>
+        public static string Restaurant {
+            get {
+                return ResourceManager.GetString("Restaurant", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Restricted Services.
+        /// </summary>
+        public static string Restricted_Services {
+            get {
+                return ResourceManager.GetString("Restricted_Services", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Restrictions on Service Provision.
+        /// </summary>
+        public static string Restrictions_on_Service_Provision {
+            get {
+                return ResourceManager.GetString("Restrictions_on_Service_Provision", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Return to Home.
+        /// </summary>
+        public static string Return_to_Home {
+            get {
+                return ResourceManager.GetString("Return_to_Home", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Retype Password.
         /// </summary>
         public static string Retype_Password {
@@ -1456,11 +4596,47 @@ namespace Barrway.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Review Session.
+        /// </summary>
+        public static string Review_Session {
+            get {
+                return ResourceManager.GetString("Review_Session", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Role.
+        /// </summary>
+        public static string Role {
+            get {
+                return ResourceManager.GetString("Role", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Room booking.
+        /// </summary>
+        public static string Room_booking {
+            get {
+                return ResourceManager.GetString("Room_booking", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Room rental.
         /// </summary>
         public static string Room_rental {
             get {
-                return ResourceManager.GetString("Room rental", resourceCulture);
+                return ResourceManager.GetString("Room_rental", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Rupay.
+        /// </summary>
+        public static string Rupay {
+            get {
+                return ResourceManager.GetString("Rupay", resourceCulture);
             }
         }
         
@@ -1470,6 +4646,15 @@ namespace Barrway.Resources {
         public static string Save {
             get {
                 return ResourceManager.GetString("Save", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Save information.
+        /// </summary>
+        public static string Save_information {
+            get {
+                return ResourceManager.GetString("Save_information", resourceCulture);
             }
         }
         
@@ -1492,6 +4677,15 @@ namespace Barrway.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Scheduler.
+        /// </summary>
+        public static string scheduler {
+            get {
+                return ResourceManager.GetString("scheduler", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Search.
         /// </summary>
         public static string Search {
@@ -1510,11 +4704,38 @@ namespace Barrway.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Search results for.
+        /// </summary>
+        public static string Search_results_for {
+            get {
+                return ResourceManager.GetString("Search_results_for", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Search user by email.
+        /// </summary>
+        public static string Search_user_by_email {
+            get {
+                return ResourceManager.GetString("Search_user_by_email", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Searchable in Market Place.
         /// </summary>
         public static string Searchable_in_Market_Place {
             get {
                 return ResourceManager.GetString("Searchable in Market Place", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Secure Payment Processing.
+        /// </summary>
+        public static string Secure_Payment_Processing {
+            get {
+                return ResourceManager.GetString("Secure_Payment_Processing", resourceCulture);
             }
         }
         
@@ -1528,11 +4749,56 @@ namespace Barrway.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to See plans.
+        /// </summary>
+        public static string See_plans {
+            get {
+                return ResourceManager.GetString("See_plans", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to See Templates.
+        /// </summary>
+        public static string See_Templates {
+            get {
+                return ResourceManager.GetString("See_Templates", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Seems like you don&apos;t have any active subscription plan..
+        /// </summary>
+        public static string Seems_like_you_dont_have_any_active_subscription_plan {
+            get {
+                return ResourceManager.GetString("Seems_like_you_dont_have_any_active_subscription_plan", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to select a calendar.
         /// </summary>
         public static string select_a_calendar {
             get {
                 return ResourceManager.GetString("select a calendar", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Select a color palette.
+        /// </summary>
+        public static string Select_a_color_palette {
+            get {
+                return ResourceManager.GetString("Select_a_color_palette", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Select a scheduler.
+        /// </summary>
+        public static string Select_a_scheduler {
+            get {
+                return ResourceManager.GetString("Select_a_scheduler", resourceCulture);
             }
         }
         
@@ -1546,11 +4812,38 @@ namespace Barrway.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Select a template for your website.
+        /// </summary>
+        public static string Select_a_template_for_your_website {
+            get {
+                return ResourceManager.GetString("Select_a_template_for_your_website", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Select the category that best represents the services offered in your calendar..
+        /// </summary>
+        public static string Select_the_category_that_best_represents_the_services_offered_in_your_calendar {
+            get {
+                return ResourceManager.GetString("Select_the_category_that_best_represents_the_services_offered_in_your_calendar", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Select your district.
         /// </summary>
         public static string Select_your_district {
             get {
                 return ResourceManager.GetString("Select your district", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Send reset link.
+        /// </summary>
+        public static string Send_reset_link {
+            get {
+                return ResourceManager.GetString("Send_reset_link", resourceCulture);
             }
         }
         
@@ -1568,7 +4861,16 @@ namespace Barrway.Resources {
         /// </summary>
         public static string Service_appointment {
             get {
-                return ResourceManager.GetString("Service appointment", resourceCulture);
+                return ResourceManager.GetString("Service_appointment", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Service Charge.
+        /// </summary>
+        public static string Service_Charge {
+            get {
+                return ResourceManager.GetString("Service_Charge", resourceCulture);
             }
         }
         
@@ -1591,11 +4893,38 @@ namespace Barrway.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Service Not Updated!.
+        /// </summary>
+        public static string Service_Not_Updated {
+            get {
+                return ResourceManager.GetString("Service_Not_Updated", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Service Offering.
+        /// </summary>
+        public static string Service_Offering {
+            get {
+                return ResourceManager.GetString("Service_Offering", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Service package master.
         /// </summary>
         public static string Service_package_master {
             get {
                 return ResourceManager.GetString("Service package master", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Service Provider.
+        /// </summary>
+        public static string Service_Provider {
+            get {
+                return ResourceManager.GetString("Service_Provider", resourceCulture);
             }
         }
         
@@ -1614,6 +4943,100 @@ namespace Barrway.Resources {
         public static string Service_provider_work_record {
             get {
                 return ResourceManager.GetString("Service provider work record", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Service providers are required to verify the age of customers by requesting valid identification (e.g., ID card) before completing service involving Alcohol..
+        /// </summary>
+        public static string Service_providers_are_required_to_verify_the_age_of_customers_by_requesting_valid_identification_e_g_ID_card_before_completing_service_involving_Alcohol {
+            get {
+                return ResourceManager.GetString("Service_providers_are_required_to_verify_the_age_of_customers_by_requesting_valid" +
+                        "_identification_e_g_ID_card_before_completing_service_involving_Alcohol", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Service providers may refuse to provide Alcohol-related services to any individual at their discretion..
+        /// </summary>
+        public static string Service_providers_may_refuse_to_provide_Alcohol_related_services_to_any_individual_at_their_discretion {
+            get {
+                return ResourceManager.GetString("Service_providers_may_refuse_to_provide_Alcohol_related_services_to_any_individua" +
+                        "l_at_their_discretion", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Service providers reserve the right to refuse the provision of Alcohol-related services if the customer fails to provide satisfactory proof of legal age..
+        /// </summary>
+        public static string Service_providers_reserve_the_right_to_refuse_the_provision_of_Alcohol_related_services_if_the_customer_fails_to_provide_satisfactory_proof_of_legal_age {
+            get {
+                return ResourceManager.GetString("Service_providers_reserve_the_right_to_refuse_the_provision_of_Alcohol_related_se" +
+                        "rvices_if_the_customer_fails_to_provide_satisfactory_proof_of_legal_age", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Service Updated Successfully!.
+        /// </summary>
+        public static string Service_Updated_Successfully {
+            get {
+                return ResourceManager.GetString("Service_Updated_Successfully", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Session expired!.
+        /// </summary>
+        public static string Session_expired {
+            get {
+                return ResourceManager.GetString("Session_expired", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Sessions appear in a list format.
+        /// </summary>
+        public static string Sessions_appear_in_a_list_format {
+            get {
+                return ResourceManager.GetString("Sessions_appear_in_a_list_format", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Sessions are shown in a monthly calendar format..
+        /// </summary>
+        public static string Sessions_are_shown_in_a_monthly_calendar_format {
+            get {
+                return ResourceManager.GetString("Sessions_are_shown_in_a_monthly_calendar_format", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Sessions Created. Session limit reached as per your plan. Upgrade your plan to create more sessions.
+        /// </summary>
+        public static string Sessions_Created_Session_limit_reached_as_per_your_plan_Upgrade_your_plan_to_create_more_sessions {
+            get {
+                return ResourceManager.GetString("Sessions_Created_Session_limit_reached_as_per_your_plan_Upgrade_your_plan_to_crea" +
+                        "te_more_sessions", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to sessions for this month. Upgrade your plan to create all the sessions..
+        /// </summary>
+        public static string sessions_for_this_month_Upgrade_your_plan_to_create_all_the_sessions {
+            get {
+                return ResourceManager.GetString("sessions_for_this_month_Upgrade_your_plan_to_create_all_the_sessions", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Set up.
+        /// </summary>
+        public static string Set_up {
+            get {
+                return ResourceManager.GetString("Set_up", resourceCulture);
             }
         }
         
@@ -1654,6 +5077,33 @@ namespace Barrway.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Set up sale package for your customers to purchase your services..
+        /// </summary>
+        public static string Set_up_sale_package_for_your_customers_to_purchase_your_services {
+            get {
+                return ResourceManager.GetString("Set_up_sale_package_for_your_customers_to_purchase_your_services", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Set Up Your Platform.
+        /// </summary>
+        public static string Set_Up_Your_Platform {
+            get {
+                return ResourceManager.GetString("Set_Up_Your_Platform", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Sets the initial view users will see when they load your calendar..
+        /// </summary>
+        public static string Sets_the_initial_view_users_will_see_when_they_load_your_calendar {
+            get {
+                return ResourceManager.GetString("Sets_the_initial_view_users_will_see_when_they_load_your_calendar", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Settings.
         /// </summary>
         public static string Settings {
@@ -1663,11 +5113,78 @@ namespace Barrway.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Settlement from company.
+        /// </summary>
+        public static string Settlement_from_company {
+            get {
+                return ResourceManager.GetString("Settlement_from_company", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Setup up business schedule.
+        /// </summary>
+        public static string Setup_up_business_schedule {
+            get {
+                return ResourceManager.GetString("Setup_up_business_schedule", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Setup your business calendar.
         /// </summary>
         public static string Setup_your_business_calendar {
             get {
                 return ResourceManager.GetString("Setup your business calendar", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to sharing any content that violates the intellectual property rights, privacy rights, publicity rights, trade secret rights, or any other rights of any party.
+        /// </summary>
+        public static string sharing_any_content_that_violates_the_intellectual_property_rights_privacy_rights_publicity_rights_trade_secret_rights_or_any_other_rights_of_any_party {
+            get {
+                return ResourceManager.GetString("sharing_any_content_that_violates_the_intellectual_property_rights_privacy_rights" +
+                        "_publicity_rights_trade_secret_rights_or_any_other_rights_of_any_party", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to sharing content that constitutes cyber-bullying, as determined by Barrway in its sole discretion.
+        /// </summary>
+        public static string sharing_content_that_constitutes_cyber_bullying_as_determined_by_Barrway_in_its_sole_discretion {
+            get {
+                return ResourceManager.GetString("sharing_content_that_constitutes_cyber_bullying_as_determined_by_Barrway_in_its_s" +
+                        "ole_discretion", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to sharing content that shows any dangerous, life-threatening, or otherwise risky behavior.
+        /// </summary>
+        public static string sharing_content_that_shows_any_dangerous_life_threatening_or_otherwise_risky_behavior {
+            get {
+                return ResourceManager.GetString("sharing_content_that_shows_any_dangerous_life_threatening_or_otherwise_risky_beha" +
+                        "vior", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to sharing phone numbers, addresses, other information of any person, without their consent.
+        /// </summary>
+        public static string sharing_phone_numbers_addresses_other_information_of_any_person_without_their_consent {
+            get {
+                return ResourceManager.GetString("sharing_phone_numbers_addresses_other_information_of_any_person_without_their_con" +
+                        "sent", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Showcasing your business on Barrway Marketplace platform offers increased visibility, access to a targeted audience, enhanced credibility, simplified marketing and customer acquisition, ready-to-use infrastructure and support, and expansion opportunities. It helps you reach more potential customers, build trust, and leverage the platform&apos;s existing marketing efforts while accessing a wider market and streamlining business operations..
+        /// </summary>
+        public static string Showcasing_your_business_on_Barrway_Marketplace_platform_offers_increased_visibility__access_to_a_targeted_audience__enhanced_credibility__simplified_marketing_and_customer_acquisition__ready_to_use_infrastructure_and_support__and_expansion_opportunities__It_helps_you_reach_more_potential_customers__build_trust__and_leverage_the_platform_s_existing_marketing_efforts_while_accessing_a_wider_market_and_streamlining_business_operations {
+            get {
+                return ResourceManager.GetString(@"Showcasing_your_business_on_Barrway_Marketplace_platform_offers_increased_visibility__access_to_a_targeted_audience__enhanced_credibility__simplified_marketing_and_customer_acquisition__ready_to_use_infrastructure_and_support__and_expansion_opportunities__It_helps_you_reach_more_potential_customers__build_trust__and_leverage_the_platform_s_existing_marketing_efforts_while_accessing_a_wider_market_and_streamlining_business_operations", resourceCulture);
             }
         }
         
@@ -1690,11 +5207,29 @@ namespace Barrway.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Sign Up for Free.
+        /// </summary>
+        public static string Sign_Up_for_Free {
+            get {
+                return ResourceManager.GetString("Sign_Up_for_Free", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Slot Duration in Mins.
         /// </summary>
         public static string Slot_Duration_in_Mins {
             get {
                 return ResourceManager.GetString("Slot Duration in Mins", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Slots overlapping!.
+        /// </summary>
+        public static string Slots_overlapping {
+            get {
+                return ResourceManager.GetString("Slots_overlapping", resourceCulture);
             }
         }
         
@@ -1708,11 +5243,57 @@ namespace Barrway.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Some error occurred!.
+        /// </summary>
+        public static string Some_error_occurred {
+            get {
+                return ResourceManager.GetString("Some_error_occurred", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Some thing went wrong please try again later !.
+        /// </summary>
+        public static string Some_thing_went_wrong_please_try_again_later {
+            get {
+                return ResourceManager.GetString("Some_thing_went_wrong_please_try_again_later", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Something went wrong.
+        /// </summary>
+        public static string Something_went_wrong {
+            get {
+                return ResourceManager.GetString("Something_went_wrong", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Sort.
         /// </summary>
         public static string Sort {
             get {
                 return ResourceManager.GetString("Sort", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Specifies which resource is displayed in the timeline/vertical view..
+        /// </summary>
+        public static string Specifies_which_resource_is_displayed_in_the_timeline_vertical_view {
+            get {
+                return ResourceManager.GetString("Specifies_which_resource_is_displayed_in_the_timeline_vertical_view", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Start exploring the diverse offerings by different businesses and book the services you need..
+        /// </summary>
+        public static string Start_exploring_the_diverse_offerings_by_different_businesses_and_book_the_services_you_need {
+            get {
+                return ResourceManager.GetString("Start_exploring_the_diverse_offerings_by_different_businesses_and_book_the_servic" +
+                        "es_you_need", resourceCulture);
             }
         }
         
@@ -1731,6 +5312,24 @@ namespace Barrway.Resources {
         public static string Step {
             get {
                 return ResourceManager.GetString("Step", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Step 1 of 5.
+        /// </summary>
+        public static string Step_1_of_5 {
+            get {
+                return ResourceManager.GetString("Step_1_of_5", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Student in this Slot.
+        /// </summary>
+        public static string Student_in_this_Slot {
+            get {
+                return ResourceManager.GetString("Student_in_this_Slot", resourceCulture);
             }
         }
         
@@ -1762,6 +5361,24 @@ namespace Barrway.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Subscribe as a Vendor.
+        /// </summary>
+        public static string Subscribe_as_a_Vendor {
+            get {
+                return ResourceManager.GetString("Subscribe_as_a_Vendor", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Subscribe Today.
+        /// </summary>
+        public static string Subscribe_Today {
+            get {
+                return ResourceManager.GetString("Subscribe_Today", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Subscription.
         /// </summary>
         public static string Subscription {
@@ -1771,11 +5388,57 @@ namespace Barrway.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Subscription Fee.
+        /// </summary>
+        public static string Subscription_Fee {
+            get {
+                return ResourceManager.GetString("Subscription_Fee", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Subscription payment history.
+        /// </summary>
+        public static string Subscription_payment_history {
+            get {
+                return ResourceManager.GetString("Subscription_payment_history", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Subscription plan for your company.
+        /// </summary>
+        public static string Subscription_plan_for_your_company {
+            get {
+                return ResourceManager.GetString("Subscription_plan_for_your_company", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Subscription Plans.
         /// </summary>
         public static string Subscription_Plans {
             get {
                 return ResourceManager.GetString("Subscription Plans", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Success.
+        /// </summary>
+        public static string Success {
+            get {
+                return ResourceManager.GetString("Success", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Summarizes the tasks completed by service providers, along with corresponding dates and compensation details..
+        /// </summary>
+        public static string Summarizes_the_tasks_completed_by_service_providers_along_with_corresponding_dates_and_compensation_details {
+            get {
+                return ResourceManager.GetString("Summarizes_the_tasks_completed_by_service_providers_along_with_corresponding_date" +
+                        "s_and_compensation_details", resourceCulture);
             }
         }
         
@@ -1798,6 +5461,52 @@ namespace Barrway.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to suspend or terminate a user’s access to the Platform or their Barrway Account upon any breach of these Terms.
+        /// </summary>
+        public static string suspend_or_terminate_a_user_s_access_to_the_Platform_or_their_Barrway_Account_upon_any_breach_of_these_Terms {
+            get {
+                return ResourceManager.GetString("suspend_or_terminate_a_user_s_access_to_the_Platform_or_their_Barrway_Account_upo" +
+                        "n_any_breach_of_these_Terms", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Table for users who can manage admin portal.
+        /// </summary>
+        public static string Table_for_users_who_can_manage_admin_portal {
+            get {
+                return ResourceManager.GetString("Table_for_users_who_can_manage_admin_portal", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Table for your event location (eg. Room A, Shop B).
+        /// </summary>
+        public static string Table_for_your_event_location_eg_Room_A_Shop_B {
+            get {
+                return ResourceManager.GetString("Table_for_your_event_location_eg_Room_A_Shop_B", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Table for your service (eg. massage, dentist, hair cut).
+        /// </summary>
+        public static string Table_for_your_service_eg_massage_dentist_hair_cut {
+            get {
+                return ResourceManager.GetString("Table_for_your_service_eg_massage_dentist_hair_cut", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Table shows your customers attendance record..
+        /// </summary>
+        public static string Table_shows_your_customers_attendance_record {
+            get {
+                return ResourceManager.GetString("Table_shows_your_customers_attendance_record", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Tags.
         /// </summary>
         public static string Tags {
@@ -1816,6 +5525,175 @@ namespace Barrway.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to The following terms and conditions are governed by the laws of the Hong Kong SAR.
+        ///                        These Terms of Use (including all referenced or linked policies, notices, guidelines, and forms, or those otherwise available on or through the Platform) (&quot;Terms&quot;) regulate your use of the websites and mobile applications operated by Barrway Limited (also referred to as &quot;Barrway,&quot; &quot;we,&quot; or &quot;us&quot;) (collectively, the &quot;Platform&quot;). These Terms and conditions govern the relationship between Vendors, Customer [rest of string was truncated]&quot;;.
+        /// </summary>
+        public static string The_following_terms_and_conditions_are_governed_by_the_laws_of_the_Hong_Kong_One {
+            get {
+                return ResourceManager.GetString("The_following_terms_and_conditions_are_governed_by_the_laws_of_the_Hong_Kong_One", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The is the calendar for all your events/booking. You can add/edit any booking here..
+        /// </summary>
+        public static string The_is_the_calendar_for_all_your_events_booking_You_can_add_edit_any_booking_here {
+            get {
+                return ResourceManager.GetString("The_is_the_calendar_for_all_your_events_booking_You_can_add_edit_any_booking_here" +
+                        "", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The offering of services related to the sale and delivery of cigarettes or tobacco products (&quot;Tobacco&quot;) is subject to the following conditions.
+        /// </summary>
+        public static string The_offering_of_services_related_to_the_sale_and_delivery_of_cigarettes_or_tobacco_products_Tobacco_is_subject_to_the_following_conditions {
+            get {
+                return ResourceManager.GetString("The_offering_of_services_related_to_the_sale_and_delivery_of_cigarettes_or_tobacc" +
+                        "o_products_Tobacco_is_subject_to_the_following_conditions", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to the page you are looking for not avaible!.
+        /// </summary>
+        public static string the_page_you_are_looking_for_not_avaible {
+            get {
+                return ResourceManager.GetString("the_page_you_are_looking_for_not_avaible", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The password and confirmation password did not matched..
+        /// </summary>
+        public static string The_password_and_confirmation_password_did_not_matched {
+            get {
+                return ResourceManager.GetString("The_password_and_confirmation_password_did_not_matched", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The password must be at least 6 characters long.
+        /// </summary>
+        public static string The_password_must_be_at_least_characters_long {
+            get {
+                return ResourceManager.GetString("The_password_must_be_at_least_characters_long", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The Platform may feature links to third-party products, websites, services, and offers. By engaging with these third-party links, you acknowledge and agree to do so at your own risk. These links lead to products, websites, and services that are not owned or controlled by us. Barrway does not exercise control over, nor does it endorse, these third-party websites or links. Consequently, Barrway is not responsible for the content, functionality, security, services, privacy policies, or other practices of these [rest of string was truncated]&quot;;.
+        /// </summary>
+        public static string The_Platform_may_feature_links_to_third_party_products_websites_services_and_offers_By_engaging_with_these_third_party_links_you_acknowledge_and_agree_to_do_so_at_your_own_risk_These_links_lead {
+            get {
+                return ResourceManager.GetString("The_Platform_may_feature_links_to_third_party_products_websites_services_and_offe" +
+                        "rs_By_engaging_with_these_third_party_links_you_acknowledge_and_agree_to_do_so_a" +
+                        "t_your_own_risk_These_links_lead", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The Platform will retain data belonging to Vendors with expired subscriptions for a period of six calendar months. If Vendors wish to regain access to their data after their subscription has lapsed, they may contact Barrway. However, they will be required to pay the subscription fee covering the period from the date of their un subscription to the current date..
+        /// </summary>
+        public static string The_Platform_will_retain_data_belonging_to_Vendors_with_expired_subscriptions_for_a_period_of_six_calendar_months_If_Vendors_wish_to_regain_access_to_their_data_after_their_subscription_has_lapsed_they_may_contact_Barrway_However_they_will_be_required_to_pay_the_subscription_fee_covering_the_period_from_the_date_of_their_un_subscription_to_the_current_date {
+            get {
+                return ResourceManager.GetString(@"The_Platform_will_retain_data_belonging_to_Vendors_with_expired_subscriptions_for_a_period_of_six_calendar_months_If_Vendors_wish_to_regain_access_to_their_data_after_their_subscription_has_lapsed_they_may_contact_Barrway_However_they_will_be_required_to_pay_the_subscription_fee_covering_the_period_from_the_date_of_their_un_subscription_to_the_current_date", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The Service and Platform may experience limitations, delays, and other issues commonly associated with internet and electronic communications, including problems such as your device or the third party provider&apos;s device being faulty, disconnected, out of range, switched off, or malfunctioning. Barrway is not responsible for any delays, failures in delivery, damages, or losses resulting from such issues..
+        /// </summary>
+        public static string The_Service_and_Platform_may_experience_limitations_delays_and_other_issues_commonly_associated_with_internet_and_electronic_communications {
+            get {
+                return ResourceManager.GetString("The_Service_and_Platform_may_experience_limitations_delays_and_other_issues_commo" +
+                        "nly_associated_with_internet_and_electronic_communications", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The white area is the available time. Please click on the available time to book..
+        /// </summary>
+        public static string The_white_area_is_the_available_time_Please_click_on_the_available_time_to_book {
+            get {
+                return ResourceManager.GetString("The_white_area_is_the_available_time_Please_click_on_the_available_time_to_book", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to These services may be delivered directly by Barrway or by an independent third-party vendor..
+        /// </summary>
+        public static string These_services_may_be_delivered_directly_by_Barrway_or_by_an_independent_third_party_vendor {
+            get {
+                return ResourceManager.GetString("These_services_may_be_delivered_directly_by_Barrway_or_by_an_independent_third_pa" +
+                        "rty_vendor", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Third Party Links and Websites.
+        /// </summary>
+        public static string Third_Party_Links_and_Websites {
+            get {
+                return ResourceManager.GetString("Third_Party_Links_and_Websites", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This image will appear as the thumbnail for your calendar in the Marketplace..
+        /// </summary>
+        public static string This_image_will_appear_as_the_thumbnail_for_your_calendar_in_the_Marketplace {
+            get {
+                return ResourceManager.GetString("This_image_will_appear_as_the_thumbnail_for_your_calendar_in_the_Marketplace", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This is a dashboard for the information related to your company..
+        /// </summary>
+        public static string This_is_a_dashboard_for_the_information_related_to_your_company {
+            get {
+                return ResourceManager.GetString("This_is_a_dashboard_for_the_information_related_to_your_company", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This is a dashboard for your calendar upcoming booking information..
+        /// </summary>
+        public static string This_is_a_dashboard_for_your_calendar_upcoming_booking_information {
+            get {
+                return ResourceManager.GetString("This_is_a_dashboard_for_your_calendar_upcoming_booking_information", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This is your subscription with our Barrway.com service.
+        /// </summary>
+        public static string This_is_your_subscription_with_our_Barrway_com_service {
+            get {
+                return ResourceManager.GetString("This_is_your_subscription_with_our_Barrway_com_service", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This page url already exist !.
+        /// </summary>
+        public static string This_page_url_already_exist {
+            get {
+                return ResourceManager.GetString("This_page_url_already_exist", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This photo will be seen in market place.
+        /// </summary>
+        public static string This_photo_will_be_seen_in_market_place {
+            get {
+                return ResourceManager.GetString("This_photo_will_be_seen_in_market_place", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to This profile page will be visible by public if you choose “yes”.
         /// </summary>
         public static string This_profile_page_will_be_visible_by_public_if_you_choose_yes {
@@ -1825,11 +5703,135 @@ namespace Barrway.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to This setting determines the latest time your calendar displays each day. Events scheduled after this time won&apos;t be visible to users..
+        /// </summary>
+        public static string This_setting_determines_the_latest_time_your_calendar_displays_each_day_Events_scheduled_after_this_time_won_t_be_visible_to_users {
+            get {
+                return ResourceManager.GetString("This_setting_determines_the_latest_time_your_calendar_displays_each_day_Events_sc" +
+                        "heduled_after_this_time_won_t_be_visible_to_users", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to through your new online portal and manage all aspects of customer interactions effortlessly..
+        /// </summary>
+        public static string through_your_new_online_portal_and_manage_all_aspects_of_customer_interactions_effortlessly {
+            get {
+                return ResourceManager.GetString("through_your_new_online_portal_and_manage_all_aspects_of_customer_interactions_ef" +
+                        "fortlessly", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Ticketing system and room booking for restaurant.
+        /// </summary>
+        public static string Ticketing_system_and_room_booking_for_restaurant {
+            get {
+                return ResourceManager.GetString("Ticketing_system_and_room_booking_for_restaurant", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Ticketing system and room booking for restaurant.
+        /// </summary>
+        public static string Ticketing_system_and_room_booking_forrestaurant {
+            get {
+                return ResourceManager.GetString("Ticketing_system_and_room_booking_forrestaurant", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Ticketing system to any kind of counter services.
+        /// </summary>
+        public static string Ticketing_system_to_any_kind_of_counter_services {
+            get {
+                return ResourceManager.GetString("Ticketing_system_to_any_kind_of_counter_services", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Ticketing system to any kind of services.
+        /// </summary>
+        public static string Ticketing_system_to_any_kind_of_services {
+            get {
+                return ResourceManager.GetString("Ticketing_system_to_any_kind_of_services", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Timeline Resource View.
         /// </summary>
         public static string Timeline_Resource_View {
             get {
-                return ResourceManager.GetString("Timeline Resource View", resourceCulture);
+                return ResourceManager.GetString("Timeline_Resource_View", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Timeline View.
+        /// </summary>
+        public static string Timeline_View {
+            get {
+                return ResourceManager.GetString("Timeline_View", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to To date.
+        /// </summary>
+        public static string To_date {
+            get {
+                return ResourceManager.GetString("To_date", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to to Join their Company.
+        /// </summary>
+        public static string to_Join_their_Company {
+            get {
+                return ResourceManager.GetString("to_Join_their_Company", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to To offer services related to the sale and delivery of alcohol (&quot;Alcohol&quot;), service providers must ensure that customers meet the legal age requirement.
+        /// </summary>
+        public static string To_offer_services_related_to_the_sale_and_delivery_of_alcohol_Alcohol_service_providers_must_ensure_that_customers_meet_the_legal_age_requirement {
+            get {
+                return ResourceManager.GetString("To_offer_services_related_to_the_sale_and_delivery_of_alcohol_Alcohol_service_pro" +
+                        "viders_must_ensure_that_customers_meet_the_legal_age_requirement", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to To the extent permitted by law, Barrway (which includes its employees, directors, agents, representatives, affiliates, and parent company) excludes all liability for loss or damage that you or any third party may incur in connection with our Platform, our services, and any website linked to our Platform. Your sole remedy in relation to the use of the Platform is to discontinue its use. Barrway and its associated entities will not be liable for any indirect, special, incidental, consequential, or exemplary d [rest of string was truncated]&quot;;.
+        /// </summary>
+        public static string To_the_extent_permitted_by_law_Barrway_which_includes_its_employees_directors_agents_representatives_affiliates_and_parent_company_excludes_all_liability_for_loss_or_damage_ {
+            get {
+                return ResourceManager.GetString("To_the_extent_permitted_by_law_Barrway_which_includes_its_employees_directors_age" +
+                        "nts_representatives_affiliates_and_parent_company_excludes_all_liability_for_los" +
+                        "s_or_damage_", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to To use the Platform, you must create a Barrway account. During registration, you will be required to provide personal information including a valid email address, mobile phone number, and a unique password. It is crucial that you do not share your unique password with anyone and keep it confidential at all times. You are solely responsible for the security of your password. Except in cases of fraud or abuse for which you are not at fault, you are responsible for all orders made under your Barrway account..
+        /// </summary>
+        public static string To_use_the_Platform_you_must_create_a_Barrway_account_During_registration_you_will_be_required_to_provide_personal_information_including_a_valid_email_address_mobile_phone_number_and_a_unique_password_It_is_crucial_that_you_do_not_share_your_unique_password_with_anyone_and_keep_it_confidential_at_all_times_You_are_solely_responsible_for_the_security_of_your_password_Except_in_cases_of_fraud_or_abuse_for_which_you_are_not_at_fault_you_are_responsible_for_all_orders_made_under_your_Barrway_account {
+            get {
+                return ResourceManager.GetString(@"To_use_the_Platform_you_must_create_a_Barrway_account_During_registration_you_will_be_required_to_provide_personal_information_including_a_valid_email_address_mobile_phone_number_and_a_unique_password_It_is_crucial_that_you_do_not_share_your_unique_password_with_anyone_and_keep_it_confidential_at_all_times_You_are_solely_responsible_for_the_security_of_your_password_Except_in_cases_of_fraud_or_abuse_for_which_you_are_not_at_fault_you_are_responsible_for_all_orders_made_under_your_Barrway_account", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Tobacco-related services are only offered in jurisdictions where it is legally permissible. Barrway does not endorse, promote, or encourage the purchase or use of Tobacco through its Platform..
+        /// </summary>
+        public static string Tobacco_related_services_are_only_offered_in_jurisdictions_where_it_is_legally_permissible_Barrway_does_not_endorse_promote_or_encourage_the_purchase_or_use_of_Tobacco_through_its_Platform {
+            get {
+                return ResourceManager.GetString("Tobacco_related_services_are_only_offered_in_jurisdictions_where_it_is_legally_pe" +
+                        "rmissible_Barrway_does_not_endorse_promote_or_encourage_the_purchase_or_use_of_T" +
+                        "obacco_through_its_Platform", resourceCulture);
             }
         }
         
@@ -1843,11 +5845,104 @@ namespace Barrway.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Transform how you manage your bookings, payments, and customer relations with Barrway. Sign up today and see the difference!.
+        /// </summary>
+        public static string Transform_how_you_manage_your_bookings__payments__and_customer_relations_with_Barrway__Sign_up_today_and_see_the_difference {
+            get {
+                return ResourceManager.GetString("Transform_how_you_manage_your_bookings__payments__and_customer_relations_with_Bar" +
+                        "rway__Sign_up_today_and_see_the_difference", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Trusted and enjoy by these companies.
         /// </summary>
         public static string Trusted_and_enjoy_by_these_companies {
             get {
                 return ResourceManager.GetString("Trusted and enjoy by these companies", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Twitter Url.
+        /// </summary>
+        public static string Twitter_Url {
+            get {
+                return ResourceManager.GetString("Twitter_Url", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Unable to register this user.
+        /// </summary>
+        public static string Unable_to_register_this_user {
+            get {
+                return ResourceManager.GetString("Unable_to_register_this_user", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Under the Barrway platform, Vendors may charge fees for participation in services or events. If a Customer intends to make a purchase, the Customer may also need to provide your credit card details depending on the selected payment method. When a Customer pays a fee to a Vendor via Barrway, the Customer authorizes the Vendor (and the Vendor&apos;s chosen payment service provider) to charge the designated payment method for the total amount due, including any applicable taxes and charges. Payments to Vendors thro [rest of string was truncated]&quot;;.
+        /// </summary>
+        public static string Under_the_Barrway_platform_Vendors_may_charge_fees_for_participation_in_services_or_events_If_a_Customer_intends_to_make_a_purchase_the_Customer_may_also_need_to_provide_your_credit_card_details_depending {
+            get {
+                return ResourceManager.GetString("Under_the_Barrway_platform_Vendors_may_charge_fees_for_participation_in_services_" +
+                        "or_events_If_a_Customer_intends_to_make_a_purchase_the_Customer_may_also_need_to" +
+                        "_provide_your_credit_card_details_depending", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Update billing info.
+        /// </summary>
+        public static string Update_billing_info {
+            get {
+                return ResourceManager.GetString("Update_billing_info", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Update your Card details.
+        /// </summary>
+        public static string Update_your_Card_details {
+            get {
+                return ResourceManager.GetString("Update_your_Card_details", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Upgrade your plan to add more admin(s)..
+        /// </summary>
+        public static string Upgrade_you_plan_to_add_more_admin {
+            get {
+                return ResourceManager.GetString("Upgrade_you_plan_to_add_more_admin", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Upgrade your plan to create a new company..
+        /// </summary>
+        public static string Upgrade_your_plan_to_creat_a_new_company {
+            get {
+                return ResourceManager.GetString("Upgrade_your_plan_to_creat_a_new_company", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Upload.
+        /// </summary>
+        public static string Upload {
+            get {
+                return ResourceManager.GetString("Upload", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Upload Attachments.
+        /// </summary>
+        public static string Upload_Attachments {
+            get {
+                return ResourceManager.GetString("Upload_Attachments", resourceCulture);
             }
         }
         
@@ -1861,11 +5956,105 @@ namespace Barrway.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Upon completing the registration process, Barrway users can become Vendors by subscribing to the Platform with a &quot;company&quot; profile. Each subscription allows for the creation of one or multiple companies, depending on the selected package..
+        /// </summary>
+        public static string Upon_completing_the_registration_process_Barrway_users_can_become_Vendors_by_subscribing_to_the_Platform_with_a_company_profile_Each_subscription_allows_for_the_creation_of_one_or_multiple_companies_depending_on_the_selected_package {
+            get {
+                return ResourceManager.GetString("Upon_completing_the_registration_process_Barrway_users_can_become_Vendors_by_subs" +
+                        "cribing_to_the_Platform_with_a_company_profile_Each_subscription_allows_for_the_" +
+                        "creation_of_one_or_multiple_companies_depending_on_the_selected_package", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Upon the termination of their subscription, Vendors will lose access to the Platform and all data stored within it once the subscription period concludes..
+        /// </summary>
+        public static string Upon_the_termination_of_their_subscription_Vendors_will_lose_access_to_the_Platform_and_all_data_stored_within_it_once_the_subscription_period_concludes {
+            get {
+                return ResourceManager.GetString("Upon_the_termination_of_their_subscription_Vendors_will_lose_access_to_the_Platfo" +
+                        "rm_and_all_data_stored_within_it_once_the_subscription_period_concludes", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to use of the Platform.
+        /// </summary>
+        public static string use_of_the_Platform {
+            get {
+                return ResourceManager.GetString("use_of_the_Platform", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Use of the platform and Barrway account.
+        /// </summary>
+        public static string Use_of_the_platform_and_Barrway_account {
+            get {
+                return ResourceManager.GetString("Use_of_the_platform_and_Barrway_account", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to use of the Services.
+        /// </summary>
+        public static string use_of_the_Services {
+            get {
+                return ResourceManager.GetString("use_of_the_Services", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Use our setup service to quickly get your website and booking calendar up and running, or customize them on your own..
+        /// </summary>
+        public static string Use_our_setup_service_to_quickly_get_your_website_and_booking_calendar_up_and_running__or_customize_them_on_your_own {
+            get {
+                return ResourceManager.GetString("Use_our_setup_service_to_quickly_get_your_website_and_booking_calendar_up_and_run" +
+                        "ning__or_customize_them_on_your_own", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Use Restrictions.
+        /// </summary>
+        public static string Use_Restrictions {
+            get {
+                return ResourceManager.GetString("Use_Restrictions", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Use this to up multiple events in the calendar..
+        /// </summary>
+        public static string Use_this_to_up_multiple_events_in_the_calendar {
+            get {
+                return ResourceManager.GetString("Use_this_to_up_multiple_events_in_the_calendar", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to User.
         /// </summary>
         public static string User {
             get {
                 return ResourceManager.GetString("User", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to User Access to Information.
+        /// </summary>
+        public static string User_Access_to_Information {
+            get {
+                return ResourceManager.GetString("User_Access_to_Information", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to User Id.
+        /// </summary>
+        public static string User_Id {
+            get {
+                return ResourceManager.GetString("User_Id", resourceCulture);
             }
         }
         
@@ -1879,11 +6068,198 @@ namespace Barrway.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to User name is already taken.
+        /// </summary>
+        public static string User_name_is_already_taken {
+            get {
+                return ResourceManager.GetString("User_name_is_already_taken", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to User not registered with barrway..
+        /// </summary>
+        public static string User_not_registered_with_barrway {
+            get {
+                return ResourceManager.GetString("User_not_registered_with_barrway", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Users are required to ensure that your credit and debit cards have sufficient funds to cover the cost of an order. Barrway is responsible for managing payments on our Platform, including handling refunds, chargebacks, cancellations, and resolving disputes, provided these actions are reasonable, justifiable, and in line with our Terms..
+        /// </summary>
+        public static string Users_are_required_to_ensure_that_your_credit_and_debit_cards_have_sufficient_funds_to_cover_the_cost_of_an_order {
+            get {
+                return ResourceManager.GetString("Users_are_required_to_ensure_that_your_credit_and_debit_cards_have_sufficient_fun" +
+                        "ds_to_cover_the_cost_of_an_order", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to using the Platform in any way that violates local, state, or federal laws, rules, or regulations, or for any false, deceptive, misleading, or fraudulent purposes.
+        /// </summary>
+        public static string using_the_Platform_in_any_way_that_violates_local_state_or_federal_laws_rules_or_regulations_or_for_any_false_deceptive_misleading_or_fraudulent_purposes {
+            get {
+                return ResourceManager.GetString("using_the_Platform_in_any_way_that_violates_local_state_or_federal_laws_rules_or_" +
+                        "regulations_or_for_any_false_deceptive_misleading_or_fraudulent_purposes", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Vaid till.
+        /// </summary>
+        public static string Vaid_till {
+            get {
+                return ResourceManager.GetString("Vaid_till", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Valid.
+        /// </summary>
+        public static string Valid {
+            get {
+                return ResourceManager.GetString("Valid", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Validation Error.
+        /// </summary>
+        public static string Validation_Error {
+            get {
+                return ResourceManager.GetString("Validation_Error", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Validity in months.
+        /// </summary>
+        public static string Validity_in_months {
+            get {
+                return ResourceManager.GetString("Validity_in_months", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to varification email has been sent to.
+        /// </summary>
+        public static string varification_email_has_been_sent_to {
+            get {
+                return ResourceManager.GetString("varification_email_has_been_sent_to", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Vendor Data Ownership.
+        /// </summary>
+        public static string Vendor_Data_Ownership {
+            get {
+                return ResourceManager.GetString("Vendor_Data_Ownership", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Vendor’s Representations and Liability.
+        /// </summary>
+        public static string Vendor_s_Representations_and_Liability {
+            get {
+                return ResourceManager.GetString("Vendor_s_Representations_and_Liability", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Vendors.
+        /// </summary>
+        public static string Vendors {
+            get {
+                return ResourceManager.GetString("Vendors", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Vendors are required to pay a Subscription Fee to access the Platform. This fee recurs regularly—monthly, quarterly, or annually—as chosen during the registration process. Vendors have the option to subscribe by purchasing a plan directly on Barrway.com, or through Platform Representatives in an offline manner. Please note that Subscription Fees are subject to change; any changes will be announced via platform updates or emails in advance. All fees are charged in Hong Kong dollars and company subscriptions  [rest of string was truncated]&quot;;.
+        /// </summary>
+        public static string Vendors_are_required_to_pay_a_Subscription_Fee_to_access_the_Platform_This_fee_recurs_regularly_monthly {
+            get {
+                return ResourceManager.GetString("Vendors_are_required_to_pay_a_Subscription_Fee_to_access_the_Platform_This_fee_re" +
+                        "curs_regularly_monthly", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Vendors are solely accountable for the preparation, condition, and quality of Services and/or Goods provided to you. Barrway is not responsible or liable for any loss, damage, expenses, costs, or fees that may arise from your contractual relationship with the Vendor..
+        /// </summary>
+        public static string Vendors_are_solely_accountable_for_the_preparation_condition_and_quality_of_Services_and_or_Goods_provided_to_you {
+            get {
+                return ResourceManager.GetString("Vendors_are_solely_accountable_for_the_preparation_condition_and_quality_of_Servi" +
+                        "ces_and_or_Goods_provided_to_you", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Vendors must provide accurate descriptions of their services on the Platform, including any relevant terms, conditions, or restrictions. They are responsible for ensuring that all services booked by Customers are delivered in accordance with the provided descriptions..
+        /// </summary>
+        public static string Vendors_must_provide_accurate_descriptions_of_their_services_on_the_Platform_including_any_relevant_terms_conditions_or_restrictions_They_are_responsible_for_ensuring_that_all_services_booked_by_Customers_are_delivered_in_accordance_with_the_provided_descriptions {
+            get {
+                return ResourceManager.GetString(@"Vendors_must_provide_accurate_descriptions_of_their_services_on_the_Platform_including_any_relevant_terms_conditions_or_restrictions_They_are_responsible_for_ensuring_that_all_services_booked_by_Customers_are_delivered_in_accordance_with_the_provided_descriptions", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Vendors retain ownership of their Customers’ data. During their subscription period, Vendors can access the data in the Platform and download this data from the Platform, enabling them to maintain records both online and offline..
+        /// </summary>
+        public static string Vendors_retain_ownership_of_their_Customers_data_During_their_subscription_period_Vendors_can_access_the_data_in_the_Platform_and_download_this_data_from_the_Platform_enabling_them_to_maintain_records_both_online_and_offline {
+            get {
+                return ResourceManager.GetString("Vendors_retain_ownership_of_their_Customers_data_During_their_subscription_period" +
+                        "_Vendors_can_access_the_data_in_the_Platform_and_download_this_data_from_the_Pla" +
+                        "tform_enabling_them_to_maintain_records_both_online_and_offline", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Vendors utilizing our payment gateway to receive payments from participants (Customers) must cover both the payment gateway transaction fees and Barrway transaction fees. Payments from participants are processed and transferred to Vendors after deduction of these fees, on a monthly or quarterly basis..
+        /// </summary>
+        public static string Vendors_utilizing_our_payment_gateway_to_receive_payments_from_participants_Customers_must_cover {
+            get {
+                return ResourceManager.GetString("Vendors_utilizing_our_payment_gateway_to_receive_payments_from_participants_Custo" +
+                        "mers_must_cover", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Verification email not sent. Please try again after some time..
+        /// </summary>
+        public static string Verification_email_not_sent_Please_try_again_after_some_time {
+            get {
+                return ResourceManager.GetString("Verification_email_not_sent_Please_try_again_after_some_time", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Verify OTP.
+        /// </summary>
+        public static string Verify_OTP {
+            get {
+                return ResourceManager.GetString("Verify_OTP", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Verify your email.
         /// </summary>
         public static string Verify_your_email {
             get {
                 return ResourceManager.GetString("Verify your email", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Verify your mobile no.
+        /// </summary>
+        public static string Verify_your_mobile_no {
+            get {
+                return ResourceManager.GetString("Verify_your_mobile_no", resourceCulture);
             }
         }
         
@@ -1897,6 +6273,15 @@ namespace Barrway.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Vertical View.
+        /// </summary>
+        public static string Vertical_View {
+            get {
+                return ResourceManager.GetString("Vertical_View", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to View.
         /// </summary>
         public static string View {
@@ -1906,11 +6291,59 @@ namespace Barrway.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Visa.
+        /// </summary>
+        public static string Visa {
+            get {
+                return ResourceManager.GetString("Visa", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Vouchers are non-transferable, non-exchangeable, non-refundable, and cannot be converted into cash..
+        /// </summary>
+        public static string Vouchers_are_non_transferable_non_exchangeable_non_refundable_and_cannot_be_converted_into_cash {
+            get {
+                return ResourceManager.GetString("Vouchers_are_non_transferable_non_exchangeable_non_refundable_and_cannot_be_conve" +
+                        "rted_into_cash", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Vouchers, Discounts, Promotions, and Gift Cards.
+        /// </summary>
+        public static string Vouchers_Discounts_Promotions_and_Gift_Cards {
+            get {
+                return ResourceManager.GetString("Vouchers_Discounts_Promotions_and_Gift_Cards", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Vouchers may not be valid in conjunction with other promotions, discounts, or additional vouchers. Furthermore, specific terms and conditions may apply to Vouchers, including those that are vendor-specific..
+        /// </summary>
+        public static string Vouchers_may_not_be_valid_in_conjunction_with_other_promotions_discounts_or_additional_vouchers {
+            get {
+                return ResourceManager.GetString("Vouchers_may_not_be_valid_in_conjunction_with_other_promotions_discounts_or_addit" +
+                        "ional_vouchers", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Way of use.
         /// </summary>
         public static string Way_of_use {
             get {
                 return ResourceManager.GetString("Way of use", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to We encountered a validation error while processing your request. This is usually due to a mismatch or missing anti-forgery token..
+        /// </summary>
+        public static string We_encountered_a_validation_error_while_processing_your_request_This_is_usually_due_to_a_mismatch_or_missing_anti_forgery_token {
+            get {
+                return ResourceManager.GetString("We_encountered_a_validation_error_while_processing_your_request_This_is_usually_d" +
+                        "ue_to_a_mismatch_or_missing_anti_forgery_token", resourceCulture);
             }
         }
         
@@ -1942,11 +6375,75 @@ namespace Barrway.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Website Details Saved Successfully!.
+        /// </summary>
+        public static string Website_Details_Saved_Successfully {
+            get {
+                return ResourceManager.GetString("Website_Details_Saved_Successfully", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Website is in progress. Stay tuned!.
+        /// </summary>
+        public static string Website_is_in_progress_Stay_tuned {
+            get {
+                return ResourceManager.GetString("Website_is_in_progress_Stay_tuned", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Website visits.
         /// </summary>
         public static string Website_visits {
             get {
                 return ResourceManager.GetString("Website visits", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Wechat Url.
+        /// </summary>
+        public static string Wechat_Url {
+            get {
+                return ResourceManager.GetString("Wechat_Url", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to What is the purpose of your calendar?.
+        /// </summary>
+        public static string What_is_the_purpose_of_your_calendar {
+            get {
+                return ResourceManager.GetString("What_is_the_purpose_of_your_calendar", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to What we do.
+        /// </summary>
+        public static string What_we_do {
+            get {
+                return ResourceManager.GetString("What_we_do", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to When you set your calendar to public, it becomes accessible to all users and searchable in the Marketplace..
+        /// </summary>
+        public static string When_you_set_your_calendar_to_public_it_becomes_accessible_to_all_users_and_searchable_in_the_Marketplace {
+            get {
+                return ResourceManager.GetString("When_you_set_your_calendar_to_public_it_becomes_accessible_to_all_users_and_searc" +
+                        "hable_in_the_Marketplace", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Who we are.
+        /// </summary>
+        public static string Who_we_are {
+            get {
+                return ResourceManager.GetString("Who_we_are", resourceCulture);
             }
         }
         
@@ -1969,6 +6466,33 @@ namespace Barrway.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Year.
+        /// </summary>
+        public static string Year {
+            get {
+                return ResourceManager.GetString("Year", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Year View.
+        /// </summary>
+        public static string Year_View {
+            get {
+                return ResourceManager.GetString("Year_View", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Yearly.
+        /// </summary>
+        public static string Yearly {
+            get {
+                return ResourceManager.GetString("Yearly", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Yes.
         /// </summary>
         public static string Yes {
@@ -1978,11 +6502,196 @@ namespace Barrway.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to You acknowledge and agree that all content on the Barrway Platform is provided &quot;as is&quot; and &quot;as available,&quot; and that your use of or reliance on the Platform and any content, goods, products, or services accessed or obtained through it is at your own risk and discretion. Images and photographs of goods on the Platform are for illustrative purposes only and may not precisely represent the actual goods..
+        /// </summary>
+        public static string You_acknowledge_and_agree_that_all_content_on_the_Barrway_Platform_is_provided__as_is__and__as_available__and_that_your_use_of_or_reliance_on_the_Platform_and_any_content__goods__products__or_services_accessed_or_obtained_through_it_is_at_your_own_risk_and_discretion__Images_and_photographs_of_goods_on_the_Platform_are_for_illustrative_purposes_only_and_may_not_precisely_represent_the_actual_goods {
+            get {
+                return ResourceManager.GetString(@"You_acknowledge_and_agree_that_all_content_on_the_Barrway_Platform_is_provided__as_is__and__as_available__and_that_your_use_of_or_reliance_on_the_Platform_and_any_content__goods__products__or_services_accessed_or_obtained_through_it_is_at_your_own_risk_and_discretion__Images_and_photographs_of_goods_on_the_Platform_are_for_illustrative_purposes_only_and_may_not_precisely_represent_the_actual_goods", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You agree and consent to Barrway and any of its affiliated companies collecting, using, processing, and disclosing your Personal Data in accordance with these Terms and as further detailed in our.
+        /// </summary>
+        public static string You_agree_and_consent_to_Barrway_and_any_of_its_affiliated_companies_collecting_using_processing_and_disclosing_your_Personal_Data_in_accordance_with_these_Terms_and_as_further_detailed_in_our {
+            get {
+                return ResourceManager.GetString("You_agree_and_consent_to_Barrway_and_any_of_its_affiliated_companies_collecting_u" +
+                        "sing_processing_and_disclosing_your_Personal_Data_in_accordance_with_these_Terms" +
+                        "_and_as_further_detailed_in_our", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You agree to indemnify, defend, and hold harmless Barrway and its directors, officers, employees, representatives, agents, and affiliates from any and all third party actions, claims, liabilities, damages, penalties, and/or costs (including, but not limited to, legal fees) arising from or related to your.
+        /// </summary>
+        public static string You_agree_to_indemnify_defend_and_hold_harmless_Barrway_and_its_directors_officers_employees_representatives_agents_and_affiliates_from_any_and_all_third_party_actions_claims_liabilities_damages_penalties_and {
+            get {
+                return ResourceManager.GetString("You_agree_to_indemnify_defend_and_hold_harmless_Barrway_and_its_directors_officer" +
+                        "s_employees_representatives_agents_and_affiliates_from_any_and_all_third_party_a" +
+                        "ctions_claims_liabilities_damages_penalties_and", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You are assigned a new Company!.
+        /// </summary>
+        public static string You_are_assigned_a_new_Company {
+            get {
+                return ResourceManager.GetString("You_are_assigned_a_new_Company", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You can contact us through the contact page on the Barrway website..
+        /// </summary>
+        public static string You_can_contact_us_through_the_contact_page_on_the_Barrway_website {
+            get {
+                return ResourceManager.GetString("You_can_contact_us_through_the_contact_page_on_the_Barrway_website", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You can create custom tags to enhance searchability in the Marketplace..
+        /// </summary>
+        public static string You_can_create_custom_tags_to_enhance_searchability_in_the_Marketplace {
+            get {
+                return ResourceManager.GetString("You_can_create_custom_tags_to_enhance_searchability_in_the_Marketplace", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You can only create.
+        /// </summary>
+        public static string You_can_only_create {
+            get {
+                return ResourceManager.GetString("You_can_only_create", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You can set up a website to showcase your service and company information..
+        /// </summary>
+        public static string You_can_set_up_a_website_to_showcase_your_service_and_company_information {
+            get {
+                return ResourceManager.GetString("You_can_set_up_a_website_to_showcase_your_service_and_company_information", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You can&apos;t book this session.
+        /// </summary>
+        public static string You_can_t_book_this_session {
+            get {
+                return ResourceManager.GetString("You_can_t_book_this_session", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You can&apos;t invite your business..
+        /// </summary>
+        public static string You_can_t_invite_your_business {
+            get {
+                return ResourceManager.GetString("You_can_t_invite_your_business", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You do not have any package for your customers..
+        /// </summary>
+        public static string You_do_not_haveany_package_for_your_customers {
+            get {
+                return ResourceManager.GetString("You_do_not_haveany_package_for_your_customers", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You have already booked this course!.
+        /// </summary>
+        public static string You_have_already_booked_this_course {
+            get {
+                return ResourceManager.GetString("You_have_already_booked_this_course", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You have already created maximum no. of calendars in your current package. Please upgrade you package to create more calendars..
+        /// </summary>
+        public static string You_have_already_created_maximum_no_of_calendars_in_your_current_package_Please_upgrade_your_package_to_create_more_calendars {
+            get {
+                return ResourceManager.GetString("You_have_already_created_maximum_no_of_calendars_in_your_current_package_Please_u" +
+                        "pgrade_your_package_to_create_more_calendars", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You have already invited maximum admins allowed..
+        /// </summary>
+        public static string You_have_already_invited_maximum_admins_allowed {
+            get {
+                return ResourceManager.GetString("You_have_already_invited_maximum_admins_allowed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You have reached maximum limit of verification SMS please try after 2 Hrs..
+        /// </summary>
+        public static string You_have_reached_maximum_limit_of_verification_SMS_please_try_after_2_Hrs {
+            get {
+                return ResourceManager.GetString("You_have_reached_maximum_limit_of_verification_SMS_please_try_after_2_Hrs", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You have received a Business Invite from.
+        /// </summary>
+        public static string You_have_received_a_Business_Invite_from {
+            get {
+                return ResourceManager.GetString("You_have_received_a_Business_Invite_from", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to You have successfully authenticated, Finish the last step of your registration.
         /// </summary>
         public static string You_have_successfully_authenticated__Finish_the_last_step_of_your_registration {
             get {
                 return ResourceManager.GetString("You have successfully authenticated, Finish the last step of your registration", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You may edit your calendar setting here (e.g. calendar display time, format).
+        /// </summary>
+        public static string You_may_edit_your_calendar_setting_here_eg_calendar_display_time_format {
+            get {
+                return ResourceManager.GetString("You_may_edit_your_calendar_setting_here_eg_calendar_display_time_format", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You subscription plan is expired! Renew your subscription to continue..
+        /// </summary>
+        public static string You_subscription_plan_is_expired_Renew_yoursubscription_to_continue {
+            get {
+                return ResourceManager.GetString("You_subscription_plan_is_expired_Renew_yoursubscription_to_continue", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your comments.
+        /// </summary>
+        public static string Your_comments {
+            get {
+                return ResourceManager.GetString("Your_comments", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your email.
+        /// </summary>
+        public static string Your_email {
+            get {
+                return ResourceManager.GetString("Your_email", resourceCulture);
             }
         }
         
