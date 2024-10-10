@@ -6,6 +6,11 @@ using System.Threading.Tasks;
 
 namespace Barrway.DTO.BusinessModels
 {
+    public class SettlementCompanyReqModel
+    {
+        public string FromDate { get; set; }
+        public string ToDate { get; set; }
+    }
     public class SattlementCompanyModel
     {
         public string USER_ID { get; set; }
@@ -31,5 +36,11 @@ namespace Barrway.DTO.BusinessModels
         public string CALENDAR_NAME { get; set; }
         public string CALENDAR_CODE { get; set; }
         public List<SattlementCompanyModel> sattlementCompanyModels { get; set; }
+    }
+    public class UpdateInvoiceStatusRequestModel
+    {
+        public string INVOICE_ID { get; set; }
+        public string INVOICE_STATUS { get; set; }
+        public string INVOICE_REMARKS { get; set; }
     }
 }

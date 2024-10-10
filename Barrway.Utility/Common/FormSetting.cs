@@ -55,7 +55,9 @@ namespace Barrway.Utility.Common
         QUEUE_SESSION_MAPPING = 2346,
         TICKET_MASTER = 2347,
         SESSION_REVIEWS = 2354,
-        INBOX = 2356
+        INBOX = 2356,
+        COMPANY_ACCOUNT_DETAILS = 2362,
+        WEBHOOK_LOG = 2363
     }
 
     public enum FormAction

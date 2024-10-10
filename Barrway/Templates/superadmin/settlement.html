@@ -1,16 +1,18 @@
-﻿<div class="container-fluid" id="mypage">
+﻿
+
+<div class="container-fluid" id="mypage">
     <div class="page-header">
         <div class="row align-items-end">
             <div class="col-sm mb-2 mb-sm-0">
                 <nav aria-label="breadcrumb">
                     <ol class="breadcrumb breadcrumb-no-gutter">
                         <li class="breadcrumb-item"><a class="breadcrumb-link" ui-sref="Home()">{{translation.Home}}</a></li>
-                        <li class="breadcrumb-item active" aria-current="page">Client booking activity</li>
+                        <li class="breadcrumb-item active" aria-current="page">Settlement from company</li>
                     </ol>
                 </nav>
 
                 <h1 class="page-header-title">
-                    Client booking activity <i data-bs-toggle="tooltip" class="fa fa-info-circle" data-bs-placement="top" title="Lists client bookings, showing appointment dates, service types and attendance"></i>
+                    Settlement from company <i data-bs-toggle="tooltip" class="fa fa-info-circle" data-bs-placement="top" title="Provides a history of all client payment summaries via the Barrway platform, including commission fees, net amounts paid to your company, and the payment status to your company."></i>
                 </h1>
             </div>
             <!-- End Col -->
@@ -39,7 +41,7 @@
                                 <div class="form-group">
                                     <label for="fromdate">From date</label>
                                     <div class="input-group date" id="fromdate">
-                                        <input class="form-control" type="text" name="fromdate" placeholder="DD-MM-YYYY" ng-model="userForm.fromdate" required>
+                                        <input class="form-control" type="text" name="fromdate" placeholder="MM-YYYY" ng-model="userForm.fromdate" required>
                                         <div class="input-group-addon input-group-text">
                                             <i class="fa fa-calendar"></i>
                                         </div>
@@ -54,7 +56,7 @@
                                 <div class="form-group">
                                     <label for="todate">To date</label>
                                     <div class="input-group date" id="todate">
-                                        <input class="form-control" type="text" name="todate" placeholder="DD-MM-YYYY" ng-model="userForm.todate" required>
+                                        <input class="form-control" type="text" name="todate" placeholder="MM-YYYY" ng-model="userForm.todate" required>
                                         <div class="input-group-addon input-group-text">
                                             <i class="fa fa-calendar"></i>
                                         </div>
@@ -112,6 +114,101 @@
         </div>
     </div>
 </div>
+<style>
+    .invoice-summary-table thead {
+        border-bottom: 1px solid lightgrey;
+    }
+
+    .invoice-summary-table tbody td {
+        font-weight: bold;
+        text-align: center;
+    }
+
+    .summary-details {
+        font-weight: bold;
+    }
+</style>
+<div class="modal modal-sm" id="InvoiceConfirmationRemarksModal" tabindex="-1" role="dialog" data-bs-keyboard="false" data-bs-backdrop="static">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 style="font-size: calc(1.25625rem + 0.075vw)" class="modal-title"><b>Status Confirmation</b></h2>
+                <div style="font-size:32px; line-height:24px; text-align:right;">
+                    <a href="javascript:void(0)" style="text-decoration:none; color:black;" ng-click="closeRemarksModal()">&times;</a>
+                </div>
+            </div>
+
+            <div class="modal-body pt-4 mt-4" style="border-top: 1px dashed lightgrey; border-bottom: 1px dashed lightgrey;">
+
+                <div>
+                    
+                    <div class="d-flex gap-2">
+                        <div>New Status: </div>
+                        <div class="summary-details text-capitalize"> {{invoiceUpdateRequestModel.INVOICE_STATUS.toLowerCase()}}</div>
+                    </div>
+
+                    <div class="d-flex mt-3 gap-2">
+                        <div>Invoice#: </div>
+                        <div class="summary-details"> {{selectedInvoice.INVOICE_NO}}</div>
+                    </div>
+
+                    <div class="d-flex mt-3 gap-2">
+                        <div>Company: </div>
+                        <div class="summary-details"> {{selectedInvoice.COMPANY_NAME_ENGLISH}}</div>
+                    </div>
+
+                    <!--<div class="mt-2">Invoice summary (HKD):</div>-->
+                    <table class="table invoice-summary-table mt-3 mb-0">
+                        <thead>
+                            <tr>
+                                <td>
+                                    From Client
+                                </td>
+                                <td>
+                                    To Company
+                                </td>
+                                <td>
+                                    To Barrway
+                                </td>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    ${{selectedInvoice.CLIENT_TOTAL_PAYMENT.toFixed(2)}}
+                                </td>
+                                <td>
+                                    ${{selectedInvoice.TOTAL_COMPANY_PAYMENT.toFixed(2)}}
+                                </td>
+                                <td>
+                                    ${{selectedInvoice.TOTAL_BARRWAY_PAYMENT.toFixed(2)}}
+                                </td>
+                            </tr>
+                        </tbody>
+
+                    </table>
+                </div>
+
+            </div>
+            <div class="modal-footer justify-content-start">
+
+                <label>
+                    Remarks
+                </label>
+                <input class="form-control" ng-model="invoiceUpdateRequestModel.INVOICE_REMARKS" />
+                <div class="text-danger" ng-show="!remarkValidation">
+                    Valid remark is required
+                </div>
+
+                <div class="w-100 mt-4">
+                    <button class="btn btn-danger w-100" ng-click="submitStatusChangeRequest()">Update Invoice Status</button>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+</div>
 
 <link href="../../fg-assets/fullcalendar-scheduler/dist/bootstrap-datetimepicker.css" rel="stylesheet" />
 <script src="../../fg-assets/fullcalendar-scheduler/dist/bootstrap-datetimepicker.js"></script>
@@ -121,19 +218,41 @@
     var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
         return new bootstrap.Tooltip(tooltipTriggerEl)
     });
+    //$("#fromdate,#todate").datetimepicker({
+    //    "format": 'mm-yyyy',
+    //    "assumeNearbyYear": true,
+    //    "autoclose": true,
+    //    "todayBtn": true,
+    //    'showTimepicker': false,
+    //    "todayHighlight": true,
+    //    "minView": 2,
+    //    "viewMode": 'days',
+    //    "pickerPosition": 'bottom-left'
+    //}).on('changeDate', function (e) {
+    //    //var value = $("#datecontrol").data("datetimepicker").getDate();
+    //    //$scope.setvalue = $("#datecontrol").data("datetimepicker").getDate();
+    //    //$scope.formDetailsDataInfo.searchByDate = moment($scope.setvalue, "YYYY-MM-DD").format("YYYY-MM-DD");
+    //});
+
     $("#fromdate,#todate").datetimepicker({
-        "format": 'dd-mm-yyyy',
-        "assumeNearbyYear": true,
-        "autoclose": true,
-        "todayBtn": true,
-        'showTimepicker': false,
-        "todayHighlight": true,
-        "minView": 2,
-        "viewMode": 'days',
-        "pickerPosition": 'bottom-left'
-    }).on('changeDate', function (e) {
-        //var value = $("#datecontrol").data("datetimepicker").getDate();
-        //$scope.setvalue = $("#datecontrol").data("datetimepicker").getDate();
-        //$scope.formDetailsDataInfo.searchByDate = moment($scope.setvalue, "YYYY-MM-DD").format("YYYY-MM-DD");
+        format: 'mm-yyyy',        // Format to show only year and month
+        startView: 3,             // Start with the months view
+        minView: 3,               // Only allow selecting the month
+        autoclose: true,          // Automatically close after selecting
+        todayBtn: true,           // Add a button to select today's date
+        clearBtn: true,           // Add a clear button to clear the selection
+        viewSelect: 'month'       // Limit view to month selection
+    }).on('changeMonth', function (e) {
+        setTimeout(function () {
+            debugger;
+            var $scope = angular.element('#mypage').scope();
+            if (e.currentTarget.id == 'fromdate') {
+                $scope.userForm.fromdate = moment(e.date).format("MM-YYYY");
+            }
+            if (e.currentTarget.id == 'todate') {
+                $scope.userForm.todate = moment(e.date).format("MM-YYYY");
+            }
+            $scope.safeApply();
+        }, 100);
     });
 </script>

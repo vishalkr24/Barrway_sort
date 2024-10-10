@@ -24,6 +24,13 @@ using Barrway.DTO.MarketplaceModels;
 using Barrway.Resources;
 
 using DocumentFormat.OpenXml.EMMA;
+using Stripe;
+using PayPal.Api;
+using System.Windows;
+using System.Reactive.Joins;
+using Barrway.Configuration;
+using Barrway.DTO.Paypal.Responses;
+using System.Numerics;
 
 
 namespace Barrway.Controllers
@@ -37,6 +44,7 @@ namespace Barrway.Controllers
         private readonly IPublicUserService publicUserService;
         private readonly IAuthService authService;
         private readonly IQueueService queueService;
+        private HttpClient _client;
 
         public BusinessAdminController(IBusinessUserService businessUserService, IGlobalMasterService globalMasterService, IAuthService authService, IQueueService queueService, IPublicUserService publicUserService)
         {
@@ -160,6 +168,99 @@ namespace Barrway.Controllers
 
 
             return View();
+        }
+
+        public async Task<ActionResult> AccountInformation(string id)
+        {
+            if (string.IsNullOrEmpty(id))
+            {
+                return RedirectToAction("Dashboard");
+            }
+
+            CompanyAccountDetailsModel accountDetailsViewModel = new CompanyAccountDetailsModel() { COMPANY_CODE = id };
+
+            if (!string.IsNullOrEmpty(TempData["ErrorMessage"]?.ToString()))
+            {
+                ViewBag.ErrorMessage = TempData["ErrorMessage"]?.ToString();
+            }
+
+
+            if (!string.IsNullOrEmpty(TempData["SuccessMessage"]?.ToString()))
+            {
+                ViewBag.SuccessMessage = TempData["SuccessMessage"]?.ToString();
+            }
+
+            try
+            {
+                var assignedCompanies = await businessUserService.getAllAssignedCompanies(UserIdentity.UserID);
+
+                if (assignedCompanies.Status)
+                {
+                    var assignedCompaniesData = assignedCompanies.Data as List<IDictionary<string, object>>;
+
+                    if (!assignedCompaniesData.Any(x => x["COMPANY_CODE"]?.ToString() == id && x["ROLE_TYPE"]?.ToString() == "SUPERUSER"))
+                    {
+                        return RedirectToAction("Dashboard");
+                    }
+                }
+                else
+                {
+                    return RedirectToAction("Dashboard");
+                }
+
+                var accountDetails = await businessUserService.GetCompanyAccountDetailsByCompanyCode(id, UserIdentity.UserName);
+
+                if (accountDetails.Status)
+                {
+                    accountDetailsViewModel = JsonConvert.DeserializeObject<CompanyAccountDetailsModel>(JsonConvert.SerializeObject(accountDetails.Data));
+                }
+            }
+            catch (Exception ex)
+            {
+
+            }
+
+            return View(accountDetailsViewModel);
+        }
+
+
+        [HttpPost]
+        public async Task<ActionResult> SaveCompanyAccountDetails(CompanyAccountDetailsModel model)
+        {
+            if (string.IsNullOrEmpty(model.COMPANY_CODE))
+            {
+                return RedirectToAction("Dashboard");
+            }
+
+            var assignedCompanies = await businessUserService.getAllAssignedCompanies(UserIdentity.UserID);
+
+            if (assignedCompanies.Status)
+            {
+                var assignedCompaniesData = assignedCompanies.Data as List<IDictionary<string, object>>;
+
+                if (!assignedCompaniesData.Any(x => x["COMPANY_CODE"]?.ToString() == model.COMPANY_CODE && x["ROLE_TYPE"]?.ToString() == "SUPERUSER"))
+                {
+                    return RedirectToAction("Dashboard");
+                }
+            }
+            else
+            {
+                return RedirectToAction("Dashboard");
+            }
+
+            var saveDataResult = await businessUserService.SaveCompanyAccountDetails(model, UserIdentity.UserName);
+
+            if (saveDataResult.Status)
+            {
+                TempData["SuccessMessage"] = saveDataResult.Message;
+            }
+            else
+            {
+                TempData["ErrorMessage"] = saveDataResult.Message;
+            }
+
+
+            return RedirectToAction("AccountInformation", "BusinessAdmin", new { id = model.COMPANY_CODE });
         }
 
         public async Task<ActionResult> QuickStartGuide(string id)
@@ -534,6 +635,7 @@ namespace Barrway.Controllers
                             WECHAT_URL = company.Data["WECHAT_URL"].ToString(),
                             COUNTRY_ID = company.Data["COUNTRY_ID"].ToString(),
                             DISTRICT_ID = company.Data["DISTRICT_ID"].ToString(),
+                            COMPANY_POSTAL_CODE = company.Data["COMPANY_POSTAL_CODE"].ToString(),
                             Latitude = company.Data["Latitude"].ToString(),
                             Longitude = company.Data["Longitude"].ToString(),
                             Id = company.Data["Id"].ToString(),
@@ -542,6 +644,7 @@ namespace Barrway.Controllers
                             COMPANY_EMAIL = company.Data["COMPANY_EMAIL"]?.ToString() ?? ""
 
                         };
+
 
                         if (photoAlbumData.Status)
                         {
@@ -1330,6 +1433,7 @@ namespace Barrway.Controllers
             }
         }
 
+
         public async Task<ActionResult> GetUserActiveSubscriptionPlan()
         {
             try
@@ -1572,7 +1676,7 @@ namespace Barrway.Controllers
         {
             try
             {
-                var Data = await businessUserService.getAllAssignedCompanies(AssignedId, UserIdentity.UserID);
+                var Data = await businessUserService.getAllAssignedCompanies(UserIdentity.UserID);
 
                 return Json(new AddUpdateDelete() { Status = true, Message = AppMessage.Success, Data = Data.Data }, JsonRequestBehavior.AllowGet);
             }
@@ -1770,7 +1874,8 @@ namespace Barrway.Controllers
                     Longitude = model.Longitude,
                     COMPANY_CODE = model.COMPANY_CODE,
                     TWITTER_URL = model.TWITTER_URL,
-                    WECHAT_URL = model.WECHAT_URL
+                    WECHAT_URL = model.WECHAT_URL,
+                    COMPANY_POSTAL_CODE = model.COMPANY_POSTAL_CODE
                 };
 
                 if (model.COMPANY_LOGO_PATH != null)
@@ -2320,21 +2425,6 @@ namespace Barrway.Controllers
             }
         }
 
-        [HttpPost]
-        public async Task<ActionResult> UpdatePaymentDetails(BusinessCompanyModel model)
-        {
-            try
-            {
-                var data = await businessUserService.UpdatePaymentDetails(model);
-
-                return Json(data, JsonRequestBehavior.AllowGet);
-            }
-            catch (Exception ex)
-            {
-                return Json(new AddUpdateDelete() { Status = false, Message = ex.ToString() }, JsonRequestBehavior.AllowGet);
-            }
-        }
-
         public async Task<ActionResult> DraftCalander(string Id)
         {
             try
@@ -2447,6 +2537,116 @@ namespace Barrway.Controllers
             {
                 var subscriptionPlanData = await businessUserService.GetSubscriptionDashboardData(UserIdentity.UserName, CompanyId);
 
+                var userDetails = await publicUserService.GetSinglePublicUserAccount(UserIdentity.UserName);
+
+                var subscriptionDetails = await businessUserService.GetCompanyActiveSubscriptionDetails(CompanyId, true);
+
+                PaymentMethod PaymentMethod = null;
+                
+                if (userDetails.Status && userDetails.Data != null)
+                {
+                    if (!string.IsNullOrEmpty(userDetails.Data["STRIPE_DEFAULT_PAYMENT_METHOD_ID"]?.ToString()))
+                    {
+                        var service = new PaymentMethodService();
+                        PaymentMethod = service.Get(userDetails.Data["STRIPE_DEFAULT_PAYMENT_METHOD_ID"]?.ToString());
+                    }
+
+                }
+
+                var subscriptionData = subscriptionPlanData.Data as BusinessSubscriptionDashboardViewModel;
+
+                StripePaymentMethodViewModel paymentMethodViewModel = new StripePaymentMethodViewModel();
+
+                if (subscriptionDetails.Data != null)
+                {
+                    subscriptionData.IS_FREE_PLAN = subscriptionDetails.Data["IS_FREE_PLAN"]?.ToString();
+                    subscriptionData.GATEWAY_TYPE = subscriptionDetails.Data["PAYMENT_TYPE"]?.ToString();
+                }
+
+                if (PaymentMethod != null)
+                {
+                    subscriptionData.CARD_EXPIRY_DATE = PaymentMethod.Card.ExpMonth + "/" + PaymentMethod.Card.ExpYear;
+                    subscriptionData.CARD_NUMBER = "**** **** **** " + PaymentMethod.Card.Last4?.ToString();
+                    subscriptionData.CARD_TYPE = PaymentMethod.Card.Brand?.ToString();
+                }
+
+                if (subscriptionData.GATEWAY_TYPE == "STRIPE")
+                {
+                    if (subscriptionData.IS_FREE_PLAN == "Y")
+                    {
+                        if (DateTimeUtility.Now() > Convert.ToDateTime(subscriptionDetails.Data["EXPIRY_DATE"]?.ToString()))
+                        {
+                            subscriptionData.SUBSCRIPTION_STATUS = "Free plan Expired";
+                        }
+                        else
+                        {
+                            subscriptionData.SUBSCRIPTION_STATUS = "Free plan Active";
+                        }
+                    }
+                    else
+                    {
+                        if (!string.IsNullOrEmpty(userDetails.Data["STRIPE_SUBSCRIPTION_ID"]?.ToString()))
+                        {
+                            var subscriptionService = new SubscriptionService();
+                            Subscription subscription = subscriptionService.Get(userDetails.Data["STRIPE_SUBSCRIPTION_ID"]?.ToString());
+
+                            if (subscription.Status == "active" || subscription.Status == "trialing")
+                            {
+                                subscriptionData.SUBSCRIPTION_STATUS = "Auto debit Active";
+                            }
+                            else
+                            {
+                                subscriptionData.SUBSCRIPTION_STATUS = "Auto debit Cancelled";
+                            }
+
+                        }
+                    }
+                }
+                else if (subscriptionData.GATEWAY_TYPE == "PAYPAL")
+                {
+                    if (subscriptionData.IS_FREE_PLAN == "Y")
+                    {
+                        if (DateTimeUtility.Now() > Convert.ToDateTime(subscriptionDetails.Data["EXPIRY_DATE"]?.ToString()))
+                        {
+                            subscriptionData.SUBSCRIPTION_STATUS = "Free plan Expired";
+                        }
+                        else
+                        {
+                            subscriptionData.SUBSCRIPTION_STATUS = "Free plan Active";
+                        }
+                    }
+                    else
+                    {
+                        if (!string.IsNullOrEmpty(userDetails.Data["PAYPAL_SUBSCRIPTION_ID"]?.ToString()))
+                        {
+                            var response = await GetAuthorizationRequest();
+                            SetToken(response.access_token);
+                            dynamic subscription = await GetSubscriptionDetails(userDetails.Data["PAYPAL_SUBSCRIPTION_ID"]?.ToString());
+
+                            if (subscription.status == "ACTIVE")
+                            {
+                                subscriptionData.SUBSCRIPTION_STATUS = "Auto debit Active";
+                            }
+                            else
+                            {
+                                subscriptionData.SUBSCRIPTION_STATUS = "Auto debit Cancelled";
+                            }
+
+                        }
+                    }
+                }
+                else
+                {
+                    if (DateTimeUtility.Now() > Convert.ToDateTime(subscriptionDetails.Data["EXPIRY_DATE"]?.ToString()))
+                    {
+                        subscriptionData.SUBSCRIPTION_STATUS = "Free plan Expired";
+                    }
+                    else
+                    {
+                        subscriptionData.SUBSCRIPTION_STATUS = "Free plan Active";
+                    }
+                }
+
                 return Json(new AddUpdateDelete() { Status = true, Message = "Sucess", Data = subscriptionPlanData.Data }, JsonRequestBehavior.AllowGet);
 
             }
@@ -2504,5 +2704,69 @@ namespace Barrway.Controllers
 
         #endregion
 
+
+        #region paypal configuration 
+
+        private void CreateHttpClient()
+        {
+            _client = new HttpClient();
+        }
+
+        private void EnsureHttpClientCreated()
+        {
+            if (_client == null)
+            {
+                CreateHttpClient();
+            }
+        }
+
+        private void SetToken(string token)
+        {
+            _client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
+        }
+
+        private async Task<AuthorizationResponseData> GetAuthorizationRequest()
+        {
+            EnsureHttpClientCreated();
+
+            var byteArray = Encoding.ASCII.GetBytes($"{PaypalConfigHelper.ClientId}:{PaypalConfigHelper.ClientSecret}");
+            _client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Basic", Convert.ToBase64String(byteArray));
+
+            var keyValueParis = new List<KeyValuePair<string, string>>
+                { new KeyValuePair<string, string>("grant_type", "client_credentials") };
+
+            var response = await _client.PostAsync($"{PaypalConfigHelper.BaseUrl}/v1/oauth2/token", new FormUrlEncodedContent(keyValueParis));
+
+            var responseAsString = await response.Content.ReadAsStringAsync();
+
+            var authorizationResponse = JsonConvert.DeserializeObject<AuthorizationResponseData>(responseAsString);
+
+            return authorizationResponse;
+        }
+
+        private async Task<dynamic> GetSubscriptionDetails(string subscriptionId)
+        {
+            try
+            {
+                EnsureHttpClientCreated();
+
+                var response = await _client.GetAsync($"{PaypalConfigHelper.BaseUrl}/v1/billing/subscriptions/{subscriptionId}");
+
+                var responseAsString = await response.Content.ReadAsStringAsync();
+
+                var result = JsonConvert.DeserializeObject<dynamic>(responseAsString);
+
+                return result;
+            }
+            catch (Exception ex)
+            {
+                // Log error and handle it
+                Console.WriteLine($"Error retrieving subscription details: {ex.Message}");
+            }
+
+            return null;
+        }
+
+        #endregion
     }
 }

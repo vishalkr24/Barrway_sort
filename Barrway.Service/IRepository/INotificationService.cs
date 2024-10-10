@@ -17,25 +17,26 @@ namespace Barrway.Service.IRepository
 
         Task<AddUpdateDelete> SeveNotificationDetails(CreateNotification model);
         Task<FbToken> GetuserFBtoken(string userId);
-        Task<AddUpdateDelete> UpdateFBtoken(string userId, string token);
+
+        Task<AddUpdateDelete> UpdateFbMessageToken(string userId, string token);
+
 
 
         Task<AddUpdateDelete> GetCalendarList(string userId);
         Task<AddUpdateDelete> GetServiceList(string userId, string Calendercode);
+        Task<AddUpdateDelete> GetClientList(string userId, string companyCode,string calendarCode="");
 
 
-        Task<AddUpdateDelete> GetSessionList(string userId, string CalendarCode, string fromDate, string Todate);
-        Task<AddUpdateDelete> GetClientList(string userId, string CompanyCode);
-
-
-        Task<List<NotificationPerson>> ParticiepentPerCalendar(string CalendarCode);
+        Task<List<NotificationPerson>> ParticiepentForAllUsers(string userId,string calendarCode, string companyCode, string levelType);
 
 
 
 
-        Task<List<NotificationPerson>> ParticiepentPerService(string ActivityId);
-        Task<List<IDictionary<string, object>>> ParticiepenPerSession(string EventID);
+        Task<List<NotificationPerson>> ParticiepentPerService(string serviceIds);
+        Task<List<NotificationPerson>> ParticiepenPerSession(string sessionIds, string calendarCode);
         Task<List<IDictionary<string, object>>> ParticiepenPerPerson();
-
+        Task<List<IDictionary<string, object>>> GetSessionList(RequestSessionNotification model);
+        Task<AddUpdateDelete> DeletePushNotification(int id);
+        Task<List<NotificationPerson>> ParticiepenPerClient(string clientIds);
     }
 }

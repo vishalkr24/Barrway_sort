@@ -12,6 +12,7 @@ using Barrway.DTO.Notification;
 using System.Collections.ObjectModel;
 using System.IO;
 using Newtonsoft.Json;
+using Barrway.DTO.Common;
 
 namespace Barrway.Service.Repository
 {

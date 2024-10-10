@@ -37,6 +37,8 @@ namespace Barrway.DTO.BusinessModels
 
         public string COMPANY_PHONE { get; set; } = String.Empty;
         public string COMPANY_EMAIL { get; set; } = String.Empty;
+        
+        [Required(ErrorMessage = "Company address is required.")]
         public string COMPANY_ADDRESS { get; set; } = String.Empty;
         public string WECHAT_URL { get; set; } = String.Empty;
         public string IS_DEFAULT { get; set; } = String.Empty;
@@ -69,6 +71,9 @@ namespace Barrway.DTO.BusinessModels
 
         [ValidDropdownValue(ErrorMessageResourceType = typeof(Barrway.DTO.Resources.Resource), ErrorMessage = "Please_select_your_district")]
         public string DISTRICT_ID { get; set; } = String.Empty;
+
+        [Required(ErrorMessage = "Postal Code is required.")]
+        public string COMPANY_POSTAL_CODE { get; set; }
 
         public string TEMPLATE_ID { get; set; }
         public string PALETTE_ID { get; set; }

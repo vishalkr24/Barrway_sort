@@ -9,10 +9,10 @@
         text-align: center;
     }
 
-    table tr:nth-child(even) {
-        background-color: #BEF2F5
-    }
-
+    /*    table tr:nth-child(even) {
+            background-color: #BEF2F5
+        }
+    */
     .table-xs {
         margin: 0 auto;
     }
@@ -48,13 +48,15 @@
         margin-left: 20px;
         width: 133px;
     }
+
     .btn-custom {
         background-color: #72328A;
         color: #fff;
-        border-radius: 40px;       
+        border-radius: 40px;
         box-shadow: none;
         border: none;
     }
+
     .btn-custom-draft {
         background-color: #ed4c78;
         color: #fff;
@@ -63,15 +65,55 @@
         border: none;
     }
 
+    .btn-assign {
+        outline: none;
+        border: none;
+        width: 130px;
+        border-radius: 4px;
+        height: 41px;
+        max-width: 130px !important;
+        background: white;
+        border: 2px solid #377dff;
+        color: black;
+    }
+
+    .selector-container {
+        padding: 16px 0px;
+    }
+
+    .assign-module-radio:checked + .btn-assign {
+        background: #377dff;
+        color: white;
+    }
+
+    label.error {
+        color: red;
+    }
+
+    .tabulator-col.tabulator-sortable {
+        height: 80px !important;
+    }
+    form#myFormFilter input.error::placeholder {
+        color: red; /* Change placeholder color on error */
+    }
+    form#myFormFilter input.error {
+        border-color: red;
+    }
+
+    form#myFormFilterUpComming input.error::placeholder {
+        color: red; /* Change placeholder color on error */
+    }
+    form#myFormFilterUpComming input.error {
+        border-color: red;
+    }
 </style>
-<input type="hidden" id="ServiceIdsHdn" />
 <div class="page-header">
     <div class="row align-items-end">
         <div class="col-sm mb-2 mb-sm-0">
             <nav aria-label="breadcrumb">
                 <ol class="breadcrumb breadcrumb-no-gutter">
                     <li class="breadcrumb-item"><a class="breadcrumb-link ng-binding" ui-sref="Home()" href="/UserAdmin#/userdashboard">Home</a></li>
-                    <li class="breadcrumb-item"><a class="breadcrumb-link ng-binding"  href="/Notification">Notification master</a></li>
+                    <li class="breadcrumb-item"><a class="breadcrumb-link ng-binding" href="/Notification">Notification master</a></li>
                     <li class="breadcrumb-item active" aria-current="page">Push notification</li>
                 </ol>
             </nav>
@@ -84,145 +126,70 @@
     <!-- End Row -->
 </div>
 
-<div class="container ">
-    <div>
-
-        <section class="container">
-            <div class="container mt-3">
-
-                <div class="row jumbotron box8">
-
-
-                    @*dynamicDropdownList*@
-                    <div class="col-sm-6 form-group">
-                        <label for="Calendars">Calendars</label>
-                        <select id="Calendars" class="form-control browser-default custom-select">
-                        </select>
-
-                    </div>
-                    <div class="col-sm-6 form-group">
-                        <label for="Notification_type">Notification By</label>
-                        <select id="Notification_type" onchange="Listdata()" class="form-control browser-default custom-select">
-                            <option value="Calendar">Calendar all users</option>
-                            <option value="Service">Calendar service</option>
-                            <option value="Session">Calendar upcoming Session</option>
-                            <option value="person">Company all Users</option>
-                        </select>
-                    </div>
-
+<div class="row">
+    <div class="col-md-2"></div>
+    <div class="col-md-8">
+        <form class="mt-3" id="myForm" name="myForm">
+            <div class="row">
+                <div class="col-sm-12 col-md-4 form-group">
+                    <label for="Calendars">Select Company</label>
+                    @Html.DropDownList("ddlCompany", new SelectList(ViewBag.companyList, "Value", "Text"), "Select an option", new { @class = "form-control" })
                 </div>
-
-                <div class="row jumbotron box8">
-
-                    <div class="col-sm-6 form-group">
-                        <label for="Notification_in_English">Notification in English</label>
-                        <textarea class="form-control" id="Notification_in_English" rows="3"></textarea>
-                    </div>
-
-                    <div class="col-sm-6 form-group">
-                        <label for="Notification_in">Notification in  Chinese</label>
-                        <textarea class="form-control" id="Notification_in_Chinese" rows="3"></textarea>
-                    </div>
-
+                <div class="col-sm-12 col-md-4 form-group">
+                    <label for="ddlCalendars">Calendars</label>
+                    <select id="ddlCalendars" name="ddlCalendars" class="form-control browser-default custom-select">
+                        <option value="">Select a option</option>
+                    </select>
                 </div>
-
-                <div class="row jumbotron box8 ListDiv">
-
-
-
+                <div class="col-sm-12 col-md-4 form-group">
+                    <label for="Notification_type">Notification By</label>
+                    <select id="Notification_type" name="Notification_type" onchange="Listdata()" class="form-control browser-default custom-select">
+                        <option value="all_user">All users</option>
+                        <option value="service">Service/Course users</option>
+                        <option value="session">Session users</option>
+                        <option value="upcoming_session">Upcoming session users</option>
+                        <option value="person">Specific users</option>
+                    </select>
                 </div>
-                <div class="row jumbotron box8" style="margin-top:10px; margin-bottom:10px;">
-                    <div class="col-sm-12 form-group mb-0">
-                        <button class="btn btn-primary button btn-custom" onclick="sendPushNotification()">Save and Send</button>
-                        <button class="btn btn-primary button btn-custom-draft" onclick="saveasDraft()">Save as draft</button>
-                    </div>
-                </div>
-
-
-
-
-                @*<div class="row jumbotron box8">
-
-                        <div class="col-sm-6 form-group">
-                            <label for="sex">Notification type</label>
-                            <select id="sex" class="form-control browser-default custom-select">
-                                <option value="male">Male</option>
-                                <option value="female">Female</option>
-                                <option value="unspesified">Unspecified</option>
-                            </select>
-                        </div>
-                        <div class="col-sm-6 form-group">
-                            <label for="cod">Service</label>
-                            <select class="form-control browser-default custom-select">
-                                <option data-countryCode="US" value="1" selected>USA (+1)</option>
-                                <option data-countryCode="GB" value="44">UK (+44)</option>
-                            </select>
-                        </div>
-
-                        <div class="col-sm-6 form-group">
-                            <label for="cod">Session</label>
-                            <select class="form-control browser-default custom-select">
-                                <option data-countryCode="US" value="1" selected>USA (+1)</option>
-                                <option data-countryCode="GB" value="44">UK (+44)</option>
-                            </select>
-                        </div>
-                        <div class="col-sm-6 form-group">
-                            <label for="cod">Client</label>
-                            <select class="form-control browser-default custom-select">
-                                <option data-countryCode="US" value="1" selected>USA (+1)</option>
-                                <option data-countryCode="GB" value="44">UK (+44)</option>
-                            </select>
-                        </div>
-
-
-                        <div class="col-sm-12 form-group mb-0">
-                            <button class="btn btn-primary float-right">Submit</button>
-                        </div>
-
-                    </div>*@
-
-
             </div>
-        </section>
+            <div class="row">
+                <div class="col-sm-6 form-group">
+                    <label for="Notification_in_English">Notification in English</label>
+                    <textarea class="form-control" id="Notification_in_English" name="Notification_in_English" rows="3"></textarea>
+                </div>
+                <div class="col-sm-6 form-group">
+                    <label for="Notification_in">Notification in  Chinese</label>
+                    <textarea class="form-control" id="Notification_in_Chinese" name="Notification_in_Chinese" rows="3"></textarea>
+                </div>
+            </div>
+            <div class="row ListDiv">
+                <div class="col-md-12">
+                    <p style="font-size:18px" id="listlable"></p>
+                </div>
+            </div>
+            <div class="row" style="margin-top:10px; margin-bottom:10px;">
+                <div class="col-sm-12 form-group mb-0">
+                    <button type="button" class="btn btn-primary button btn-custom" onclick="sendPushNotification()">Save and Send</button>
+                    <button type="button" class="btn btn-primary button btn-custom-draft" onclick="saveAsDraft()">Save as draft</button>
+                </div>
+            </div>
+        </form>
+
     </div>
-
-
-
-
-
-
+    <div class="col-md-2"></div>
 </div>
 
+
+
 <div class="modal modal-lg" id="ServiceListPopupModel" role="dialog">
-    <style>
-        .btn-assign {
-            outline: none;
-            border: none;
-            width: 130px;
-            border-radius: 4px;
-            height: 41px;
-            max-width: 130px !important;
-            background: white;
-            border: 2px solid #377dff;
-            color: black;
-        }
 
-        .selector-container {
-            padding: 16px 0px;
-        }
-
-        .assign-module-radio:checked + .btn-assign {
-            background: #377dff;
-            color: white;
-        }
-    </style>
 
     <div class="modal-dialog" role="document">
         <div class="modal-content">
             <div class="modal-header">
 
 
-                <h2 style="font-size: calc(1.25625rem + 0.075vw)" class="modal-title"><b>Calenders service list</b></h2>
+                <h2 style="font-size: calc(1.25625rem + 0.075vw)" class="modal-title"><b>Calendar service list</b></h2>
                 <div style="font-size:32px; line-height:24px; text-align:right;">
                     <a href="javascript:void(0)" style="text-decoration:none; color:black;" onclick="$(document.getElementById('ServiceListPopupModel')).modal('hide')">&times;</a>
                 </div>
@@ -238,623 +205,657 @@
     </div>
 </div>
 
-
-<div class="modal modal-lg" id="SessionListPopupModel" role="dialog">
-    <style>
-        .btn-assign {
-            outline: none;
-            border: none;
-            width: 130px;
-            border-radius: 4px;
-            height: 41px;
-            max-width: 130px !important;
-            background: white;
-            border: 2px solid #377dff;
-            color: black;
-        }
-
-        .selector-container {
-            padding: 16px 0px;
-        }
-
-        .assign-module-radio:checked + .btn-assign {
-            background: #377dff;
-            color: white;
-        }
-    </style>
-
-    <div class="modal-dialog" role="document">
+<!-- Modal -->
+<div class="modal fade" id="SessionListPopupModel" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl">
         <div class="modal-content">
             <div class="modal-header">
+                <h3 class="modal-title" id="SessionListPopupModelLabel"></h3>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form name="myFormFilter" id="myFormFilter" autocomplete="off" style="display:none">
+                    <div class="row g-3 align-items-center">
+                        <div class="col-auto">
+                            <label for="fromdate" class="col-form-label">From date</label>
+                        </div>
+                        <div class="col-auto">
+                            <div class="input-group date" id="fromdate">
+                                <input class="form-control" type="text" name="fromdate" autocomplete="off" placeholder="DD-MM-YYYY" required>
+                                <div class="input-group-addon input-group-text">
+                                    <i class="fa fa-calendar"></i>
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <div class="col-auto">
+                            <label for="todate" class="col-form-label">To date</label>
+                        </div>
+                        <div class="col-auto">
+                            <div class="input-group date" id="todate">
+                                <input class="form-control" type="text" name="todate" autocomplete="off" placeholder="DD-MM-YYYY" required>
+                                <div class="input-group-addon input-group-text">
+                                    <i class="fa fa-calendar"></i>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <button type="button" class="btn btn-primary" onclick="filterdates()">Filter</button>
+                        </div>
+                    </div>
+                </form>
+
+                <form name="myFormFilterUpComming" id="myFormFilterUpComming" autocomplete="off" style="display:none">
+                    <div class="row g-3 align-items-center">
+                        <div class="col-auto">
+                            <label for="fromdateUpComming" class="col-form-label">From date</label>
+                        </div>
+                        <div class="col-auto">
+                            <div class="input-group date" id="fromdateUpComming">
+                                <input class="form-control" type="text" name="fromdateUpComming" autocomplete="off" placeholder="DD-MM-YYYY" required>
+                                <div class="input-group-addon input-group-text">
+                                    <i class="fa fa-calendar"></i>
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <div class="col-auto">
+                            <label for="todateUpComming" class="col-form-label">To date</label>
+                        </div>
+                        <div class="col-auto">
+                            <div class="input-group date" id="todateUpComming">
+                                <input class="form-control" type="text" name="todateUpComming" autocomplete="off" placeholder="DD-MM-YYYY" required>
+                                <div class="input-group-addon input-group-text">
+                                    <i class="fa fa-calendar"></i>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <button type="button" class="btn btn-primary" onclick="filterdatesUpComming()">Filter</button>
+                        </div>
+                    </div>
+                </form>
 
 
-                <h2 style="font-size: calc(1.25625rem + 0.075vw)" class="modal-title"><b>session list</b></h2>
-                <div style="font-size:32px; line-height:24px; text-align:right;">
-                    <a href="javascript:void(0)" style="text-decoration:none; color:black;" onclick="$(document.getElementById('SessionListPopupModel')).modal('hide')">&times;</a>
+                <div id="tabulator-section">
+                    <div id="form-records"></div>
                 </div>
             </div>
-
-            <div class="modal-body pt-4 SessionListDivBody">
-
-
-
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-primary" id="btnProceed" data-bs-dismiss="modal">Proceed</button>
             </div>
-
         </div>
     </div>
 </div>
 
-@*<script>
-        document.addEventListener('DOMContentLoaded', function () {
-            // Attach an event listener to all checkboxes
-            document.querySelectorAll('.checkItem').forEach(checkbox => {
-                checkbox.addEventListener('change', function (event) {
-                    // Check if this checkbox was checked
-                    if (event.target.checked) {
-                        // Uncheck all other checkboxes
-                        document.querySelectorAll('.checkItem').forEach(cb => {
-                            if (cb !== event.target) {
-                                cb.checked = false;
-                            }
-                        });
-                    }
-                });
+@section scripts{
+    <script src="~/Scripts/jquery.validate.min.js"></script>
+    <script src="~/Scripts/jquery.validate.unobtrusive.min.js"></script>
+    <link href="/fg-assets/fullcalendar-scheduler/dist/bootstrap-datetimepicker.css" rel="stylesheet" />
+        <script src="/fg-assets/fullcalendar-scheduler/dist/bootstrap-datetimepicker.js"></script>
+
+
+    <script>
+        var selectedServices = "";
+        var selectedSessions = "";
+        var selectedClients = "";
+        var dateFilter = {};
+        var tabulator = {};
+        $(document).ready(function () {
+
+            $.validator.addMethod("validatePastDate", function (value, element) {
+                var dateToCheck = moment(value, "DD-MM-YYYY");
+                let valid = false;
+                if (dateToCheck.isBefore(moment())) {
+                    valid = false;
+                } else {
+                    valid = true;
+                }
+                return this.optional(element) || valid;
+            }, "");
+
+
+            $("#myForm").validate({
+                rules: {
+                    ddlCompany: "required",
+                    ddlCalendars: "required",
+                    Notification_type: "required",
+                    Notification_in_English: "required",
+                    Notification_in_Chinese: "required"
+                },
+                messages: {
+                    ddlCompany: "Please select company",
+                    ddlCalendars: "Please select calendar",
+                    Notification_type: "Please select notification by",
+                    Notification_in_English: "Please input notification in english",
+                    Notification_in_Chinese: "Please input notificaiton in chinese"
+                }
             });
-        });
-    </script>*@
 
-<script>
-
-    $(document).ready(function () {
-        bindCalanders();
-
-    });
-
-
-    function getCheckedCheckboxes() {
-        
-        var checkedValues = $('input.checkboxservices:checked').map(function () {
-          
-            return $(this).val();
-        }).get();
-
-      
-
-        $("#ServiceIdsHdn").val(checkedValues.join(','));
-        console.log(checkedValues.join(','));
-        $("#ServiceListPopupModel").modal('hide');
-       
-    }
-
-
-    function bindCalanders() {
-        $.ajax({
-            url: '/Notification/GetCalanderList',
-            type: 'GET',
-            dataType: 'json',
-            success: function (response) {
-                if (response.data) {
-                    var CalanderList = response.data.Data;
-                    console.log(CalanderList, "CalanderList");
-                    $('.dynamicDropdownList').empty();
-                    if (CalanderList.length > 0) {
-                        var cal = $("#Calendars");
-                        CalanderList.forEach(function (item) {
-                            cal.append('<option value="' + item.CALENDAR_CODE + '">' + item.CALENDAR_NAME + '(' + item.CALENDAR_CODE + ')</option>');
-                        });
-
-
-
-                    }
-
-
-
-                } else {
-                    console.error('Error:', response.Message);
+            $("#myFormFilterUpComming").validate({
+                rules: {
+                    fromdateUpComming: { required: true, validatePastDate:true},
+                    todateUpComming: { required: true, validatePastDate: true }
+                },
+                messages: {
+                    fromdateUpComming: { required: "", validatePastDate:"" },
+                    todateUpComming: { required: "", validatePastDate: "" }
                 }
-            },
-            error: function (xhr, status, error) {
-                console.error('AJAX Error:', error);
-            }
-        });
-    }
+            });
+
+            $("#myFormFilter").validate({
+                rules: {
+                    fromdate: "required",
+                    todate: "required"
+                },
+                messages: {
+                    fromdate: "",
+                    todate: ""
+                }
+            });
 
 
-    function Listdata() {
-        var Nofication_Type = $("#Notification_type").val();
+            //bindCalanders();
+            $('#Notification_type option').prop('disabled', true).addClass('disabled');
 
+            $('#ddlCompany').change(function () {
 
-        if (Nofication_Type == 'Service') {
-            getServiceList();
-        }
+                var companyId = $(this).val();
+                if (companyId && companyId != '' && companyId != 'All') {
+                    companyId = companyId.split("-")[0];
+                    $('#ddlCalendars').empty();
+                    var calendarsList = GetCompanyCalendars(companyId);
+                    $('#ddlCalendars').prop('disabled', false).removeClass('disabled');
+                    $('#Notification_type option').not('[value="all_user"]').prop('disabled', false).removeClass('disabled');
+                    if (calendarsList && Array.isArray(calendarsList.data)) {
+                        $('#ddlCalendars').append('<option value="">Select a option</option><option value="-1">All calendars</option>');
+                        $.each(calendarsList.data, function (i, v) {
+                            $('#ddlCalendars').append(`'<option value="${v.CALENDAR_CODE}">${v.CALENDAR_NAME} - ${v.CALENDAR_CODE}</option>'`);
+                        });
+                    }
+                } else {
+                    $('#ddlCalendars').empty();
+                    $('#ddlCalendars').append('<option value="">Select a option</option>');
+                    $('#ddlCalendars').prop('disabled', true).addClass('disabled');
+                    $('#Notification_type option').prop('disabled', false).not('[value="all_user"]').prop('disabled', true).addClass('disabled');
+                }
+            });
 
-        if (Nofication_Type == 'Session') {
+            $('#ddlCalendars').change(function () {
+                var clrId = $(this).val();
+                $('#Notification_type').val('all_user');
+                if (!(clrId && clrId != '' && clrId != '-1')) {
+                    $('#Notification_type option').prop('disabled', false).not('[value="all_user"]').prop('disabled', true).addClass('disabled');
+                } else {
+                    $('#Notification_type option').prop('disabled', false).removeClass('disabled');
+                }
+            });
+
+            $('#ddlCompany,#ddlCalendars').change(function () {
+                $('#listlable').empty();
+                selectedServices = "";
+            });
+
+            $('#ServiceListPopupModel').on('hidden.bs.modal', function () {
+                $('#listlable').empty();
+                if ($('.checkboxservices:checked').length > 0) {
+                    selectedServices = $('.checkboxservices:checked').map(function () { return $(this).val(); }).get().join(',');
+                    let selectedServicesName = $('.checkboxservices:checked').map(function () { return $(this).data('name'); }).get().join(',');
+                    $('#listlable').html("Service selected: " + selectedServicesName);
+                    $('#listlable').removeClass("text-danger");
+                } else {
+                    $('#listlable').html('No service selected.');
+                }
+            });
+
+            $('#SessionListPopupModel').on('hidden.bs.modal', function () {
+                proceedSelectedSession();
+            });
+            document.getElementById('SessionListPopupModel').addEventListener('shown.bs.modal', function () {
+                var notiType = $("#Notification_type").val();
+                var isUpcomming = notiType == "upcoming_session";
+                if (isUpcomming) {
+                    $('#SessionListPopupModelLabel').html("Select upcomming sessions");
+                    $("#myFormFilter").hide();
+                    $("#myFormFilterUpComming").show();
+                } else {
+                    $('#SessionListPopupModelLabel').html("Select sessions");
+                    $("#myFormFilter").show();
+                    $("#myFormFilterUpComming").hide();
+                }
+                if (notiType == "person") {
+                    $("#myFormFilter").hide();
+                    $("#myFormFilterUpComming").hide();
+                    bindClientist();
+                } else {
+                    bindSessionList();
+                }
+                
+            });
+            $('#btnProceed').click(function () {
+                proceedSelectedSession();
+            });
+
+            $("#fromdate,#todate").datetimepicker({
+                "format": 'dd-mm-yyyy',
+                "assumeNearbyYear": true,
+                "autoclose": true,
+                "todayBtn": true,
+                'showTimepicker': false,
+                "todayHighlight": true,
+                "minView": 2,
+                "viewMode": 'days',
+                "pickerPosition": 'bottom-left'
+            }).on('changeDate', function (e) {
+                $("input[name='" + e.currentTarget.id + "']").trigger("keyup");
+            });
+
+            $("#fromdateUpComming,#todateUpComming").datetimepicker({
+                "format": 'dd-mm-yyyy',
+                "assumeNearbyYear": true,
+                "autoclose": true,
+                "todayBtn": true,
+                'showTimepicker': false,
+                "todayHighlight": true,
+                "minView": 2,
+                "viewMode": 'days',
+                "pickerPosition": 'bottom-left',
+                startDate: new Date()
+            }).on('changeDate', function (e) {
+                $("input[name='" + e.currentTarget.id + "']").trigger("keyup");
+            });
            
-            getSessionList();
-            
-        }
+        });
 
-        if (Nofication_Type == 'person') {
-              getClientList();
-        }
-
-
-    }
-
-
-    function getCalendarList() {
-        $.ajax({
-            url: '/Notification/GetCalanderList',
-            type: 'GET',
-            dataType: 'json',
-            async: false,
-            success: function (response) {
-                if (response.data) {
-                    var CalanderList = response.data.Data;
-                    console.log(CalanderList, "CalanderList");
-                    $('#Calendars').empty();
-                    if (CalanderList.length > 0) {
-
-                        var html = '<label for="Notification_type">Calendars</label>';
-                        html += '<select id="CalendarList"  class="form-control browser-default custom-select">';
-                        CalanderList.forEach(function (item) {
-
-                            html += '<option value="' + item.CALENDAR_CODE + '">' + item.CALENDAR_NAME + '(' + item.CALENDAR_CODE + ')</option>';
-
-                        });
-                        html += '</select>';
-                        $('.dynamicDropdownList').append(html);
+        function bindSessionList() {
+            $('#tabulator-section').removeClass("tabulator-section");
+            var notiType = $("#Notification_type").val();
+            var CalanderCode = $("#ddlCalendars").val();
+            var CompanyCode = getCompanyCode();
+            var isUpcomming = notiType == "upcoming_session";
+            var columns = [
+                { title: 'COMPANY CODE', field: 'COMPANY_CODE', headerFilter: "input" },
+                { title: 'CALENDAR CODE', field: 'CALENDAR_CODE', headerFilter: "input" },
+                {
+                    title: 'START TIME', field: 'start', headerFilter: "input", formatter: function (cell, formatter) {
+                        return moment(cell.getData().start).format("DD-MM-YYYY HH:mm:ss")
                     }
-
-
-
-                } else {
-                    console.error('Error:', response.Message);
-                }
-            },
-            error: function (xhr, status, error) {
-                console.error('AJAX Error:', error);
-            }
-        });
-    }
-
-
-    function getServiceList() {
-        var CalenderCode = $("#Calendars").val();
-        $.ajax({
-            url: '/Notification/GetServiceList',
-            type: 'GET',
-            dataType: 'json',
-            async: false,
-            data: { calendarCode: CalenderCode },
-            success: function (response) {
-                if (response.data) {
-
-                    var ServicerList = response.data.Data;
-                    //console.log(ServicerList, "ServicerList");
-                    //$('.dynamicDropdownList').empty();
-                    if (ServicerList.length > 0) {
-                        $(".ServiceListDivBody").empty();
-                        var html = '';
-                        ServicerList.forEach(function (item) {
-                            html += '<tr>';
-                            html += '       <td><input type="checkbox" class="checkItem checkboxservices" value="' + item.Id + '"  id="checkboxservices' + item.Id + '"></td> ';
-                            html += '       <td>' + item.ACTIVITY_NAME + '</td>';
-                            html += '       <td>' + item.ACTIVITY_CODE + '</td>';
-                            html += '       <td>' + item.CALENDAR_CODE + '</td>';
-                            html += '       <td>' + item.COMPANY_CODE + '</td>';
-                            html += '      </tr>';
-                        });
-                        /* <th><input type="checkbox" id="checkAll"></th>*/
-                        $(".ServiceListDivBody").append(
-                            `<div class="container">
-                                    <table class="table table-striped table-class hidden-sm hidden-xs" id="ListDatatable">
-                                        <thead>
-                                            <tr>
-                                               <th></th>
-                                                <th>Service name</th>
-                                                <th>Activity code</th>
-                                                <th>Calendar code</th>
-                                                <th>Company code</th>
-
-                                            </tr>
-                                        </thead>
-                                                ${html}
-                                    </table>
-                            </div> <div class="modal-footer">
-
-                                    <button type="button" class="btn btn-primary" onclick="getCheckedCheckboxes()">ok</button>
-
-                            </div>`);
+                },
+                {
+                    title: 'END TIME', field: 'end', headerFilter: "input", formatter: function (cell, formatter) {
+                        return moment(cell.getData().end).format("DD-MM-YYYY HH:mm:ss")
                     }
-                    $("#ServiceListPopupModel").modal("toggle");
-                    $('.checkboxservices').change(function () {
-                        if ($(this).is(":checked")) { $('.checkboxservices').not(this).prop('checked', false); }
-                    });
+                },
+                { title: 'SERVICE', field: 'SERVICE_NAME', headerFilter: "input" },
+                { title: 'LOCATION', field: 'LOCATION_NAME', headerFilter: "input" },
+                { title: 'SERVICE PROVIDER', field: 'SERVICE_PROVIDER', headerFilter: "input" }
+            ];
 
-                } else {
-                    console.error('Error:', response.Message);
-                }
-            },
-            error: function (xhr, status, error) {
-                console.error('AJAX Error:', error);
-            }
-        });
-    }
+            tabulator = new Tabulator("#form-records", {
+                layout: "fitDataFill", // Fit columns to width of the table
+                ajaxURL: BASE_URL + "notification/GetSessionList", // replace with your actual API endpoint
+                ajaxConfig: "POST", // or "POST" based on your needs
+                ajaxParams: {
+                    COMPANY_CODE: CompanyCode,
+                    CALENDAR_CODE: CalanderCode,
+                    FROM_DATE: dateFilter.start,
+                    TO_DATE: dateFilter.end
+                }, // Optional: initial parameters if needed
+                pagination: "remote", // Enable remote pagination
+                height: "530px",
+                ajaxResponse: function (url, params, response) {
+                    // Customize this to handle server response
+                    // response should return data in the format {last_page: x, data: [...]}
 
-    function getSessionList() {
-        var CalenderCode = $("#Calendars").val();
-        var start = '';
-        var End = '';
-        if ($("#FromDate").val() != "" && $("#ToDate").val()) {
-             start = moment($("#FromDate").val(), "DD-MM-YYYY").format("YYYY-MM-DD");
-             End = moment($("#ToDate").val(), "DD-MM-YYYY").format("YYYY-MM-DD");
+                    // Handle custom pagination, sorting, filtering here if necessary
+                    return response; // Return table data array
+                },
+                columns: columns,
+                selectable: true
+            });
+
+            $('#tabulator-section').addClass("tabulator-section");
         }
-            
-        $.ajax({
-            url: '/Notification/GetSessionList',
-            type: 'GET',
-            dataType: 'json',
-            async: false,
-            data: { calendarCode: CalenderCode, start: start, End: End },
-            success: function (response) {
-                if (response.data) {
 
-                    var SessionList = response.data.Data;
-                   // console.log(SessionList, "SessionList");
+        function bindClientist() {
+            $('#tabulator-section').removeClass("tabulator-section");
+            var notiType = $("#Notification_type").val();
+            var CalanderCode = $("#ddlCalendars").val();
+            var CompanyCode = getCompanyCode();
+            var columns = [
+                { title: 'USER ID', field: 'USER_ID', headerFilter: "input" },
+                { title: 'FIRST NAME', field: 'FIRST_NAME', headerFilter: "input" },
+                { title: 'LAST NAME', field: 'LAST_NAME', headerFilter: "input" },
+                { title: 'EMAIL', field: 'USER_EMAIL', headerFilter: "input" },
+                { title: 'PHONE', field: 'USER_PHONE', headerFilter: "input" }
+            ];
 
-                    if (SessionList.length > 0) {
-                        $(".SessionListDivBody").empty();
-                        var html = '';
-                        SessionList.forEach(function (item) {
-                            html += '<tr>';
-                            html += '       <td><input type="checkbox" class="checkItem checkboxsession" value="' + item.Id + '"  id="checkboxsession' + item.Id + '"></td> ';
-                            html += '       <td>' + item.title + '</td>';                          
-                            html += '       <td>' + item.CALENDAR_CODE + '</td>';
-                            html += '       <td>' + item.COMPANY_CODE + '</td>';
-                            html += '      </tr>';
-                        });
-                        /* <th><input type="checkbox" id="checkAll"></th>*/
-                        $(".SessionListDivBody").append(
-                            `<div class="row">
-                                <div class="col-sm-5 form-group">
-                                    <label for="Calendars">From date</label>
-                                    <input type="text" class="form-control dateandTime" id="FromDate" placeholder="">
-                                </div>
-                                <div class="col-sm-5 form-group">
-                                    <label for="Notification_type">To date</label>
-                                    <input type="text" class="form-control dateandTime" id="ToDate" placeholder="">
-                                </div>
-                                <div class="col-sm-2 form-group">
-                                    <button type="button" class="btn btn-primary" style="margin: 18px 0px 0px;" onclick="getSessionList()" >Search</button>
-                                </div>
-                        
+            tabulator = new Tabulator("#form-records", {
+                layout: "fitDataFill", // Fit columns to width of the table
+                ajaxURL: BASE_URL + "notification/GetClientList", // replace with your actual API endpoint
+                ajaxConfig: "POST", // or "POST" based on your needs
+                ajaxParams: {
+                    COMPANY_CODE: CompanyCode,
+                    CALENDAR_CODE: CalanderCode
+                }, // Optional: initial parameters if needed
+                pagination: "remote", // Enable remote pagination
+                height: "530px",
+                ajaxResponse: function (url, params, response) {
+                    // Customize this to handle server response
+                    // response should return data in the format {last_page: x, data: [...]}
+                    debugger;
+                    // Handle custom pagination, sorting, filtering here if necessary
+                    if (response)
 
-                            </div>
-                            <div class="container">
-                                    <table class="table table-striped table-class hidden-sm hidden-xs" id="ListDatatable">
-                                        <thead>
-                                            <tr>
-                                               <th></th>
-                                                <th>session name</th>                                               
-                                                <th>Calendar code</th>
-                                                <th>Company code</th>
+                    return response; // Return table data array
+                },
+                columns: columns,
+                selectable: true
+            });
 
-                                            </tr>
-                                        </thead>
-                                                ${html}
-                                    </table>
-                            </div> <div class="modal-footer">
+            $('#tabulator-section').addClass("tabulator-section");
+        }
 
-                                    <button type="button" class="btn btn-primary" onclick="getCheckedCheckboxes()">ok</button>
+        function filterdates() {
+            var form = $('#myFormFilter');
+            form.validate();
+            if (!form.valid()) {
+                return;
+            }
+            dateFilter.start = moment($('input[name="fromdate"]').val(), "DD-MM-YYYY").format("YYYY-MM-DD");
+            dateFilter.end = moment($('input[name="todate"]').val(), "DD-MM-YYYY").format("YYYY-MM-DD");
+            bindSessionList();
+        }
 
-                            </div>`);
+        function filterdatesUpComming() {
+            var form = $('#myFormFilterUpComming');
+            form.validate();
+            if (!form.valid()) {
+                return;
+            }
+            dateFilter.start = moment($('input[name="fromdateUpComming"]').val(), "DD-MM-YYYY").format("YYYY-MM-DD");
+            dateFilter.end = moment($('input[name="todateUpComming"]').val(), "DD-MM-YYYY").format("YYYY-MM-DD");
+            bindSessionList();
+        }
+
+        function proceedSelectedSession() {
+            var notiType = $("#Notification_type").val();
+            if (notiType == 'session' || notiType == 'upcoming_session') {
+                selectedSessions = "";
+                var selectedData = tabulator.getSelectedData();
+                if (selectedData.length == 0) {
+                    $('#listlable').html('No session selected.');
+                } else {
+                    selectedSessions = selectedData.map(x => x.Id.toString()).join(",");
+                    $('#listlable').html("Session selected: " + selectedData.length);
+                    $('#listlable').removeClass("text-danger");
+                }
+            }
+            if (notiType == 'person') {
+                selectedClients = "";
+                var selectedData = tabulator.getSelectedData();
+                if (selectedData.length == 0) {
+                    $('#listlable').html('No cleint selected.');
+                } else {
+                    selectedClients = selectedData.map(x => x.Id.toString()).join(",");
+                    $('#listlable').html("Cleint selected: " + selectedData.length);
+                    $('#listlable').removeClass("text-danger");
+                }
+            }
+        }
+
+        function Listdata() {
+            var notiType = $("#Notification_type").val();
+            if (notiType == 'service') {
+                getServiceList();
+            }
+            if (notiType == 'session' || notiType == 'upcoming_session') {
+                var isUpcomming = notiType == "upcoming_session";
+                var end = moment().format("YYYY-MM-DD");
+                var start = moment().subtract(1, 'months').format('YYYY-MM-DD');
+                if (isUpcomming) {
+                    start = moment().format('YYYY-MM-DD');
+                    end = moment().add(1, 'months').format('YYYY-MM-DD');
+                }
+                dateFilter = { start: start, end: end };
+                getSessionList(dateFilter);
+            }
+            if (notiType == 'person') {
+                getClientist();
+            }
+        }
+
+        function getServiceList() {
+            var CalenderCode = $("#ddlCalendars").val();
+            $.ajax({
+                url: '/Notification/GetServiceList',
+                type: 'GET',
+                dataType: 'json',
+                async: false,
+                data: { calendarCode: CalenderCode },
+                success: function (response) {
+                    if (response.data) {
+
+                        var ServicerList = response.data.Data;
+                        //console.log(ServicerList, "ServicerList");
+                        //$('.dynamicDropdownList').empty();
+                        if (Array.isArray(ServicerList)) {
+                            $(".ServiceListDivBody").empty();
+                            var html = '';
+                            ServicerList.forEach(function (item) {
+                                html += '<tr>';
+                                html += '       <td><input type="checkbox" class="checkItem checkboxservices" value="' + item.Id + '" data-name="' + item.ACTIVITY_NAME + '"  id="checkboxservices' + item.Id + '"></td> ';
+                                html += '       <td>' + item.ACTIVITY_NAME + '</td>';
+                                html += '       <td>' + item.SERVICE_PAY_PER + '</td>';
+                                html += '       <td>' + item.ACTIVITY_CODE + '</td>';
+                                html += '       <td>' + item.CALENDAR_CODE + '</td>';
+                                html += '       <td>' + item.COMPANY_CODE + '</td>';
+                                html += '      </tr>';
+                            });
+                            if (ServicerList.length == 0) {
+                                html += `<tr><td colspan="5" class="text-center">No record found.</td></tr>`;
+                            }
+                            /* <th><input type="checkbox" id="checkAll"></th>*/
+                            $(".ServiceListDivBody").append(
+                                `<div class="container">
+                                                    <table class="table table-striped table-class hidden-sm hidden-xs" id="ListDatatable">
+                                                        <thead>
+                                                            <tr>
+                                                               <th></th>
+                                                                <th>Service name</th>
+                                                                <th>Service type</th>
+                                                                <th>Activity code</th>
+                                                                <th>Calendar code</th>
+                                                                <th>Company code</th>
+
+                                                            </tr>
+                                                        </thead>
+                                                                ${html}
+                                                    </table>
+                                            </div> <div class="modal-footer">
+
+                                                    <button type="button" class="btn btn-primary" data-bs-dismiss="modal">OK</button>
+
+                                            </div>`);
+                        }
+                        $("#ServiceListPopupModel").modal("toggle");
+                    } else {
+                        console.error('Error:', response.Message);
                     }
-                    if ($('#SessionListPopupModel').hasClass('show') == false) {
-                        $("#SessionListPopupModel").modal("toggle");
+                },
+                error: function (xhr, status, error) {
+                    console.error('AJAX Error:', error);
+                }
+            });
+        }
+
+        function getSessionList(dateFilter) {
+            $('#SessionListPopupModel').modal('show');
+        }
+
+        function getClientist() {
+            $('#SessionListPopupModel').modal('show');
+        }
+
+        function sendPushNotification() {
+            var form = $('#myForm');
+            form.validate();
+            if (!form.valid()) return;
+
+            var NotificationType = $("#Notification_type").val();
+            var isEmpty = {
+                "service": selectedServices,
+                "session": selectedSessions,
+                "upcoming_session": selectedSessions,
+                "person": selectedClients
+            }[NotificationType] === '';
+
+            if (isEmpty) {
+                $('#listlable').addClass("text-danger");
+                return;
+            }
+
+            var notificationHandlers = {
+                "all_user": PushNotificationCalendarWise,
+                "service": PushNotificationServiceWise,
+                "session": PushNotificationSessionWise,
+                "upcoming_session": PushNotificationSessionWise,
+                "person": PushNotificationClientWise
+            };
+
+            if (notificationHandlers[NotificationType]) {
+                notificationHandlers[NotificationType]();
+            }
+        }
+
+        function getCompanyCode() {
+            var companyCode = $("#ddlCompany").val();
+            var parts = companyCode.split("-");
+            return parts.length === 2 ? parts[1] : companyCode;
+        }
+
+        function createPostData(extraData) {
+            return {
+                MESSAGE_ENGLISH: $("#Notification_in_English").val(),
+                MESSAGE_CHINESE: $("#Notification_in_Chinese").val(),
+                CALENDAR_CODE: $("#ddlCalendars").val(),
+                COMPANY_CODE: getCompanyCode(),
+                NOTIFICATION_TYPE: $("#Notification_type").val(),
+                ...extraData
+            };
+        }
+
+        function PushNotificationCalendarWise() {
+            postSendNotification(createPostData());
+        }
+
+        function PushNotificationServiceWise() {
+            postSendNotification(createPostData({ SERVICE_IDS: selectedServices }));
+        }
+
+        function PushNotificationSessionWise() {
+            postSendNotification(createPostData({ SESSION_IDS: selectedSessions }));
+        }
+
+        function PushNotificationClientWise() {
+            postSendNotification(createPostData({ CLIENT_IDS: selectedClients }));
+        }
+
+        function postSendNotification(postData) {
+            $.ajax({
+                type: "POST",
+                url: "/Notification/SendPushNotification",
+                contentType: "application/json",
+                data: JSON.stringify(postData),
+                success: function (response) {
+                    if (response.Status) {
+                        alert("Notification sent successfully!");
+                        $('#myForm').validate().resetForm();
+                        $('#myForm')[0].reset();
+                        resetValues();
+                    } else {
+                        alert(response.Message);
                     }
-                   // $("#SessionListPopupModel").modal("toggle");
-                    $('.checkboxsession').change(function () {
-                        if ($(this).is(":checked")) { $('.checkboxsession').not(this).prop('checked', false); }
-                    });
-
-
-                    $('.dateandTime').datepicker({
-                        format: 'DD/MM/YYYY',
-                        //changeMonth: true, // Enable the months dropdown
-                        //changeYear: true, // Enable the years dropdown
-                        yearRange: '-100:+0',
-                         minDate: 0
-                    });
-                    $(".dateandTime").datepicker("option", "dateFormat", "dd-mm-yy");
-
-                    //SessionListDivBody
-
-
-                    //$('.dynamicDropdownList').empty();
-                    //if (ServicerList.length > 0) {
-
-                    //    //var html = '<label for="Notification_type">Service</label>';
-                    //    //html += '<select id="ServicerList"  class="form-control browser-default custom-select">';
-                    //    //ServicerList.forEach(function (item) {
-
-                    //    //    html += '<option value="' + item.Id + '">' + item.ACTIVITY_NAME + '(' + item.CALENDAR_CODE + ')</option>';
-
-                    //    //});
-                    //    //html += '</select>';
-                    //    //$('.dynamicDropdownList').append(html);
-
-
-                    //}
-
-
-
-
-                } else {
-                    console.error('Error:', response.Message);
+                },
+                error: function (xhr) {
+                    console.error("An error occurred: " + xhr.responseText);
                 }
-            },
-            error: function (xhr, status, error) {
-                console.error('AJAX Error:', error);
+            });
+        }
+        function saveAsDraft() {
+            var form = $('#myForm');
+            form.validate();
+            if (!form.valid()) {
+                return;
             }
-        });
-    }
 
-
-    //function SearchSession() {
-    //    var CalenderCode = $("#Calendars").val();
-    //    var start = moment($("#FromDate").val(), "DD-MM-YYYY").format("YYYY-MM-DD");
-    //    var End = moment($("#ToDate").val(), "DD-MM-YYYY").format("YYYY-MM-DD");
-
-       
-
-    //    $.ajax({
-    //        url: '/Notification/GetSessionList',
-    //        type: 'GET',
-    //        dataType: 'json',
-    //        async: false,
-    //        data: { calendarCode: CalenderCode, start: start, End: End },
-    //        success: function (response) {
-    //            if (response.data) {
-
-    //                var SessionList = response.data.Data;
-    //                console.log(SessionList, "SessionList");
-
-    //                if (SessionList.length > 0) {
-    //                    $(".SessionListDivBody").empty();
-    //                    var html = '';
-    //                    SessionList.forEach(function (item) {
-    //                        html += '<tr>';
-    //                        html += '       <td><input type="checkbox" class="checkItem checkboxsession" value="' + item.Id + '"  id="checkboxsession' + item.Id + '"></td> ';
-    //                        html += '       <td>' + item.title + '</td>';
-    //                        html += '       <td>' + item.CALENDAR_CODE + '</td>';
-    //                        html += '       <td>' + item.COMPANY_CODE + '</td>';
-    //                        html += '      </tr>';
-    //                    });
-    //                    /* <th><input type="checkbox" id="checkAll"></th>*/
-    //                    $(".SessionListDivBody").append(
-    //                        `<div class="row">
-    //                            <div class="col-sm-5 form-group">
-    //                                <label for="Calendars">From date</label>
-    //                                <input type="text" class="form-control dateandTime" id="FromDate" placeholder="">
-    //                            </div>
-    //                            <div class="col-sm-5 form-group">
-    //                                <label for="Notification_type">To date</label>
-    //                                <input type="text" class="form-control dateandTime" id="ToDate" placeholder="">
-    //                            </div>
-    //                            <div class="col-sm-2 form-group">
-    //                                <button type="button" class="btn btn-primary" style="margin: 18px 0px 0px;" onclick="SearchSession()" >Search</button>
-    //                            </div>
-                        
-
-    //                        </div>
-    //                        <div class="container">
-    //                                <table class="table table-striped table-class hidden-sm hidden-xs" id="ListDatatable">
-    //                                    <thead>
-    //                                        <tr>
-    //                                           <th></th>
-    //                                            <th>session name</th>                                               
-    //                                            <th>Calendar code</th>
-    //                                            <th>Company code</th>
-
-    //                                        </tr>
-    //                                    </thead>
-    //                                            ${html}
-    //                                </table>
-    //                        </div> <div class="modal-footer">
-
-    //                                <button type="button" class="btn btn-primary" onclick="getCheckedCheckboxes()">ok</button>
-
-    //                        </div>`);
-    //                }
-    //               // $("#SessionListPopupModel").modal("toggle");
-    //                $('.checkboxsession').change(function () {
-    //                    if ($(this).is(":checked")) { $('.checkboxsession').not(this).prop('checked', false); }
-    //                });
-    //                $('.dateandTime').datepicker({
-    //                    format: 'DD/MM/YYYY',
-    //                    //changeMonth: true, // Enable the months dropdown
-    //                    //changeYear: true, // Enable the years dropdown
-    //                    yearRange: '-100:+0',
-    //                    minDate: 0
-    //                });
-    //                $(".dateandTime").datepicker("option", "dateFormat", "dd-mm-yy");
-
-
-    //            } else {
-    //                console.error('Error:', response.Message);
-    //            }
-    //        },
-    //        error: function (xhr, status, error) {
-    //            console.error('AJAX Error:', error);
-    //        }
-    //    });
-    //}
-
-    function getClientList() {
-        $.ajax({
-            url: '/Notification/GetClientList',
-            type: 'GET',
-            dataType: 'json',
-            async: false,
-            data: { calendarCode: CalenderCode },
-            success: function (response) {
-                if (response.data) {
-
-                    console.log(response.data, "CalanderList");
-
-                } else {
-                    console.error('Error:', response.Message);
+            var notificationType = $("#Notification_type").val();
+            if (notificationType == "service") {
+                if (selectedServices == '') {
+                    $('#listlable').addClass("text-danger");
+                    return;
                 }
-            },
-            error: function (xhr, status, error) {
-                console.error('AJAX Error:', error);
             }
-        });
-    }
+            if (notificationType == "session" || notificationType == "upcoming_session") {
+                if (selectedSessions == '') {
+                    $('#listlable').addClass("text-danger");
+                    return;
+                }
+            }
+            if (notificationType == "person") {
+                if (selectedClients == '') {
+                    $('#listlable').addClass("text-danger");
+                    return;
+                }
+            }
 
+            var messageEnglish = $("#Notification_in_English").val();
+            var messageChinese = $("#Notification_in_Chinese").val();
+            var CalanderCode = $("#ddlCalendars").val();
+            var CompanyCode = getCompanyCode();
+            var notiType = $("#Notification_type").val();
+            var ServiceIds = selectedServices;
+            var clientIds = selectedClients;
+            var sessionIds = selectedSessions;
 
-    function sendPushNotification() {
-
-        var NotificationType = $("#Notification_type").val();
-
-        if (NotificationType == "Calendar") {
-            PushNotificationCalanderWiase();
+            $.ajax({
+                url: '/Notification/SeaveAsDraft',
+                type: 'POST',
+                data: {
+                    MESSAGE_ENGLISH: messageEnglish,
+                    MESSAGE_CHINESE: messageChinese,
+                    CALENDAR_CODE: CalanderCode,
+                    COMPANY_CODE: CompanyCode,
+                    NOTIFICATION_TYPE: notiType,
+                    SERVICE_IDS: ServiceIds,
+                    CLIENT_IDS: clientIds,
+                    SESSION_IDS: sessionIds
+                },
+                success: function (response) {
+                    if (response.Status) {
+                        alert("Notification sent successfully!");
+                        $('#myForm').validate().resetForm();
+                        $('#myForm')[0].reset();
+                        resetValues();
+                    } else {
+                        alert(response.Message);
+                    }
+                },
+                error: function (xhr, status, error) {
+                    console.error('Error: ', error);
+                }
+            });
         }
 
-        if (NotificationType == "Service") {
-            PushNotificationServiceWiase();
+        function resetValues() {
+             selectedServices = "";
+             selectedSessions = "";
+             selectedClients = "";
+             dateFilter = {};
+             $('#listlable').html("");
         }
-        if (NotificationType == "person") {
-
-        }
-
-    }
-
-
-    function PushNotificationCalanderWiase() {
-        var messageEnglish = $("#Notification_in_English").val();
-        var messageChinese = $("#Notification_in_Chinese").val();
-        var CalanderCode = $("#Calendars").val();
-
-
-        $.ajax({
-            type: "POST",
-            url: "/Notification/SendpushnotificationPerCalendar", // Update with the correct endpoint URL
-            contentType: "application/json",
-            data: JSON.stringify({
-                MessageEnglish: messageEnglish,
-                MessageChinese: messageChinese,
-                CalanderCode: CalanderCode,
-            }),
-            success: function (response) {
-                if (response.status) {
-                    alert("Notification sent successfully!");
-                    $('#Notification_in_English').val('');
-                    $('#Notification_in_Chinese').val('');
-
-                } else {
-                    alert(response.Message);
-
-                }
-            },
-            error: function (xhr, status, error) {
-                console.error("An error occurred: " + xhr.responseText);
-            }
-        });
-    }
-
-
-
-    function PushNotificationServiceWiase() {
-        var messageEnglish = $("#Notification_in_English").val();
-        var messageChinese = $("#Notification_in_Chinese").val();
-        var ServiceIds = $("#ServiceIdsHdn").val();
-
-
-
-        $.ajax({
-            type: "POST",
-            url: "/Notification/SendpushnotificationPerService", // Update with the correct endpoint URL
-            contentType: "application/json",
-            data: JSON.stringify({
-                MessageEnglish: messageEnglish,
-                MessageChinese: messageChinese,
-                ServiceIds: ServiceIds,
-            }),
-            success: function (response) {
-                if (response.status) {
-                    alert("Notification sent successfully!");
-                    $('#Notification_in_English').val('');
-                    $('#Notification_in_Chinese').val('');
-                    $("#ServiceIdsHdn").val('');
-                } else {
-                    alert(response.Message);
-                }
-            },
-            error: function (xhr, status, error) {
-                console.error("An error occurred: " + xhr.responseText);
-            }
-        });
-    }
-
-    function saveasDraft() {
-
-        var messageEnglish = $('#Notification_in_English').val();
-        var messageChinese = $('#Notification_in_Chinese').val();
-        var notificationType = $('#Notification_type').val();
-        var notificationTypePerm = '';
-        if (notificationType == "Calendar") {
-            var notificationTypePerm = $("#Calendars").val();
-
-        }
-        if (notificationType == "Service") {
-            var notificationTypePerm = $("#ServiceIdsHdn").val();
-
-        }
-
-        
-
-
-        
-
-       
-        $.ajax({
-            url: '/Notification/SeaveasDraft',
-            type: 'POST',
-            data: {
-                MessageEnglish: messageEnglish,
-                MessageChinese: messageChinese,
-                NotificationType: notificationType,
-                NotificationTypePerm: notificationTypePerm
-            },
-            success: function (response) {
-                if (response.status) {
-                    alert('Success: ' + response.Message);
-                    $('#Notification_in_English').val('');
-                    $('#Notification_in_Chinese').val('');
-                } else {
-                    alert('Error: ' + response.Message);
-                }
-            },
-            error: function (xhr, status, error) {
-                console.error('Error: ', error);
-            }
-        });
-
-    }
-
-
-</script>
-
-
-
-
-
-
-
-
-
-
-
-
+    </script>
+}

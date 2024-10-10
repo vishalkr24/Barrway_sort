@@ -1,0 +1,543 @@
+﻿@model  Barrway.DTO.Common.AddUpdateDelete
+@{
+    ViewBag.Title = "PrintInvoice";
+    Layout = null;
+    var baseUrl = string.Format("{0}://{1}/{2}", HttpContext.Current.Request.Url.Scheme, HttpContext.Current.Request.Url.Authority, $"/");
+}
+<base href="@baseUrl" />
+<link href="assets/css/vendor.min.css" rel="stylesheet" />
+<link href="assets/css/theme.min.css" rel="stylesheet" />
+<style>
+    body {
+        padding-top: 20px;
+        color: #2e323c;
+        background: #f5f6fa;
+        position: relative;
+        height: 100%;
+    }
+
+    .invoice-container {
+        padding: 1rem;
+        display: flex;
+        min-height: calc(100vh - 40px);
+        flex-direction: column;
+        justify-content: space-between;
+    }
+
+        .invoice-container .invoice-header .invoice-logo {
+            margin: 0.8rem 0 0 0;
+            display: inline-block;
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: #2e323c;
+        }
+
+            .invoice-container .invoice-header .invoice-logo img {
+                max-width: 130px;
+            }
+
+        .invoice-container .invoice-header address {
+            font-size: 0.8rem;
+            color: #9fa8b9;
+            margin: 0;
+        }
+
+        .invoice-container .invoice-details {
+            margin: 1rem 0 0 0;
+            padding: 1rem;
+            line-height: 180%;
+            background: #f5f6fa;
+        }
+
+            .invoice-container .invoice-details .invoice-num {
+                text-align: right;
+                font-size: 0.8rem;
+            }
+
+        .invoice-container .invoice-body {
+            padding: 1rem 0 0 0;
+        }
+
+        .invoice-container .invoice-footer {
+            text-align: center;
+            font-size: 0.7rem;
+            margin: 5px 0 0 0;
+        }
+
+    .invoice-status {
+        text-align: center;
+        padding: 1rem;
+        background: #ffffff;
+        -webkit-border-radius: 4px;
+        -moz-border-radius: 4px;
+        border-radius: 4px;
+        margin-bottom: 1rem;
+    }
+
+        .invoice-status h2.status {
+            margin: 0 0 0.8rem 0;
+        }
+
+        .invoice-status h5.status-title {
+            margin: 0 0 0.8rem 0;
+            color: #9fa8b9;
+        }
+
+        .invoice-status p.status-type {
+            margin: 0.5rem 0 0 0;
+            padding: 0;
+            line-height: 150%;
+        }
+
+        .invoice-status i {
+            font-size: 1.5rem;
+            margin: 0 0 1rem 0;
+            display: inline-block;
+            padding: 1rem;
+            background: #f5f6fa;
+            -webkit-border-radius: 50px;
+            -moz-border-radius: 50px;
+            border-radius: 50px;
+        }
+
+        .invoice-status .badge {
+            text-transform: uppercase;
+        }
+
+    @@media (max-width: 767px) {
+        .invoice-container {
+            padding: 1rem;
+        }
+    }
+
+
+    .custom-table {
+        border: 1px solid #e0e3ec;
+    }
+
+        .custom-table thead {
+            background: #007ae1;
+        }
+
+            .custom-table thead th {
+                border: 0;
+                color: #ffffff;
+            }
+
+        .custom-table > tbody tr:hover {
+            background: #fafafa;
+        }
+
+        .custom-table > tbody tr:nth-of-type(even) {
+            background-color: #ffffff;
+        }
+
+        .custom-table > tbody td {
+            border: 1px solid #e6e9f0;
+        }
+
+
+    .card {
+        background: #ffffff;
+        -webkit-border-radius: 5px;
+        -moz-border-radius: 5px;
+        border-radius: 5px;
+        border: 0;
+        margin-bottom: 1rem;
+    }
+
+    .text-success {
+        color: #00bb42 !important;
+    }
+
+    .text-muted {
+        color: #9fa8b9 !important;
+    }
+
+    .custom-actions-btns {
+        margin: auto;
+        display: flex;
+        justify-content: flex-end;
+    }
+
+        .custom-actions-btns .btn {
+            margin: .3rem 0 .3rem .3rem;
+        }
+
+    @@media print {
+        .col-sm-1, .col-sm-2, .col-sm-3, .col-sm-4, .col-sm-5, .col-sm-6,
+        .col-sm-7, .col-sm-8, .col-sm-9, .col-sm-10, .col-sm-11, .col-sm-12 {
+            float: left;
+        }
+
+        .col-sm-12 {
+            width: 100%;
+        }
+
+        .col-sm-11 {
+            width: 91.66666666666666%;
+        }
+
+        .col-sm-10 {
+            width: 83.33333333333334%;
+        }
+
+        .col-sm-9 {
+            width: 75%;
+        }
+
+        .col-sm-8 {
+            width: 66.66666666666666%;
+        }
+
+        .col-sm-7 {
+            width: 58.333333333333336%;
+        }
+
+        .col-sm-6 {
+            width: 50%;
+        }
+
+        .col-sm-5 {
+            width: 41.66666666666667%;
+        }
+
+        .col-sm-4 {
+            width: 33.33333333333333%;
+        }
+
+        .col-sm-3 {
+            width: 25%;
+        }
+
+        .col-sm-2 {
+            width: 16.666666666666664%;
+        }
+
+        .col-sm-1 {
+            width: 8.333333333333332%;
+        }
+    }
+
+    @@media print {
+        .col-md-1, .col-md-2, .col-md-3, .col-md-4, .col-md-5, .col-md-6,
+        .col-md-7, .col-md-8, .col-md-9, .col-md-10, .col-md-11, .col-md-12 {
+            float: left;
+        }
+
+        .col-md-12 {
+            width: 100%;
+        }
+
+        .col-md-11 {
+            width: 91.66666666666666%;
+        }
+
+        .col-md-10 {
+            width: 83.33333333333334%;
+        }
+
+        .col-md-9 {
+            width: 75%;
+        }
+
+        .col-md-8 {
+            width: 66.66666666666666%;
+        }
+
+        .col-md-7 {
+            width: 58.333333333333336%;
+        }
+
+        .col-md-6 {
+            width: 50%;
+        }
+
+        .col-md-5 {
+            width: 41.66666666666667%;
+        }
+
+        .col-md-4 {
+            width: 33.33333333333333%;
+        }
+
+        .col-md-3 {
+            width: 25%;
+        }
+
+        .col-md-2 {
+            width: 16.666666666666664%;
+        }
+
+        .col-md-1 {
+            width: 8.333333333333332%;
+        }
+    }
+
+    @@media print {
+        .col-lg-1, .col-lg-2, .col-lg-3, .col-lg-4, .col-lg-5, .col-lg-6,
+        .col-lg-7, .col-lg-8, .col-lg-9, .col-lg-10, .col-lg-11, .col-lg-12 {
+            float: left;
+        }
+
+        .col-lg-12 {
+            width: 100%;
+        }
+
+        .col-lg-11 {
+            width: 91.66666666666666%;
+        }
+
+        .col-lg-10 {
+            width: 83.33333333333334%;
+        }
+
+        .col-lg-9 {
+            width: 75%;
+        }
+
+        .col-lg-8 {
+            width: 66.66666666666666%;
+        }
+
+        .col-lg-7 {
+            width: 58.333333333333336%;
+        }
+
+        .col-lg-6 {
+            width: 50%;
+        }
+
+        .col-lg-5 {
+            width: 41.66666666666667%;
+        }
+
+        .col-lg-4 {
+            width: 33.33333333333333%;
+        }
+
+        .col-lg-3 {
+            width: 25%;
+        }
+
+        .col-lg-2 {
+            width: 16.666666666666664%;
+        }
+
+        .col-lg-1 {
+            width: 8.333333333333332%;
+        }
+    }
+
+    @@media print {
+        .col-xl-1, .col-xl-2, .col-xl-3, .col-xl-4, .col-xl-5, .col-xl-6,
+        .col-xl-7, .col-xl-8, .col-xl-9, .col-xl-10, .col-xl-11, .col-xl-12 {
+            float: left;
+        }
+
+        .col-xl-12 {
+            width: 100%;
+        }
+
+        .col-xl-11 {
+            width: 91.66666666666666%;
+        }
+
+        .col-xl-10 {
+            width: 83.33333333333334%;
+        }
+
+        .col-xl-9 {
+            width: 75%;
+        }
+
+        .col-xl-8 {
+            width: 66.66666666666666%;
+        }
+
+        .col-xl-7 {
+            width: 58.333333333333336%;
+        }
+
+        .col-xl-6 {
+            width: 50%;
+        }
+
+        .col-xl-5 {
+            width: 41.66666666666667%;
+        }
+
+        .col-xl-4 {
+            width: 33.33333333333333%;
+        }
+
+        .col-xl-3 {
+            width: 25%;
+        }
+
+        .col-xl-2 {
+            width: 16.666666666666664%;
+        }
+
+        .col-xl-1 {
+            width: 8.333333333333332%;
+        }
+    }
+</style>
+<script src="Scripts/jquery-3.4.1.min.js"></script>
+
+
+@if (Model.Status)
+{
+    var invoice = Model.Data as Dictionary<string, object>;
+    var orderMaster = invoice["order_master"] as IDictionary<string, object>;
+
+    var orderDate = Convert.ToDateTime(orderMaster["PAYMENT_DATE"]).ToString("f");
+    string companyName = orderMaster["COMPANY_NAME_ENGLISH"]?.ToString();
+    var userData = invoice["user_master"] as IDictionary<string, object>;
+    var packageMaster = invoice.ContainsKey("package_master") ? (invoice["package_master"] as IDictionary<string, object>) : null;
+    var serviceMaster = invoice.ContainsKey("servive_master") ? (invoice["servive_master"] as IDictionary<string, object>) : null;
+    string orderType = orderMaster["ORDER_TYPE"]?.ToString() ?? "";
+    string serviceName = "";
+    if (orderType == "PACKAGE" && packageMaster != null)
+    {
+        serviceName = packageMaster["PACKAGE_NAME"]?.ToString();
+    }
+    if (orderType == "COURSE" && serviceMaster != null)
+    {
+        serviceName = packageMaster["ACTIVITY_NAME"]?.ToString();
+    }
+    if (orderType.ToLower().Contains("slot"))
+    {
+        serviceName = "INDIVIDUAL BOOKING";
+    }
+    <script type="text/javascript">
+
+        $(document).ready(function () {
+
+
+            setTimeout(window.print(), 3000);
+        });
+
+
+    </script>
+    <div class="container-fluid">
+        <div class="row gutters">
+            <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                <div class="card">
+                    <div class="card-body p-0">
+                        <div class="invoice-container">
+                            <div>
+                                <div class="invoice-header">
+                                    <!-- Row start -->
+                                    <div class="row gutters">
+                                        <div class="col-xl-6 col-lg-6 col-md-6 col-sm-6">
+                                            <a href="#" class="invoice-logo">
+                                                @companyName
+                                            </a>
+                                        </div>
+                                        <div class="col-lg-6 col-md-6 col-sm-6">
+                                            <address class="text-right">
+                                                @*Maxwell admin Inc, 45 NorthWest Street.<br>
+                                                    Sunrise Blvd, San Francisco.<br>
+                                                    00000 00000*@
+                                            </address>
+                                        </div>
+                                    </div>
+                                    <!-- Row end -->
+                                    <!-- Row start -->
+                                    <div class="row gutters">
+                                        <div class="col-xl-6 col-lg-6 col-md-6 col-sm-12 col-12">
+                                            <div class="invoice-details">
+                                                <address>
+                                                    @(orderMaster["USER_ID"])<br>
+                                                    @*150-600 Church Street, Florida, USA*@
+                                                </address>
+                                                <address>
+                                                    @(userData!=null && userData.ContainsKey("FIRST_NAME") ? userData["FIRST_NAME"] :"N/A")
+                                                    @(userData != null && userData.ContainsKey("LAST_NAME") ? userData["LAST_NAME"] :"")
+                                                    <br>
+                                                    @*150-600 Church Street, Florida, USA*@
+                                                </address>
+                                                <address>
+                                                    SERVICE TYPE: @(orderMaster["ORDER_TYPE"])
+                                                </address>
+                                            </div>
+                                        </div>
+
+                                        <div class="col-xl-6 col-lg-6 col-md-6 col-sm-12 col-12">
+                                            <div class="invoice-details">
+                                                <div class="invoice-num">
+                                                    <div>Invoice - #@(orderMaster["ORDER_NO"])</div>
+                                                    <div>Payment Ref - #@(orderMaster["PAYMENT_ID"])</div>
+                                                    <div>@(orderDate)</div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <!-- Row end -->
+                                </div>
+                                <div class="invoice-body">
+                                    <!-- Row start -->
+                                    <div class="row gutters">
+                                        <div class="col-lg-12 col-md-12 col-sm-12">
+                                            <div class="table-responsive">
+                                                <table class="table custom-table m-0">
+                                                    <thead>
+                                                        <tr>
+                                                            <th>Items</th>
+                                                            @*<th>Product ID</th>*@
+                                                            <th>Quantity</th>
+                                                            <th>Sub Total</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        <tr>
+                                                            <td>
+                                                                @serviceName
+                                                                <p class="m-0 text-muted">
+                                                                    PRICE: $@(orderMaster["ORDER_PRICE"])
+                                                                </p>
+                                                            </td>
+                                                            @*<td>#50000981</td>*@
+                                                            <td>1</td>
+                                                            <td align="right">HKD $@(String.Format("{0:0.00}", Convert.ToDecimal(orderMaster["ORDER_PRICE"])))</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td>&nbsp;</td>
+                                                            <td>
+                                                                <p>
+                                                                    Subtotal<br>
+                                                                    @*Shipping &amp; Handling<br>
+                                                                        Tax<br>*@
+                                                                </p>
+                                                                <h6 class="text-success"><strong>Grand Total</strong></h6>
+                                                            </td>
+                                                            <td align="right">
+                                                                <p>
+                                                                    HKD $@(String.Format("{0:0.00}", Convert.ToDecimal(orderMaster["ORDER_PRICE"])))<br>
+                                                                    @*$100.00<br>
+                                                                        $49.00<br>*@
+                                                                </p>
+                                                                <h6 class="text-success"><strong>HKD $@(String.Format("{0:0.00}", Convert.ToDecimal(orderMaster["ORDER_PRICE"])))</strong></h6>
+                                                            </td>
+                                                        </tr>
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <!-- Row end -->
+                                </div>
+                            </div>
+                            <div class="invoice-footer">
+                                Thank you for your Business. Powered by Barrway.com
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+}

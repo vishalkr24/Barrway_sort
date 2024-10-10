@@ -89,6 +89,7 @@
     }
 </style>
 
+<input style="display:none" id="userIdHidden" value="@UserIdentity.UserName" />
 
 @*firebase scripts referrence*@
 <script src="https://www.gstatic.com/firebasejs/6.4.2/firebase-app.js" type="text/javascript"></script>
@@ -261,6 +262,7 @@
                                     <div class="dropdown-divider hide-for-superadmin"></div>
 
                                     <a class="dropdown-item hide-for-superadmin" href="/UserAdmin#/myprofile">@Resource.Profile &amp; @Resource.Account</a>
+                                    <a class="dropdown-item hide-for-superadmin" href="/BusinessAdmin/SubscriptionPlan">@Resource.Subscription</a>
                                     @*<a class="dropdown-item hide-for-superadmin" href="javascript:void(0)" onclick="showComapanyWebsiteDetails(1)">@Resource.Settings</a>*@
                                 <a class="dropdown-item" href="UserAdmin#/changePassword">@Resource.Change_password</a>
                                     @*<div class="dropdown-divider hide-for-superadmin"></div>*@
@@ -411,11 +413,11 @@
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a id="subscriptionsMegaMenu" class="hs-mega-menu-invoker nav-link " href="/BusinessAdmin/SubscriptionPlan" role="button">
+                            <a id="subscriptionsMegaMenu" class="hs-mega-menu-invoker nav-link " href="javascript:void(0)" onclick="goToCompanyAccountDetails()" role="button">
                                 <div class="tooltip_cust">
                                     <img src="/assets/marketplace/image/subs.png" alt="" class="hns" />
                                     <img src="/assets/marketplace/image/subs1.png" alt="" class="hs" />
-                                    <span class="tooltiptext tooltip-bottom">@Resource.Subscription  </span>
+                                    <span class="tooltiptext tooltip-bottom">Account information</span>
                                 </div>
                             </a>
                         </li>
@@ -438,7 +440,7 @@
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a id="NotificationMegaMenu" class="hs-mega-menu-invoker nav-link" onclick="goToCompanyNotificationsMaster()" href="javascript:void(0)" role="button">
+                            <a id="NotificationMegaMenu" class="hs-mega-menu-invoker nav-link" href="/notification" role="button">
                                 <div class="tooltip_cust">
                                     <img src="~/assets/marketplace/image/Business_Icons.png" alt="" class="hns" />
                                     <img src="~/assets/marketplace/image/siren_white.png" alt="" class="hs" />

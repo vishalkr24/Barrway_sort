@@ -756,34 +756,110 @@ FormGeneratorApp.controller('SuperAdminPublicUsersController', function ($scope,
 
 FormGeneratorApp.controller('SettlementController', function ($scope, $http, $timeout, $state, DataService, $ngBootbox, $location, $window, $rootScope, mainService, adminService, CookiesPersistenceService, notifierService, translationService) {
     $scope.userForm = { fromdate: '', todate: '' };
+    $scope.selectedInvoice = {};
+    $scope.invoiceDataList = [];
+    $scope.remarkValidation = true;
+    $scope.invoiceUpdateRequestModel = {
+        INVOICE_ID: 0,
+        INVOICE_REMARKS: "",
+        INVOICE_STATUS: ""
+    };
+
     var tabulator;
     $scope.filterDate = function (myform) {
         if (myform.$valid) {
             $scope.invalid = false;
-            var filter = { start: moment($scope.userForm.fromdate, 'DD-MM-YYYY').format("YYYY-MM-DD"), end: moment($scope.userForm.todate, 'DD-MM-YYYY').format("YYYY-MM-DD") };
-            $scope.ClientBookingActivity(filter);
+            var filter = { FromDate: moment($scope.userForm.fromdate, 'MM-YYYY').startOf('month').format("YYYY-MM-DD"), ToDate: moment($scope.userForm.todate, 'MM-YYYY').endOf('month').format("YYYY-MM-DD") };
+            $scope.RunInvoiceSattlement(filter);
         } else {
             $scope.invalid = true;
         }
     };
+
+    $scope.ChangeInvoiceStatus = function (Id) {
+        $scope.invoiceUpdateRequestModel.INVOICE_ID = Id;
+        $scope.selectedInvoice = $scope.invoiceDataList.find(x => x.Id == Id);
+        $scope.invoiceUpdateRequestModel.INVOICE_STATUS = $("select[inv-status-selector=INV-STATUS-" + Id + "] option:selected").val()
+        $("#InvoiceConfirmationRemarksModal").modal("show");
+        $rootScope.safeApply();
+    }
+
+    $scope.closeRemarksModal = function () {
+        let oldStatus = ($scope.invoiceUpdateRequestModel.INVOICE_STATUS == "PAID") ? "PENDING" : "PAID";
+        $("select[inv-status-selector=INV-STATUS-" + $scope.invoiceUpdateRequestModel.INVOICE_ID + "]").val(oldStatus)
+
+        $scope.invoiceUpdateRequestModel.INVOICE_ID = 0;
+        $scope.invoiceUpdateRequestModel.INVOICE_STATUS = "";
+        $scope.invoiceUpdateRequestModel.INVOICE_REMARKS = "";
+        $scope.selectedInvoice = {};
+       
+        $scope.remarkValidation = true;
+        $("#InvoiceConfirmationRemarksModal").modal("hide");
+        $rootScope.safeApply();
+    }
+
+    $scope.submitStatusChangeRequest = function () {
+        $scope.remarkValidation = true;
+
+        if ($scope.invoiceUpdateRequestModel.INVOICE_REMARKS == "" || $scope.invoiceUpdateRequestModel.INVOICE_REMARKS == null || $scope.invoiceUpdateRequestModel.INVOICE_REMARKS == "null") {
+            $scope.remarkValidation = false;
+            return;
+        } else {
+            $rootScope.$emit("ShowLoading");
+            adminService.postAsync('Report/UpdateInvoiceStatus/', $scope.invoiceUpdateRequestModel).then(function (res) {
+                var result = res.data;
+                $rootScope.$emit("HideLoading");
+                if (result.Status) {
+                    swal({
+                        icon: "success",
+                        text: result.Message
+                    }).then(function (check) {
+                        $scope.closeRemarksModal();
+                        $scope.ClientBookingActivity(null);
+                    });
+                }else{
+                    swal({
+                        icon: "info",
+                        text: result.Message
+                    });
+                }
+                $rootScope.$emit("HideLoading");
+            }, function (err) {
+                $rootScope.$emit("HideLoading");
+            });
+
+        }
+    }
+
     $scope.ClientBookingActivity = function (dateFilter) {
         var columns = [
-            { title: 'CLIENT NAME', field: 'STUDENT_NAME', headerFilter: "input" },
-            { title: 'ATTENDANCE', field: 'ATTENDANCE', headerFilter: "input" },
-            { title: 'CALENDAR', field: 'CALENDAR_NAME', headerFilter: "input" },
-            { title: 'SERVICE', field: 'SERVICE_NAME' },
-            { title: 'SERVICE PROVIDER', field: 'SERVICE_PROVIDER' },
-            { title: 'LOCATION', field: 'LOCATION_NAME' },
+                {
+                    title: 'Action', field: 'Id', formatter: function (cell, formatter) {
+                        return "<a href='' class='btn btn-primary text-light'>PDF</a>";
+                    }  },
+            { title: 'Invoice no', field: 'INVOICE_NO', headerFilter: "input" },
+            { title: 'Company code', field: 'COMPANY_CODE', headerFilter: "input" },
+            { title: 'Comapny', field: 'COMPANY_NAME_ENGLISH', headerFilter: "input" },
+            { title: 'From date', field: 'FROM_DATE', headerFilter: "input" },
+            { title: 'To date', field: 'TO_DATE', headerFilter: "input" },
+            { title: 'Received from client', field: 'CLIENT_TOTAL_PAYMENT', formatter: "money", formatterParams: { precision: 2 } },
+            { title: 'Company Received', field: 'TOTAL_COMPANY_PAYMENT', formatter: "money", formatterParams: { precision: 2 } },
+            { title: 'Barrway Commission', field: 'TOTAL_BARRWAY_PAYMENT', formatter: "money", formatterParams: { precision: 2 } },
             {
-                title: 'FROM TIME', field: 'start', formatter: function (cell, formatter) {
-                    return moment(cell.getData().start).format("DD-MM-YYYY HH:mm:ss")
-                }, headerFilter: "input", headerFilterPlaceholder: "yyyy-mm-dd"
+                title: 'STATUS', field: 'SETTLEMENT_STATUS', headerFilter: "input", formatter: function (cell, formatter) {
+                    let custSelect = `<select class="form-control" inv-status-selector="INV-STATUS-${cell.getData().Id}" onchange="angular.element($(this)).scope().ChangeInvoiceStatus(${cell.getData().Id})"><option ${((cell.getData().SETTLEMENT_STATUS == "PENDING") ? "Selected" : "")} value="PENDING">Pending</option><option ${((cell.getData().SETTLEMENT_STATUS == "PAID") ? "Selected" : "")} value="PAID">Paid</option></select>`;
+                    return custSelect;
+                }
             },
+            { title: 'Remarks', field: 'STATUS_UPDATE_REMARKS', headerFilter: "input" },
             {
-                title: 'TO TIME', field: 'end', formatter: function (cell, formatter) {
-                    return moment(cell.getData().end).format("DD-MM-YYYY HH:mm:ss")
-                }, headerFilter: "input", headerFilterPlaceholder: "yyyy-mm-dd"
-            }
+                title: 'Created date', field: 'created_at', headerFilter: "input", formatter: function (cell, formatter) {
+                    return moment(cell.getData().created_at).format("DD-MM-YYYY HH:mm:ss")
+                }, headerFilterPlaceholder: "yyyy-mm-dd"
+            },
+            { title: 'Last updated date', field: 'updated_at', headerFilter: "input", formatter: function (cell, formatter) {
+                    return moment(cell.getData().updated_at).format("DD-MM-YYYY HH:mm:ss")
+            }, headerFilterPlaceholder: "yyyy-mm-dd"}
         ];
 
         $timeout(function () {
@@ -812,7 +888,7 @@ FormGeneratorApp.controller('SettlementController', function ($scope, $http, $ti
                 ajaxFiltering: true,
                 ajaxSorting: true,
                 ajaxLoader: true,
-                ajaxURL: BASE_URL + "report/GetClientBookingActivity",
+                ajaxURL: BASE_URL + "report/GetSettlementInvoiceReport",
                 ajaxConfig: "POST", //ajax HTTP request type
                 ajaxContentType: "json",
                 ajaxParams: { COMPANY_CODE: localStorage.getItem("COMPANY_CODE") }, //ajax parameters
@@ -839,6 +915,7 @@ FormGeneratorApp.controller('SettlementController', function ($scope, $http, $ti
                     $.unblockUI();
 
                     if (!DataService.isEmpty(response.data)) {
+                        $scope.invoiceDataList = response.data;
                         return response;
                     }
                     else {
@@ -862,6 +939,25 @@ FormGeneratorApp.controller('SettlementController', function ($scope, $http, $ti
             tabulator.setGroupBy(false);
         }
     }
+
+
+    $scope.RunInvoiceSattlement = function (dateFilter) {
+
+        adminService.postAsync('Report/RunSettlementfromCompany/', dateFilter ).then(function (res) {
+            var result = res.data;
+            if (!result.Status) {
+                notifierService.notifyMessage("error", "Settlement from Company", result.Message);
+            }
+            if (result.Status) {
+                $scope.ClientBookingActivity(null);
+            }
+            $rootScope.$emit("HideLoading");
+        }, function (err) {
+            $rootScope.$emit("HideLoading");
+        });
+
+    }
+
 });
 
 }(FormGeneratorApp));

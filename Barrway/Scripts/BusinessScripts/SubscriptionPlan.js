@@ -1,158 +1,195 @@
 ﻿var plans = null;
 var currentPlanData = null;
+var stripe = null;
+var elements = null;
+var cardElement = null;
 
 $(document).ready(function () {
-    showNavbarNavigation('subscriptionsMegaMenu');
+    stripe = null;
+    elements = null;
+    cardElement = null;
+
+    /*showNavbarNavigation('subscriptionsMegaMenu');*/
     currentPlanData = GetUserActiveSubscriptionPlan();
+
+
 
     if (currentPlanData.Data == null) {
         showSubscriptionPlansSections();
     } else {
         showSubscriptionDashboardSection();
+        if (localStorage.getItem("COMPANY_ROLE") == "SUPERUSER") {
+            initStripe();
+        }
     }
+});
 
-    $("input[name=CARD_NUMBER]").each(function (index, element) {
+function initStripe() {
 
-        element.addEventListener("keydown", function (event) {
-            debugger;
-            var $ele = $(this);
-            var key = event.key;
+    $("#final-payment-form input[name=COMPANY_ID]").val(localStorage.getItem("COMPANY_ID"));
 
-            if ($ele.val().length >= 4) {
-                if (key === "Backspace" || key === "Delete") {
-                    return true;
-                } else {
-                    event.preventDefault();
-                    return false;
-                }
+    const style = {
+        base: {
+            color: "#32325d",
+            fontFamily: '"Helvetica Neue", Helvetica, sans-serif',
+            fontSmoothing: "antialiased",
+            fontSize: "16px",
+            "::placeholder": {
+                color: "#aab7c4"
+            }
+        },
+        invalid: {
+            color: "#fa755a",
+            iconColor: "#fa755a"
+        }
+    };
+
+    stripe = Stripe('pk_test_51NR9S5SHwMLetZw5cuZzdcPiMxPdKJIgUDAEiaDPM58A5yGefRpmaqYRWsLvWuoV0aDe4Nf2kDaCbufdxjNtR7pP00XYzCH5kS');
+    elements = stripe.elements();
+    cardElement = elements.create('card', { style: style });
+
+    cardElement.mount('#card-details-contianer');
+
+    $("#final-payment-form").on("submit", function (evnt) {
+        showLoader();
+        swal({
+            icon: "info",
+            text: "Your new payment method will be used in your active subscription created through stripe (If any). Are you sure to update subscription payment method?",
+            buttons: {
+                confirm: "Update current payment method",
+                cancel: "No"
+            }
+        }).then(function (check) {
+            if (check) {
+                createPayment();
             } else {
-                return true;
+                hideLoader();
             }
-
         })
-
-        element.addEventListener("keyup", function (event) {
-            var $ele = $(this);
-            var ele_id = parseInt($ele.attr("id").split("-")[1]);
-
-            if ($ele.val().length >= 4) {
-                if (ele_id < 4) {
-                    $("#CARD_NUMBER-" + (ele_id + 1)).focus();
-                } else {
-                    $("#CARD_EXPIRY_DATE").focus();
-                }
-
-            }
-
-        })
-
+        
     });
 
-    document.getElementById("card-details-form").addEventListener("submit", function (event) {
+}
 
-        if (!this.checkValidity()) {
-
-            event.preventDefault();
-
-            alert("Please fill out the card details correctly.");
-
-            this.reportValidity();
-        } else {
-
-            var formData = {};
-            var elements = this.elements; // Get all form elements
-
-            for (var i = 0; i < elements.length; i++) {
-                var element = elements[i];
-
-                // Ignore elements without a name or those that shouldn't be submitted (like buttons)
-                if (element.id && element.type !== "submit" && element.type !== "button") {
-                    formData[element.id] = element.value;
-                }
-            }
-
-            if (!(formData["CARD_NUMBER-1"].length == 4 && formData["CARD_NUMBER-2"].length == 4 && formData["CARD_NUMBER-3"].length == 4 && formData["CARD_NUMBER-4"].length == 4)) {
-                alert("Enter a valid card number");
-            }
-
-            if (!(formData["CARD_CVV"].length == 3)) {
-                alert("Enter a valid cvv");
-            }
-
+function cancelSubscription() {
+    swal({
+        icon: "warning",
+        title: "Cancel Subscription?",
+        text: "You won't be able to continue this subscription again. Are you sure to cancel the subscription?",
+        buttons: {
+            confirm: "Yes",
+            cancel: "No"
+        }
+    }).then(function (check) {
+        if (check) {
             $.ajax({
-                url: "/BusinessAdmin/UpdatePaymentDetails",
+                url: "/Payment/CancelCompanySubscription",
                 type: "POST",
                 data: {
-                    COMPANY_CODE: localStorage.getItem("COMPANY_CODE"),
-                    CARD_EXPIRY_DATE: formData["CARD_EXPIRY_DATE"],
-                    CARD_CVV: formData["CARD_CVV"],
-                    CARD_NUMBER: formData["CARD_NUMBER-1"] + formData["CARD_NUMBER-2"] + formData["CARD_NUMBER-3"] + formData["CARD_NUMBER-4"],
-                    CARD_TYPE: formData["CARD_TYPE"]
+                    CompanyId: localStorage.getItem("COMPANY_ID")
                 },
                 success: function (response) {
-                    if (response.Status) {
-                        setSubscriptionDashboardData();
-                        closePaymentMethodModal();
-                        swal({
-                            icon: "success",
-                            title: "Card Saved",
-                            text: "Your card details have been saved successfully!"
-                        })
-                    } else {
-
-                        if (response.Message.includes(",")) {
-
-                            var errlst = response.Message.split(",")
-                            var errMsg = "";
-
-                            for (let i = 0; i < errlst.length; i++) {
-                                errMsg += `${i + 1}.) ${errlst[i]}\n`;
-                            }
-
-                            swal({
-                                icon: "info",
-                                title: "Warning",
-                                text: `${errMsg}`
-                            });
-
-                        } else {
-
-                            swal({
-                                icon: "info",
-                                title: "Warning",
-                                text: response.Message
-                            });
-
-                        }
-
-                    }
-                },
-                error: function (error) {
+                    swal({
+                        icon: (response.Status) ? "success" : "info",
+                        text: response.Message
+                    }).then(function () {
+                        window.location.reload();
+                    });
 
                 }
             });
-
-            console.log("Form is valid!");
         }
+    })
+    
+}
+
+async function createPayment() {
+    let paymentId = "";
+
+    const { paymentMethod, error } = await stripe.createPaymentMethod({
+        type: 'card',
+        card: cardElement,
     });
 
-});
+    if (error) {
 
-function validateCardNumberLength(ele, event) {
+        swal({
+            icon: "error",
+            title: "Invalid Details",
+            text: "Enter valid card details."
+        });
+        hideLoader();
 
-    var $ele = $(ele);
-    var key = ele.key;
-
-    if ($ele.val().length >= 4) {
-        if (key === "Backspace" || key === "Delete") {
-            return true;
-        } else {
-            return false;
-        }
     } else {
-        return true;
-    }
+        // Send the payment method ID to your server for validation
+        paymentId = paymentMethod.id;
 
+        $.ajax({
+            url: "/Payment/ValidateCardDetails",
+            type: "POST",
+            data: {
+                paymentMethodId: paymentId,
+                companyId: localStorage.getItem("COMPANY_ID")
+            },
+            success: async function (response) {
+                if (!response.Status && response.Message == "requires_action") {
+                    debugger;
+                    const { error: confirmError } = await stripe.confirmCardPayment(response.Data);
+
+                    if (confirmError) {
+                        swal({
+                            icon: "error",
+                            text: "Payment failed. Please try again!"
+                        });
+                        hideLoader();
+                    } else {
+                        swal({
+                            icon: "success",
+                            text: "Payment method verified successfully!"
+                        }).then(function (check) {
+                            $.ajax({
+                                url: "/Payment/UpdateCompanyPaymentMethod",
+                                type: "POST",
+                                data: {
+                                    paymentMethodId: paymentId
+                                },
+                                success: function (response) {
+
+                                    if (response.Status) {
+                                        swal({
+                                            icon: "success",
+                                            text: "Payment method updated successfully!"
+                                        }).then(function (check) {
+                                            window.location.reload();
+                                        })
+                                    } else {
+                                        swal({
+                                            icon: "error",
+                                            title: "Info",
+                                            text: response.Message
+                                        });
+                                        hideLoader();
+                                    }
+
+                                },
+                                error: function (error) {
+
+                                }
+                            })
+                        });
+                    }
+
+                } else if (!response.Status) {
+                    swal({
+                        icon: "error",
+                        text: response.Message
+                    });
+                    hideLoader();
+                }
+
+            }
+        });
+    }
 
 }
 
@@ -278,31 +315,108 @@ function setSubscriptionDashboardData() {
 
     if (dashboardData != null) {
         if (dashboardData.Status && dashboardData.Data != null) {
-
+            debugger;
             $("#lblCompanyAddress").text(dashboardData.Data.COMPANY_ADDRESS);
 
-            if (dashboardData.Data.CARD_EXPIRY_DATE != null) {
-                $("#lblCardExpiryDate").text(moment(dashboardData.Data.CARD_EXPIRY_DATE, "MM/YYYY").format("YYYY/MM"));
-            }
-            
-            if (dashboardData.Data.CARD_TYPE != null && dashboardData.Data.CARD_NUMBER != null) {
-                $("#lblPaymentMethodAbbr").text(dashboardData.Data.CARD_TYPE + " " + dashboardData.Data.CARD_NUMBER);
-                $("#changePaymentbtn").text("Change");
+            if (dashboardData.Data.IS_PAYMENT_PROCESSING == "Y") {
+                $("#paymentProcessingContainer").removeClass("hide");
             } else {
-                $("#crd-wraper").hide();
-                $("#changePaymentbtn").text("Add Payment Details");
+                $("#paymentProcessingContainer").addClass("hide");
             }
 
+            if (dashboardData.Data.IS_FREE_PLAN == "Y") {
+
+                $("#cancel-subscription-btn").remove();
+                $("#subscription-status-label").text(dashboardData.Data.SUBSCRIPTION_STATUS);
+                $("#subscription-gateway-type-label").remove();
+
+                if (dashboardData.Data.SUBSCRIPTION_STATUS.includes("Active")) {
+                    $("#subscription-status-label").addClass("active-status");
+                    $("#subscription-status-label").attr("title", "Your free subscription is active.");
+                } else {
+                    $("#subscription-status-label").addClass("canceled-status");
+                    $("#subscription-status-label").attr("title", "Your free subscription is expired.");
+                }
+
+            } else {
+                
+
+                $("#subscription-gateway-type-label").empty();
+                $("#subscription-gateway-type-label").append("<i class='fa fa-credit-card' aria-hidden='true'></i> " + dashboardData.Data.GATEWAY_TYPE.toLowerCase());
+
+                if (dashboardData.Data.SUBSCRIPTION_STATUS.includes("Active")) {
+                    $("#subscription-status-label").empty();
+                    $("#subscription-status-label").append(`<i class="fa fa-check-circle-o" style="font-size: 13px; margin-right: 4px;" aria-hidden="true"></i> ${dashboardData.Data.SUBSCRIPTION_STATUS}`);
+                    $("#cancel-subscription-btn").removeClass("hide");
+                    $("#subscription-status-label").addClass("active-status");
+                    $("#subscription-status-label").attr("title", "Your plan will be renewed on your next billing cycle.");
+                } else {
+                    $("#subscription-status-label").empty();
+                    $("#subscription-status-label").append(`<i class="fa fa-times-circle-o" style="font-size: 13px; margin-right: 4px;" aria-hidden="true"></i> ${dashboardData.Data.SUBSCRIPTION_STATUS}`);
+                    $("#cancel-subscription-btn").addClass("hide");
+                    $("#subscription-status-label").addClass("canceled-status");
+                    if (dashboardData.Data.GATEWAY_TYPE == "STRIPE" || dashboardData.Data.GATEWAY_TYPE == "PAYPAL") {
+                        $("#reactive-subscription-form").removeClass("hide")
+                    } else {
+                        $("#reactive-subscription-form").remove()
+                    }
+                    $("#subscription-status-label").attr("title", "This plan will not get renewed on your next billing cycle.");
+                }
+            }
+        }
+
+        if (dashboardData.Data.CARD_NUMBER != null && dashboardData.Data.CARD_NUMBER != "") {
+            $("#lblPaymentMethodAbbr").text(dashboardData.Data.CARD_TYPE + " " + dashboardData.Data.CARD_NUMBER);
+            $("#card-number").text(dashboardData.Data.CARD_NUMBER);
+            $("#lblCardExpiryDate").text(moment(dashboardData.Data.CARD_EXPIRY_DATE, "MM/YYYY").format("YYYY/MM"));
+            $("#card-expiration").text(dashboardData.Data.CARD_EXPIRY_DATE)
+            $("#card-type").text(dashboardData.Data.CARD_TYPE);
+            $("#changePaymentbtn").text("Manage payment methods");
+        } else {
+            $("#crd-wraper").hide();
+            $("#crd-wraper-2").hide();
+            $("#changePaymentbtn").text("Add card details");
+        }
+
+        if (dashboardData.Data.PAYPAL_CARD_NUMBER != null && dashboardData.Data.PAYPAL_CARD_NUMBER != "") {
+            $("#card-number-paypal").text(dashboardData.Data.PAYPAL_CARD_NUMBER);
+            $("#card-expiration-paypal").text(dashboardData.Data.PAYPAL_CARD_EXPIRY_DATE)
+            $("#card-type-paypal").text(dashboardData.Data.PAYPAL_CARD_TYPE);
+        } else {
+            $("#crd-wraper-3").hide();
         }
     }
 
     if (localStorage.getItem("COMPANY_ROLE") == "SUPERUSER") {
+
+
 
     } else {
         $(".subCard-superuser-action").empty();
     }
 
     $("#lblCompanyName").text(localStorage.getItem("COMPANY_NAME_ENGLISH"));
+
+    $(".lbl-user-name").text($("#userIdHidden").val());
+
+    var allCompanies = getAllCompanies();
+
+    $("#companyInThisPlan").empty();
+    if (allCompanies.Status) {
+        if (allCompanies.Data.length > 0) {
+            allCompanies.Data.forEach(x => {
+                $("#companyInThisPlan").append(`<li>
+                                        <div class="company-list-element-container">
+                                            <div class="company-list-element-name">
+                                                ${x.COMPANY_NAME_ENGLISH}
+                                            </div>
+                                        </div>
+                                    </li>`);
+            })
+        }
+    }
+
+    debugger;
 
     $("#lblPlanName").text(currentPlanData.Data.PLAN_NAME + " plan");
     $("#lblSubscriptionExiryDate").text(moment(currentPlanData.Data.EXPIRY_DATE).format("YYYY-MM-DD"));

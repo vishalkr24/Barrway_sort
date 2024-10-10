@@ -42,17 +42,13 @@ namespace Barrway.DTO.BusinessModels
         public string COUNTRY_ID { get; set; } = String.Empty;
         public string CITY_ID { get; set; } = String.Empty;
         public string DISTRICT_ID { get; set; } = String.Empty;
+        public string COMPANY_POSTAL_CODE { get; set; } = String.Empty;
         public string IS_ACTIVE { get; set; } = String.Empty;
         public string IS_TEMPLATE { get; set; } = String.Empty;
 
         public string CURRENT_STEP { get; set; }
         public string COMPANY_PROFILE_STATUS { get; set; }
         public string COMPANY_CALENDAR_STATUS { get; set; }
-
-        public string CARD_NUMBER { get; set; } = String.Empty;
-        public string CARD_TYPE { get; set; } = String.Empty;
-        public string CARD_CVV { get; set; } = String.Empty;
-        public string CARD_EXPIRY_DATE { get; set; } = String.Empty;
     }
 
 }

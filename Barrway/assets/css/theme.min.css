@@ -2767,7 +2767,7 @@ progress {
 }
 
 .form-control:disabled {
-    background-color: #f8fafd;
+    background-color: #e7eaf3;
     opacity: 1;
 }
 

@@ -24,6 +24,10 @@ using Barrway.DTO.FormAPI;
 using Barrway.DTO.APIModels.Dashboard;
 using System.Reflection;
 using Firebase.Auth;
+using System.Runtime.InteropServices.WindowsRuntime;
+using System.IO.Packaging;
+using PayPalCheckoutSdk.Orders;
+using PayPalCheckoutSdk.Payments;
 
 namespace Barrway.Service.Repository
 {
@@ -446,10 +450,7 @@ namespace Barrway.Service.Repository
 
         public async Task<AddUpdateDelete> GetSingleCompanyById(string Id)
         {
-            string query = $@"SELECT company.[Id], company.TEMPLATE_ID, company.PALETTE_ID, city.CITY_NAME as 'COMPANY_CITY_NAME', district.DISTRICT_NAME as 'COMPANY_DISTRICT_NAME', country.COUNTRY_NAME as 'COMPANY_COUNTRY_NAME', company.[created_at]      ,company.[updated_at]      ,company.[created_by]      ,company.[updated_by],company.Latitude,company.Longitude,[BUSINESS_ACCOUNT_ID]      ,[COMPANY_CODE],     [COMPANY_EMAIL]      ,[COMPANY_NAME_ENGLISH]      ,[COMPANY_NAME_CHINESE]      ,[COMPANY_LOGO_NAME]      ,[COMPANY_LOGO_PATH]      ,[COMPANY_BANNER_NAME]      ,[COMPANY_BANNER_PATH]      ,[COMPANY_PHONE]      ,[COMPANY_ADDRESS]      ,[FACEBOOK_URL]      ,[INSTAGRAM_URL]      ,[WECHAT_URL]      ,[TWITTER_URL]      ,[PAGE_URL]      ,[COMPANY_DESCRIPTION]      ,[COMPANY_SERVICE]      ,[TAGS]      ,[IS_SEARCHABLE_IN_MARKETPLACE],     [COMPANY_EMAIL]      ,company.[COMPANY_CATEGORY_ID]      ,[COMPANY_SUB_CATEGORY_ID]      ,company.[COUNTRY_ID]      ,company.[CITY_ID]      ,[DISTRICT_ID]      ,[TOTAL_WEBSITE_VISITS]      ,company.[IS_DEFAULT],[IS_ACTIVE],
-                                company.CARD_NUMBER,
-                                company.CARD_EXPIRY_DATE,
-                                company.CARD_CVV, company.CARD_TYPE
+            string query = $@"SELECT company.[Id], company.TEMPLATE_ID, company.PALETTE_ID, city.CITY_NAME as 'COMPANY_CITY_NAME', district.DISTRICT_NAME as 'COMPANY_DISTRICT_NAME', country.COUNTRY_NAME as 'COMPANY_COUNTRY_NAME', company.[created_at]      ,company.[updated_at]      ,company.[created_by]      ,company.[updated_by],company.Latitude,company.Longitude,[BUSINESS_ACCOUNT_ID]      ,[COMPANY_CODE],     [COMPANY_EMAIL]      ,[COMPANY_NAME_ENGLISH]      ,[COMPANY_NAME_CHINESE]      ,[COMPANY_LOGO_NAME]      ,[COMPANY_LOGO_PATH]      ,[COMPANY_BANNER_NAME]      ,[COMPANY_BANNER_PATH]      ,[COMPANY_PHONE]      ,[COMPANY_ADDRESS]      ,[FACEBOOK_URL]      ,[INSTAGRAM_URL]      ,[WECHAT_URL]      ,[TWITTER_URL]      ,[PAGE_URL]      ,[COMPANY_DESCRIPTION]      ,[COMPANY_SERVICE]      ,[TAGS]      ,[IS_SEARCHABLE_IN_MARKETPLACE],     [COMPANY_EMAIL]      ,company.[COMPANY_CATEGORY_ID]      ,[COMPANY_SUB_CATEGORY_ID]      ,company.[COUNTRY_ID]      ,company.[CITY_ID]      ,[DISTRICT_ID]      ,[TOTAL_WEBSITE_VISITS]      ,company.[IS_DEFAULT],[IS_ACTIVE], [COMPANY_POSTAL_CODE]
                                 FROM [dbo].[BUSINESS_COMPANY_MASTER_1924] company
                                 left join DISTRICT_MASTER_1928 district on district.Id = company.DISTRICT_ID
                                 left join CITY_MASTER_1927 city on city.Id = company.CITY_ID
@@ -462,6 +463,22 @@ namespace Barrway.Service.Repository
             {
                 var businessCompany = BusinessCompanyResult.FirstOrDefault();
                 return new AddUpdateDelete() { Status = true, Message = AppMessage.Success, Data = businessCompany };
+            }
+            else
+            {
+                return new AddUpdateDelete() { Status = false, Message = AppMessage.NotFound };
+            }
+        }
+
+        public async Task<AddUpdateDelete> UpdateUserCustomerId(string Username, string CustomerId)
+        {
+            string query = $@"update USER_MASTER_1915 set [STRIPE_CUSTOMER_ID] = '{CustomerId}' where USER_ID = '{Username}'";
+
+            var updateResult = await sqlFunction.ExecuteSqlCommandQuery(query);
+
+            if (updateResult > 0)
+            {
+                return new AddUpdateDelete() { Status = true, Message = AppMessage.Success };
             }
             else
             {
@@ -541,7 +558,7 @@ namespace Barrway.Service.Repository
             return new AddUpdateDelete() { Status = true, Message = AppMessage.Success, Data = finalList2 };
         }
 
-        public async Task<AddUpdateDelete> getAllAssignedCompanies(string AssignedId, string UserId)
+        public async Task<AddUpdateDelete> getAllAssignedCompanies(string UserId)
         {
             string query = $@"select bau.ROLE_TYPE, company.* from BUSINESS_COMPANY_MASTER_1924 company
                             join BUSINESS_ASSIGNED_USERS_1964 bau on bau.COMPANY_ID = company.Id
@@ -683,6 +700,28 @@ namespace Barrway.Service.Repository
             if (BusinessCompanyResult.Count > 0)
             {
                 return new AddUpdateDelete() { Status = true, Message = AppMessage.Success, Data = BusinessCompanyResult.ToList() };
+            }
+            else
+            {
+                return new AddUpdateDelete() { Status = false, Message = AppMessage.NotFound };
+            }
+        }
+
+        public async Task<AddUpdateDelete> GetEnrollUserListPerCalendar(string CalendarCode)
+        {
+            string query = $@"  declare @CalendarCode nvarchar(max) = '{CalendarCode}';
+                                select DISTINCT PU.*, um.Id USER_MASTER_ID from TRANSACTION_MASTER_1942 TM         
+                                inner join PARTICIPANT_MASTER_1940 PM ON   TM.STUDENT=PM.Id
+                                INNER JOIN CALENDAR_FORM_1935  CF on CF.formGroupKey=TM.formGroupKey
+                                INNER JOIN USER_MASTER_1915 UM ON   UM.USER_ID=PM.STUDENT_ID
+                                inner join PUBLIC_USER_ACCOUNT_1943 PU on PU.USER_ID=UM.USER_ID
+                                WHERE TM.CALENDAR_CODE=@CalendarCode";
+
+            List<IDictionary<string, object>> UsersList = await sqlFunction.ExecuteSqlQuery(query);
+
+            if (UsersList.Count > 0)
+            {
+                return new AddUpdateDelete() { Status = true, Message = AppMessage.Success, Data = UsersList.ToList() };
             }
             else
             {
@@ -1083,7 +1122,7 @@ from BUSINESS_CALENDAR_MASTER_1925 calendar
                 else
                 {
                     query = $@"update BUSINESS_CALENDAR_MASTER_1925 set STATUS = 'DELETED' where CALENDAR_CODE = '{CalendarCode}'";
-                    
+
                     var result3 = await sqlFunction.ExecuteSqlCommandQuery(query);
 
                     return new AddUpdateDelete() { Status = true, Message = "Calendar deleted successfully!" };
@@ -1261,17 +1300,22 @@ from BUSINESS_CALENDAR_MASTER_1925 calendar
                 var companyData = await GetSingleCompanyById(CompanyId);
                 BusinessSubscriptionDashboardViewModel model = new BusinessSubscriptionDashboardViewModel();
 
+                string sqlQuery = $@"select * from BUSINESS_ORDER_MASTER_1970 where PAYMENT_STATUS = 'PROCESSING' and USER_ID = '{Username}';";
+                var result = await sqlFunction.ExecuteSqlQuery(sqlQuery);
+
                 if (companyData.Data != null)
                 {
                     IDictionary<string, object> data = companyData.Data;
                     model = data.ToObject<BusinessSubscriptionDashboardViewModel>();
+                }
 
-
-                    if (!string.IsNullOrEmpty(model.CARD_NUMBER))
-                    {
-                        model.CARD_NUMBER = "*****" + model.CARD_NUMBER.Substring(model.CARD_NUMBER.Length - 4, 4);
-                    }
-
+                if (result.Count > 0)
+                {
+                    model.IS_PAYMENT_PROCESSING = "Y";
+                }
+                else
+                {
+                    model.IS_PAYMENT_PROCESSING = "N";
                 }
 
                 return new AddUpdateDelete() { Status = true, Message = "Success", Data = model };
@@ -1330,7 +1374,7 @@ from BUSINESS_CALENDAR_MASTER_1925 calendar
             string applyFilterQuery = string.Join(" and ", applyFilter);
             applyFilterQuery = applyFilterQuery.TrimEnd("and ".ToCharArray());
 
-            int PageSize = data.size > 0 ? data.size : 20;
+            int PageSize = data.size > 0 ? data.size : 50;
             int PageNumber = data.page > 0 ? data.page : 1;
 
             //   string sqlQuery = $@"declare @PageSize int={PageSize} ,  @PageNumber int={PageNumber} ; with formdata as (
@@ -1833,6 +1877,27 @@ FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
             }
         }
 
+        public async Task<AddUpdateDelete> GetCompanyAccountDetailsByCompanyCode(string CompanyCode, string Username)
+        {
+            string query = $@"select acc.* from COMPANY_ACCOUNT_DETAILS_1992 acc
+                                join BUSINESS_COMPANY_MASTER_1924 company on company.COMPANY_CODE = acc.COMPANY_CODE
+                                join BUSINESS_ASSIGNED_USERS_1964 bau on bau.COMPANY_ID = company.Id
+                                join USER_MASTER_1915 um on um.Id = bau.ASSIGNED_USER
+                                where acc.COMPANY_CODE = '{CompanyCode}' and um.USER_ID = '{Username}'";
+
+            List<IDictionary<string, object>> BusinessCompanyResult = await sqlFunction.ExecuteSqlQuery(query);
+
+            if (BusinessCompanyResult.Count > 0)
+            {
+                var businessCompany = BusinessCompanyResult.FirstOrDefault();
+                return new AddUpdateDelete() { Status = true, Message = AppMessage.Success, Data = businessCompany };
+            }
+            else
+            {
+                return new AddUpdateDelete() { Status = false, Message = AppMessage.NotFound };
+            }
+        }
+
 
         public async Task<AddUpdateDelete> GetSingleCompanyByCompanyCode(string CompanyCode)
         {
@@ -2087,6 +2152,7 @@ FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
                               ,[COUNTRY_ID] = '{model.COUNTRY_ID}'
                               ,[CITY_ID] = '{model.CITY_ID}'
                               ,[DISTRICT_ID] = '{model.DISTRICT_ID}'
+                              ,[COMPANY_POSTAL_CODE] = '{model.COMPANY_POSTAL_CODE}'
                               ,[Latitude] = '{model.Latitude}'
                               ,[Longitude] = '{model.Longitude}'
                               WHERE Id = '{model.Id}'";
@@ -2132,6 +2198,59 @@ FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
                     return new AddUpdateDelete() { Status = false, Message = AppMessage.NotFound };
                 }
             }
+        }
+
+        public async Task<AddUpdateDelete> SaveCompanyAccountDetails(CompanyAccountDetailsModel model, string Username)
+        {
+            try
+            {
+                var accountDetails = await GetCompanyAccountDetailsByCompanyCode(model.COMPANY_CODE, Username);
+
+                if (accountDetails.Status)
+                {
+                    // entry already exist only update
+
+                    string query = $@"UPDATE [dbo].[COMPANY_ACCOUNT_DETAILS_1992] SET 
+                               [updated_at] = getdate()
+                              ,[BANK_NAME] = N'{SQLUtility.TreatSingleQuoteForQuery(model.BANK_NAME)}'
+                              ,[BANK_CODE] = N'{SQLUtility.TreatSingleQuoteForQuery(model.BANK_CODE)}'
+                              ,[ACCOUNT_NUMBER] = N'{SQLUtility.TreatSingleQuoteForQuery(model.ACCOUNT_NUMBER)}'
+                              ,[ACCOUNT_HOLDER_NAME] = '{SQLUtility.TreatSingleQuoteForQuery(model.ACCOUNT_HOLDER_NAME)}'
+                              WHERE COMPANY_CODE = '{model.COMPANY_CODE}'";
+                    
+                    int saveResult = await sqlFunction.ExecuteSqlCommandQuery(query);
+
+                    if (saveResult <= 0)
+                    {
+                        return new AddUpdateDelete() { Status = false, Message = "failed to update account details. Please try after some time." };
+                    }
+
+                }
+                else
+                {
+                    Form_DataTable data = new Form_DataTable();
+                    data.action = (int)FormAction.Save;
+                    data.formId = (int)FormSetting.COMPANY_ACCOUNT_DETAILS;
+
+                    data.formfieldDataListTemp = CustomMethods.ConvertDicToNameValuePair(model.ToDictionary());
+                    data.formGroupKey = Guid.NewGuid().ToString();
+                    var formResult = (await formAPIRepository.GeneratedFormData(data)).Data;
+
+                    if (formResult.res == 0)
+                    {
+                        return new AddUpdateDelete() { Status = true, Message = "failed to update account details. Please try after some time.", Data = model };
+                    }
+
+                    model.Id = formResult.Id.ToString();
+                }
+
+                return new AddUpdateDelete() { Status = true, Message = "Account details updated successfully!", Data = model};
+            }
+            catch (Exception ex)
+            {
+                return new AddUpdateDelete() { Status = false, Message = "failed to update account details. Please try after some time." };
+            }
+           
         }
 
         public async Task<AddUpdateDelete> UpdateCompanyService(BusinessCompanyModel model)
@@ -2230,6 +2349,7 @@ FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
 
         }
 
+
         public async Task<AddUpdateDelete> UpdatePaymentDetails(BusinessCompanyModel model)
         {
             try
@@ -2300,6 +2420,7 @@ FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
             }
 
         }
+
 
         public async Task<AddUpdateDelete> UnpublishCompay(BusinessCompanyModel model)
         {
@@ -2408,7 +2529,7 @@ FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
                                 select * into #temptable from cte
 
                             select 
-                        subs.Id as 'SUBS_ID', subs.Id, subs.PACKAGE_ID, subs.ORDER_PRICE, subs.TRANSACTION_FEE, subs.IS_MONTHLY,
+                        subs.Id as 'SUBS_ID', subs.Id, subs.PACKAGE_ID, subs.ORDER_PRICE, subs.TRANSACTION_FEE, subs.IS_MONTHLY, subs.IS_FREE_PLAN, subs.PAYMENT_TYPE,
                         subs.CALENDAR_AVAILABLE as 'ASSIGNED_CALENDARS',
                         subs.BOOKING_SESSION_COMPANY as 'ASSIGNED_BOOKINGS',
                         subs.SESSION_MONTH_COMPANY as 'ASSIGNED_SESSIONS',
@@ -2437,21 +2558,21 @@ FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
                     var validTill = Convert.ToDateTime(result[0]["EXPIRY_DATE"]?.ToString());
                     if (validTill < DateTimeUtility.Now())
                     {
-                        return new AddUpdateDelete() { Status = false, Message = "Your Subscription Plan is Expired", Data = result.FirstOrDefault() };
+                        return new AddUpdateDelete() { Status = false, Message = "Your Subscription Plan is Expired", Data = result.FirstOrDefault(), Code = 501 };
                     }
                     else
                     {
-                        return new AddUpdateDelete() { Status = true, Message = AppMessage.Success, Data = result.FirstOrDefault() };
+                        return new AddUpdateDelete() { Status = true, Message = AppMessage.Success, Data = result.FirstOrDefault(), Code = 200 };
                     }
                 }
                 catch (Exception ex)
                 {
-                    return new AddUpdateDelete() { Status = false, Message = "No Active Subscription Plan" };
+                    return new AddUpdateDelete() { Status = false, Message = "No Active Subscription Plan", Code = 500 };
                 }
             }
             else
             {
-                return new AddUpdateDelete() { Status = false, Message = "Activate a subscription plan to continue." };
+                return new AddUpdateDelete() { Status = false, Message = "Activate a subscription plan to continue.", Code = 404 };
             }
 
         }
@@ -2473,7 +2594,7 @@ FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
                                 select * into #temptable from cte
 
                             select 
-                        subs.Id as 'SUBS_ID', subs.Id, subs.PACKAGE_ID, subs.ORDER_PRICE, subs.TRANSACTION_FEE,
+                        subs.Id as 'SUBS_ID', subs.Id, subs.PACKAGE_ID, subs.ORDER_PRICE, subs.TRANSACTION_FEE, subs.IS_FREE_PLAN, subs.PAYMENT_TYPE,
                         subs.CALENDAR_AVAILABLE as 'ASSIGNED_CALENDARS',
                         (select isNUll(subs.CALENDAR_AVAILABLE, 0) - cast((select isNull(count(*), 0) from BUSINESS_CALENDAR_MASTER_1925 cal where cal.COMPANY_CODE = @CompanyCode and cal.STATUS != 'DELETED') as integer)) as 'AVAILABLE_CALENDARS',
                         (select isNull(count(*), 0) from BUSINESS_CALENDAR_MASTER_1925 cal where cal.COMPANY_CODE = @CompanyCode and cal.STATUS != 'DELETED') as 'CALENDARS_CREATED',
@@ -3204,6 +3325,39 @@ FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
 
         }
 
+        public async Task<AddUpdateDelete> GetPackageChangeType(string packageId, string Username)
+        {
+            var currentPackage = await GetUserActiveSubscriptionDetails(Username);
+
+            var requestedPackage = await masterService.GetSingleCompanyPackage(packageId);
+
+            if (currentPackage.Code == 404)
+            {
+                return new AddUpdateDelete() { Status = true, Data = "NEW", Message = "Success" };
+            }
+            else
+            {
+                if (Convert.ToDouble(currentPackage.Data["ORIGINAL_MONTHLY_PRICE"]?.ToString()) == -1)
+                {
+                    // user is at unlimited plan obviously doing dowgrade
+                    return new AddUpdateDelete() { Status = true, Data = "DOWNGRADE", Message = "Successs" };
+                }
+                else
+                {
+                    if (Convert.ToDouble(currentPackage.Data["ORIGINAL_MONTHLY_PRICE"]?.ToString()) > Convert.ToDouble(requestedPackage.Data["PLAN_PRICE"]?.ToString()))
+                    {
+                        return new AddUpdateDelete() { Status = true, Data = "DOWNGRADE", Message = "Success" };
+                    }
+                    else
+                    {
+                        return new AddUpdateDelete() { Status = true, Data = "UPGRADE", Message = "Success" };
+                    }
+                }
+            }
+
+
+        }
+
         private async Task<AddUpdateDelete> CompareAndValidateSubscription(AddUpdateDelete currentPackage, AddUpdateDelete requestedPackage, string UserId)
         {
             int CompanyCreated = 0;
@@ -3288,7 +3442,60 @@ FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
 
         public async Task<AddUpdateDelete> GetSingleBusinessOrder(string OrderNo)
         {
-            string query = $@"select * from BUSINESS_ORDER_MASTER_1970 where ORDER_NO = '{OrderNo}'";
+            string query = $@"select bom.*, bpm.PLAN_NAME, bpm.PLAN_PRICE, bpm.YEARLY_PRICE from BUSINESS_ORDER_MASTER_1970 bom
+                              join BUSINESS_PLAN_MASTER_1966 bpm on bom.PACKAGE_ID = bpm.Id where bom.ORDER_NO = '{OrderNo}'";
+
+            var Result = await sqlFunction.ExecuteSqlQuery(query);
+
+            if (Result.Count > 0)
+            {
+                var order = Result.FirstOrDefault();
+                return new AddUpdateDelete() { Status = true, Message = AppMessage.Success, Data = order };
+            }
+            else
+            {
+                return new AddUpdateDelete() { Status = false, Message = AppMessage.NotFound };
+            }
+        }
+
+        public async Task<AddUpdateDelete> GetSingleBusinessOrderBySubscriptionId(string SubscriptionId)
+        {
+            string query = $@"select top 1 bom.*, bpm.PLAN_NAME, bpm.PLAN_PRICE, bpm.YEARLY_PRICE from BUSINESS_ORDER_MASTER_1970 bom
+                              join BUSINESS_PLAN_MASTER_1966 bpm on bom.PACKAGE_ID = bpm.Id where bom.PAYPAL_SUBSCRIPTION_ID = '{SubscriptionId}' or bom.STRIPE_SUBSCRIPTION_ID = '{SubscriptionId}' order by created_at desc";
+
+            var Result = await sqlFunction.ExecuteSqlQuery(query);
+
+            if (Result.Count > 0)
+            {
+                var order = Result.FirstOrDefault();
+                return new AddUpdateDelete() { Status = true, Message = AppMessage.Success, Data = order };
+            }
+            else
+            {
+                return new AddUpdateDelete() { Status = false, Message = AppMessage.NotFound };
+            }
+        }
+
+        public async Task<AddUpdateDelete> GetCompleteBusinessOrderPerUser(string Username)
+        {
+            string query = $@"select * from BUSINESS_ORDER_MASTER_1970 where USER_ID = '{Username}' and PAYMENT_STATUS = 'complete'";
+
+            List<IDictionary<string, object>> Result = await sqlFunction.ExecuteSqlQuery(query);
+
+            if (Result.Count > 0)
+            {
+                var order = Result.ToList();
+                return new AddUpdateDelete() { Status = true, Message = AppMessage.Success, Data = order };
+            }
+            else
+            {
+                return new AddUpdateDelete() { Status = false, Message = AppMessage.NotFound };
+            }
+        }
+
+        public async Task<AddUpdateDelete> GetUserActiveOrder(string Username)
+        {
+            string query = $@"select * from BUSINESS_ORDER_MASTER_1970 where USER_ID = '{Username}' and IS_ACTIVE = 'Y'";
 
             List<IDictionary<string, object>> Result = await sqlFunction.ExecuteSqlQuery(query);
 
@@ -3300,6 +3507,237 @@ FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
             else
             {
                 return new AddUpdateDelete() { Status = false, Message = AppMessage.NotFound };
+            }
+        }
+
+        public async Task<AddUpdateDelete> GetUserActiveOrderBySubscriptionId(string SubscriptionId)
+        {
+            try
+            {
+                string query = $@"select bom.*, bpm.PLAN_NAME, bpm.PLAN_PRICE, bpm.YEARLY_PRICE from BUSINESS_ORDER_MASTER_1970 bom
+                              join BUSINESS_PLAN_MASTER_1966 bpm on bom.PACKAGE_ID = bpm.Id where (bom.STRIPE_SUBSCRIPTION_ID = '{SubscriptionId}' or bom.PAYPAL_SUBSCRIPTION_ID = '{SubscriptionId}') and bom.IS_ACTIVE = 'Y'";
+
+                var Result = await sqlFunction.ExecuteSqlQuery(query);
+
+                if (Result.Count > 0)
+                {
+                    var order = Result.FirstOrDefault();
+                    return new AddUpdateDelete() { Status = true, Message = AppMessage.Success, Data = order };
+                }
+                else
+                {
+                    return new AddUpdateDelete() { Status = false, Message = AppMessage.NotFound };
+                }
+            }
+            catch (Exception ex)
+            {
+                return new AddUpdateDelete() { Status = false, Message = AppMessage.NotFound };
+            }
+            
+        }
+
+
+        public async Task<AddUpdateDelete> GetSinglePromotionCode(string PromotionCode)
+        {
+            string query = $@"select * from PROMOTION_CODE_MASTER_1991 where PROMO_CODE = '{PromotionCode}' and START_DATE <= '{DateTimeUtility.Now().ToString("yyyy-MM-dd")}' and END_DATE >= '{DateTimeUtility.Now().ToString("yyyy-MM-dd")}'";
+
+            var Result = await sqlFunction.ExecuteSqlQuery(query);
+
+            if (Result.Count > 0)
+            {
+                var code = Result.FirstOrDefault();
+                return new AddUpdateDelete() { Status = true, Message = AppMessage.Success, Data = code };
+            }
+            else
+            {
+                return new AddUpdateDelete() { Status = false, Message = AppMessage.NotFound };
+            }
+        }
+
+        public async Task<AddUpdateDelete> CreateWebhookLog(string WebhookId, string Status)
+        {
+            string query = $@"select * from WEBHOOK_LOG_1993 where WEBHOOK_ID = '{WebhookId}'";
+
+            var Result = await sqlFunction.ExecuteSqlQuery(query);
+
+            if (Result.Count > 0)
+            {
+                return new AddUpdateDelete() { Status = false, Message = "webhook already exists" };
+            }
+            else
+            {
+                WebhookLogModel model = new WebhookLogModel()
+                {
+                    WEBHOOK_ID = WebhookId,
+                    WEBHOOK_STATUS = Status
+                };
+
+                Form_DataTable data = new Form_DataTable();
+                data.action = (int)FormAction.Save;
+                data.formId = (int)FormSetting.WEBHOOK_LOG;
+                data.formfieldDataListTemp = CustomMethods.ConvertDicToNameValuePair(model.ToDictionary());
+                data.formGroupKey = Guid.NewGuid().ToString();
+                var formResult = (await formAPIRepository.GeneratedFormData(data)).Data;
+
+                return new AddUpdateDelete() { Status = true, Message = "Success" };
+            }
+        }
+
+        public async Task<AddUpdateDelete> UpdateWebhookStatus(string WebhookId, string Status)
+        {
+            string query = $@"update WEBHOOK_LOG_1993 set WEBHOOK_STATUS = '{Status}' where WEBHOOK_ID = '{WebhookId}'";
+
+            var Result = await sqlFunction.ExecuteSqlCommandQuery(query);
+
+            if (Result > 0)
+            {
+                return new AddUpdateDelete() { Status = true, Message = "Success" };
+            }
+            else
+            {
+                return new AddUpdateDelete() { Status = false, Message = "webhook not found" };
+            }
+        }
+
+
+        public async Task<AddUpdateDelete> CheckPromotionCodeByUsername(string Id, string Username)
+        {
+            string query = $@"select * from BUSINESS_ORDER_MASTER_1970 
+                                where USER_ID = '{Username}' and PROMOTION_CODE = '{Id}'";
+
+            var Result = await sqlFunction.ExecuteSqlQuery(query);
+
+            if (Result.Count > 0)
+            {
+                return new AddUpdateDelete() { Status = false, Message = "Promotion code is alredy used!" };
+            }
+            else
+            {
+                return new AddUpdateDelete() { Status = true, Message = "Success" };
+            }
+        }
+
+        public async Task<AddUpdateDelete> ValidatePromotionCode(string PromotionCode, string Username, string OrderNo)
+        {
+            AddUpdateDelete codeData = new AddUpdateDelete();
+
+            codeData = await GetSinglePromotionCode(PromotionCode);
+            var currentOrderData = await GetSingleBusinessOrder(OrderNo);
+
+            if (!codeData.Status)
+            {
+                return new AddUpdateDelete() { Status = false, Message = "Invalid promotion code" };
+            }
+            else
+            {
+                if (codeData.Data != null)
+                {
+                    var AllOrders = await GetCompleteBusinessOrderPerUser(Username);
+
+                    string PromotionType = codeData.Data["PROMOTION_TYPE"]?.ToString();
+
+                    if (PromotionType == "NEW_JOINER")
+                    {
+                        if (AllOrders.Status)
+                        {
+                            var AllOrderData = AllOrders.Data as List<IDictionary<string, object>>;
+
+                            if (AllOrderData.Any(x => !string.IsNullOrEmpty(x["PROMOTION_CODE"]?.ToString())))
+                            {
+                                return new AddUpdateDelete() { Status = false, Message = "This promotion is only for first time promotion users", Data = codeData };
+                            }
+                        }
+
+                    }
+                    else if (PromotionType == "MONTHLY_TO_YEARLY")
+                    {
+                        var currentPackage = await GetUserActiveSubscriptionDetails(Username);
+
+                        if (currentPackage.Data != null)
+                        {
+                            if (currentPackage.Data["IS_MONTHLY"]?.ToString() == "N")
+                            {
+                                return new AddUpdateDelete() { Status = false, Message = "Promotion is applicable only on monthly to yearly switch", Data = codeData };
+                            }
+                            else if (currentPackage.Data["IS_MONTHLY"]?.ToString() == "Y")
+                            {
+                                if (currentOrderData.Data["IS_MONTHLY"]?.ToString() == "Y")
+                                {
+                                    return new AddUpdateDelete() { Status = false, Message = "Promotion is applicable only on monthly to yearly switch", Data = codeData };
+                                }
+                            }
+                        }
+                        else
+                        {
+                            return new AddUpdateDelete() { Status = false, Message = "Promotion is applicable only on monthly to yearly switch", Data = codeData };
+                        }
+                    }
+                    else if (PromotionType == "UPGRADE_PLAN")
+                    {
+                        var AllOrderData = AllOrders.Data as List<IDictionary<string, object>>;
+                        AllOrderData = AllOrderData.Where(x => Convert.ToDateTime(x["created_at"]?.ToString()) > DateTimeUtility.Now().AddYears(-1) && Convert.ToDateTime(x["created_at"]?.ToString()) < DateTimeUtility.Now()).ToList();
+
+                        if (AllOrderData.Any(x => x["CHANGE_TYPE"]?.ToString() == "DOWNGRADE" && x["ORDER_NO"]?.ToString() == OrderNo))
+                        {
+                            return new AddUpdateDelete() { Status = false, Message = "Promotion code is not applicable for you", Data = codeData };
+                        }
+                    }
+
+                    if (!string.IsNullOrEmpty(codeData.Data["UPGRADE_PACKAGE_ID"]?.ToString()))
+                    {
+                        if (codeData.Data["UPGRADE_PACKAGE_ID"]?.ToString() != "0")
+                        {
+                            // every thing is fine now check upgdraded plan id
+                            if (currentOrderData.Data["PACKAGE_ID"]?.ToString() != codeData.Data["UPGRADE_PACKAGE_ID"]?.ToString())
+                            {
+                                return new AddUpdateDelete() { Status = false, Message = "This promotion code not applicable on this package", Data = codeData };
+                            }
+                        }
+                    }
+
+                    var checkData = await CheckPromotionCodeByUsername(codeData.Data["PROMO_CODE"]?.ToString(), Username);
+
+                    checkData.Data = codeData.Data;
+
+                    return checkData;
+                }
+                else
+                {
+                    return new AddUpdateDelete() { Status = false, Message = "Invalid promotion code", Data = codeData };
+                }
+            }
+
+        }
+
+        public async Task<AddUpdateDelete> UpdateUserPaymentMethod(string Username, string PaymentMethodId)
+        {
+            string query = $@"update USER_MASTER_1915 set STRIPE_DEFAULT_PAYMENT_METHOD_ID = '{PaymentMethodId}' where Id = '{Username}'";
+
+            var Result = await sqlFunction.ExecuteSqlQuery(query);
+
+            if (Result.Count > 0)
+            {
+                return new AddUpdateDelete() { Status = false, Message = "Promotion code is alredy used!" };
+            }
+            else
+            {
+                return new AddUpdateDelete() { Status = true, Message = "Success" };
+            }
+        }
+
+        public async Task<AddUpdateDelete> UpdatePayPalPaymentMethod(string Username, string PaymentMethodId)
+        {
+            string query = $@"update USER_MASTER_1915 set PAYPAL_DEFAULT_PAYMENT_METHOD_ID = '{PaymentMethodId}' where USER_ID = '{Username}'";
+
+            var Result = await sqlFunction.ExecuteSqlQuery(query);
+
+            if (Result.Count > 0)
+            {
+                return new AddUpdateDelete() { Status = false, Message = "Promotion code is alredy used!" };
+            }
+            else
+            {
+                return new AddUpdateDelete() { Status = true, Message = "Success" };
             }
         }
 
@@ -3573,7 +4011,7 @@ FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
 
             string sqlQuery = $@"declare @PageSize int={PageSize} ,  @PageNumber int={PageNumber} ; with formdata as (
                                                                        SELECT history.[Id]
-                                          ,history.[created_at] 
+                                          ,history.[created_at]
                                           ,history.[updated_at]
                                           ,history.[created_by]
                                           ,history.[updated_by]
@@ -3601,6 +4039,34 @@ FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
             if (result.Count > 0)
             {
                 return new AddUpdateDelete() { Status = true, Message = AppMessage.Success, Data = result };
+            }
+            else
+            {
+                return new AddUpdateDelete() { Status = false, Message = AppMessage.NotFound };
+            }
+        }
+
+        public async Task<AddUpdateDelete> GetCompanyPaymentHistoryByOrderId(string OrderId)
+        {
+            string sqlQuery = $@"SELECT history.[Id]
+                                          ,history.[created_at]
+                                          ,history.[updated_at]
+                                          ,history.[created_by]
+                                          ,history.[updated_by]
+                                          ,[ORDER_ID]
+                                          ,history.[PAYMENT_ID]
+                                          ,[PLAN_ID]
+                                          ,[PAYMENT_DESCRIPTION]
+                                          ,[PAYMENT_METHOD]
+                                          ,[HKD]
+                                          ,history.[PAYMENT_DATE]
+                                          ,history.[PAYMENT_STATUS]
+                                      FROM [dbo].[COMPANY_PAYMENT_HISTORY_MASTER_1937] history where history.ORDER_ID = '{OrderId}' and history.PAYMENT_STATUS = 'complete'";
+            var result = await sqlFunction.ExecuteSqlQuery(sqlQuery);
+
+            if (result.Count > 0)
+            {
+                return new AddUpdateDelete() { Status = true, Message = AppMessage.Success, Data = result.ToList() };
             }
             else
             {
