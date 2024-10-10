@@ -845,13 +845,14 @@ FormGeneratorApp.controller('SettlementController', function ($scope, $http, $ti
             { title: 'Received from client', field: 'CLIENT_TOTAL_PAYMENT', formatter: "money", formatterParams: { precision: 2 } },
             { title: 'Company Received', field: 'TOTAL_COMPANY_PAYMENT', formatter: "money", formatterParams: { precision: 2 } },
             { title: 'Barrway Commission', field: 'TOTAL_BARRWAY_PAYMENT', formatter: "money", formatterParams: { precision: 2 } },
+            { title: 'Settlement Amount', field: 'SETTLEMENT_AMOUNT', formatter: "money", formatterParams: { precision: 2 }, editor: "number" },
             {
                 title: 'STATUS', field: 'SETTLEMENT_STATUS', headerFilter: "input", formatter: function (cell, formatter) {
                     let custSelect = `<select class="form-control" inv-status-selector="INV-STATUS-${cell.getData().Id}" onchange="angular.element($(this)).scope().ChangeInvoiceStatus(${cell.getData().Id})"><option ${((cell.getData().SETTLEMENT_STATUS == "PENDING") ? "Selected" : "")} value="PENDING">Pending</option><option ${((cell.getData().SETTLEMENT_STATUS == "PAID") ? "Selected" : "")} value="PAID">Paid</option></select>`;
                     return custSelect;
                 }
             },
-            { title: 'Remarks', field: 'STATUS_UPDATE_REMARKS', headerFilter: "input" },
+            { title: 'Remarks', field: 'STATUS_UPDATE_REMARKS', headerFilter: "input", editor: "input" },
             {
                 title: 'Created date', field: 'created_at', headerFilter: "input", formatter: function (cell, formatter) {
                     return moment(cell.getData().created_at).format("DD-MM-YYYY HH:mm:ss")
@@ -923,7 +924,17 @@ FormGeneratorApp.controller('SettlementController', function ($scope, $http, $ti
                     }
                 },
                 paginationSize: $scope.paginationSizeFormRecords,
-
+                cellEdited: function (cell) {
+                    //This callback is called any time a cell is edited
+                    var columnName = cell.getColumn().getField();
+                    var param = {};
+                    var formId = cell.getData().formID;
+                    param.fieldName = columnName;
+                    param.formId = formId;
+                    param.fieldDataText = cell.getValue();
+                    param.Id = cell.getRow().getData().Id;
+                    $scope.updateRowDataRecord(param);
+                },
             };
             tabulator = initTabulator('form-records', options);
             $('.form-builder-loader').hide();
@@ -931,6 +942,27 @@ FormGeneratorApp.controller('SettlementController', function ($scope, $http, $ti
 
     };
     $scope.ClientBookingActivity(null);
+
+    $scope.updateRowDataRecord = function (param) {
+        var newParam = {};
+        newParam = angular.copy(param);
+        newParam.action = 8;
+        $rootScope.$emit("ShowLoading");
+        newParam.created_by = $scope.userDetail.Id;
+        newParam.update_by = $scope.userDetail.Id;
+        mainService.updateFormRecord("UpdateFormRecord", newParam)
+            .then(function (response) {
+                if (response.data != null && angular.isDefined(response.data)) {
+                    //console.log(response.data)
+                    var dataTemp = response.data;
+                    $rootScope.$emit("HideLoading");
+                }
+                $rootScope.$emit("HideLoading");
+            }, function (err) {
+                $rootScope.$emit("HideLoading");
+                console.log("some error occured." + err);
+            });
+    };
 
     $scope.groupbychange = function (value) {
         if (value && value != '') {
