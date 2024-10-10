@@ -350,24 +350,24 @@
 
                     <div class="d-flex justify-content-between" style="border-bottom: 1px solid lightgrey; padding-bottom: 8px">
                         <div>
-                            <b>Sent</b> at {{selectedMessage.time}}
+                            <b>{{translation.Sent}} </b> at {{selectedMessage.time}}
                         </div>
 
 
                         <div>
-                            <b>Seen</b> at {{selectedMessage.seen_time}}
+                            <b>{{translation.Seen}} </b> at {{selectedMessage.seen_time}}
                         </div>
                     </div>
 
 
                     <button class="btn btn-danger" ng-click="deleteMessage()">
-                        Delete Message
+                        {{translation.Delete_Message}}
 
                         <div class="dlt-progress-container">
                             <div class="progress-bar" id="dlt-progress-bar"></div>
                         </div>
                     </button>
-                    <button class="btn btn-outline-secondary" ng-click="hideMessageOptionsModal()">Close</button>
+                    <button class="btn btn-outline-secondary" ng-click="hideMessageOptionsModal()">{{translation.Close}} </button>
                 </div>
             </div>
         </div>
@@ -383,7 +383,7 @@
 
                     <form class="d-flex w-100 p-3" ng-submit="scrollThroughInboxSearchResults()">
                         <div style="width: 80%">
-                            <input class="form-control" type="text" placeholder="search..." ng-model="currentMessage.inboxSearchTerms" ng-change="searchInboxList()" style="border-radius: 50px;" />
+                            <input class="form-control" type="text" placeholder=" {{translation.search}}..." ng-model="currentMessage.inboxSearchTerms" ng-change="searchInboxList()" style="border-radius: 50px;" />
                         </div>
                         <div style="width: 20%;" class="d-flex justify-content-center align-items-center">
                             <button class="inb-lst-filter-btn btn">
@@ -396,10 +396,10 @@
                     <div class="d-flex justify-content-between align-items-center">
                         <ul class="nav nav-tabs w-100">
                             <li class="nav-item text-center" style="width: 50%">
-                                <a class="nav-link" ng-class="{'active': DisplayTab == 1}" href="javascript:void(0)" ng-click="ChangeTab(1)">User</a>
+                                <a class="nav-link" ng-class="{'active': DisplayTab == 1}" href="javascript:void(0)" ng-click="ChangeTab(1)">{{translation.User}} </a>
                             </li>
                             <li class="nav-item text-center" style="width: 50%">
-                                <a class="nav-link" ng-class="{'active': DisplayTab == 2}" href="javascript:void(0)" ng-click="ChangeTab(2)">Company</a>
+                                <a class="nav-link" ng-class="{'active': DisplayTab == 2}" href="javascript:void(0)" ng-click="ChangeTab(2)">{{translation.Company}}</a>
                             </li>
                         </ul>
                     </div>
@@ -407,10 +407,10 @@
 
                 <div class="inb-user-list-container">
                     <div style="padding: 16px;" ng-show="DisplayTab == 1">
-                        <label style="color: #a3a3a3;">Inbox <span class="inbox-counter">{{inboxUnreadCounter}}</span></label>
+                        <label style="color: #a3a3a3;">{{translation.Inbox}} <span class="inbox-counter">{{inboxUnreadCounter}}</span></label>
                     </div>
                     <div style="padding: 16px;" ng-show="DisplayTab == 2">
-                        <label style="color: #a3a3a3;">Companies <span class="inbox-counter">{{companyList.length}}</span></label>
+                        <label style="color: #a3a3a3;">{{translation.Companies}} <span class="inbox-counter">{{companyList.length}}</span></label>
                     </div>
                     <div ng-show="DisplayTab == 1">
                         <ul class="inb-ul">
@@ -498,7 +498,7 @@
                         <div>
                             <div class="search-container" id="searchContainer">
                                 <form ng-submit="scrollThroughSearchResults()">
-                                    <input type="text" class="form-control search-input" ng-model="currentMessage.searchTerm" ng-change="searchMessage()" id="searchInput" placeholder="Search...">
+                                    <input type="text" class="form-control search-input" ng-model="currentMessage.searchTerm" ng-change="searchMessage()" id="searchInput" placeholder="{{translation.Search}}...">
                                 </form>
                                 <div class="search-results-counter-container">
                                     {{(scrollToMessageIndex)}}/{{searchResults.length}}
@@ -576,7 +576,7 @@
                             </button>
                         </div>
                         <div class="chat-input-container" style="">
-                            <input class="form-control" id="s04-m8sg" type="text" placeholder="type your message here..." autocomplete="off" ng-model="currentMessage.text" ng-disabled="disableTextInput" />
+                            <input class="form-control" id="s04-m8sg" type="text" placeholder="{{translation.type_your_message_here}}..." autocomplete="off" ng-model="currentMessage.text" ng-disabled="disableTextInput" />
                         </div>
                         <div style="width: 50px;">
                             <button type="button" class="send-chat-btn" ng-click="SendMessage()">
@@ -588,7 +588,7 @@
             </div>
             <div class="h-100 d-flex justify-content-center align-items-center" ng-if="!(MessageCompanyCode != '')">
                 <div style="font-size: x-large; color: #ed4c788c; font-weight:bold; text-align:center;">
-                    Barrway<br /> Messaging <i class="fa fa-heart" aria-hidden="true"></i>
+                    {{translation.Barrway}}<br />  {{translation.Messaging}} <i class="fa fa-heart" aria-hidden="true"></i>
                 </div>
             </div>
         </div>

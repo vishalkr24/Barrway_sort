@@ -21,6 +21,7 @@ using Microsoft.IdentityModel.Tokens;
 using DocumentFormat.OpenXml.Office2010.Excel;
 
 using Barrway.DTO.MarketplaceModels;
+using Barrway.Resources;
 
 using DocumentFormat.OpenXml.EMMA;
 
@@ -1187,7 +1188,7 @@ namespace Barrway.Controllers
                 if (!ModelState.IsValid)
                 {
                     //ViewBag.IsNew = IsNew;
-                    return new AddUpdateDelete() { Status = false, Message = "Please complete the form.", Code = 1000 };
+                    return new AddUpdateDelete() { Status = false, Message =Resource.Please_complete_the_form, Code = 1000 }; 
                     //return View("SetupCompanyProfile", model);
                 }
                 if ((await businessUserService.IsDuplicateCompanyNameEnglish(model.COMPANY_NAME_ENGLISH)))
@@ -1195,14 +1196,14 @@ namespace Barrway.Controllers
                     //ViewBag.IsNew = IsNew;
                     //ModelState.AddModelError("COMPANY_NAME_ENGLISH", "Company name english is already exist!");
                     //return View("SetupCompanyProfile", model);
-                    return new AddUpdateDelete() { Status = false, Message = "Company name english is already exist!", Code = 1001 };
+                    return new AddUpdateDelete() { Status = false, Message = Resource.Company_name_english_is_already_exist, Code = 1001 }; 
                 }
                 if ((await businessUserService.IsDuplicateCompanyNameChines(model.COMPANY_NAME_CHINESE)) && !string.IsNullOrEmpty(model.COMPANY_NAME_CHINESE))
                 {
                     //ViewBag.IsNew = IsNew;
                     //ModelState.AddModelError("COMPANY_NAME_CHINESE", "Company name chines is already exist!");
                     //return View("SetupCompanyProfile", model);
-                    return new AddUpdateDelete() { Status = false, Message = "Company name chinese is already exist!", Code = 1002 };
+                    return new AddUpdateDelete() { Status = false, Message = Resource.Company_name_chinese_is_already_exist, Code = 1002 }; //
                 }
 
 
@@ -1246,7 +1247,7 @@ namespace Barrway.Controllers
                     {
 
                         _checkValidationResult.Code = 2002;
-                        _checkValidationResult.Message = "Upgrade your plan to create a new company.";
+                        _checkValidationResult.Message = Resource.Upgrade_your_plan_to_creat_a_new_company; //Upgrade_your_plan_to_creat_ a_new_company
                         return _checkValidationResult;
 
                         //ViewBag.IsNew = IsNew;
@@ -1308,7 +1309,7 @@ namespace Barrway.Controllers
                     //    return RedirectToAction("SetupCompanyCalendar", saveDataResult);
                     //}
 
-                    return new AddUpdateDelete() { Status = true, Message = "Company Created Successfully. Now setup the Calendar!", Code = 3001, Data = saveDataResult.Data };
+                    return new AddUpdateDelete() { Status = true, Message = Resource.Company_Created_Successfully_Now_setup_the_Calendar, Code = 3001, Data = saveDataResult.Data };
 
                 }
                 else
@@ -1316,7 +1317,7 @@ namespace Barrway.Controllers
                     //ViewBag.IsNew = IsNew;
                     //ViewBag.ErrorMessage = "Some error occured!";
                     //return View("SetupCompanyProfile");
-                    return new AddUpdateDelete() { Status = false, Message = "Some error occured!", Code = 1004 };
+                    return new AddUpdateDelete() { Status = false, Message = Resource.Some_error_occurred, Code = 1004 };
                 }
 
             }
@@ -1325,7 +1326,7 @@ namespace Barrway.Controllers
                 //ViewBag.IsNew = IsNew;
                 //ViewBag.ErrorMessage = "Some error occured!";
                 //return View("SetupCompanyProfile");
-                return new AddUpdateDelete() { Status = false, Message = "Some error occured!", Code = 1004 };
+                return new AddUpdateDelete() { Status = false, Message = Resource.Some_error_occurred, Code = 1004 };
             }
         }
 
@@ -1342,7 +1343,7 @@ namespace Barrway.Controllers
                 {
                     if (activeSubscription.Data != null)
                     {
-                        return Json(new AddUpdateDelete() { Status = false, Message = "You subscription plan is expired! Renew your subscription to continue.", Data = activeSubscription.Data }, JsonRequestBehavior.AllowGet);
+                        return Json(new AddUpdateDelete() { Status = false, Message = Resource.You_subscription_plan_is_expired_Renew_yoursubscription_to_continue, Data = activeSubscription.Data }, JsonRequestBehavior.AllowGet);
                     }
                     else
                     {
@@ -1356,7 +1357,7 @@ namespace Barrway.Controllers
                             {
                                 if (userData["CURRENT_STEP"]?.ToString() == "COMPLETED")
                                 {
-                                    return Json(new AddUpdateDelete() { Status = false, Message = "Seems like you don't have any active subscription plan." }, JsonRequestBehavior.AllowGet);
+                                    return Json(new AddUpdateDelete() { Status = false, Message = Resource.Seems_like_you_dont_have_any_active_subscription_plan }, JsonRequestBehavior.AllowGet);
                                 }
                                 else
                                 {
@@ -1375,7 +1376,7 @@ namespace Barrway.Controllers
             }
             catch (Exception ex)
             {
-                return Json(new AddUpdateDelete() { Status = false, Message = "Seems like you don't have any active subscription plan." }, JsonRequestBehavior.AllowGet);
+                return Json(new AddUpdateDelete() { Status = false, Message = Resource.Seems_like_you_dont_have_any_active_subscription_plan }, JsonRequestBehavior.AllowGet);
             }
         }
 
@@ -1392,7 +1393,7 @@ namespace Barrway.Controllers
                 }
                 else
                 {
-                    return Json(new AddUpdateDelete() { Status = false, Message = "Invalid company Id" }, JsonRequestBehavior.AllowGet);
+                    return Json(new AddUpdateDelete() { Status = false, Message = Resource.Invalid_company_Id }, JsonRequestBehavior.AllowGet);
                 }
 
             }
@@ -1433,13 +1434,14 @@ namespace Barrway.Controllers
 
                 if (!_validation.Status)
                 {
-                    return Json(new AddUpdateDelete() { Status = false, Message = "Can't assign you as admin!" }, JsonRequestBehavior.AllowGet);
+                    return Json(new AddUpdateDelete() { Status = false, Message =Resource.Can_not_assign_you_as_admin }, JsonRequestBehavior.AllowGet); //	Can't assign you as admin !	
+
                 }
                 else
                 {
                     if (Convert.ToInt32(_validation.Data["AVAILABLE_ADMIN"]?.ToString()) <= 0 && Convert.ToInt32(_validation.Data["ASSIGNED_ADMIN"]?.ToString()) != -1)
                     {
-                        return Json(new AddUpdateDelete() { Status = false, Message = "Can't assign you as admin!" }, JsonRequestBehavior.AllowGet);
+                        return Json(new AddUpdateDelete() { Status = false, Message = Resource.Can_not_assign_you_as_admin }, JsonRequestBehavior.AllowGet);
                     }
                 }
 
@@ -1457,7 +1459,7 @@ namespace Barrway.Controllers
 
                         if (result2.Status)
                         {
-                            ViewBag.SuccessMessage = "You are assigned a new Company!";
+                            ViewBag.SuccessMessage = Resource.You_are_assigned_a_new_Company; // "You are assigned a new Company!";
                         }
 
                     }
@@ -1470,7 +1472,7 @@ namespace Barrway.Controllers
             }
             catch (Exception ex)
             {
-                ViewBag.ErrorMessage = "Some error occured!";
+                ViewBag.ErrorMessage = Resource.Some_error_occurred;// "Some error occured!";
             }
 
             return RedirectToAction("Dashboard");
@@ -1494,7 +1496,7 @@ namespace Barrway.Controllers
                     if (Convert.ToInt32(_validation.Data["AVAILABLE_ADMIN"]?.ToString()) <= 0 && Convert.ToInt32(_validation.Data["ASSIGNED_ADMIN"]?.ToString()) != -1)
                     {
 
-                        return Json(new AddUpdateDelete() { Status = false, Message = "Upgrade your plan to add more admin(s)." }, JsonRequestBehavior.AllowGet);
+                        return Json(new AddUpdateDelete() { Status = false, Message = Resource.Upgrade_you_plan_to_add_more_admin }, JsonRequestBehavior.AllowGet);
                     }
                     else
                     {
@@ -1505,7 +1507,7 @@ namespace Barrway.Controllers
                             {
                                 if (_invitationData.Where(x => x["STATUS"]?.ToString() == "Pending").ToList().Count >= Convert.ToInt32(_validation.Data["AVAILABLE_ADMIN"]?.ToString()) && Convert.ToInt32(_validation.Data["ASSIGNED_ADMIN"]?.ToString()) != -1)
                                 {
-                                    return Json(new AddUpdateDelete() { Status = false, Message = "You have already invited maximum admins allowed." });
+                                    return Json(new AddUpdateDelete() { Status = false, Message = Resource.You_have_already_invited_maximum_admins_allowed });
                                 }
                             }
                         }
@@ -1520,7 +1522,7 @@ namespace Barrway.Controllers
                 {
                     if (Email == UserIdentity.UserEmail)
                     {
-                        return Json(new AddUpdateDelete() { Status = false, Message = "You can't invite your business." }, JsonRequestBehavior.AllowGet);
+                        return Json(new AddUpdateDelete() { Status = false, Message = Resource.You_can_t_invite_your_business }, JsonRequestBehavior.AllowGet);
                     }
 
                     BusinessUserInvitationModel inviteModel = new BusinessUserInvitationModel()
@@ -1537,7 +1539,7 @@ namespace Barrway.Controllers
                 }
                 else
                 {
-                    return Json(new AddUpdateDelete() { Status = false, Message = "User not registered with barrway." }, JsonRequestBehavior.AllowGet);
+                    return Json(new AddUpdateDelete() { Status = false, Message = Resource.User_not_registered_with_barrway }, JsonRequestBehavior.AllowGet);
                 }
             }
             catch (Exception ex)
@@ -1654,20 +1656,20 @@ namespace Barrway.Controllers
                 if (saveDataResult.Status)
                 {
                     ViewBag.PageId = 2;
-                    TempData["SuccessMessage"] = "Service Updated Successfully!";
+                    TempData["SuccessMessage"] = Resource.Service_Updated_Successfully;  //"Service Updated Successfully!";
                     return RedirectToAction("ManageCompanyWebsite", new { CompanyId = companyModel.Id, PId = 2 });
                 }
                 else
                 {
                     ViewBag.PageId = 2;
-                    TempData["ErrorMessage"] = "Service Not Updated!";
+                    TempData["ErrorMessage"] = Resource.Service_Not_Updated;//"Service Not Updated!";
                     return RedirectToAction("ManageCompanyWebsite", new { CompanyId = companyModel.Id, PId = 2 });
                 }
             }
             catch (Exception ex)
             {
                 ViewBag.PageId = 2;
-                TempData["ErrorMessage"] = "Remove single quote from the content and Try again!";
+                TempData["ErrorMessage"] = Resource.Remove_single_quote_from_the_contentand_Try_again; //"Remove single quote from the content and Try again!";
                 return RedirectToAction("ManageCompanyWebsite", new { CompanyId = model.Id, PId = 2 });
             }
         }
@@ -1717,7 +1719,7 @@ namespace Barrway.Controllers
 
                 if (string.IsNullOrEmpty(model.PAGE_URL))
                 {
-                    TempData["CompanyWeurlMessage"] = "Please enter page url !";
+                    TempData["CompanyWeurlMessage"] = Resource.Please_enter_page_url; //"Please enter page url !";
                     return View("ManageCompanyWebsite", model);
                 }
 
@@ -1730,7 +1732,8 @@ namespace Barrway.Controllers
                     if (IsComanyUrlExists)
                     {
 
-                        TempData["CompanyWeurlMessage"] = "This page url already exist !";
+                        TempData["CompanyWeurlMessage"] = Resource.This_page_url_already_exist;
+;
                         return View("ManageCompanyWebsite", model);
                     }
 
@@ -1829,20 +1832,21 @@ namespace Barrway.Controllers
                         model.COMPANY_BANNER_PATH.SaveAs(Server.MapPath("~/UploadCompany/CompanyBanners/" + model.COMPANY_CODE.ToString()) + "/" + model.COMPANY_BANNER_PATH.FileName.ToString());
                     }
 
-                    ViewBag.SuccessMessage = "Website Details Saved Successfully!";
+                    ViewBag.SuccessMessage = Resource.Website_Details_Saved_Successfully;
+;
                     return View("ManageCompanyWebsite", model);
                     //return RedirectToAction("Dashboard");
 
                 }
                 else
                 {
-                    ViewBag.ErrorMessage = "Details not saved.";
+                    ViewBag.ErrorMessage = Resource.Details_not_saved;//"Details not saved.";
                     return View("ManageCompanyWebsite", model);
                 }
             }
             catch (Exception ex)
             {
-                ViewBag.ErrorMessage = "Details not saved.";
+                ViewBag.ErrorMessage = Resource.Details_not_saved; //"Details not saved.";
                 return View("ManageCompanyWebsite", model);
             }
         }
@@ -1877,7 +1881,7 @@ namespace Barrway.Controllers
             }
             else
             {
-                return Json(new AddUpdateDelete() { Status = false, Message = "Kindly Refresh and Try Again!" });
+                return Json(new AddUpdateDelete() { Status = false, Message = Resource.Kindly_Refresh_and_Try_Again });
             }
         }
 
@@ -1916,7 +1920,7 @@ namespace Barrway.Controllers
                         }
                         catch (Exception ex)
                         {
-                            ModelState.AddModelError("SLOT_DURATION_IN_MINS", "Enter slot duration in minutes (number)");
+                            ModelState.AddModelError("SLOT_DURATION_IN_MINS", Resource.Enter_slot_duration_in_minutes_number);
                             ViewBag.IsPartial = IsPartial;
                             ViewBag.IsStep2 = 'Y';
                             return View("SetupCompanyCalendar", model);
@@ -1946,7 +1950,8 @@ namespace Barrway.Controllers
                             {
                                 if (IsPartial)
                                 {
-                                    ModelState.AddModelError("CALENDAR_PHOTO_NAME", "Please select a calendar photo");
+                                    ModelState.AddModelError("CALENDAR_PHOTO_NAME", Resource.Please_select_a_calendar_photo );
+
                                     ViewBag.IsPartial = IsPartial;
                                     ViewBag.IsStep2 = 'Y';
                                     return View("SetupCompanyCalendar", model);
@@ -2016,13 +2021,13 @@ namespace Barrway.Controllers
 
                                 if (string.IsNullOrEmpty(model.Id))
                                 {
-                                    TempData["SuccessMessage"] = "Calendar Created Successfully!\nLet's setup calendar location.";
+                                    TempData["SuccessMessage"] = Resource.Calendar_Created_Successfully+"\n" + Resource.Let_s_setup_calendar_location;
 
                                     return RedirectToAction("SetupCalendarEvent", new { CompanyId = company.Data["Id"]?.ToString(), CalendarCode = calendarModel.CALENDAR_CODE, Step = 2 });
                                 }
                                 else
                                 {
-                                    TempData["SuccessMessage"] = "Calendar Settings Updated Successfully!";
+                                    TempData["SuccessMessage"] = Resource.Calendar_Settings_Updated_Successfully;
 
                                     return RedirectToAction("CalendarMaster");
                                 }
@@ -2042,10 +2047,10 @@ namespace Barrway.Controllers
                         }
                         else
                         {
-                            ModelState.AddModelError("UNIVERSAL_ERROR", "You have already created maximum no. of calendars in your current package. Please upgrade you package to create more calendars.");
+                            ModelState.AddModelError("UNIVERSAL_ERROR", Resource.You_have_already_created_maximum_no_of_calendars_in_your_current_package_Please_upgrade_your_package_to_create_more_calendars);
                             ViewBag.IsPartial = IsPartial;
                             ViewBag.IsStep2 = 'Y';
-                            ViewBag.ErrorMessage = "You have already created maximum no. of calendars in your current package. Please upgrade you package to create more calendars.";
+                            ViewBag.ErrorMessage = Resource.You_have_already_created_maximum_no_of_calendars_in_your_current_package_Please_upgrade_your_package_to_create_more_calendars;
 
                             ViewBag.ReturnUrl = "/BusinessAdmin/SubscriptionPlan";
                             return View("SetupCompanyCalendar", model);
@@ -2053,9 +2058,9 @@ namespace Barrway.Controllers
                     }
                     else
                     {
-                        ModelState.AddModelError("UNIVERSAL_ERROR", "No active package found for this company. Kindly subscribe to a package and try again!");
+                        ModelState.AddModelError("UNIVERSAL_ERROR", Resource.No_active_package_found_for_this_company_Kindly_subscribe_to_a_package_and_try_again);
                         ViewBag.IsPartial = IsPartial;
-                        ViewBag.ErrorMessage = "No active package found for this company. Kindly subscribe to a package and try again!";
+                        ViewBag.ErrorMessage = Resource.No_active_package_found_for_this_company_Kindly_subscribe_to_a_package_and_try_again;
                         ViewBag.ReturnUrl = "/BusinessAdmin/SubscriptionPlan";
                         ViewBag.IsStep2 = 'Y';
                         return View("SetupCompanyCalendar", model);
@@ -2064,7 +2069,7 @@ namespace Barrway.Controllers
                 else
                 {
                     ViewBag.IsPartial = IsPartial;
-                    ViewBag.ErrorMessage = "Company not found. Please select or create a company.";
+                    ViewBag.ErrorMessage = Resource.Company_not_found_Please_select_or_create_a_company;
                     ViewBag.IsStep2 = 'Y';
                     return RedirectToAction("SetupCompanyProfile", model);
                 }
@@ -2306,7 +2311,7 @@ namespace Barrway.Controllers
                 }
                 else
                 {
-                    return Json(new AddUpdateDelete() { Status = false, Message = "Something went wong" }, JsonRequestBehavior.AllowGet);
+                    return Json(new AddUpdateDelete() { Status = false, Message = Resource.Something_went_wrong }, JsonRequestBehavior.AllowGet);
                 }
             }
             catch (Exception ex)
@@ -2342,7 +2347,7 @@ namespace Barrway.Controllers
                 }
                 else
                 {
-                    return Json(new AddUpdateDelete() { Status = false, Message = "Something went wong" }, JsonRequestBehavior.AllowGet);
+                    return Json(new AddUpdateDelete() { Status = false, Message = Resource.Something_went_wrong }, JsonRequestBehavior.AllowGet);
                 }
             }
             catch (Exception ex)

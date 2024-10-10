@@ -2238,17 +2238,20 @@ FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
 
                 if (string.IsNullOrEmpty(model.CARD_TYPE))
                 {
-                    errorList.Add("Choose a card type");
+                    //errorList.Add("Choose a card type"); 
+                    errorList.Add(Barrway.DTO.Resources.Resource.Something_went_wrong); //Resource.Something_went_wrong
                 }
 
                 if (!string.IsNullOrEmpty(model.CARD_NUMBER) && model.CARD_NUMBER.Length != 16)
                 {
-                    errorList.Add("Invalid Card number");
+                    //errorList.Add("Invalid Card number");
+                    errorList.Add(Barrway.DTO.Resources.Resource.Invalid_Card_number);
                 }
 
                 if (!string.IsNullOrEmpty(model.CARD_CVV) && model.CARD_CVV.Length > 3)
                 {
-                    errorList.Add("Invalid Cvv");
+                    //errorList.Add("Invalid Cvv"); 
+                    errorList.Add(Barrway.DTO.Resources.Resource.Invalid_Cvv); 
                 }
 
                 if (!string.IsNullOrEmpty(model.CARD_EXPIRY_DATE) && model.CARD_EXPIRY_DATE.Contains("/"))
@@ -2261,12 +2264,14 @@ FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
                         if (temp <= DateTime.Now)
                         {
                             errorList = new List<string>();
-                            errorList.Add("Looks like the card is expired!");
+                            //errorList.Add("Looks like the card is expired!");
+                            errorList.Add(Barrway.DTO.Resources.Resource.Looks_like_the_card_is_expired);  //Looks_like_the_card_is_expired
                         }
                     }
                     catch (Exception ex)
                     {
-                        errorList.Add("Invalid Expiry date");
+                        //errorList.Add("Invalid Expiry date");
+                        errorList.Add(Barrway.DTO.Resources.Resource.Invalid_Expiry_date);
                     }
                 }
 
@@ -3727,23 +3732,23 @@ FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
                 {
                     if (Convert.ToInt32(result[0]["DeletableRecords"]?.ToString()) >= Convert.ToInt32(result[0]["TotalRecords"]))
                     {
-                        return new AddUpdateDelete() { Status = true, Message = "Schedule Deleted Successfully", Data = result };
+                        return new AddUpdateDelete() { Status = true, Message = Barrway.DTO.Resources.Resource.Schedule_Deleted_Successfully, Data = result }; //Schedule_Deleted_Successfully  Schedule Deleted Successfully
                     }
                     else
                     {
-                        return new AddUpdateDelete() { Status = true, Message = (result[0]["DeletableRecords"]?.ToString() + " slots deleted because all other slots are already having booking.\n Cancel the bookings and try again if you want to delete those slots."), Data = result };
+                        return new AddUpdateDelete() { Status = true, Message = (result[0]["DeletableRecords"]?.ToString() + " "+Barrway.DTO.Resources.Resource.slots_deleted_because_all_other_slots_are_already_having_booking + " \n " +Barrway.DTO.Resources.Resource.Cancel_the_bookings_and_try_again_if_you_want_to_delete_those_slots), Data = result };
                     }
                 }
                 else
                 {
-                    return new AddUpdateDelete() { Status = false, Message = "Everything went wrong" };
+                    return new AddUpdateDelete() { Status = false, Message = Barrway.DTO.Resources.Resource.Everything_went_wrong };
                 }
 
 
             }
             catch (Exception ex)
             {
-                return new AddUpdateDelete() { Status = false, Message = "Failed to delete" };
+                return new AddUpdateDelete() { Status = false, Message = Barrway.DTO.Resources.Resource.Failed_to_delete };
             }
         }
 
@@ -4188,17 +4193,17 @@ FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
                 {
                     if (BulkAttendance.Count == FinalAttendance.Count)
                     {
-                        return new AddUpdateDelete() { Status = true, Message = "All Records Updated Successfully" };
+                        return new AddUpdateDelete() { Status = true, Message = Barrway.DTO.Resources.Resource.All_records_updated_successfully };//All_records_updated_successfully
                     }
                     else
                     {
-                        return new AddUpdateDelete() { Status = true, Message = "Records Updated Paritially" };
+                        return new AddUpdateDelete() { Status = true, Message = Barrway.DTO.Resources.Resource.Records_updated_partially };  //partially  Records_updated_partially
                     }
 
                 }
                 else
                 {
-                    return new AddUpdateDelete() { Status = true, Message = "No Records Updated" };
+                    return new AddUpdateDelete() { Status = true, Message = Barrway.DTO.Resources.Resource.No_records_updated };  
                 }
 
             }

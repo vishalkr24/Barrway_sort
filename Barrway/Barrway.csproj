@@ -587,14 +587,14 @@
     <Compile Include="Models\ResetPasswordViewModel.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Resources\Resource.Designer.cs">
+      <DependentUpon>Resource.resx</DependentUpon>
       <AutoGen>True</AutoGen>
       <DesignTime>True</DesignTime>
-      <DependentUpon>Resource.resx</DependentUpon>
     </Compile>
     <Compile Include="Resources\Resource.zh-Hant.Designer.cs">
+      <DependentUpon>Resource.zh-Hant.resx</DependentUpon>
       <AutoGen>True</AutoGen>
       <DesignTime>True</DesignTime>
-      <DependentUpon>Resource.zh-Hant.resx</DependentUpon>
     </Compile>
     <Compile Include="Security\AddAuthorizationHeaderParameterOperationFilter.cs" />
     <Compile Include="Security\AddChallengeOnUnauthorizedResult.cs" />

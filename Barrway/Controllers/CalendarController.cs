@@ -25,6 +25,7 @@ using System.Web;
 using System.Web.Cors;
 using System.Web.Mvc;
 using System.Web.WebSockets;
+using Barrway.Resources;
 using static QRCoder.PayloadGenerator;
 
 namespace Barrway.Controllers
@@ -972,7 +973,7 @@ namespace Barrway.Controllers
 
                         if (slotCheck.Status)
                         {
-                            return Json(new AddUpdateDelete() { Status = false, Data = slotCheck, Message = "Slots Overlaping!" });
+                            return Json(new AddUpdateDelete() { Status = false, Data = slotCheck, Message =Resource.Slots_overlapping });
                         }
 
                         data.SCH_SCHEDULE_TABLE = JsonConvert.SerializeObject(data.table).ToString();
@@ -1139,7 +1140,7 @@ namespace Barrway.Controllers
 
                         if (Convert.ToInt32(calendarCountCheckData.Data["AVAILABLE_SESSIONS"]?.ToString()) < eventList.Count && Convert.ToInt32(calendarCountCheckData.Data["ASSIGNED_SESSIONS"]?.ToString()) != -1)
                         {
-                            return Json(new AddUpdateDelete() { Status = false, Message = $"You can only create {calendarCountCheckData.Data["AVAILABLE_SESSIONS"]?.ToString()} sessions for this month. Upgrade your plan to create all the sessions.", Code = (int)CodeList.REDIRECT_TO_SUBSCRIPTION });
+                            return Json(new AddUpdateDelete() { Status = false, Message = $"{Resource.You_can_only_create}  {calendarCountCheckData.Data["AVAILABLE_SESSIONS"]?.ToString()} {Resource.sessions_for_this_month_Upgrade_your_plan_to_create_all_the_sessions}", Code = (int)CodeList.REDIRECT_TO_SUBSCRIPTION });
                         }
                     }
                     string formGroupKey = CustomMethods.CreateUUID();
@@ -1149,12 +1150,12 @@ namespace Barrway.Controllers
                 }
                 else
                 {
-                    return Json(new { success = false, message = "Please upload a valid Excel file (.xlsx)." });
+                    return Json(new { success = false, message = Resource.Please_upload_a_valid_Excel_file });
                 }
             }
             else
             {
-                return Json(new { success = false, message = "Please upload a file." });
+                return Json(new { success = false, message = Resource.Please_upload_a_file });
             }
         }
 
@@ -1189,7 +1190,7 @@ namespace Barrway.Controllers
                 }
                 else
                 {
-                    return Json(new AddUpdateDelete() { Status = false, Message = "Can not copy this schedule" });
+                    return Json(new AddUpdateDelete() { Status = false, Message = Resource.Can_not_copy_this_schedule });
                 }
             }
             catch (Exception ex)
@@ -1362,7 +1363,7 @@ namespace Barrway.Controllers
                             }
                             else
                             {
-                                return Json(new AddUpdateDelete() { Status = false, Message = "No Sessions Created. Session limit reached as per your plan. Upgrade your plan to create more sessions.", Code = (int)CodeList.REDIRECT_TO_SUBSCRIPTION }, JsonRequestBehavior.AllowGet);
+                                return Json(new AddUpdateDelete() { Status = false, Message = Resource.No_Sessions_Created_Session_limit_reached_as_per_your_plan_Upgrade_your_plan_to_create_more_sessions, Code = (int)CodeList.REDIRECT_TO_SUBSCRIPTION }, JsonRequestBehavior.AllowGet);
                             }
 
                         }
@@ -1619,11 +1620,11 @@ namespace Barrway.Controllers
                                     {
                                         if (eventCounter == 0)
                                         {
-                                            return Json(new AddUpdateDelete() { Status = false, Message = "No Sessions Created. Session limit reached as per your plan. Upgrade your plan to create more sessions.", Code = (int)CodeList.REDIRECT_TO_SUBSCRIPTION }, JsonRequestBehavior.AllowGet);
+                                            return Json(new AddUpdateDelete() { Status = false, Message = Resource.No_Sessions_Created_Session_limit_reached_as_per_your_plan_Upgrade_your_plan_to_create_more_sessions, Code = (int)CodeList.REDIRECT_TO_SUBSCRIPTION }, JsonRequestBehavior.AllowGet);
                                         }
                                         else
                                         {
-                                            return Json(new AddUpdateDelete() { Status = true, Message = eventCounter + " Sessions Created. Session limit reached as per your plan. Upgrade your plan to create more sessions." }, JsonRequestBehavior.AllowGet);
+                                            return Json(new AddUpdateDelete() { Status = true, Message = eventCounter + " "+ Resource.No_Sessions_Created_Session_limit_reached_as_per_your_plan_Upgrade_your_plan_to_create_more_sessions }, JsonRequestBehavior.AllowGet);
                                         }
                                     }
                                     else
@@ -1634,7 +1635,7 @@ namespace Barrway.Controllers
                             }
                             else
                             {
-                                return Json(new AddUpdateDelete() { Status = false, Message = "No Sessions Created. Session limit reached as per your plan. Upgrade your plan to create more sessions.", Code = (int)CodeList.REDIRECT_TO_SUBSCRIPTION }, JsonRequestBehavior.AllowGet);
+                                return Json(new AddUpdateDelete() { Status = false, Message = Resource.No_Sessions_Created_Session_limit_reached_as_per_your_plan_Upgrade_your_plan_to_create_more_sessions, Code = (int)CodeList.REDIRECT_TO_SUBSCRIPTION }, JsonRequestBehavior.AllowGet);
                             }
                         }
                         else // Individual
@@ -1756,29 +1757,29 @@ namespace Barrway.Controllers
                                     {
                                         if (eventCounter == 0)
                                         {
-                                            return Json(new AddUpdateDelete() { Status = false, Message = "No Sessions Created. Session limit reached as per your plan. Upgrade your plan to create more sessions.", Code = (int)CodeList.REDIRECT_TO_SUBSCRIPTION }, JsonRequestBehavior.AllowGet);
+                                            return Json(new AddUpdateDelete() { Status = false, Message = Resource.No_Sessions_Created_Session_limit_reached_as_per_your_plan_Upgrade_your_plan_to_create_more_sessions, Code = (int)CodeList.REDIRECT_TO_SUBSCRIPTION }, JsonRequestBehavior.AllowGet);
                                         }
                                         else
                                         {
-                                            return Json(new AddUpdateDelete() { Status = true, Message = eventCounter + " Sessions Created. Session limit reached as per your plan. Upgrade your plan to create more sessions." }, JsonRequestBehavior.AllowGet);
+                                            return Json(new AddUpdateDelete() { Status = true, Message = eventCounter + " "+ Resource.Sessions_Created_Session_limit_reached_as_per_your_plan_Upgrade_your_plan_to_create_more_sessions }, JsonRequestBehavior.AllowGet);
                                         }
                                     }
                                     else
                                     {
-                                        return Json(new AddUpdateDelete() { Status = true, Message = "Success" }, JsonRequestBehavior.AllowGet);
+                                        return Json(new AddUpdateDelete() { Status = true, Message = Resource.Success }, JsonRequestBehavior.AllowGet);
                                     }
                                 }
                             }
                             else
                             {
-                                return Json(new AddUpdateDelete() { Status = false, Message = "No Sessions Created. Session limit reached as per your plan. Upgrade your plan to create more sessions.", Code = (int)CodeList.REDIRECT_TO_SUBSCRIPTION }, JsonRequestBehavior.AllowGet);
+                                return Json(new AddUpdateDelete() { Status = false, Message = Resource.No_Sessions_Created_Session_limit_reached_as_per_your_plan_Upgrade_your_plan_to_create_more_sessions, Code = (int)CodeList.REDIRECT_TO_SUBSCRIPTION }, JsonRequestBehavior.AllowGet);
                             }
                         }
                     }
 
                 }
 
-                return Json(new AddUpdateDelete() { Status = true, Message = "Success" });
+                return Json(new AddUpdateDelete() { Status = true, Message = Resource.Success });
             }
             catch (Exception ex)
             {

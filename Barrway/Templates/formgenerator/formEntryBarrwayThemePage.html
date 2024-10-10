@@ -534,7 +534,7 @@
                 });
             }
             if (counter > 0) {
-                alert(counter + "@Resources.Resource.Recordsdeletedsuccessfully");
+                alert(counter + "@Resource.Recordsdeletedsuccessfully");
                 $("#" + tabulatorID).tabulator("redraw");
             } else {
                 alert("Record(s) could not be deleted!");
@@ -620,7 +620,7 @@
             $('#FormBody .form-group  input[type=email]').attr('disabled', 'disabled');
             $('#FormBody .form-group  input[type=password]').attr('disabled', 'disabled');
             $('#btn_save').removeClass('btn-success').addClass('btn-edit');
-            $('#btn_save').attr('value', '@Resources.Resource.Edit');
+            $('#btn_save').attr('value', '@Resource.Edit');
         }
 
     }

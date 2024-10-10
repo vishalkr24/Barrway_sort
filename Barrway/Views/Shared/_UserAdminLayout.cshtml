@@ -597,7 +597,7 @@
 
                                 <div class="dropdown-divider"></div>
 
-                                <a class="dropdown-item" href="javascript:void(0)" ui-sref="changePassword()">Change password</a>
+                                <a class="dropdown-item" href="javascript:void(0)" ui-sref="changePassword()">@Resource.Change_password</a>
 
 
                                 <div class="dropdown-divider"></div>
@@ -667,7 +667,7 @@
                             <div class="dropdown-menu dropdown-menu-end dropdown-card navbar-dropdown-menu navbar-dropdown-menu-borderless" aria-labelledby="navbarNotificationsDropdown" style="width: 25rem; opacity: 1;">
                                 <div class="card">
                                     <div class="card-header card-header-content-between">
-                                        <h4 class="card-title mb-0">Notifications</h4>
+                                        <h4 class="card-title mb-0">@Resource.Notifications</h4>
                                     </div>
 
 
@@ -687,12 +687,12 @@
 
                             <div class="dropdown-menu dropdown-menu-end navbar-dropdown-menu navbar-dropdown-menu-borderless navbar-dropdown-account" aria-labelledby="accountNavbarDropdown" style="width: auto;">
                                 <div class="dropdown-item">
-                                    <a onclick="location.href = '@Url.Action("Index","Marketplace")'">Marketplace</a>
+                                    <a onclick="location.href = '@Url.Action("Index","Marketplace")'">@Resource.Marketplace</a>
                                 </div>
 
                                 <div class="dropdown-divider"></div>
                                 <div class="dropdown-item">
-                                    <a onclick="location.href = '@Url.Action("Index","Marketplace")'">Barrway Business</a>
+                                    <a onclick="location.href = '@Url.Action("Index","Marketplace")'">@Resource.Barrway_business</a>
 
                                 </div>
 
@@ -704,7 +704,7 @@
                                         <form action="/Marketplace/ChangeLanguage" method="post" id="langForm" style="display:inline;">
                                             <select style="border:none; outline:none;" onchange="changeLanguage()" name="langId">
                                                 <option value="1" @(language == "en" ? "selected" : "")>English</option>
-                                                <option value="2" @(language == "zh-Hant" ? "selected" : "")>Chinese</option>
+                                                <option value="2" @(language == "zh-Hant" ? "selected" : "")>中國人</option>
                                             </select>
                                         </form>
                                     </span>
@@ -785,7 +785,7 @@
 
                                 <div class="dropdown-divider"></div>
 
-                                <a class="dropdown-item" href="javascript:void(0)" ui-sref="changePassword()">Change password</a>
+                                <a class="dropdown-item" href="javascript:void(0)" ui-sref="changePassword()">@Resource.Change_password</a>
 
 
                                 <div class="dropdown-divider"></div>
@@ -822,12 +822,12 @@
                     <!--   only for mobile      -->
                     <li class="nav-item d-m-show" style="border-bottom:none;">
                         <div class="">
-                            <a onclick="location.href = '@Url.Action("Index","Marketplace")'">Marketplace</a>
+                            <a onclick="location.href = '@Url.Action("Index","Marketplace")'">@Resource.Marketplace </a>
                         </div>
                     </li>
                     <li class="nav-item d-m-show">
                         <div class="">
-                            <a onclick="location.href = '@Url.Action("Index","Marketplace")'">Barrway Business</a>
+                            <a onclick="location.href = '@Url.Action("Index","Marketplace")'">@Resource.Barrway_business</a>
 
                         </div>
                     </li>
@@ -838,7 +838,7 @@
                                 <form action="/Marketplace/ChangeLanguage" method="post" id="langForm" style="display:inline;">
                                     <select style="border:none; outline:none;" onchange="changeLanguage()" name="langId">
                                         <option value="1" @(language == "en" ? "selected" : "")>English</option>
-                                        <option value="2" @(language == "zh-Hant" ? "selected" : "")>Chinese</option>
+                                        <option value="2" @(language == "zh-Hant" ? "selected" : "")>中國人</option>
                                     </select>
                                 </form>
                             </span>
@@ -916,7 +916,7 @@
                             <div class="nav-item ">
                                 <a class="nav-link " id="user-nav-mybookings" href="javascript:void(0)" ui-sref="my_bookings({formId:2354})" role="button" data-bs-target="#navbarVerticalMenuPagesProjectsMenu" aria-expanded="false" aria-controls="navbarVerticalMenuPagesProjectsMenu">
                                     <i class="bi-stickies nav-icon"></i>
-                                    <span class="nav-link-title">My Bookings</span>
+                                    <span class="nav-link-title">@Resource.My_bookings </span>
                                 </a>
 
                             </div>
@@ -930,7 +930,7 @@
 
                                 <div id="navbarVerticalMenuPagesProjectMenu" class="nav-collapse collapse " data-bs-parent="#navbarVerticalMenuPagesMenu">
                                     <a class="nav-link " href="javascript:void(0)" ui-sref="user_payment_history({formId:2326})">@Resource.My_payment_history</a>
-                                    <a class="nav-link " href="javascript:void(0)" ui-sref="user_b_coin_balance({formId:2327})">My Wallet</a>
+                                    <a class="nav-link " href="javascript:void(0)" ui-sref="user_b_coin_balance({formId:2327})">@Resource.My_Wallet</a>
                                 </div>
                             </div>
 
@@ -956,7 +956,7 @@
 
                         <div class="mycompany">
                             <p><b>My company</b></p>
-                            <button class="create-company" onclick="window.location.href = '/BusinessAdmin/SetupCompanyProfile?&IsNew=true'"> + <span>create a company</span></button>
+                            <button class="create-company" onclick="window.location.href = '/BusinessAdmin/SetupCompanyProfile?&IsNew=true'"> + <span>@Resource.create_a_company</span></button>
                             <div class="all-company" id="user-admin-layout-all-company">
                             </div>
                         </div>

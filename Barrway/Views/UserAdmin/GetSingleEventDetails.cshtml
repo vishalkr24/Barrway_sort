@@ -134,7 +134,7 @@
 
                         @if (!Model.SESSION_REVIEWED && DateTimeUtility.Now() > Model.TO_TIME)
                         {
-                            <button class="pink" onclick="renderReviewForm()">Leave a comment</button>
+                            <button class="pink" onclick="renderReviewForm()"> @Resource.Leave_a_comment </button>
                         }
                         else
                         {
@@ -163,7 +163,7 @@
 
                         }
 
-                        <button class="grey" onclick="$('#ViewBookingModal').modal('hide')">Close</button>
+                        <button class="grey" onclick="$('#ViewBookingModal').modal('hide')">@Resource.Close  </button>
                     </div>
                 </div>
             </div>
@@ -241,18 +241,18 @@
                                     </div>
                                 </div>
                                 <div class="text-danger text-center pt-2 d-none" id="ratingError">
-                                    Please give a rating
+                                   @Resource.Please_give_a_rating
                                 </div>
                             </div>
 
                             <div class="form-group">
-                                <label for="yourcomments" style="font-size: 18px;color: #000;"><b>Your comments:</b></label>
+                                <label for="yourcomments" style="font-size: 18px;color: #000;"><b>@Resource.Your_comments :</b></label>
                                 <textarea class="form-control" id="REVIEW_COMMENT" name="REVIEW_COMMENT" rows="4" style="resize: none; border: 1px solid #3fbfc7;"></textarea>
                             </div>
 
                             <div class="session-review-add-button">
-                                <button class="grey" type="button" onclick="renderEventDetails(); return false;">Cancel</button>
-                                <button type="submit" class="pink mt-2">Submit</button>
+                                <button class="grey" type="button" onclick="renderEventDetails(); return false;"> @Resource.Cancel</button>
+                                <button type="submit" class="pink mt-2"> @Resource.Submit</button>
                             </div>
                         </div>
                     }

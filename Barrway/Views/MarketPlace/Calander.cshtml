@@ -1270,7 +1270,7 @@
                         <div id="tabs" style="display:none">
                             <ul>
                                 <li id="year-view-nav" data-value="year view">
-                                    <a href="#yearview" onclick="window.location.href='/company/calanderyearview/@ViewBag.CompanyCode/@ViewBag.CalendarCode'">Year View</a>
+                                    <a href="#yearview" onclick="window.location.href='/company/calanderyearview/@ViewBag.CompanyCode/@ViewBag.CalendarCode'">@Resource.Year_View</a>
                                 </li>
                                 <li id="list-view-nav" data-value="List view" style="display:none;">
                                     <a href="#list-view"><span class="blck"><img src="~/assets/img/listbar.svg" /></span> <span class="white"><img src="~/assets/img/white-listbars.svg" /></span> <span class="n_sm">@Resource.List_View</span></a>
@@ -1321,7 +1321,7 @@
                 </div>
                 <div class="modal-body pt-0">
                     <div>
-                        <label class="lbl-already-booked" ng-if="selectEventDetails.deadlineError && selectEventDetails.IsAlreadyBooked == 'N'">Regret: Deadline Crossed!</label>
+                        <label class="lbl-already-booked" ng-if="selectEventDetails.deadlineError && selectEventDetails.IsAlreadyBooked == 'N'">@Resource.Regret_Deadline_Crossed</label>
                     </div>
                     <div class="event-detail div-flex">
                         <div class="div-flex">
@@ -1340,7 +1340,7 @@
                             <div ng-if="!selectEventDetails.allDay">{{selectEventDetails.customTime}}</div>
 
                             <div ng-if="selectEventDetails.allDay" class="{{selectEventDetails.customDate}}">{{selectEventDetails.customDate}}</div>
-                            <div style="color: #E2476C; font-weight: 500; padding: 12px 0px; padding-bottom: 8px; ">Booking deadline: {{selectEventDetails.BOOKING_DEADLINE_DATE}}</div>
+                            <div style="color: #E2476C; font-weight: 500; padding: 12px 0px; padding-bottom: 8px; ">@Resource.Booking_deadline {{selectEventDetails.BOOKING_DEADLINE_DATE}}</div>
                             <input value="{{selectEventDetails.Id}}" id="newtag-inputHidden" type="hidden">
 
                             <div ng-repeat="tag in totalSelectListTagify">
@@ -1351,7 +1351,7 @@
 
 
                             <div class="form-group mt-2 p-0" ng-if="selectEventDetails.DOWNLOADABLE_ATTACHMENT && selectEventDetails.DOWNLOADABLE_ATTACHMENT!='' && selectEventDetails.DOWNLOADABLE_ATTACHMENT!='null' && selectEventDetails.DOWNLOADABLE_ATTACHMENT!=' '">
-                                <label ng-show="selectEventDetails.downloadLabelShow">Document download</label>
+                                <label ng-show="selectEventDetails.downloadLabelShow">@Resource.Document_download</label>
                                 <ul style="list-style-type:none;margin:0;padding:0;margin-top:10px;">
                                     <li ng-repeat="item in selectEventDetails.DOWNLOADABLE_ATTACHMENT_FILES" ng-if="item.type=='public'"><a ng-href="{{item.url}}" target="_blank"><i class="fa fa-file"></i> {{item.name}}</a></li>
                                     <li ng-repeat="item in selectEventDetails.DOWNLOADABLE_ATTACHMENT_FILES" ng-if="item.type=='user' && selectEventDetails.IsAlreadyBooked == 'Y'"><a ng-href="{{item.url}}" target="_blank"><i class="fa fa-file"></i> {{item.name}}</a></li>
@@ -1390,7 +1390,7 @@
                         <input type="hidden" ng-model="selectEventDetails.ASSESSMENT_FILES_LIST" value="" id="DOWNLOAD_FILE_LIST" />
 
                         <div class="form-group mt-2 p-0">
-                            <button type="button" onclick="angular.element(this).scope().uploadFiles(true)" id="EventUploadBtn2" class="btn btn-primary disable" disabled>Upload</button>
+                            <button type="button" onclick="angular.element(this).scope().uploadFiles(true)" id="EventUploadBtn2" class="btn btn-primary disable" disabled>@Resource.Upload</button>
                         </div>
 
                         <ul>
@@ -1403,12 +1403,12 @@
                     </div>
 
                     <div class="div-flex div-list">
-                        <button type="button" class="btn btn-secondary" style="margin-top: 12px;" data-bs-dismiss="modal" data-dismiss="modal">Close</button>
-                        <button type="button" class="btn btn-primary public-primary" style="margin-top: 12px;" ng-if="selectEventDetails.OverlapBookingFlag == 'Y' && selectEventDetails.isEnroll && selectEventDetails.IsAlreadyBooked == 'N' && !selectEventDetails.deadlineError" ng-click="enrollPublicUser()">Enroll</button>
-                        <label class="btn public-primary" disabled style="margin-top:12px; cursor:not-allowed;" ng-if="(selectEventDetails.OverlapBookingFlag == 'N' && selectEventDetails.IsAlreadyBooked == 'N') || (selectEventDetails.deadlineError && selectEventDetails.IsAlreadyBooked == 'N')">You can't book this session</label>
-                        <button type="button" class="btn btn-primary public-primary" style="margin-top: 12px;" ng-if="selectEventDetails.isEnroll && selectEventDetails.IsAlreadyBooked == 'Y' && selectEventDetails.IsReviewable == 'N'" ng-click="cancelPublicUserBooking()">Cancel Booking</button>
-                        <button type="button" class="btn btn-primary public-primary" style="margin-top: 12px;" ng-if="!selectEventDetails.isEnroll && selectEventDetails.IsAlreadyBooked == 'Y' && selectEventDetails.IsReviewable == 'Y'" ng-click="reviewSession()">Review Session</button>
-                        <button class="btn btn-danger public-primary" ng-if="selectEventDetails.ATTEND == 'Y'" style="margin-top: 12px;" ng-click="AttendSession(selectEventDetails.Id, 'NORMAL')">Attend</button>
+                        <button type="button" class="btn btn-secondary" style="margin-top: 12px;" data-bs-dismiss="modal" data-dismiss="modal">@Resource.Close</button>
+                        <button type="button" class="btn btn-primary public-primary" style="margin-top: 12px;" ng-if="selectEventDetails.OverlapBookingFlag == 'Y' && selectEventDetails.isEnroll && selectEventDetails.IsAlreadyBooked == 'N' && !selectEventDetails.deadlineError" ng-click="enrollPublicUser()">@Resource.Enroll</button>
+                        <label class="btn public-primary" disabled style="margin-top:12px; cursor:not-allowed;" ng-if="(selectEventDetails.OverlapBookingFlag == 'N' && selectEventDetails.IsAlreadyBooked == 'N') || (selectEventDetails.deadlineError && selectEventDetails.IsAlreadyBooked == 'N')">@Resource.You_can_t_book_this_session</label>
+                        <button type="button" class="btn btn-primary public-primary" style="margin-top: 12px;" ng-if="selectEventDetails.isEnroll && selectEventDetails.IsAlreadyBooked == 'Y' && selectEventDetails.IsReviewable == 'N'" ng-click="cancelPublicUserBooking()">@Resource.Cancel_Booking</button>
+                        <button type="button" class="btn btn-primary public-primary" style="margin-top: 12px;" ng-if="!selectEventDetails.isEnroll && selectEventDetails.IsAlreadyBooked == 'Y' && selectEventDetails.IsReviewable == 'Y'" ng-click="reviewSession()">@Resource.Review_Session</button>
+                        <button class="btn btn-danger public-primary" ng-if="selectEventDetails.ATTEND == 'Y'" style="margin-top: 12px;" ng-click="AttendSession(selectEventDetails.Id, 'NORMAL')">@Resource.Attend</button>
                         <img src="~/assets/img/QR_CODE_LOGO.png" ng-if="selectEventDetails.ATTEND == 'Y'" ng-click="AttendSession(selectEventDetails.TransactionId, 'QR')" style="height: 40px; width: 40px; margin-top: 12px;" />
                     </div>
                 </div>
@@ -1555,12 +1555,12 @@
         <div class="modal-dialog modal-dialog-slideout" role="document" style="width:100%">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h3 class="modal-title" style="color: #72328A; font-weight: 700;" id="exampleModalLabel">Course Details</h3>
+                    <h3 class="modal-title" style="color: #72328A; font-weight: 700;" id="exampleModalLabel">@Resource.Course_Details</h3>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body pt-0">
                     <div>
-                        <label class="lbl-already-booked" ng-if="IsCourseBooked == 'Y'">You have already booked this course!</label>
+                        <label class="lbl-already-booked" ng-if="IsCourseBooked == 'Y'">@Resource.You_have_already_booked_this_course</label>
                     </div>
                     <div class="event-detail div-flex">
                         <div class="div-flex">
@@ -1575,7 +1575,7 @@
                             </div>
 
                             <div class="div-flex div-list" ng-if="selectEventDetails.description != '' && selectEventDetails.description != null && selectEventDetails.description != ' ' && selectEventDetails.description != undefined">
-                                <label style="font-weight:bold; font-size: 16px;">Description</label>
+                                <label style="font-weight:bold; font-size: 16px;">@Resource.Description</label>
 
                                 <label class="pr-2" style="margin-top: 20px; font-weight: 400;" ng-bind-html="selectEventDetails.description | safeHtml">
                                 </label>
@@ -1603,7 +1603,7 @@
                                                     <li>
                                                         <div>{{item.start}} - {{item.end}}</div>
                                                         <div style="margin-top: 12px; text-align:left;">
-                                                            <button class="btn btn-primary public-primary" style="border-radius: 50px;" ng-if="item.ATTEND == 'Y'" ng-click="AttendSession(item.Id, 'NORMAL')">Attend</button>
+                                                            <button class="btn btn-primary public-primary" style="border-radius: 50px;" ng-if="item.ATTEND == 'Y'" ng-click="AttendSession(item.Id, 'NORMAL')">@Resource.Attend</button>
                                                             <img src="~/assets/img/QR_CODE_LOGO.png" ng-if="item.ATTEND == 'Y'" ng-click="AttendSession(item.TransactionId, 'QR')" style="height: 32px; width: 32px;" />
                                                         </div>
                                                     </li>
@@ -1618,7 +1618,7 @@
                             <hr />
                             <div class="form-group mt-2 p-0" ng-if="selectEventDetails.DOWNLOADABLE_ATTACHMENT && selectEventDetails.DOWNLOADABLE_ATTACHMENT!='' && selectEventDetails.DOWNLOADABLE_ATTACHMENT!='null' && selectEventDetails.DOWNLOADABLE_ATTACHMENT!=' '">
 
-                                <label ng-show="selectEventDetails.downloadLabelShow">Document download</label>
+                                <label ng-show="selectEventDetails.downloadLabelShow">@Resource.Document_download</label>
 
                                 <ul style="padding:0" class="already-uploaded-ul">
                                     <li ng-repeat="item in selectEventDetails.DOWNLOADABLE_ATTACHMENT_FILES" ng-if="item.type=='public'">
@@ -1650,7 +1650,7 @@
                     <div class="form-group mt-2 p-0" ng-if="selectEventDetails.isEnroll && selectEventDetails.IsAlreadyBooked == 'Y' && selectEventDetails.IS_UPLOAD_REQUIRED=='Y'
                          && (selectEventDetails.UPLOAD_TIME=='ANYTIME' || selectEventDetails.UPLOAD_TIME=='AFTER')">
                         <div class="form-group mt-2 p-0">
-                            <label for="SELECT_DOWNLOADABLE_ATTACHMENT">Upload Attachments</label>
+                            <label for="SELECT_DOWNLOADABLE_ATTACHMENT">@Resource.Upload_Attachments</label>
                             <input type="file" name="SELECT_DOWNLOADABLE_ATTACHMENT" class="form-control" onchange="angular.element(this).scope().validateForm('SELECT_DOWNLOADABLE_ATTACHMENT',false)" accept="image/*,.pdf,.doc,.docx,.xls,.xlsx" multiple id="SELECT_DOWNLOADABLE_ATTACHMENT" />
                             <span id="fileError2" style="color:red" class="error-message"></span><br>
                             <span id="fileSuccess" class="text-success"></span>
@@ -1659,7 +1659,7 @@
                         <input type="hidden" ng-model="selectEventDetails.ASSESSMENT_FILES_LIST" value="" id="DOWNLOAD_FILE_LIST" />
 
                         <div class="form-group mt-2 p-0">
-                            <button type="button" onclick="angular.element(this).scope().uploadFiles(true)" id="EventUploadBtn2" class="btn btn-primary disable" disabled>Upload</button>
+                            <button type="button" onclick="angular.element(this).scope().uploadFiles(true)" id="EventUploadBtn2" class="btn btn-primary disable" disabled>@Resource.Upload</button>
                         </div>
 
                         <ul>
@@ -1674,8 +1674,8 @@
 
                     <br />
                     <div class="div-flex div-list">
-                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" data-dismiss="modal">Close</button>
-                        <button type="button" class="btn btn-primary public-primary" ng-if="IsCourseBooked == 'N'" ng-click="enrollCourse()">Buy Course</button>
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" data-dismiss="modal">@Resource.Close</button>
+                        <button type="button" class="btn btn-primary public-primary" ng-if="IsCourseBooked == 'N'" ng-click="enrollCourse()">@Resource.Buy_Course</button>
                     </div>
                 </div>
                 @*<div class="modal-footer">
@@ -1725,7 +1725,7 @@
                             </div>
 
                             <div class="form-group mt-2 p-0" ng-if="selectEventDetails.DOWNLOADABLE_ATTACHMENT && selectEventDetails.DOWNLOADABLE_ATTACHMENT!='' && selectEventDetails.DOWNLOADABLE_ATTACHMENT!='null' && selectEventDetails.DOWNLOADABLE_ATTACHMENT!=' '">
-                                <label ng-show="selectEventDetails.downloadLabelShow">Document download</label>
+                                <label ng-show="selectEventDetails.downloadLabelShow">@Resource.Document_download</label>
                                 <ul style="list-style-type:none;margin:0;padding:0;margin-top:10px;">
                                     <li ng-repeat="item in selectEventDetails.DOWNLOADABLE_ATTACHMENT_FILES" ng-if="item.type=='public'"><a ng-href="{{item.url}}" target="_blank"><i class="fa fa-file"></i> {{item.name}}</a></li>
                                     <li ng-repeat="item in selectEventDetails.DOWNLOADABLE_ATTACHMENT_FILES" ng-if="item.type=='user' && selectEventDetails.IsAlreadyBooked == 'Y'"><a ng-href="{{item.url}}" target="_blank"><i class="fa fa-file"></i> {{item.name}}</a></li>
@@ -1738,7 +1738,7 @@
                     <div class="div-flex div-list-bar"></div>
                     <div class="div-flex div-list">
                         <div class="d-flex justify-content-between align-items-center p-0">
-                            <h5 class="list-title mb-0" id="newtabuList"><strong id="strongFormName">0 Student in this Slot</strong></h5>
+                            <h5 class="list-title mb-0" id="newtabuList"><strong id="strongFormName">0 @Resource.Student_in_this_Slot</strong></h5>
 
                         </div>
                         <ol id="newtabuListUl">
@@ -1748,7 +1748,7 @@
                         </ul>
                     </div>
                     <div class="div-flex">
-                        <p style="font-weight:600">The white area is the available time. Please click on the available time to book.</p>
+                        <p style="font-weight:600">@Resource.The_white_area_is_the_available_time_Please_click_on_the_available_time_to_book</p>
                     </div>
 
                     <div id="agenda-view2">
@@ -1793,7 +1793,7 @@
                             <i class="fa fa-calendar" aria-hidden="true"></i>
                         </label>
                         <span style="margin: 0px 8px;">
-                            to
+                            @Resource.to
                         </span>
                         <label for="endListViewDate" class="form-group form-control" style="display: inline; border: 1px solid lightgrey;">
                             <input type="text" id="endListViewDate" onkeydown="return false;" style="border: none; outline: none; font-weight: bold; width: 90px;" />
@@ -1806,22 +1806,22 @@
                     <div style="display:flex; border: 1px solid lightgrey;">
                         <input type="number" id="date-counter" class="form-control" style="border:none; outline:none;" min="1" placeholder="5" value="1" />
                         <label class="navigation-element btn btn-default btn-primary">
-                            Day
+                            @Resource.Day
                             <input type="radio" name="date-calc-type" value="day" style="display:none;" checked />
                         </label>
                         <label class="navigation-element btn btn-default">
-                            Month
+                            @Resource.Month
                             <input type="radio" name="date-calc-type" value="month" style="display:none;" />
                         </label>
                         <label class="navigation-element btn btn-default">
-                            Year
+                            @Resource.Year
                             <input type="radio" name="date-calc-type" value="year" style="display:none;" />
                         </label>
                     </div>
                     <span style="font-size:smaller; color:grey;">No. of <span id="txt-calc-type"></span></span>
 
                     <div style="display: flex; justify-content: flex-end; margin-top: 24px;">
-                        <button class="btn btn-default" style="margin-right: 12px" data-bs-dismiss="modal">Cancel</button> <button class="btn btn-danger" style="background: #E2476C;" ng-click="enrollPublicUserForRental()">Confirm booking</button>
+                        <button class="btn btn-default" style="margin-right: 12px" data-bs-dismiss="modal">@Resource.Cancel</button> <button class="btn btn-danger" style="background: #E2476C;" ng-click="enrollPublicUserForRental()">@Resource.Confirm_booking</button>
                     </div>
 
                 </div>
@@ -1834,7 +1834,7 @@
         <div class="modal-dialog modal-lg" style="width: 100%;" role="document">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title" id="exampleModalLabel">Fill your details</h5>
+                    <h5 class="modal-title" id="exampleModalLabel">@Resource.Fill_your_details</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body" style="padding-top: 0px;">
@@ -1863,7 +1863,7 @@
         <div class="modal-dialog modal-lg" style="width: 100%;" role="document">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h2 class="modal-title" id="exampleModalLabel">Fill your details</h2>
+                    <h2 class="modal-title" id="exampleModalLabel">@Resource.Fill_your_details</h2>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body" style="padding-top: 0px;">
@@ -3178,7 +3178,7 @@
                      $('#FormBody .form-group .date input[type=text]').removeClass('disabled');
                      $('#FormBody .form-group  input[type=email]').removeAttr('disabled');
                      $('#FormBody .form-group  input[type=password]').removeAttr('disabled');
-                     $('#btn_save').attr('value', '@Resources.Resource.Submit');
+                     $('#btn_save').attr('value', '@Resource.Submit');
                      $('#btn_save').removeClass('btn-edit').addClass('btn-success');
                  });
                  $(document).on('click', '#btn_exit', function (e) {

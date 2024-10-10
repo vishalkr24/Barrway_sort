@@ -18,6 +18,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Web;
 using System.Web.Mvc;
+using Barrway.Resources;
 
 namespace Barrway.Controllers
 {
@@ -660,7 +661,7 @@ namespace Barrway.Controllers
             }
             else
             {
-                return Json(new AddUpdateDelete() { Status = false, Message = "Kindly login to see favorite calendar." }, JsonRequestBehavior.AllowGet);
+                return Json(new AddUpdateDelete() { Status = false, Message = Resource.Kindly_login_to_see_favorite_calendar }, JsonRequestBehavior.AllowGet);
             }
 
         }

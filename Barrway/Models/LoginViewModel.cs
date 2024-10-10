@@ -5,16 +5,21 @@ using System.Linq;
 using System.Web;
 using System.Web.ModelBinding;
 
+    
 namespace Barrway.Models
 {
     public class LoginViewModel
     {
-        [Required(ErrorMessage ="Please Enter Email!!")]
-        [EmailAddress(ErrorMessage = "Please Enter Valid Email!!")]
+        //[Required(ErrorMessage ="Please Enter Email!!")]
+
+
+        [Required(ErrorMessageResourceType = typeof(Barrway.Resources.Resource), ErrorMessageResourceName = "Please_Enter_Email")]       
+       // [EmailAddress(ErrorMessage = "Please Enter Valid Email!")]
+        [EmailAddress(ErrorMessageResourceType = typeof(Barrway.Resources.Resource), ErrorMessageResourceName = "Please_Enter_Valid_Email")]
         public string USER_EMAIL  { get; set; }
 
-
-        [Required(ErrorMessage = "Please Enter Password!!")]
+        //[Required(ErrorMessage = "Please Enter Password!!")]
+        [Required(ErrorMessageResourceType = typeof(Barrway.Resources.Resource), ErrorMessageResourceName = "Please_Enter_Password")]
         public string USER_PASSWORD { get; set; }
         public bool REMEMBER_ME { get; set; }
 
@@ -27,15 +32,15 @@ namespace Barrway.Models
 
     public class PhoneLoginViewModel
     {
-        [Required(ErrorMessage = "Please Enter phone number !")]
+        [Required(ErrorMessageResourceType = typeof(Barrway.Resources.Resource), ErrorMessageResourceName = "Please_Enter_phone_number") ]
         public string USER_PHONE { get; set; }
 
-        [Required(ErrorMessage = "please enter Country code !")]
+        [Required(ErrorMessageResourceType = typeof(Barrway.Resources.Resource), ErrorMessageResourceName = "please_enter_Country_code")]
         public string Country_Code { get; set; }
         public string Country_Origin_Code { get; set; }
 
 
-        [Required(ErrorMessage = "Please Enter Password!!")]
+        [Required(ErrorMessageResourceType = typeof(Barrway.Resources.Resource), ErrorMessageResourceName = "Please_Enter_Password")]
         public string USER_PASSWORD { get; set; }
         public bool REMEMBER_ME { get; set; }
 
@@ -51,8 +56,8 @@ namespace Barrway.Models
     public class UpdateUserEmailModel
     {
         
-        [Required(ErrorMessage = "Please Enter your Email !")]
-        [EmailAddress(ErrorMessage = "Please Enter Valid Email!")]
+        [Required(ErrorMessageResourceType = typeof(Barrway.Resources.Resource), ErrorMessageResourceName = "Please_Enter_Valid_Email")]
+        [EmailAddress(ErrorMessageResourceType = typeof(Barrway.Resources.Resource), ErrorMessageResourceName = "Please_Enter_Valid_Email")]
         [EmailAnnotation]
         public string Email { get; set; }
         public string UserName { get; set; } 
@@ -78,7 +83,7 @@ namespace Barrway.Models
 
         public override string FormatErrorMessage(string name)
         {
-            return "E-mail is not valid";
+            return Barrway.Resources.Resource.Please_Enter_Valid_Email;
         }
     }
 

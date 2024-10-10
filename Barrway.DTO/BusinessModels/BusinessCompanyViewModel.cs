@@ -17,22 +17,22 @@ namespace Barrway.DTO.BusinessModels
 
         public string CREATED_USER_ID { get; set; }
 
-        [Required(ErrorMessage = "Invalid Company Code")]
+        [Required(ErrorMessageResourceType = typeof(Barrway.DTO.Resources.Resource), ErrorMessage = "Invalid_Company_Code")]
         public string COMPANY_CODE { get; set; } = String.Empty;
 
         public string COMPANY_LOGO_NAME { get; set; }
 
-        [ValidImageFile(ErrorMessage = "Please select an image")]
+        [ValidImageFile(ErrorMessageResourceType = typeof(Barrway.DTO.Resources.Resource), ErrorMessage = "Please_select_an_image")]
         public HttpPostedFileBase COMPANY_LOGO_PATH { get; set; }
         public string COMPANY_BANNER_NAME { get; set; }
 
-        [ValidImageFile(ErrorMessage = "Please select an image")]
+        [ValidImageFile(ErrorMessageResourceType = typeof(Barrway.DTO.Resources.Resource), ErrorMessage = "Please_select_an_image")]
         public HttpPostedFileBase COMPANY_BANNER_PATH { get; set; }
 
-        [Required(ErrorMessage = "Company name is required")]
+        [Required(ErrorMessageResourceType = typeof(Barrway.DTO.Resources.Resource), ErrorMessage = "Please_select_an_image")]
         public string COMPANY_NAME_ENGLISH { get; set; } = String.Empty;
 
-        [Required(ErrorMessage = "Company name in chinese is required")]
+        [Required(ErrorMessageResourceType = typeof(Barrway.DTO.Resources.Resource), ErrorMessage = "Company_name_in_chinese_is_required")]
         public string COMPANY_NAME_CHINESE { get; set; } = String.Empty;
 
         public string COMPANY_PHONE { get; set; } = String.Empty;
@@ -43,7 +43,7 @@ namespace Barrway.DTO.BusinessModels
         public string FACEBOOK_URL { get; set; } = String.Empty;
         public string TWITTER_URL { get; set; } = String.Empty;
         public string INSTAGRAM_URL { get; set; } = String.Empty;
-        [Required(ErrorMessage = "Page url is required")]
+        [Required(ErrorMessageResourceType = typeof(Barrway.DTO.Resources.Resource), ErrorMessage = "Page_url_is_required")]
         public string PAGE_URL { get; set; } = String.Empty;
         public string Latitude { get; set; } = String.Empty;
         public string Longitude { get; set; } = String.Empty;
@@ -61,13 +61,13 @@ namespace Barrway.DTO.BusinessModels
         //[ValidDropdownValue(ErrorMessage = "Please select your sub category")]
         //public string COMPANY_SUB_CATEGORY_ID { get; set; } = String.Empty;
 
-        [ValidDropdownValue(ErrorMessage = "Please select your country")]
+        [ValidDropdownValue(ErrorMessageResourceType = typeof(Barrway.DTO.Resources.Resource), ErrorMessage = "Please_select_your_country")]
         public string COUNTRY_ID { get; set; } = String.Empty;
 
-        [ValidDropdownValue(ErrorMessage = "Please select your city")]
+        [ValidDropdownValue(ErrorMessageResourceType = typeof(Barrway.DTO.Resources.Resource), ErrorMessage = "Please_select_your_city")]
         public string CITY_ID { get; set; } = String.Empty;
 
-        [ValidDropdownValue(ErrorMessage = "Please select your district")]
+        [ValidDropdownValue(ErrorMessageResourceType = typeof(Barrway.DTO.Resources.Resource), ErrorMessage = "Please_select_your_district")]
         public string DISTRICT_ID { get; set; } = String.Empty;
 
         public string TEMPLATE_ID { get; set; }

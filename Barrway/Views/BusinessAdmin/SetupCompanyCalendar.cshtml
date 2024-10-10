@@ -90,12 +90,12 @@
             <div class="steps">
                 @if (ViewBag.IsPartial)
                 {
-                    <div style="font-size: 30px; padding-bottom:4px; font-weight:bold; color:black;">
-                        Let’s set up a calendar for your business
-                    </div>
+                <div style="font-size: 30px; padding-bottom:4px; font-weight:bold; color:black;">
+                    @Resource.Let_s_set_up_a_calendar_for_your_business
+                </div>
                 }
                 <p class="step-title">
-                    What is the purpose of your calendar?
+                    @Resource.What_is_the_purpose_of_your_calendar
                 </p>
             </div>
             <div class="row pt-lg-1 d-flex justify-content-center">
@@ -109,7 +109,7 @@
                                 </div>
                                 <div class="rac-text">
                                     <h2>@Resource.Class_and_workshop</h2>
-                                    <p>@Resource.eg__Yoga_class__Piano_class__Baking_workshop</p>
+                                    <p>@Resource.eg_Yoga_class_Piano_class_Baking_workshop</p>
                                 </div>
                             </div>
                         </div>
@@ -120,7 +120,7 @@
                                 </div>
                                 <div class="rac-text">
                                     <h2>@Resource.Service_appointment</h2>
-                                    <p>@Resource.eg__doctor__massage__hair_cut__nail_treatment</p>
+                                    <p>@Resource.eg_doctor_massage_hair_cut_nail_treatment</p>
                                 </div>
                             </div>
                         </div>
@@ -130,8 +130,8 @@
                                     <img src="../assets/img/Restaurant.png">
                                 </div>
                                 <div class="rac-text">
-                                    <h2>Restaurant</h2>
-                                    <p>Ticketing system and room booking for restuarant</p>
+                                    <h2> @Resource.Restaurant</h2>
+                                    <p>@Resource.Ticketing_system_and_room_booking_forrestaurant</p>
                                 </div>
                             </div>
                         </div>
@@ -141,8 +141,8 @@
                                     <img src="../assets/img/three.png">
                                 </div>
                                 <div class="rac-text">
-                                    <h2>Room booking</h2>
-                                    <p>@Resource.eg__Party_room__co_working_space__dance_studio</p>
+                                    <h2>@Resource.Room_booking</h2>
+                                    <p>@Resource.eg_Party_room_co_working_space_dance_studio</p>
                                 </div>
                             </div>
                         </div>
@@ -153,7 +153,7 @@
                                 </div>
                                 <div class="rac-text">
                                     <h2>@Resource.Event_registration</h2>
-                                    <p>@Resource.eg__Volunteering_event__Dinner_event</p>
+                                    <p>@Resource.eg_Volunteering_event_Dinner_event</p>
                                 </div>
                             </div>
                         </div>
@@ -163,8 +163,8 @@
                                     <img src="../assets/marketplace/image/counter-service-logo.png" />
                                 </div>
                                 <div class="rac-text">
-                                    <h2>Counter Service</h2>
-                                    <p>Ticketing system to any kind of services</p>
+                                    <h2>@Resource.Counter_Service</h2>
+                                    <p>@Resource.Ticketing_system_to_any_kind_of_services</p>
                                 </div>
                             </div>
                         </div>
@@ -422,13 +422,13 @@
     <div class="modal-dialog" role="document">
         <div class="modal-content">
             <div class="modal-header">
-                <h4 class="modal-title">Available Schedular</h4>
+                <h4 class="modal-title">@Resource.Available_scheduler</h4>
                 <button type="button" onclick="closeSchedularModal()" class="btn btn-close" data-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
 
                 <div class="form-group">
-                    <label>Select a Schedular</label>
+                    <label>@Resource.Select_a_scheduler</label>
                     <select id="schedular-selector" class="form-control" onchange="bindSchedularId()"></select>
                 </div>
 
@@ -447,11 +447,11 @@
                     <div class="bredcrump" style="margin-left:20px;">
                         @if (ViewBag.IsPartial)
                         {
-                            <span><a class="lbl-company-name" href="javascript:void(0)">Company name</a> / <a href="javascript:void(0)">New Calendar</a> </span>
+                            <span><a class="lbl-company-name" href="javascript:void(0)">@Resource.Company name</a> / <a href="javascript:void(0)">@Resource.New_calendar</a> </span>
                         }
                         else
                         {
-                            <span><a class="lbl-company-name" href="javascript:void(0)">Company name</a> / <a onclick="window.location.href = '/calendar/index#/home'" class="lbl-calendar-name"></a> / <a href="javascript:void(0)">Calendar Settings</a> </span>
+                            <span><a class="lbl-company-name" href="javascript:void(0)">@Resource.Company name</a> / <a onclick="window.location.href = '/calendar/index#/home'" class="lbl-calendar-name"></a> / <a href="javascript:void(0)">@Resource.Calendar Settings</a> </span>
                         }
 
                     </div>
@@ -484,7 +484,7 @@
                         </div>
                         <div class="rac-text">
                             <h2>@Resource.Service_appointment</h2>
-                            <p>@Resource.eg__doctor__massage__hair_cut__nail_treatment</p>
+                            <p>@Resource.eg_doctor_massage_hair_cut_nail_treatment</p>   
                         </div>
                     </div>
                     <div class="rectangle selected-category-display d-none" data-category-display-id="3">
@@ -492,8 +492,8 @@
                             <img src="/assets/img/Restaurant.png">
                         </div>
                         <div class="rac-text">
-                            <h2>Restaurant</h2>
-                            <p>Ticketing system and room booking for restuarant</p>
+                            <h2>@Resource.Restaurant</h2>
+                            <p>@Resource.Ticketing_system_and_room_booking_forrestaurant </p>
                         </div>
                     </div>
                     <div class="rectangle selected-category-display d-none" data-category-display-id="4">
@@ -501,8 +501,8 @@
                             <img src="/assets/img/three.png">
                         </div>
                         <div class="rac-text">
-                            <h2>Room booking</h2>
-                            <p>@Resource.eg__Party_room__co_working_space__dance_studio</p>
+                            <h2>@Resource.Room_booking</h2>
+                            <p>@Resource.eg_Party_room_co_working_space_dance_studio</p>  
                         </div>
                     </div>
                     <div class="rectangle selected-category-display d-none" data-category-display-id="5">
@@ -511,7 +511,7 @@
                         </div>
                         <div class="rac-text">
                             <h2>@Resource.Event_registration</h2>
-                            <p>@Resource.eg__Volunteering_event__Dinner_event</p>
+                            <p>@Resource.eg_Volunteering_event_Dinner_event </p>
                         </div>
                     </div>
                     <div class="rectangle selected-category-display d-none" data-category-display-id="6">
@@ -519,8 +519,8 @@
                             <img src="/assets/marketplace/image/counter-service-logo.png" />
                         </div>
                         <div class="rac-text">
-                            <h2>Counter Service</h2>
-                            <p>Ticketing system to any kind of services</p>
+                            <h2>@Resource.Counter_Service</h2>
+                            <p>@Resource.Ticketing_system_to_any_kind_of_services</p>
                         </div>
                     </div>
                     <div class="f_of_f-wrap-o">
@@ -536,11 +536,11 @@
                         <div class="steps">
                             @if (ViewBag.IsPartial.ToString().ToLower() == "true")
                             {
-                                <p>Step 1 of 5</p>
+                                <p>@Resource.Step_1_of_5</p>
                             }
 
                             <p class="step-title">
-                                Fill in some details for your Calendar.
+                                @Resource.Fill_in_some_details_for_your_Calendar
                             </p>
                         </div>
                         <form id="basic-calendar-form" action="/BusinessAdmin/AddCalendar?IsPartial=@ViewBag.IsPartial.ToString().ToLower()" method="post" enctype="multipart/form-data">
@@ -643,7 +643,7 @@
                                                             @Resource.Privacy
                                                             <div class="tooltip_cust info-tooltip">
                                                                 <i class="fa fa-info-circle" aria-hidden="true"></i>
-                                                                <span class="tooltiptext tooltip-bottom">When you set your calendar to public, it becomes accessible to all users and searchable in the Marketplace.</span>
+                                                                <span class="tooltiptext tooltip-bottom">@Resource.When_you_set_your_calendar_to_public_it_becomes_accessible_to_all_users_and_searchable_in_the_Marketplace</span>
                                                             </div>
                                                         </label>
 
@@ -659,7 +659,7 @@
                                                             @Resource.Calendar_photo
                                                             <div class="tooltip_cust info-tooltip">
                                                                 <i class="fa fa-info-circle" aria-hidden="true"></i>
-                                                                <span class="tooltiptext tooltip-bottom">This image will appear as the thumbnail for your calendar in the Marketplace.</span>
+                                                                <span class="tooltiptext tooltip-bottom">@Resource.This_image_will_appear_as_the_thumbnail_for_your_calendar_in_the_Marketplace</span>
                                                             </div>
                                                             <span class="Required">*</span>
                                                         </label>
@@ -667,7 +667,7 @@
                                                         <div class="custome-uploade">
 
                                                             <label for="CALENDAR_PHOTO_PATH" id="CALENDAR_PHOTO_NAME" class="hide-for-superadmin" style="width:80%; max-width:300px; padding-left:16px;">
-                                                                This photo will be seen in market place
+                                                               @Resource.This_photo_will_be_seen_in_market_place
 
                                                             </label>
 
@@ -692,7 +692,7 @@
                                                             Calendar category
                                                             <div class="tooltip_cust info-tooltip">
                                                                 <i class="fa fa-info-circle" aria-hidden="true"></i>
-                                                                <span class="tooltiptext tooltip-bottom">Select the category that best represents the services offered in your calendar.</span>
+                                                                <span class="tooltiptext tooltip-bottom">@Resource.Select_the_category_that_best_represents_the_services_offered_in_your_calendar</span>
                                                             </div>
                                                             <span class="Required">*</span>
                                                         </label>
@@ -707,7 +707,7 @@
                                                             @Resource.Subcategory
                                                             <div class="tooltip_cust info-tooltip">
                                                                 <i class="fa fa-info-circle" aria-hidden="true"></i>
-                                                                <span class="tooltiptext tooltip-bottom">Choose the sub-categories that align with your calendar's services.</span>
+                                                                <span class="tooltiptext tooltip-bottom">@Resource.Choose_the_sub_categories_that_align_with_your_calendars_services</span>
                                                             </div>
                                                             <span class="Required">*</span>
                                                         </label>
@@ -728,8 +728,8 @@
 
                                                             <div class="tooltip_cust info-tooltip">
                                                                 <i class="fa fa-info-circle" aria-hidden="true"></i>
-                                                                <span class="tooltiptext tooltip-bottom">You can create custom tags to enhance searchability in the Marketplace.</span>
-                                                            </div>
+                                                                <span class="tooltiptext tooltip-bottom">@Resource.You_can_create_custom_tags_to_enhance_searchability_in_the_Marketplace </span>
+                                                            </div> 
 
                                                         </label>
                                                         <div class="tom-select-custom">
@@ -762,7 +762,7 @@
                                             </style>
 
                                             <div class="form-seperator-heading">
-                                                Calendar display setting
+                                                @Resource.Calendar_display_setting
                                             </div>
 
                                             <div class="row">
@@ -788,10 +788,10 @@
                                                 <div class="col-md-4">
                                                     <div class="form-group">
                                                         <label for="DISPLAY_MAX_TIME">
-                                                            Max. Time
+                                                            @Resource.Min_Time
                                                             <div class="tooltip_cust info-tooltip">
                                                                 <i class="fa fa-info-circle" aria-hidden="true"></i>
-                                                                <span class="tooltiptext tooltip-bottom">This setting determines the latest time your calendar displays each day. Events scheduled after this time won't be visible to users.</span>
+                                                                <span class="tooltiptext tooltip-bottom">@Resource.This_setting_determines_the_latest_time_your_calendar_displays_each_day_Events_scheduled_after_this_time_won_t_be_visible_to_users</span>
                                                             </div>
                                                             <span class="Required">*</span>
                                                         </label>
@@ -804,23 +804,23 @@
                                                 <div class="col-md-4">
                                                     <div class="form-group">
                                                         <label for="INTERVAL_TIME">
-                                                            Interval Time
+                                                            @Resource.Interval_Time
 
                                                             <div class="tooltip_cust info-tooltip">
                                                                 <i class="fa fa-info-circle" aria-hidden="true"></i>
-                                                                <span class="tooltiptext tooltip-bottom">Adjusts the time intervals displayed on your calendar.</span>
+                                                                <span class="tooltiptext tooltip-bottom">@Resource.Adjusts_the_timeintervals_displayed_on_your_calendar</span>
                                                             </div>
                                                         </label>
 
                                                         <select required id="INTERVAL_TIME" name="INTERVAL_TIME" class="form-control">
                                                             <option value="15" @(string.IsNullOrEmpty(Model.INTERVAL_TIME) || Model.INTERVAL_TIME == "15" ? "selected" : "")>
-                                                                15 min
+                                                                15 @Resource.min
                                                             </option>
                                                             <option value="30" @(Model.INTERVAL_TIME == "30" ? "selected" : "")>
-                                                                30 min
+                                                                30 @Resource.min 
                                                             </option>
                                                             <option value="60" @(Model.INTERVAL_TIME == "60" ? "selected" : "")>
-                                                                60 min
+                                                                60 @Resource.min
                                                             </option>
                                                         </select>
                                                         @Html.ValidationMessageFor(model => model.INTERVAL_TIME, "", new { @class = "invalid-feedback-2" })
@@ -833,25 +833,25 @@
                                                 <div class="col-md-12">
                                                     <div class="form-group">
                                                         <label for="REQUIRED_CALENDAR_VIEWS">
-                                                            Required Calendar Views
+                                                           @Resource.Required_Calendar_Views
 
                                                             <div class="tooltip_cust info-tooltip">
                                                                 <i class="fa fa-info-circle" aria-hidden="true"></i>
                                                                 <span class="tooltiptext tooltip-bottom">
-                                                                    Choose from four display options for your services/events:<br />
+                                                                     @Resource.Choose_from_four_display_options_for_your_services_events :<br />
                                                                     <span style="text-align:left;">
                                                                         <ul>
                                                                             <li>
-                                                                                <b>List View:</b> Sessions appear in a list format.
+                                                                                <b>@Resource.List_View:</b> @Resource.Sessions_appear_in_a_list_format
                                                                             </li>
                                                                             <li>
-                                                                                <b>Agenda View:</b> Sessions are shown in a monthly calendar format.
+                                                                                <b>@Resource.Agenda_View:</b> @Resource.Sessions_are_shown_in_a_monthly_calendar_format
                                                                             </li>
                                                                             <li>
-                                                                                <b>Timeline Resource View:</b> Displays your resources (service, provider, location) and time horizontally.
+                                                                                <b>@Resource.Timeline_Resource_View :</b> @Resource.Displays_your_resources_service_provider_location_and_time_horizontally
                                                                             </li>
                                                                             <li>
-                                                                                <b>Vertical View:</b> Displays your resources and time vertically.
+                                                                                <b>@Resource.Vertical_View :</b> @Resource.Displays_your_resources_and_time_vertically
                                                                             </li>
                                                                         </ul>
                                                                     </span>
@@ -861,16 +861,16 @@
 
                                                         <select required id="REQUIRED_CALENDAR_VIEWS" name="REQUIRED_CALENDAR_VIEWS" class="js-select form-select" multiple placeholder="Select Required Views" value="@Model.REQUIRED_CALENDAR_VIEWS">
                                                             <option value="LIST VIEW" selected>
-                                                                List View
+                                                                @Resource.List_View
                                                             </option>
                                                             <option value="AGENDA VIEW" selected>
-                                                                Agenda View
+                                                                @Resource.Agenda_View
                                                             </option>
                                                             <option value="TIMELINE VIEW" selected>
-                                                                Timeline View
+                                                                @Resource.Timeline_View 
                                                             </option>
                                                             <option value="VERTICAL VIEW" selected>
-                                                                Vertical View
+                                                                @Resource.Vertical_View
                                                             </option>
 
                                                         </select>
@@ -883,25 +883,25 @@
                                                 <div class="col-md-4">
                                                     <div class="form-group">
                                                         <label for="DEFAULT_CALENDAR_VIEW">
-                                                            Default Calendar View
+                                                            @Resource.Default_Calendar_View
                                                             <div class="tooltip_cust info-tooltip">
                                                                 <i class="fa fa-info-circle" aria-hidden="true"></i>
-                                                                <span class="tooltiptext tooltip-bottom">Sets the initial view users will see when they load your calendar.</span>
+                                                                <span class="tooltiptext tooltip-bottom"> @Resource.Sets_the_initial_view_users_will_see_when_they_load_your_calendar</span>
                                                             </div>
                                                         </label>
 
                                                         <select required id="DEFAULT_CALENDAR_VIEW" name="DEFAULT_CALENDAR_VIEW" class="form-control" value="@Model.DEFAULT_CALENDAR_VIEW">
                                                             <option value="LIST VIEW">
-                                                                List View
+                                                                @Resource.List_View
                                                             </option>
                                                             <option value="AGENDA VIEW">
-                                                                Agenda View
+                                                                @Resource.Agenda_View
                                                             </option>
                                                             <option value="TIMELINE VIEW">
-                                                                Timeline View
+                                                                @Resource.Timeline_View
                                                             </option>
                                                             <option value="VERTICAL VIEW">
-                                                                Vertical View
+                                                                @Resource.Vertical_View
                                                             </option>
 
                                                         </select>
@@ -911,19 +911,19 @@
                                                 <div class="col-md-4">
                                                     <div class="form-group">
                                                         <label for="DEFAULT_RESOURCE">
-                                                            Default Resource
+                                                            @Resource.Default_Resource
                                                             <div class="tooltip_cust info-tooltip">
                                                                 <i class="fa fa-info-circle" aria-hidden="true"></i>
-                                                                <span class="tooltiptext tooltip-bottom">Specifies which resource is displayed in the timeline/vertical view.</span>
+                                                                <span class="tooltiptext tooltip-bottom">@Resource.Specifies_which_resource_is_displayed_in_the_timeline_vertical_view</span>
                                                             </div>
                                                         </label>
 
                                                         <select required id="DEFAULT_RESOURCE" name="DEFAULT_RESOURCE" class="form-control" value="@Model.DEFAULT_RESOURCE">
                                                             <option value="LOCATION">
-                                                                Location
+                                                                @Resource.Location
                                                             </option>
                                                             <option value="SERVICE PROVIDER">
-                                                                Service Provider
+                                                                @Resource.Service_Provider
                                                             </option>
                                                         </select>
                                                         @Html.ValidationMessageFor(model => model.DEFAULT_RESOURCE, "", new { @class = "invalid-feedback-2" })
@@ -932,10 +932,10 @@
                                                 <div class="col-md-4">
                                                     <div class="form-group">
                                                         <label for="DEFAULT_DATE">
-                                                            Default Date
+                                                            @Resource.Default_Date
                                                             <div class="tooltip_cust info-tooltip">
                                                                 <i class="fa fa-info-circle" aria-hidden="true"></i>
-                                                                <span class="tooltiptext tooltip-bottom">Choose a specific date to display on your calendar if your event is tied to a particular date, week, or month.</span>
+                                                                <span class="tooltiptext tooltip-bottom">@Resource.Choose_a_specific_date_to_display_on_your_calendar_if_your_event_is_tied_to_a_particular_date_week_or_month</span>
                                                             </div>
                                                         </label>
                                                         <div class="tom-select-custom">
@@ -949,10 +949,10 @@
                                                 <div class="col-md-6">
                                                     <div class="form-group">
                                                         <label for="BOOKING_DEADLINE">
-                                                            Booking Deadline (In days)
+                                                            @Resource.Booking_Deadline_In_days
                                                             <div class="tooltip_cust info-tooltip">
                                                                 <i class="fa fa-info-circle" aria-hidden="true"></i>
-                                                                <span class="tooltiptext tooltip-bottom">Optionally, restrict users from reserving events beyond a certain number of days in advance.</span>
+                                                                <span class="tooltiptext tooltip-bottom">@Resource.Optionally_restrict_users_from_reserving_events_beyond_a_certain_number_of_days_in_advance</span>
                                                             </div>
                                                         </label>
                                                         <div class="tom-select-custom">
@@ -963,16 +963,15 @@
                                                 <div class="col-md-6">
                                                     <div class="form-group">
                                                         <label for="sub">
-                                                            Allow user to book overlapping slots?
-
+                                                            @Resource.Allow_user_to_book_overlapping_slots
                                                             <div class="tooltip_cust info-tooltip">
                                                                 <i class="fa fa-info-circle" aria-hidden="true"></i>
-                                                                <span class="tooltiptext tooltip-bottom">Decide if users can book multiple events during the same timeslot. Typically set to "no."</span>
+                                                                <span class="tooltiptext tooltip-bottom">@Resource.Decide_if_users_can_book_multiple_events_during_the_same_timeslot_Typically_set_to_no</span>
                                                             </div>
                                                         </label>
                                                         <br />
-                                                        <input type="radio" name="ALLOW_OVERLAP" id="ALLOW_OVERLAP" value="Y" /> Yes
-                                                        <input type="radio" name="ALLOW_OVERLAP" id="ALLOW_OVERLAP" value="N" style="margin-left: 16px;" checked /> No
+                                                        <input type="radio" name="ALLOW_OVERLAP" id="ALLOW_OVERLAP" value="Y" /> @Resource.Yes
+                                                        <input type="radio" name="ALLOW_OVERLAP" id="ALLOW_OVERLAP" value="N" style="margin-left: 16px;" checked /> @Resource.No
                                                         @Html.ValidationMessageFor(model => model.ALLOW_OVERLAP, "", new { @class = "invalid-feedback-2" })
                                                     </div>
                                                 </div>
@@ -980,17 +979,17 @@
 
 
                                             <div class="form-seperator-heading">
-                                                Barrway customized setting
+                                               @Resource.Barrway_customized_setting
                                             </div>
 
                                             <div class="row">
                                                 <div class="col-md-6">
                                                     <div class="form-group">
                                                         <label for="sub">
-                                                            Additional form <i class="fa fa-info-circle" aria-hidden="true" title="Participant will fill this form before booking."></i>
+                                                            @Resource.Additional_form <i class="fa fa-info-circle" aria-hidden="true" title="@Resource.Participant_will_fill_this_form_before_booking"></i>
                                                             <div class="tooltip_cust info-tooltip">
                                                                 <i class="fa fa-info-circle" aria-hidden="true"></i>
-                                                                <span class="tooltiptext tooltip-bottom">Customize a form for your clients with our Barrway service. Contact our representatives for more details.</span>
+                                                                <span class="tooltiptext tooltip-bottom">@Resource.Customize_a_form_for_your_clients_with_our_Barrway_service_Contact_our_representatives_for_more_details</span>
                                                             </div>
                                                         </label>
                                                         <div style="min-width: 200px; border: 1px solid #8171B0; min-height: 40px" class="form-control">@Model.ADDITIONAL_FORM_ID</div>
@@ -999,19 +998,19 @@
                                                 <div class="col-md-6">
                                                     @if (!string.IsNullOrEmpty(Model.ADDITIONAL_FORM_ID))
                                                     {
-                                                        <div class="form-group">
-                                                            <label for="sub">
-                                                                Do you require additional form? <i class="fa fa-info-circle" aria-hidden="true" title="Participant will need to fill this form before booking."></i>
-                                                                <div class="tooltip_cust info-tooltip">
-                                                                    <i class="fa fa-info-circle" aria-hidden="true"></i>
-                                                                    <span class="tooltiptext tooltip-bottom">Customize a form for your clients with our Barrway service. Contact our representatives for more details.</span>
-                                                                </div>
-                                                            </label>
-                                                            <br />
-                                                            <input type="radio" name="NEED_ADDITIONAL_FORM" id="NEED_ADDITIONAL_FORM" value="Y" /> Yes
-                                                            <input type="radio" name="NEED_ADDITIONAL_FORM" id="NEED_ADDITIONAL_FORM" value="N" style="margin-left: 16px;" /> No
-                                                            @Html.ValidationMessageFor(model => model.NEED_ADDITIONAL_FORM, "", new { @class = "invalid-feedback-2" })
-                                                        </div>
+                                                    <div class="form-group">
+                                                        <label for="sub">
+                                                            Do you require additional form? <i class="fa fa-info-circle" aria-hidden="true" title="@Resource.Participant_will_fill_this_form_before_booking"></i>
+                                                            <div class="tooltip_cust info-tooltip">
+                                                                <i class="fa fa-info-circle" aria-hidden="true"></i>
+                                                                <span class="tooltiptext tooltip-bottom">@Resource.Customize_a_form_for_your_clients_with_our_Barrway_service_Contact_our_representatives_for_more_details</span>
+                                                            </div>
+                                                        </label>
+                                                        <br />
+                                                        <input type="radio" name="NEED_ADDITIONAL_FORM" id="NEED_ADDITIONAL_FORM" value="Y" /> @Resource.Yes
+                                                        <input type="radio" name="NEED_ADDITIONAL_FORM" id="NEED_ADDITIONAL_FORM" value="N" style="margin-left: 16px;" /> @Resource.No
+                                                        @Html.ValidationMessageFor(model => model.NEED_ADDITIONAL_FORM, "", new { @class = "invalid-feedback-2" })
+                                                    </div>
                                                     }
                                                 </div>
                                             </div>

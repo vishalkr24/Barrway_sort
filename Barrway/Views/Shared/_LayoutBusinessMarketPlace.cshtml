@@ -97,7 +97,7 @@
                             <form action="/Marketplace/ChangeLanguage" method="post" id="langForm" style="display:inline;">
                                 <select style="border:none; outline:none;" onchange="changeLanguage()" name="langId">
                                     <option value="1" @(language == "en" ? "selected" : "")>English</option>
-                                    <option value="2" @(language == "zh-Hant" ? "selected" : "")>Chinese</option>
+                                    <option value="2" @(language == "zh-Hant" ? "selected" : "")>中國人</option>
                                 </select>
                             </form>
                         </span>
@@ -129,10 +129,10 @@
                                 </div>
                                 <div class="collapse navbar-collapse my-navbr-mob" id="myNavbar">
                                     <ul class="nav navbar-nav">
-                                        <li id="nav-home"><a href="/BusinessMarketplace/Index">About Barrway Business</a></li>
+                                        <li id="nav-home"><a href="/BusinessMarketplace/Index">@Resource.About_Barrway_Business</a></li>
                                         <li id="nav-features"><a href="/BusinessMarketplace/Features">@Resource.Features</a></li>
                                         <li id="nav-pricing" style="display:none;"><a href="/BusinessMarketplace/Pricing">@Resource.Pricing</a></li>
-                                        <li id=""><a href="mailto:info@barrway.com">Contact</a></li>
+                                        <li id=""><a href="mailto:info@barrway.com">@Resource.Contact</a></li>
                                         <li class="ds-none">
                                             <span class="pyb" style="cursor:pointer;" onclick="window.location.href = '@Url.Action("Index", "MarketPlace")'">@Resource.Market_Place</span>
                                         </li>
@@ -142,7 +142,7 @@
                                                 <form action="/Marketplace/ChangeLanguage" method="post" id="langForm" style="display:inline;">
                                                     <select style="border:none; outline:none;" onchange="changeLanguage()" name="langId">
                                                         <option value="1" @(language == "en" ? "selected" : "")>English</option>
-                                                        <option value="2" @(language == "zh-Hant" ? "selected" : "")>Chinese</option>
+                                                        <option value="2" @(language == "zh-Hant" ? "selected" : "")>中國人</option>
                                                     </select>
                                                 </form>
                                             </span>

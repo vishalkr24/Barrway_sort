@@ -49,7 +49,7 @@
                 <label for="COMPANY_LOGO_PATH" id="COMPANY_LOGO_NAME" style="width:80%; max-width:300px; padding-left:16px;">@Model.COMPANY_LOGO_NAME</label>
 
                 <div class="fileUpload btn btn--browse">
-                    <span>Browse</span>
+                    <span>@Resource.Browse </span>
                     @Html.TextBoxFor(model => model.COMPANY_LOGO_PATH, new { @class = "upload", Type = "File", @onchange = "BindLogoName('COMPANY_LOGO_PATH', 'COMPANY_LOGO_NAME')" })
 
                 </div>
@@ -67,7 +67,7 @@
                 <label for="COMPANY_BANNER_PATH" id="COMPANY_BANNER_NAME" style="width:80%; max-width:300px; padding-left:16px;">@Model.COMPANY_BANNER_NAME</label>
 
                 <div class="fileUpload btn btn--browse">
-                    <span>Browse</span>
+                    <span>@Resource.Browse</span>
                     @Html.TextBoxFor(model => model.COMPANY_BANNER_PATH, new { @class = "upload", Type = "File", @onchange = "BindLogoName('COMPANY_BANNER_PATH', 'COMPANY_BANNER_NAME')" })
 
                 </div>
@@ -90,7 +90,7 @@
 
 
         <div class="col-md-5 mt-5" id="basic">
-            <label for="basic-url" class="form-label">Page url</label>
+            <label for="basic-url" class="form-label">@Resource.Page_url </label>
             <div class="input-group">
                 <span class="input-group-text baseUrl" id="basic-addon3" style="border: 1px solid #72328a; color: #1e2022;">@(baseUrl+ "company")/</span>
                 @{
@@ -202,25 +202,25 @@
 
     <div class="row form-group">
         <div class="col-md-3 mt-5">
-            <label>Facebook Url</label>
+            <label>@Resource.Facebook_Url</label>
             @Html.TextBoxFor(model => model.FACEBOOK_URL, new { @class = "form-control", @placeholder = "Facebook url" })
             @Html.ValidationMessageFor(model => model.FACEBOOK_URL, "", new { @class = "invalid-feedback-2" })
 
         </div>
         <div class="col-md-3 mt-5">
-            <label>Instagram Url</label>
+            <label>@Resource.Instagram_Url </label>
             @Html.TextBoxFor(model => model.INSTAGRAM_URL, new { @class = "form-control", @placeholder = "Instagram url" })
             @Html.ValidationMessageFor(model => model.INSTAGRAM_URL, "", new { @class = "invalid-feedback-2" })
 
         </div>
         <div class="col-md-3 mt-5">
-            <label>Wechat Url</label>
+            <label>@Resource.Wechat_Url</label>
             @Html.TextBoxFor(model => model.WECHAT_URL, new { @class = "form-control", @placeholder = "Wechat url" })
             @Html.ValidationMessageFor(model => model.WECHAT_URL, "", new { @class = "invalid-feedback-2" })
 
         </div>
         <div class="col-md-3 mt-5">
-            <label>Twitter Url</label>
+            <label>@Resource.Twitter_Url</label>
             @Html.TextBoxFor(model => model.TWITTER_URL, new { @class = "form-control", @placeholder = "Twitter url" })
             @Html.ValidationMessageFor(model => model.TWITTER_URL, "", new { @class = "invalid-feedback-2" })
 
@@ -256,7 +256,7 @@
             <div class="input-group">
                 <div class="form-group borderSet col-sm-6 border-Latitude">
                     <div class="col-sm-12">
-                        <label style="display: block;text-align: left!important ;" class="pull-left" for="Latitude">Latitude<span class="asteriskField">*</span></label>
+                        <label style="display: block;text-align: left!important ;" class="pull-left" for="Latitude">@Resource.Latitude <span class="asteriskField">*</span></label>
                         @Html.TextBoxFor(model => model.Latitude, new { @class = "form-control", @placeholder = "latitude" })
 
 
@@ -264,7 +264,7 @@
                 </div>
                 <div class="form-group borderSet col-sm-6 border-Longitude">
                     <div class="col-sm-12">
-                        <label style="display: block;text-align: left !important;" class="pull-left" for="Longitude">Longitude<span class="asteriskField">*</span></label>
+                        <label style="display: block;text-align: left !important;" class="pull-left" for="Longitude">@Resource.Longitude <span class="asteriskField">*</span></label>
                         @Html.TextBoxFor(model => model.Longitude, new { @class = "form-control", @placeholder = "latitude" })
                     </div>
                 </div>
@@ -275,7 +275,7 @@
 
             <div class="form-group borderSet col-sm-12 border-MarkerMap_1712646834218">
                 <div class="col-sm-12">
-                    <label style="display: block;text-align: left !important;" class="control-label col-sm-4 col-md-3 no-pad pull-top" for="MarkerMap_1712646834218">Map marker</label>
+                    <label style="display: block;text-align: left !important;" class="control-label col-sm-4 col-md-3 no-pad pull-top" for="MarkerMap_1712646834218">@Resource.Map_marker </label>
                     <div class="" id="MarkerMap_1712646834218" style="width: 100%; height: 600px;">
 
                     </div>

@@ -235,12 +235,12 @@
                             <form action="/Marketplace/ChangeLanguage" method="post" id="langForm" style="display:inline;">
                                 <select style="border:none; outline:none;" onchange="changeLanguage()" name="langId">
                                     <option value="1" @(language == "en" ? "selected" : "")>English</option>
-                                    <option value="2" @(language == "zh-Hant" ? "selected" : "")>Chinese</option>
+                                    <option value="2" @(language == "zh-Hant" ? "selected" : "")>中國人</option>
                                 </select>
                             </form>
                         </span>
                         <span class="location" id="location"><img src="~/assets/marketplace/image/lo.png" /> </span>
-                        <span class="pyb" onclick="window.location.href='@Url.Action("Index", "BusinessMarketplace")'" style="cursor:pointer;">Barrway Business</span>
+                        <span class="pyb" onclick="window.location.href='@Url.Action("Index", "BusinessMarketplace")'" style="cursor:pointer;">@Resource.Barrway_business</span>
                     </div>
                 </div>
                 <div class="col-md-12">
@@ -285,7 +285,7 @@
                                             </li>
                                         }
 
-                                        <li id="nv-home"><a href="/Marketplace">Market Place Home</a></li>
+                                        <li id="nv-home"><a href="/Marketplace">@Resource.Market_Place_Home</a></li>
                                         @*<li class="dropdown">
                                           <a class="dropdown-toggle" data-toggle="dropdown" href="javascript:void(0)">Page 1 <span class="caret"></span></a>
                                           <ul class="dropdown-menu">
@@ -421,7 +421,7 @@
                                                 <form action="/Marketplace/ChangeLanguage" method="post" id="langForm" style="display:inline;">
                                                     <select style="border:none; outline:none;" onchange="changeLanguage()" name="langId">
                                                         <option value="1" @(language == "en" ? "selected" : "")>English</option>
-                                                        <option value="2" @(language == "zh-Hant" ? "selected" : "")>Chinese</option>
+                                                        <option value="2" @(language == "zh-Hant" ? "selected" : "")>中國人</option>
                                                     </select>
                                                 </form>
                                             </span>

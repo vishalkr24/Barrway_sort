@@ -186,6 +186,16 @@
     <Compile Include="PublicModels\PublicTagDataModel.cs" />
     <Compile Include="PublicModels\PublicUserProfileModel.cs" />
     <Compile Include="PublicModels\TransactionMasterModel.cs" />
+    <Compile Include="Resources\Resource.Designer.cs">
+      <DependentUpon>Resource.resx</DependentUpon>
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+    </Compile>
+    <Compile Include="Resources\Resource.zh-Hant.Designer.cs">
+      <DependentUpon>Resource.zh-Hant.resx</DependentUpon>
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+    </Compile>
     <Compile Include="UserAdminModels\CalendarEnrollModel.cs" />
     <Compile Include="UserAdminModels\CheckOverlapEvent.cs" />
     <Compile Include="UserAdminModels\EventDataListModel.cs" />
@@ -199,6 +209,15 @@
       <Name>FormGeneratorDTOs</Name>
     </ProjectReference>
   </ItemGroup>
-  <ItemGroup />
+  <ItemGroup>
+    <EmbeddedResource Include="Resources\Resource.resx">
+      <Generator>PublicResXFileCodeGenerator</Generator>
+      <LastGenOutput>Resource.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Resources\Resource.zh-Hant.resx">
+      <Generator>PublicResXFileCodeGenerator</Generator>
+      <LastGenOutput>Resource.zh-Hant.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+  </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

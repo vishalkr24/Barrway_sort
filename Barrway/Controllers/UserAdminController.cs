@@ -24,6 +24,7 @@ using System.Web.WebPages;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using NLog;
+using Barrway.Resources;
 
 namespace Barrway.Controllers
 {
@@ -124,12 +125,12 @@ namespace Barrway.Controllers
 
                     file.SaveAs(Server.MapPath("~/UploadPublicUser/ProfilePhoto/" + userId + "/" + file.FileName.ToString()));
                     UserIdentity.UpdateClaim("ProfilePhoto", path);
-                    return Json(new AddUpdateDelete() { Status = true, Message = "Success", Data = path }, JsonRequestBehavior.AllowGet);
+                    return Json(new AddUpdateDelete() { Status = true, Message = Resource.Success, Data = path }, JsonRequestBehavior.AllowGet);
 
                 }
                 else
                 {
-                    return Json(new AddUpdateDelete() { Status = true, Message = "Please select an image", Data = null }, JsonRequestBehavior.AllowGet);
+                    return Json(new AddUpdateDelete() { Status = true, Message = Resource.Please_select_an_image, Data = null }, JsonRequestBehavior.AllowGet);
                 }
 
             }
@@ -164,7 +165,7 @@ namespace Barrway.Controllers
                 }
 
 
-                return Json(new AddUpdateDelete() { Status = true, Message = "Success" });
+                return Json(new AddUpdateDelete() { Status = true, Message = Resource.Success });
             }
             catch (Exception ex)
             {
@@ -188,12 +189,12 @@ namespace Barrway.Controllers
                 {
 
                 }
-                return Json(new AddUpdateDelete() { Status = false, Message = "Something went wrong" }, JsonRequestBehavior.AllowGet);
+                return Json(new AddUpdateDelete() { Status = false, Message =Resource.Something_went_wrong  }, JsonRequestBehavior.AllowGet);
 
             }
             else
             {
-                return Json(new AddUpdateDelete() { Status = false, Message = "form not Found." }, JsonRequestBehavior.AllowGet);
+                return Json(new AddUpdateDelete() { Status = false, Message =  "form not Found." }, JsonRequestBehavior.AllowGet);
             }
         }
 
@@ -250,7 +251,7 @@ namespace Barrway.Controllers
             }
             catch (Exception ex)
             {
-                return Json(new AddUpdateDelete() { Status = false, Message = "Failed to book this event." }, JsonRequestBehavior.AllowGet);
+                return Json(new AddUpdateDelete() { Status = false, Message = Resource.Failed_to_book_this_event }, JsonRequestBehavior.AllowGet);
             }
         }
 
@@ -271,7 +272,7 @@ namespace Barrway.Controllers
             }
             catch (Exception ex)
             {
-                return Json(new AddUpdateDelete() { Status = false, Message = "Failed to book this course." }, JsonRequestBehavior.AllowGet);
+                return Json(new AddUpdateDelete() { Status = false, Message = Resource.Failed_to_book_this_event }, JsonRequestBehavior.AllowGet);
             }
         }
 
@@ -400,11 +401,11 @@ namespace Barrway.Controllers
 
                     if (finalResult > 0)
                     {
-                        return Json(new AddUpdateDelete() { Status = true, Message = "Booking successfull!" }, JsonRequestBehavior.AllowGet);
+                        return Json(new AddUpdateDelete() { Status = true, Message = Resource.Booking_successful }, JsonRequestBehavior.AllowGet);
                     }
                     else
                     {
-                        return Json(new AddUpdateDelete() { Status = true, Message = "Booking failed!" }, JsonRequestBehavior.AllowGet);
+                        return Json(new AddUpdateDelete() { Status = true, Message = Resource.Booking_failed }, JsonRequestBehavior.AllowGet);
                     }
                 }
                 else
@@ -580,7 +581,7 @@ namespace Barrway.Controllers
             }
             else
             {
-                return Json(new AddUpdateDelete() { Status = false, Message = "Kindly login and try again." }, JsonRequestBehavior.AllowGet);
+                return Json(new AddUpdateDelete() { Status = false, Message =Resource.Kindly_login_and_try_again }, JsonRequestBehavior.AllowGet);
             }
         }
 

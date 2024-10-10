@@ -11,6 +11,7 @@ using Barrway.DTO.Common;
 using System.IO;
 using Barrway.Security;
 using FormGeneratorDTOs.DTOs;
+using Barrway.Resources;
 
 namespace Barrway.Controllers
 {
@@ -272,7 +273,7 @@ namespace Barrway.Controllers
             }
             else
             {
-                return Json(new AddUpdateDelete() { Status = false, Message = "Please login to mark your attendance." }, JsonRequestBehavior.AllowGet);
+                return Json(new AddUpdateDelete() { Status = false, Message = Resource.Please_login_to_mark_your_attendance }, JsonRequestBehavior.AllowGet);
             }
         }
 
@@ -285,8 +286,8 @@ namespace Barrway.Controllers
                 return Json(result, JsonRequestBehavior.AllowGet);
             }
             else
-            {    
-                return Json(new AddUpdateDelete() { Status = false, Message = "Please login to start marking attendance." }, JsonRequestBehavior.AllowGet);
+            {
+                return Json(new AddUpdateDelete() { Status = false, Message = Resource.Please_login_to_mark_your_attendance }, JsonRequestBehavior.AllowGet);
             }
         }
 

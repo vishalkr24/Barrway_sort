@@ -442,7 +442,7 @@
                                         <div class="form-group">
                                             <label for="email">@Resource.Email</label>
                                             @*<input type="email" class="form-control" id="USER_EMAIL" name="USER_EMAIL" required placeholder="Email">*@
-                                            @Html.TextBoxFor(model => model.USER_EMAIL, new { @class = "form-control", @placeholder = "Email", @required = "true" })
+                                            @Html.TextBoxFor(model => model.USER_EMAIL, new { @class = "form-control", @placeholder = Resource.Email, @required = "true" })
                                             @Html.ValidationMessageFor(model => model.USER_EMAIL, "", new { @class = "invalid-feedback-2" })
 
                                         </div>

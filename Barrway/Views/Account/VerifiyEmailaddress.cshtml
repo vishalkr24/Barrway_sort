@@ -377,12 +377,9 @@
             }
         }
     </style>
-
-
 </head>
 
 <body class="d-flex align-items-center min-h-100" style="background: linear-gradient(to right, #e2476c, #3fbfc7);">
-
     <section class="login">
         <div class="container">
             <div class="row">
@@ -392,12 +389,11 @@
                             <div class='right'>
                                 <div class="logo">
                                     <a href="/">
-                                        <img style="width: 260px;" src="../assets/img/logo.png"> <span class="business-label">Business</span>
+                                        <img style="width: 260px;" src="../assets/img/logo.png"> <span class="business-label">@Resource.Business</span>
                                     </a>
                                 </div>
                                 <div class="card-wrap">
                                     <div class="custome-card">
-
                                         @if (TempData["failed"] != null)
                                         {
                                             <p class="text-danger">@TempData["failed"].ToString()</p>
@@ -406,9 +402,7 @@
                                         @if (TempData["success"] != null)
                                         {
                                             <p style="color:green;">@TempData["success"].ToString()</p>
-                                            <a class="btn btnhome btn-default" href="/UserAdmin#/userdashboard">Home</a>
-
-
+                                            <a class="btn btnhome btn-default" href="/UserAdmin#/userdashboard">@Resource.Home</a>
                                         }
 
 

@@ -384,8 +384,12 @@
   "Export_to_JSON": "Export to JSON",
   "Copy_these_forms_to_my_personal_folder": "將這些表格複製到我的個人文件夾",
   "This_is_just_the_basic_preview_and_it_may_look_different_when_used_in_frontend_as_per_your_theme_styles": "這只是基本預覽，根據您的主題樣式在前端使用時可能看起來有所不同",
+  "Connect_my_form_with_excel_macro_formula": "將我的表格與 excel 宏公式連接起來",
 
-  "Connect_my_form_with_excel_macro_formula": "將我的表格與 excel 宏公式連接起來"
+  "My_Recently_Booked_Calendar": "My Recently Booked Calendar",
+  "My_booking_reminder": " My booking reminder",
+  "Attend": "Attend",
+  "Go": "Go"
 
 }
 

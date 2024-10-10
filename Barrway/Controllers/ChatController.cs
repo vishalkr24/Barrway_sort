@@ -16,6 +16,7 @@ using System.Configuration;
 using Firebase.Storage;
 using Microsoft.AspNet.Http;
 using Newtonsoft.Json;
+using Barrway.Resources;
 
 namespace Barrway.Controllers
 {
@@ -54,11 +55,11 @@ namespace Barrway.Controllers
                 var currentUserDetails = new { message_token = cmtoken };
                 await firebaseClient.Child("users/" + uid).PatchAsync(currentUserDetails);
 
-                return Json(new AddUpdateDelete() { Status = true, Message = "Success" }, JsonRequestBehavior.AllowGet);
+                return Json(new AddUpdateDelete() { Status = true, Message = Resource.Success }, JsonRequestBehavior.AllowGet);
             }
             catch (Exception ex)
             {
-                return Json(new AddUpdateDelete() { Status = false, Message = "Something went wrong" }, JsonRequestBehavior.AllowGet); ;
+                return Json(new AddUpdateDelete() { Status = false, Message = Resource.Something_went_wrong }, JsonRequestBehavior.AllowGet); ;
             }
         }
 
@@ -91,7 +92,7 @@ namespace Barrway.Controllers
                     });
                 }
 
-                return Json(new AddUpdateDelete() { Status = true, Message = "Success", Data = messages }, JsonRequestBehavior.AllowGet);
+                return Json(new AddUpdateDelete() { Status = true, Message = Resource.Success, Data = messages }, JsonRequestBehavior.AllowGet);
             }
             catch (Exception ex)
             {
@@ -123,7 +124,7 @@ namespace Barrway.Controllers
                     });
                 }
 
-                return Json(new AddUpdateDelete() { Status = true, Message = "Success", Data = messages }, JsonRequestBehavior.AllowGet);
+                return Json(new AddUpdateDelete() { Status = true, Message = Resource.Success, Data = messages }, JsonRequestBehavior.AllowGet);
             }
             catch (Exception ex)
             {
@@ -303,7 +304,7 @@ namespace Barrway.Controllers
             // Validate the file input
             if (Request.Files.Count == 0)
             {
-                return Json(new AddUpdateDelete() { Status = false, Message = "No files uploaded." }, JsonRequestBehavior.AllowGet);
+                return Json(new AddUpdateDelete() { Status = false, Message = Resource.No_files_uploaded }, JsonRequestBehavior.AllowGet);
             }
 
             var files = Request.Files;
@@ -365,12 +366,12 @@ namespace Barrway.Controllers
                 }
 
 
-                return Json(new AddUpdateDelete() { Status = true, Message = "Success" }, JsonRequestBehavior.AllowGet);
+                return Json(new AddUpdateDelete() { Status = true, Message = Resource.Success }, JsonRequestBehavior.AllowGet);
             }
             catch (Exception ex)
             {
                 // Handle errors and display them in the view
-                return Json(new AddUpdateDelete() { Status = false, Message = "Failed to send files!" }, JsonRequestBehavior.AllowGet);
+                return Json(new AddUpdateDelete() { Status = false, Message = Resource.No_files_uploaded }, JsonRequestBehavior.AllowGet);
             }
         }
 

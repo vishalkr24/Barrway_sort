@@ -38,7 +38,7 @@
                 <div class="modal-header">
 
 
-                    <h2 style="font-size: calc(1.25625rem + 0.075vw)" class="modal-title"><b>Assign as Super User</b></h2>
+                    <h2 style="font-size: calc(1.25625rem + 0.075vw)" class="modal-title"><b>@Resource.Assign_as_Super_User</b></h2>
                     <div style="font-size:32px; line-height:24px; text-align:right;">
                         <a href="javascript:void(0)" style="text-decoration:none; color:black;" onclick="$(document.getElementById('AssignDetailsModal')).modal('hide')">&times;</a>
                     </div>
@@ -46,7 +46,7 @@
 
                 <div class="modal-body pt-4">
 
-                    <button type="button" id="update-permit-btn" class="btn btn-primary">Assign Company</button>
+                    <button type="button" id="update-permit-btn" class="btn btn-primary">@Resource.Assign_Company</button>
 
                     @*<div class="selector-container">
 
@@ -68,11 +68,11 @@
                             </div>
 
                         </div>*@
-                    <p class="pt-4" style="font-size: smaller;">
-                        <b>Note:</b> <br />
-                        &bull; Assigning other user as the Super user of the company will give that user rights to add or remove users from selected company.<br />
-                        &bull; Once the user is assigned as the Super User you will become a admin of the same company.
-                    </p>
+                <p class="pt-4" style="font-size: smaller;">
+                    <b>@Resource.Note :</b> <br />
+                    &bull; @Resource.Assigning_other_user_as_the_Super_user_of_the_company_will_ive_that_user_rights_to_add_or_remove_users_from_selected_company<br />
+                    &bull; @Resource.Once_the_user_is_assigned_as_the_Super_User_you_will_become_a_admin_of_the_same_company
+                </p>
                 </div>
 
             </div>
@@ -107,7 +107,7 @@
         <div class="modal-dialog" role="document">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h2 style="font-size: calc(1.25625rem + 0.075vw)" class="modal-title"><b>Invitations Sent</b></h2>
+                    <h2 style="font-size: calc(1.25625rem + 0.075vw)" class="modal-title"><b>@Resource.Invitations_Sent</b></h2>
                 </div>
 
                 <div class="modal-body">
@@ -119,7 +119,7 @@
                                     <div class="loader">
                                         <i class="fa fa-spinner fa-pulse fa-fw"> </i>
                                         <div>
-                                            Loading Form Tabulator...
+                                            @Resource.Loading_Form_Tabulator ...
                                         </div>
                                     </div>
                                 </div>
@@ -130,7 +130,7 @@
 
                 </div>
                 <div class="modal-footer">
-                    <button type="button" onclick="$('#InvitationHistoryModal').modal('hide')" class="btn back">Close</button>
+                    <button type="button" onclick="$('#InvitationHistoryModal').modal('hide')" class="btn back">@Resource.Close</button>
                 </div>
 
             </div>
@@ -146,12 +146,14 @@
                 </div>
 
                 <div class="modal-body" style="padding: 0px 40px;">
-                    <h2 style="font-size: calc(1.25625rem + 0.075vw); padding-bottom: 16px;" class="modal-title"><b>Add User as Admin</b></h2>
+                    <h2 style="font-size: calc(1.25625rem + 0.075vw); padding-bottom: 16px;" class="modal-title"><b>@Resource.Add_user_as_Admin</b></h2>
 
                     <div class="row">
                         <div class="col-md-12">
                             <label>
-                                <b>Search user by email</b>
+                                <b>
+                                    @Resource.Search_user_by_email	
+                                </b>
                             </label>
                             <div class="input-holder">
                                 <input id="invite-input" class="form-control" />
@@ -161,8 +163,8 @@
                     </div>
                     <br /><br />
                     <div>
-                        <button type="button" onclick="$('#InviteUserModal').modal('hide')" class="btn btn-default">Cancel</button>
-                        <button type="button" onclick="sendInvitation()" class="btn btn-primary">Add</button>
+                        <button type="button" onclick="$('#InviteUserModal').modal('hide')" class="btn btn-default">@Resource.Cancel</button>
+                        <button type="button" onclick="sendInvitation()" class="btn btn-primary">@Resource.Add</button>
                     </div>
 
                 </div>
@@ -258,20 +260,21 @@
                     <div class="d-flex" style="align-items:end; justify-content:space-between;">
                         <div class="d-flex align-items-end">
                             <div>
-                                <label>Group Records By:</label>
+                                <label>@Resource.Group_Records_By :</label>
                                 <select id="filter-admin-records" class="form-control" onchange="groupAdminRecords(this.value)" style="max-width: 150px;">
-                                    <option value="USER_EMAIL">Email</option>
-                                    <option value="USER_ID">User Id</option>
-                                    <option selected value="ROLE_TYPE">Role</option>
+                                    <option value="USER_EMAIL">@Resource.Email</option>
+                                    <option value="USER_ID">@Resource.User_Id</option>
+                                    <option selected value="ROLE_TYPE">@Resource.Role</option>
                                 </select>
                             </div>
                             <div>
-                                <button style=" margin-left: 8px;" title="View Invitations" class="btn btn-primary invitation-btn" onclick="setInvitationHistoryMaster()">History</button>
+                                <button style=" margin-left: 8px;" title="View Invitations" class="btn btn-primary invitation-btn" onclick="setInvitationHistoryMaster()">@Resource.History</button>
                             </div>
 
                         </div>
                         <div>
-                            <button style="margin-top:-40px;" class="btn btn-primary" onclick="openInviteModal()">Add User</button>
+                            <button style="margin-top:-40px;" class="btn btn-primary" onclick="openInviteModal()">
+                                @Resource.Add_User</button>
                         </div>
 
 
@@ -290,7 +293,7 @@
                         <div class="loader">
                             <i class="fa fa-spinner fa-pulse fa-fw"> </i>
                             <div>
-                                Loading Form Tabulator...
+                                @Resource.Loading_Form_Tabulator...
                             </div>
                         </div>
                     </div>
