@@ -24,11 +24,12 @@ namespace Barrway.Service.Repository
 
         private readonly RestClient _client;
         private readonly string _url = ConfigurationManager.AppSettings["webapibaseurl"];
+        private readonly SqlFunction sqlFunction;
 
-        public FormAPIRepository()
+        public FormAPIRepository(SqlFunction sqlFunction)
         {
             _client = new RestClient(_url);
-
+            this.sqlFunction = sqlFunction;
         }
 
         public async Task<AddUpdateDelete<IEnumerable<TabulatorConfigurationsDTO>>> manageTabulatorConfig(TabulatorConfigurationsDTO data)
@@ -426,6 +427,30 @@ RemoteCertificateValidationCallback
             catch (Exception ex)
             {
                 return new AddUpdateDelete<List<Languages>>() { Status = false, Message = ex.Message };
+            }
+        }
+
+        public async Task<AddUpdateDelete> UpdateFormRecord(Form_DataTable data)
+        {
+            string query = $@"select t.topicTitle+'_'+cast(t.topicID as nvarchar) as tablename from topic t
+                                join form f on f.topicID = t.topicID
+                                where f.formID = {data.formId}";
+
+            var tableNameResult = await sqlFunction.ExecuteSqlQuery(query);
+
+            string tableName = tableNameResult.FirstOrDefault()["tablename"]?.ToString();
+
+            query = $@"update {tableName} set {data.fieldName} = '{data.fieldDataText}' where Id = {data.Id};";
+
+            var result = await sqlFunction.ExecuteSqlCommandQuery(query);
+
+            if (result > 0)
+            {
+                return new AddUpdateDelete() { Status = true, Message = "Updated successfully!" };
+            }
+            else
+            {
+                return new AddUpdateDelete() { Status = false, Message = "Failed to update data!" };
             }
         }
 

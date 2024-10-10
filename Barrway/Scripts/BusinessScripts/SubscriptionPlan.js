@@ -66,7 +66,7 @@ function initStripe() {
                 hideLoader();
             }
         })
-        
+
     });
 
 }
@@ -100,7 +100,7 @@ function cancelSubscription() {
             });
         }
     })
-    
+
 }
 
 async function createPayment() {
@@ -308,6 +308,21 @@ function setSubscriptionPlans() {
             }
         }
     }
+
+    var dashboardData = GetSubscriptionDashboardData(localStorage.getItem("COMPANY_ID"));
+
+    if (dashboardData != null) {
+        if (dashboardData.Status && dashboardData.Data != null) {
+            debugger;
+            $("#lblCompanyAddress").text(dashboardData.Data.COMPANY_ADDRESS);
+
+            if (dashboardData.Data.IS_PAYMENT_PROCESSING == "Y") {
+                $("#paymentProcessingContainer").removeClass("hide");
+            } else {
+                $("#paymentProcessingContainer").addClass("hide");
+            }
+        }
+    }
 }
 
 function setSubscriptionDashboardData() {
@@ -339,7 +354,7 @@ function setSubscriptionDashboardData() {
                 }
 
             } else {
-                
+
 
                 $("#subscription-gateway-type-label").empty();
                 $("#subscription-gateway-type-label").append("<i class='fa fa-credit-card' aria-hidden='true'></i> " + dashboardData.Data.GATEWAY_TYPE.toLowerCase());

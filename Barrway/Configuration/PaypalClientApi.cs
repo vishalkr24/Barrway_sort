@@ -11,12 +11,15 @@ using Newtonsoft.Json;
 using Barrway.Configuration;
 using System.Collections;
 using Barrway.Utility.Common;
+using NLog;
 
 namespace Barrway.Configuration
 {
     public class PayPalClientApi
     {
         private HttpClient _client;
+        private static readonly Logger logger = LogManager.GetCurrentClassLogger();
+
         public PayPalClientApi()
         {
             CreateHttpClient();
@@ -250,15 +253,29 @@ namespace Barrway.Configuration
             // This is probably because the order of the fields are different and PayPal does not sort them. 
             try
             {
+                // for local
+                //var paypalVerifyRequestJsonString = $@"{{
+                //""transmission_id"": ""{headerDictionary["Paypal-Transmission-Id"]}"",
+                //""transmission_time"": ""{headerDictionary["Paypal-Transmission-Time"]}"",
+                //""cert_url"": ""{headerDictionary["Paypal-Cert-Url"]}"",
+                //""auth_algo"": ""{headerDictionary["Paypal-Auth-Algo"]}"",
+                //""transmission_sig"": ""{headerDictionary["Paypal-Transmission-Sig"]}"",
+                //""webhook_id"": ""3DR74443VF304702D"",
+                //""webhook_event"": {json}
+                //}}";
+
+
+                // for live
                 var paypalVerifyRequestJsonString = $@"{{
-				""transmission_id"": ""{headerDictionary["Paypal-Transmission-Id"]}"",
-				""transmission_time"": ""{headerDictionary["Paypal-Transmission-Time"]}"",
-				""cert_url"": ""{headerDictionary["Paypal-Cert-Url"]}"",
-				""auth_algo"": ""{headerDictionary["Paypal-Auth-Algo"]}"",
-				""transmission_sig"": ""{headerDictionary["Paypal-Transmission-Sig"]}"",
-				""webhook_id"": ""7CU75016NU273322B"",
+				""transmission_id"": ""{headerDictionary["PAYPAL-TRANSMISSION-ID"]}"",
+				""transmission_time"": ""{headerDictionary["PAYPAL-TRANSMISSION-TIME"]}"",
+				""cert_url"": ""{headerDictionary["PAYPAL-CERT-URL"]}"",
+				""auth_algo"": ""{headerDictionary["PAYPAL-AUTH-ALGO"]}"",
+				""transmission_sig"": ""{headerDictionary["PAYPAL-TRANSMISSION-SIG"]}"",
+				""webhook_id"": ""3DR74443VF304702D"",
 				""webhook_event"": {json}
 				}}";
+
 
                 var content = new StringContent(paypalVerifyRequestJsonString, Encoding.UTF8, "application/json");
 
@@ -277,6 +294,7 @@ namespace Barrway.Configuration
             }
             catch (Exception ex)
             {
+                logger.Info(ex);
                 return false;
             }
             

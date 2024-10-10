@@ -2630,7 +2630,7 @@ namespace Barrway.Controllers
                         }
                     }
                 }
-                else
+                else if (subscriptionData.GATEWAY_TYPE == "OTHER")
                 {
                     if (DateTimeUtility.Now() > Convert.ToDateTime(subscriptionDetails.Data["EXPIRY_DATE"]?.ToString()))
                     {

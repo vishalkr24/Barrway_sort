@@ -69,11 +69,15 @@ namespace Barrway.Controllers.API.v1
 
                 Dictionary<string, string> headersDictionary = Request.Headers.ToDictionary(h => h.Key, h => string.Join(", ", h.Value));
 
+                logger.Info("paypal webhook");
+
                 var isValidEvent = await VerifyEvent(json, headersDictionary);
 
                 if (isValidEvent)
                 {
                     var webhookEvent = JsonConvert.DeserializeObject<WebHookEvent>(json);
+
+                    logger.Info("paypal webhook " + webhookEvent.event_type);
 
                     string webhookId = webhookEvent.id;
                     var result = await _businessUserService.CreateWebhookLog(webhookId, "PROCESSING");
@@ -141,7 +145,7 @@ namespace Barrway.Controllers.API.v1
             var paypalHelper = new PayPalClientApi();
             var response = await paypalHelper.GetAuthorizationRequest();
             paypalHelper.SetToken(response.access_token);
-
+            logger.Info("access token" + response.access_token);
             var isValidEvent = await paypalHelper.VerifyEvent(json, headerDictionary);
 
             return isValidEvent;
