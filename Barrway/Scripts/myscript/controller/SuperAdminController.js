@@ -833,6 +833,10 @@ FormGeneratorApp.controller('SettlementController', function ($scope, $http, $ti
 
     $scope.ClientBookingActivity = function (dateFilter) {
         var columns = [
+                {
+                    title: 'Action', field: 'Id', formatter: function (cell, formatter) {
+                        return "<a href='' class='btn btn-primary text-light'>PDF</a>";
+                    }  },
             { title: 'Invoice no', field: 'INVOICE_NO', headerFilter: "input" },
             { title: 'Company code', field: 'COMPANY_CODE', headerFilter: "input" },
             { title: 'Comapny', field: 'COMPANY_NAME_ENGLISH', headerFilter: "input" },
@@ -841,15 +845,21 @@ FormGeneratorApp.controller('SettlementController', function ($scope, $http, $ti
             { title: 'Received from client', field: 'CLIENT_TOTAL_PAYMENT', formatter: "money", formatterParams: { precision: 2 } },
             { title: 'Company Received', field: 'TOTAL_COMPANY_PAYMENT', formatter: "money", formatterParams: { precision: 2 } },
             { title: 'Barrway Commission', field: 'TOTAL_BARRWAY_PAYMENT', formatter: "money", formatterParams: { precision: 2 } },
-            { title: 'Last update date', field: 'updated_at', headerFilter: "input", formatter: function (cell, formatter) {
-                    return moment(cell.getData().updated_at).format("DD-MM-YYYY HH:mm:ss")
-            }, headerFilterPlaceholder: "yyyy-mm-dd"},
             {
                 title: 'STATUS', field: 'SETTLEMENT_STATUS', headerFilter: "input", formatter: function (cell, formatter) {
                     let custSelect = `<select class="form-control" inv-status-selector="INV-STATUS-${cell.getData().Id}" onchange="angular.element($(this)).scope().ChangeInvoiceStatus(${cell.getData().Id})"><option ${((cell.getData().SETTLEMENT_STATUS == "PENDING") ? "Selected" : "")} value="PENDING">Pending</option><option ${((cell.getData().SETTLEMENT_STATUS == "PAID") ? "Selected" : "")} value="PAID">Paid</option></select>`;
                     return custSelect;
                 }
-            }
+            },
+            { title: 'Remarks', field: 'STATUS_UPDATE_REMARKS', headerFilter: "input" },
+            {
+                title: 'Created date', field: 'created_at', headerFilter: "input", formatter: function (cell, formatter) {
+                    return moment(cell.getData().created_at).format("DD-MM-YYYY HH:mm:ss")
+                }, headerFilterPlaceholder: "yyyy-mm-dd"
+            },
+            { title: 'Last updated date', field: 'updated_at', headerFilter: "input", formatter: function (cell, formatter) {
+                    return moment(cell.getData().updated_at).format("DD-MM-YYYY HH:mm:ss")
+            }, headerFilterPlaceholder: "yyyy-mm-dd"}
         ];
 
         $timeout(function () {
