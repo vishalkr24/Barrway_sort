@@ -3758,6 +3758,7 @@
     <Content Include="Views\Report\PrintInvoice.cshtml" />
     <Content Include="Views\Notification\createNotification.cshtml" />
     <Content Include="Views\BusinessAdmin\AccountInformation.cshtml" />
+    <Content Include="Views\Report\PrintSettlementInvoice.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\TempFileUploads\" />
@@ -3843,7 +3844,7 @@
           <AutoAssignPort>True</AutoAssignPort>
           <DevelopmentServerPort>54672</DevelopmentServerPort>
           <DevelopmentServerVPath>/</DevelopmentServerVPath>
-          <IISUrl>http://localhost:44360/</IISUrl>
+          <IISUrl>https://localhost:44360/</IISUrl>
           <NTLMAuthentication>False</NTLMAuthentication>
           <UseCustomServer>False</UseCustomServer>
           <CustomServerUrl>

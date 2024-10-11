@@ -1,5 +1,6 @@
 ﻿using Barrway.DTO.BusinessModels;
 using Barrway.DTO.Common;
+using Barrway.DTO.SuperAdminModels;
 using Barrway.Service.IRepository;
 using Barrway.Utility.Common;
 using FormGeneratorDTOs.DTOs;
@@ -561,6 +562,66 @@ namespace Barrway.Service.Repository
             else
             {
                 return new AddUpdateDelete() { Status=false,Message=AppMessage.NotFound};
+            }
+        }
+
+        public async Task<AddUpdateDelete> GetSettlementInvoicePrintDetails(string invoiceId)
+        {
+            try
+            {
+                string query = $@"select 
+                                company.COMPANY_CODE, company.COMPANY_NAME_ENGLISH, invm.INVOICE_NO, invm.FROM_DATE, invm.TO_DATE, 
+                                invm.CLIENT_TOTAL_PAYMENT, invm.TOTAL_BARRWAY_PAYMENT, invm.TOTAL_COMPANY_PAYMENT,
+                                invm.SETTLEMENT_STATUS, isNull(invm.SETTLEMENT_AMOUNT, 0.00) SETTLEMENT_AMOUNT, isNull(invm.STATUS_UPDATE_REMARKS, '') STATUS_UPDATE_REMARKS,                                
+                                cal.CALENDAR_CODE, cal.CALENDAR_NAME, 
+                                invd.CLIENT_TOTAL_PAYMENT as D_CLIENT_TOTAL_PAYMENT,
+                                invd.TOTAL_BARRWAY_PAYMENT as D_TOTAL_BARRWAY_PAYMENT,
+                                invd.TOTAL_COMPANY_PAYMENT as D_TOTAL_COMPANY_PAYMENT
+                                from SETTELMENT_INVOICE_MASTER_1988 invm
+                                join SETTELMENT_INVOICE_DETAIL_1989 invd on invm.INVOICE_NO = invd.INVOICE_NO
+                                join BUSINESS_COMPANY_MASTER_1924 company on company.COMPANY_CODE = invm.COMPANY_CODE
+                                join BUSINESS_CALENDAR_MASTER_1925 cal on cal.CALENDAR_CODE = invd.CALENDAR_CODE
+                                where invm.Id = {invoiceId}";
+
+                var invoiceDetails = await sqlFunction.ExecuteSqlQuery(query);
+
+                SettlementInvoicePrintModel model = new SettlementInvoicePrintModel()
+                {
+                    SettlementAmount = Convert.ToDouble(invoiceDetails[0]["SETTLEMENT_AMOUNT"]?.ToString()).ToString("N2"),
+                    SettlementStatus = invoiceDetails[0]["SETTLEMENT_STATUS"]?.ToString(),
+                    Remarks = invoiceDetails[0]["STATUS_UPDATE_REMARKS"]?.ToString(),
+                    CompanyName = invoiceDetails[0]["COMPANY_NAME_ENGLISH"]?.ToString(),
+                    ClientTotalPayment = Convert.ToDouble(invoiceDetails[0]["CLIENT_TOTAL_PAYMENT"]?.ToString()).ToString("N2"),
+                    TotalBarrwayPayment = Convert.ToDouble(invoiceDetails[0]["TOTAL_BARRWAY_PAYMENT"]?.ToString()).ToString("N2"),
+                    TotalCompanyPayment = Convert.ToDouble(invoiceDetails[0]["TOTAL_COMPANY_PAYMENT"]?.ToString()).ToString("N2"),
+                    FromDate = Convert.ToDateTime(invoiceDetails[0]["FROM_DATE"]?.ToString()).ToString("dd/MM/yyyy  "),
+                    ToDate = Convert.ToDateTime(invoiceDetails[0]["TO_DATE"]?.ToString()).ToString("dd/MM/yyyy"),
+                    Id = invoiceId,
+                    InvoiceNo = invoiceDetails[0]["INVOICE_NO"]?.ToString()
+                };
+
+                List<SettlementDetailsModel> settlementDetails = new List<SettlementDetailsModel>();
+
+                invoiceDetails.ForEach(x =>
+                {
+                    settlementDetails.Add(new SettlementDetailsModel()
+                    {
+                        CalendarCode = x["CALENDAR_CODE"]?.ToString(),
+                        CalendarName = x["CALENDAR_NAME"]?.ToString(),
+                        ClientTotalPayment = Convert.ToDouble(x["D_CLIENT_TOTAL_PAYMENT"]?.ToString()).ToString("N2"),
+                        TotalCompanyPayment = Convert.ToDouble(x["D_TOTAL_COMPANY_PAYMENT"]?.ToString()).ToString("N2"),
+                        TotalBarrwayPayment = Convert.ToDouble(x["D_TOTAL_BARRWAY_PAYMENT"]?.ToString()).ToString("N2")
+                    });
+                });
+
+                model.SettlementDetails = settlementDetails;
+
+                return new AddUpdateDelete() { Status = true, Message = "Success", Data = model };
+
+            }
+            catch (Exception ex)
+            {
+                return new AddUpdateDelete() { Status = false, Message = ex.Message, Data = new SettlementInvoicePrintModel() };
             }
         }
     }
