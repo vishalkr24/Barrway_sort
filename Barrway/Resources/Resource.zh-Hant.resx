@@ -480,6 +480,9 @@
   <data name="change_password_email_has_been_sent_to" xml:space="preserve">
     <value>change password email has been sent to</value>
   </data>
+  <data name="Change_Plan" xml:space="preserve">
+    <value>Change Plan</value>
+  </data>
   <data name="Chat" xml:space="preserve">
     <value>Chat</value>
   </data>
@@ -789,6 +792,9 @@
   <data name="Enroll" xml:space="preserve">
     <value>Enroll</value>
   </data>
+  <data name="Enter_new_card_details" xml:space="preserve">
+    <value>Enter new card details</value>
+  </data>
   <data name="Enter_slot_duration_in_minutes_number" xml:space="preserve">
     <value>Enter slot duration in minutes (number)</value>
   </data>
@@ -803,6 +809,9 @@
   </data>
   <data name="Event_Registration_Form" xml:space="preserve">
     <value>Event Registration Form</value>
+  </data>
+  <data name="Existing_card_details" xml:space="preserve">
+    <value>Existing card details</value>
   </data>
   <data name="Exit" xml:space="preserve">
     <value>離開</value>
@@ -1470,6 +1479,9 @@
   <data name="Quick_start_guide" xml:space="preserve">
     <value>Quick start guide</value>
   </data>
+  <data name="Reactivate_Subscription" xml:space="preserve">
+    <value>Reactivate Subscription</value>
+  </data>
   <data name="Receipt" xml:space="preserve">
     <value>收據</value>
   </data>
@@ -1839,6 +1851,9 @@
   <data name="Subscription_payment_history" xml:space="preserve">
     <value>Subscription payment history</value>
   </data>
+  <data name="Subscription_Plan_and_Payment" xml:space="preserve">
+    <value>Subscription Plan &amp; Payment</value>
+  </data>
   <data name="Subscription_plan_for_your_company" xml:space="preserve">
     <value>Subscription plan for your company</value>
   </data>
@@ -1987,8 +2002,14 @@
   <data name="Update_billing_info" xml:space="preserve">
     <value>Update billing info</value>
   </data>
+  <data name="Update_card_details" xml:space="preserve">
+    <value>Update card details</value>
+  </data>
   <data name="Update_your_Card_details" xml:space="preserve">
     <value>Update your Card details</value>
+  </data>
+  <data name="Update_your_payment_method" xml:space="preserve">
+    <value>Update your payment method</value>
   </data>
   <data name="Upgrade_your_plan_to_creat_a_new_company" xml:space="preserve">
     <value>Upgrade your plan to create a new company.</value>
@@ -2113,6 +2134,12 @@
   <data name="ViewSee_plans" xml:space="preserve">
     <value>ViewSee plans</value>
   </data>
+  <data name="View_All" xml:space="preserve">
+    <value>View All</value>
+  </data>
+  <data name="View_all_plans" xml:space="preserve">
+    <value>View all plans</value>
+  </data>
   <data name="Visa" xml:space="preserve">
     <value>Visa</value>
   </data>
@@ -2199,6 +2226,9 @@
   </data>
   <data name="Your_email" xml:space="preserve">
     <value>Your email</value>
+  </data>
+  <data name="Your_new_payment_method_will_be_used_in_your_active_subscription_created_through_stripe_If_any" xml:space="preserve">
+    <value>Your new payment method will be used in your active subscription created through stripe (If any).</value>
   </data>
   <data name="You_acknowledge_and_agree_that_all_content_on_the_Barrway_Platform_is_provided__as_is__and__as_available__and_that_your_use_of_or_reliance_on_the_Platform_and_any_content__goods__products__or_services_accessed_or_obtained_through_it_is_at_your_own_risk_and_discretion__Images_and_photographs_of_goods_on_the_Platform_are_for_illustrative_purposes_only_and_may_not_precisely_represent_the_actual_goods" xml:space="preserve">
     <value>You acknowledge and agree that all content on the Barrway Platform is provided "as is" and "as available," and that your use of or reliance on the Platform and any content, goods, products, or services accessed or obtained through it is at your own risk and discretion. Images and photographs of goods on the Platform are for illustrative purposes only and may not precisely represent the actual goods.</value>
