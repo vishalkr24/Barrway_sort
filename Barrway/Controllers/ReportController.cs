@@ -14,6 +14,8 @@ using System.Web;
 using System.Web.Http.Results;
 using System.Web.Mvc;
 using System.Windows.Controls;
+using Rotativa;
+using Barrway.DTO.SuperAdminModels;
 
 namespace Barrway.Controllers
 {
@@ -27,17 +29,19 @@ namespace Barrway.Controllers
         {
             this.reportService = reportService;
         }
+
         // GET: Report
         public ActionResult Index()
         {
             return View();
         }
+
         [HttpPost]
         public async Task<ActionResult> GetClientBookingActivity(GenerateDynamicFormData data)
         {
             try
             {
-                var result=await reportService.GetClientBookingActivity(data);
+                var result = await reportService.GetClientBookingActivity(data);
                 double last_page = 0;
                 if (result != null && result.Count() > 0)
                 {
@@ -47,20 +51,21 @@ namespace Barrway.Controllers
                     double paging = (double)total_records / size;
                     last_page = Math.Floor(paging) + 1;
                 }
-                return Json(new { data = result, last_page,Status=true,Message=AppMessage.Success });
-            }catch (Exception ex)
+                return Json(new { data = result, last_page, Status = true, Message = AppMessage.Success });
+            }
+            catch (Exception ex)
             {
                 logger.Error(ex);
-                return Json(new AddUpdateDelete{ Status = false, Message = AppMessage.SomeInternalError });
+                return Json(new AddUpdateDelete { Status = false, Message = AppMessage.SomeInternalError });
             }
         }
-        
+
         [HttpPost]
         public async Task<ActionResult> GetSettlementInvoiceReport(GenerateDynamicFormData data)
         {
             try
             {
-                var result=await reportService.GetSettlementInvoiceReport(data);
+                var result = await reportService.GetSettlementInvoiceReport(data);
                 double last_page = 0;
                 if (result != null && result.Count() > 0)
                 {
@@ -70,11 +75,12 @@ namespace Barrway.Controllers
                     double paging = (double)total_records / size;
                     last_page = Math.Floor(paging) + 1;
                 }
-                return Json(new { data = result, last_page,Status=true,Message=AppMessage.Success });
-            }catch (Exception ex)
+                return Json(new { data = result, last_page, Status = true, Message = AppMessage.Success });
+            }
+            catch (Exception ex)
             {
                 logger.Error(ex);
-                return Json(new AddUpdateDelete{ Status = false, Message = AppMessage.SomeInternalError });
+                return Json(new AddUpdateDelete { Status = false, Message = AppMessage.SomeInternalError });
             }
         }
         [HttpPost]
@@ -178,25 +184,25 @@ namespace Barrway.Controllers
             }
         }
 
-        
+
 
         #region Generate Slip
         [HttpGet]
-        public async Task<ActionResult> GeneratePaySlip(string startdate, string enddate,string companycode)
+        public async Task<ActionResult> GeneratePaySlip(string startdate, string enddate, string companycode)
         {
-            GenerateDynamicFormData request = new GenerateDynamicFormData() { start = startdate, end = enddate, COMPANY_CODE = companycode, page = -1,size=-1};
+            GenerateDynamicFormData request = new GenerateDynamicFormData() { start = startdate, end = enddate, COMPANY_CODE = companycode, page = -1, size = -1 };
             var result = await reportService.GetServiceProviderPaymentReport(request);
             List<Dictionary<string, object>> data = new List<Dictionary<string, object>>();
 
-            if (result.Count()>0)
+            if (result.Count() > 0)
             {
-                data = result.GroupBy(x => new { SERVICE_PROVIDER_ID = x["SERVICE_PROVIDER_ID"]?.ToString() }).Where(x =>x.Key.SERVICE_PROVIDER_ID!=null).Select(x =>
+                data = result.GroupBy(x => new { SERVICE_PROVIDER_ID = x["SERVICE_PROVIDER_ID"]?.ToString() }).Where(x => x.Key.SERVICE_PROVIDER_ID != null).Select(x =>
                   new
                   {
                       SERVICE_PROVIDER_ID = x.Key.SERVICE_PROVIDER_ID,
                       SERVICE_PROVIDER_NAME = x.FirstOrDefault()["SERVICE_PROVIDER_NAME"]?.ToString(),
-                      TRANSACTION_LIST=x.ToList(),
-                      TOTAL_AMOUNT = x.Select(y => Convert.ToDecimal(y["TOTAL_PAYMENT"])).Sum(y=>y)
+                      TRANSACTION_LIST = x.ToList(),
+                      TOTAL_AMOUNT = x.Select(y => Convert.ToDecimal(y["TOTAL_PAYMENT"])).Sum(y => y)
                   }.AsDictionary()).ToList();
             }
             ViewBag.startDate = startdate;
@@ -208,9 +214,27 @@ namespace Barrway.Controllers
         [HttpGet]
         public async Task<ActionResult> PrintInvoice(string orderno)
         {
-            var result=await reportService.GetPrintInvoiceDetail(orderno);
+            var result = await reportService.GetPrintInvoiceDetail(orderno);
             return View(result);
         }
+
+        //[HttpPost]
+        public async Task<ActionResult> PrintSettlementInvoice(string Id)
+        {
+            var result = (await reportService.GetSettlementInvoicePrintDetails(Id)).Data as SettlementInvoicePrintModel;
+            
+            if (result != null)
+            {
+                return View(result);
+            }
+            else
+            {
+                return View(result);
+            }
+
+            
+        }
+
         #endregion
     }
 }
