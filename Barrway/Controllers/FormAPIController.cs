@@ -55,6 +55,12 @@ namespace Barrway.Controllers
         }
 
         [HttpPost]
+        public async Task<ActionResult> UpdateFormRecord(Form_DataTable data)
+        {
+            return Json((await formAPIRepository.UpdateFormRecord(data)).Data);
+        }
+
+        [HttpPost]
         public async Task<ActionResult> ManageForm(FormTable data)
         {
 
@@ -345,10 +351,10 @@ namespace Barrway.Controllers
                 try
                 {
                     var deserData = JsonConvert.DeserializeObject<List<Dictionary<string, object>>>(data.formfieldDataListTemp);
-                    var checkOverlap = await checkOverlapEvent(deserData,data);
+                    var checkOverlap = await checkOverlapEvent(deserData, data);
                     if (!checkOverlap.Status)
                     {
-                        return Json(new GenerateDynamicFormData() { res=0,Message= checkOverlap.Message});
+                        return Json(new GenerateDynamicFormData() { res = 0, Message = checkOverlap.Message });
                     }
 
                     if (deserData.Any(x => x["name"]?.ToString() == "COMPANY_CODE"))
@@ -576,7 +582,7 @@ namespace Barrway.Controllers
             return Json(result);
         }
 
-        private async Task<AddUpdateDelete> checkOverlapEvent(List<Dictionary<string,object>> dataset, Form_DataTable data)
+        private async Task<AddUpdateDelete> checkOverlapEvent(List<Dictionary<string, object>> dataset, Form_DataTable data)
         {
             string GetValueByName(string name)
             {
@@ -589,7 +595,7 @@ namespace Barrway.Controllers
                 {
                     string resourceid = GetValueByName("resources");
                     int _resourceid;
-                    if(!int.TryParse(resourceid,out _resourceid))
+                    if (!int.TryParse(resourceid, out _resourceid))
                     {
                         _resourceid = 0;
                     }
@@ -597,20 +603,21 @@ namespace Barrway.Controllers
                     string end = GetValueByName("end");
                     string CALENDAR_CODE = GetValueByName("CALENDAR_CODE");
                     //check resource overlap event
-                    CheckOverlapEvent checkOverlap = new CheckOverlapEvent() { 
-                    CALENDAR_CODE= CALENDAR_CODE,
-                    FORM_ID=data.resourceFormId.ToString(),
-                    ID= _resourceid,
-                    START_TIME=start,
-                    TO_TIME=end,
+                    CheckOverlapEvent checkOverlap = new CheckOverlapEvent()
+                    {
+                        CALENDAR_CODE = CALENDAR_CODE,
+                        FORM_ID = data.resourceFormId.ToString(),
+                        ID = _resourceid,
+                        START_TIME = start,
+                        TO_TIME = end,
                     };
-                   var resourceOverlap =  await calendarService.CheckOverlapEventSameResource(checkOverlap);
+                    var resourceOverlap = await calendarService.CheckOverlapEventSameResource(checkOverlap);
                     if (resourceOverlap.Status)
                     {
-                        return new AddUpdateDelete() { Status=false,Message="Same resource overlap event issue"};
+                        return new AddUpdateDelete() { Status = false, Message = "Same resource overlap event issue" };
                     }
                     //service provider overlap issue check.
-                    if (new[] { "activities_2304"}.All(name => dataset.Any(x => x["name"]?.ToString() == name)))
+                    if (new[] { "activities_2304" }.All(name => dataset.Any(x => x["name"]?.ToString() == name)))
                     {
                         string activities_2304 = GetValueByName("activities_2304");
                         int _activities_2304;
@@ -634,9 +641,9 @@ namespace Barrway.Controllers
                     }
                 }
             }
-            return new AddUpdateDelete(){ Status=true};
+            return new AddUpdateDelete() { Status = true };
         }
-        
+
 
         [HttpPost]
         public async Task<ActionResult> GeneratedAdditionalFormData(Form_DataTable data)
@@ -1230,7 +1237,7 @@ namespace Barrway.Controllers
 
 
         [HttpPost]
-        public ActionResult UploadFile( string reqType, string uid, string appId, string appTitle, string formId, string formTitle, bool isImportData, int userId, string actionType, List<HttpPostedFileBase> file1)
+        public ActionResult UploadFile(string reqType, string uid, string appId, string appTitle, string formId, string formTitle, bool isImportData, int userId, string actionType, List<HttpPostedFileBase> file1)
         {
             if (file1 != null && file1.Count() > 0)
             {

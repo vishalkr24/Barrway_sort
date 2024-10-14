@@ -20,6 +20,7 @@ namespace Barrway.Service.IRepository
         Task<AddUpdateDelete<GenerateDynamicFormData>> BulkGeneratedFormData(Form_DataTable data);
         Task<AddUpdateDelete<List<FormTable>>> ManageForm(FormTable data);
         Task<AddUpdateDelete<List<Languages>>> ManageLanguages(Languages data);
+        Task<AddUpdateDelete> UpdateFormRecord(Form_DataTable data);
         Task<AddUpdateDelete<GenerateDynamicFormData>> EditEventData(Form_DataTable data);
         Task<AddUpdateDelete<IEnumerable<FormCalenderReferrenceTable>>> ManageCalenderReferrence(FormCalenderReferrenceTable data);
         Task<IEnumerable<FormCalenderReferrenceTable>> getEventDetails(FormCalenderReferrenceTable data);

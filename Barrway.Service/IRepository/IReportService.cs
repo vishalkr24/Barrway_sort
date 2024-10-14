@@ -19,5 +19,6 @@ namespace Barrway.Service.IRepository
         Task<List<IDictionary<string, object>>> GetServiceProviderPaymentReport(GenerateDynamicFormData data);
         Task<List<IDictionary<string, object>>> GetClientPaymentHistory(GenerateDynamicFormData data);
         Task<AddUpdateDelete> GetPrintInvoiceDetail(string orderNo);
+        Task<AddUpdateDelete> GetSettlementInvoicePrintDetails(string invoiceId);
     }
 }

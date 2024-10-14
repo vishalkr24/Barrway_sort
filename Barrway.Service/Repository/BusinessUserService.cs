@@ -2350,6 +2350,7 @@ FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
         }
 
 
+
         //public async Task<AddUpdateDelete> UpdatePaymentDetails(BusinessCompanyModel model)
         //{
         //    try
@@ -2420,6 +2421,7 @@ FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
         //    }
 
         //}
+
 
 
         public async Task<AddUpdateDelete> UnpublishCompay(BusinessCompanyModel model)

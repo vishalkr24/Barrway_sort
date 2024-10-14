@@ -223,6 +223,7 @@
       <AutoGen>True</AutoGen>
       <DesignTime>True</DesignTime>
     </Compile>
+    <Compile Include="SuperAdminModels\SettlementInvoiceModel.cs" />
     <Compile Include="UserAdminModels\CalendarEnrollModel.cs" />
     <Compile Include="UserAdminModels\CheckOverlapEvent.cs" />
     <Compile Include="UserAdminModels\EventDataListModel.cs" />

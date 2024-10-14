@@ -21,7 +21,7 @@
                                 @Html.HiddenFor(model => model.Id)
 
                                 <div class="form-group">
-                                    <label for="companyname">@Resource.Company_Name (English) *</label>
+                                    <label for="companyname">@Resource.Company_name (English) *</label>
 
                                     @Html.TextBoxFor(model => model.COMPANY_NAME_ENGLISH, new { @class = "form-control", @placeholder = "Company name" })
                                     @*@Html.ValidationMessageFor(model => model.COMPANY_NAME_ENGLISH, "", new { @class = "invalid-feedback-2" })*@
@@ -29,7 +29,7 @@
                                 </div>
 
                                 <div class="form-group">
-                                    <label for="companynamechinese">@Resource.Company_Name (Chinese)</label>
+                                    <label for="companynamechinese">@Resource.Company_name (Chinese)</label>
 
                                     @Html.TextBoxFor(model => model.COMPANY_NAME_CHINESE, new { @class = "form-control", @placeholder = "Company name Chinese" })
                                     @*@Html.ValidationMessageFor(model => model.COMPANY_NAME_CHINESE, "", new { @class = "invalid-feedback-2" })*@
