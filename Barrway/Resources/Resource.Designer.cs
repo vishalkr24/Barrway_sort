@@ -2070,7 +2070,7 @@ namespace Barrway.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to eg Yoga_class__Piano_class__Baking_workshop.
+        ///   Looks up a localized string similar to eg Yoga class,Piano class, Baking workshop.
         /// </summary>
         public static string eg__Yoga_class__Piano_class__Baking_workshop {
             get {
