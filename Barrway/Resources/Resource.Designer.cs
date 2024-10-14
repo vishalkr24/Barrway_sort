@@ -1232,6 +1232,15 @@ namespace Barrway.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Change Plan.
+        /// </summary>
+        public static string Change_Plan {
+            get {
+                return ResourceManager.GetString("Change_Plan", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Chat.
         /// </summary>
         public static string Chat {
@@ -2196,6 +2205,15 @@ namespace Barrway.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Enter new card details.
+        /// </summary>
+        public static string Enter_new_card_details {
+            get {
+                return ResourceManager.GetString("Enter_new_card_details", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Enter slot duration in minutes (number).
         /// </summary>
         public static string Enter_slot_duration_in_minutes_number {
@@ -2237,6 +2255,15 @@ namespace Barrway.Resources {
         public static string Event_Registration_Form {
             get {
                 return ResourceManager.GetString("Event_Registration_Form", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Existing card details.
+        /// </summary>
+        public static string Existing_card_details {
+            get {
+                return ResourceManager.GetString("Existing_card_details", resourceCulture);
             }
         }
         
@@ -4294,6 +4321,15 @@ namespace Barrway.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Reactivate Subscription.
+        /// </summary>
+        public static string Reactivate_Subscription {
+            get {
+                return ResourceManager.GetString("Reactivate_Subscription", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Receipt.
         /// </summary>
         public static string Receipt {
@@ -5415,6 +5451,15 @@ namespace Barrway.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Subscription Plan &amp; Payment.
+        /// </summary>
+        public static string Subscription_Plan_and_Payment {
+            get {
+                return ResourceManager.GetString("Subscription_Plan_and_Payment", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Subscription plan for your company.
         /// </summary>
         public static string Subscription_plan_for_your_company {
@@ -5911,11 +5956,29 @@ namespace Barrway.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Update card details.
+        /// </summary>
+        public static string Update_card_details {
+            get {
+                return ResourceManager.GetString("Update_card_details", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Update your Card details.
         /// </summary>
         public static string Update_your_Card_details {
             get {
                 return ResourceManager.GetString("Update_your_Card_details", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Update your payment method.
+        /// </summary>
+        public static string Update_your_payment_method {
+            get {
+                return ResourceManager.GetString("Update_your_payment_method", resourceCulture);
             }
         }
         
@@ -6296,6 +6359,24 @@ namespace Barrway.Resources {
         public static string View {
             get {
                 return ResourceManager.GetString("View", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to View All.
+        /// </summary>
+        public static string View_All {
+            get {
+                return ResourceManager.GetString("View_All", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to View all plans.
+        /// </summary>
+        public static string View_all_plans {
+            get {
+                return ResourceManager.GetString("View_all_plans", resourceCulture);
             }
         }
         
@@ -6701,6 +6782,16 @@ namespace Barrway.Resources {
         public static string Your_email {
             get {
                 return ResourceManager.GetString("Your_email", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your new payment method will be used in your active subscription created through stripe (If any)..
+        /// </summary>
+        public static string Your_new_payment_method_will_be_used_in_your_active_subscription_created_through_stripe_If_any {
+            get {
+                return ResourceManager.GetString("Your_new_payment_method_will_be_used_in_your_active_subscription_created_through_" +
+                        "stripe_If_any", resourceCulture);
             }
         }
         

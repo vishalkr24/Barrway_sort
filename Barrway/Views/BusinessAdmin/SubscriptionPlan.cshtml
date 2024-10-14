@@ -203,7 +203,7 @@
         <div class="row">
             <div class="col-md-12">
                 <div class="bredcrump">
-                    <span><a href="javascript:void(0)" class="lbl-user-name">Company name</a></span>
+                    <span><a href="javascript:void(0)" class="lbl-user-name">@Resource.Company name</a></span>
                     <span>/ <a href="javascript:void(0)">@Resource.Subscription @Resource.Dashboard</a></span>
                 </div>
             </div>
@@ -213,7 +213,7 @@
         <div class="row">
             <div class="col-md-12">
                 <div class="heading">
-                    <h2>Subscription Plan & Payment</h2>
+                    <h2>@Resource.Subscription_Plan_and_Payment</h2>
                 </div>
             </div>
             <div class="col-md-12 mt-3 mb-4">
@@ -221,7 +221,7 @@
                     <div class="col-md-4" style="max-width: 500px;">
                         <div class="wraping">
                             <div class="top-head light-purple">
-                                <h3>Payment method</h3>
+                                <h3>@Resource.Payment method</h3>
                             </div>
                             <div class="wrap-body">
                                 <div class="wb-top-2">
@@ -230,14 +230,14 @@
                                             <h1 id="lblPaymentMethodAbbr"></h1>
                                         </div>
                                         <div class="w-d">
-                                            Expires <span id="lblCardExpiryDate"></span>
+                                            @Resource.Expires <span id="lblCardExpiryDate"></span>
                                         </div>
                                     </div>
 
                                 </div>
                                 <div class="wb-bottom-2 subCard-superuser-action">
                                     <div>
-                                        <a class="btn btn-card-purple" id="changePaymentbtn" href="javascript:void(0)" onclick="changePaymentMethod()"> Change</a>
+                                        <a class="btn btn-card-purple" id="changePaymentbtn" href="javascript:void(0)" onclick="changePaymentMethod()">@Resource.Change</a>
                                     </div>
                                 </div>
 
@@ -247,7 +247,7 @@
                     <div class="col-md-4" style="max-width: 500px;">
                         <div class="wraping">
                             <div class="top-head light-purple">
-                                <h3>Subscription plan</h3>
+                                <h3>@Resource.Subscription plan</h3>
                             </div>
                             <div class="wrap-body">
                                 <div class="wb-top-2">
@@ -266,19 +266,19 @@
                                         </div>
                                     </div>
                                     <div class="w-d">
-                                        Next bill on <span id="lblSubscriptionExiryDate"></span><br />
+                                       @Resource.Next bill on <span id="lblSubscriptionExiryDate"></span><br />
                                         HK$ <span id="lblSubscriptionYearlyPrice"></span>
                                     </div>
                                 </div>
                                 <div class="subCard-superuser-action">
                                     <div class="card-btn-scp">
-                                        <a class="btn btn-card-red hide" id="cancel-subscription-btn" href="javascript:void(0)" onclick="cancelSubscription()"> Cancel Subscription</a>
+                                        <a class="btn btn-card-red hide" id="cancel-subscription-btn" href="javascript:void(0)" onclick="cancelSubscription()">@Resource.Cancel Subscription</a>
                                         <form method="post" action="/Payment/ReactivateSubscription" id="reactive-subscription-form" class="hide" style="display:inline-block;">
-                                            <button type="submit" class="btn btn-card-green" id="reactive-subscription-btn">Reactivate Subscription</button>
+                                            <button type="submit" class="btn btn-card-green" id="reactive-subscription-btn">@Resource.Reactivate_Subscription</button>
                                         </form>
 
-                                        <a class="btn btn-card-purple" href="javascript:void(0)" onclick="showSubscriptionPlansSections()"> Change Plan</a>
-                                        <span><a href="javascript:void(0)" onclick="showSubscriptionPlansSections()"> View all plans ></a></span>
+                                        <a class="btn btn-card-purple" href="javascript:void(0)" onclick="showSubscriptionPlansSections()">@Resource.Change_Plan</a>
+                                        <span><a href="javascript:void(0)" onclick="showSubscriptionPlansSections()"> @Resource.View_all_plans ></a></span>
                                     </div>
                                 </div>
 
@@ -289,7 +289,7 @@
                         <div class="wraping">
                             <div class="top-head light-purple d-flex align-items-center justify-content-between">
                                 <h3>Company in this plan</h3>
-                                <a class="btn btn-card-purple" href="/BusinessAdmin/CompanyMaster">View All</a>
+                                <a class="btn btn-card-purple" href="/BusinessAdmin/CompanyMaster">@Resource.View_All</a>
                             </div>
                             <div>
                                 <ul class="company-list-ul" id="companyInThisPlan"></ul>
@@ -303,7 +303,7 @@
         <div class="row mt-2">
             <div class="col-md-12">
                 <div class="heading">
-                    <h2>Subscription payment history</h2>
+                    <h2>@Resource.Subscription_payment_history</h2>
                 </div>
             </div>
         </div>
@@ -317,18 +317,18 @@
                                 <form class="text-left" id="search-form">
                                     <div style="display:inline-block">
                                         <label for="filter-field" style="justify-content:flex-start">
-                                            From date
+                                            @Resource.From_date
                                         </label>
                                         <input class="form-control" type="date" id="pay-his-start-date" />
                                     </div>
                                     <div style="display:inline-block; margin-left: 16px;">
                                         <label for="filter-field" style="justify-content:flex-start">
-                                            To date
+                                            @Resource.To_date
                                         </label>
                                         <input class="form-control" type="date" id="pay-his-end-date" />
                                     </div>
                                     <div style="display:inline-block; margin-left: 16px;">
-                                        <button class="btn btn-card-purple" onclick="bindPaymentHistoryTabulator()" style="font-size: 14px;">Filter</button>
+                                        <button class="btn btn-card-purple" onclick="bindPaymentHistoryTabulator()" style="font-size: 14px;">@Resource.Filter</button>
                                     </div>
                                 </form>
                             </div>
@@ -341,7 +341,7 @@
                         <div class="loader">
                             <i class="fa fa-spinner fa-pulse fa-fw"> </i>
                             <div>
-                                Loading Form Tabulator...
+                                @Resource.Loading_Form_Tabulator...
                             </div>
                         </div>
                     </div>
@@ -360,7 +360,7 @@
         <div class="row">
             <div class="col-md-12">
                 <div class="bredcrump">
-                    <span><i class="fa fa-arrow-circle-o-left" onclick="showSubscriptionDashboardSection();" aria-hidden="true" style="font-size: 23px; color: black; position: absolute; margin-left: -26px; margin-top: -2px;"></i></span> <span><a href="javascript:void(0)" class="lbl-user-name">Company name</a></span> <span>/ <a href="javascript:void(0)" onclick="showSubscriptionDashboardSection()">@Resource.Subscription @Resource.Dashboard</span></a> <span><a href="javascript:void(0)">/ @Resource.Subscription_Plans</a> </span>
+                    <span><i class="fa fa-arrow-circle-o-left" onclick="showSubscriptionDashboardSection();" aria-hidden="true" style="font-size: 23px; color: black; position: absolute; margin-left: -26px; margin-top: -2px;"></i></span> <span><a href="javascript:void(0)" class="lbl-user-name">@Resource.Company name</a></span> <span>/ <a href="javascript:void(0)" onclick="showSubscriptionDashboardSection()">@Resource.Subscription @Resource.Dashboard</span></a> <span><a href="javascript:void(0)">/ @Resource.Subscription_Plans</a> </span>
                 </div>
             </div>
         </div>
@@ -375,8 +375,8 @@
 
                     <label class="slider">
                         <input type="checkbox" checked class="d-none" name="Is_Monthly_Check" id="Is_Monthly_Check" />
-                        <label data-check-value="month" for="Is_Monthly_Check">Monthly</label>
-                        <label class="active" data-check-value="year" for="Is_Monthly_Check">Yearly</label>
+                        <label data-check-value="month" for="Is_Monthly_Check">@Resource.Monthly</label>
+                        <label class="active" data-check-value="year" for="Is_Monthly_Check">@Resource.Yearly</label>
                     </label>
                 </div>
             </div>
@@ -502,11 +502,11 @@
             <span type="button" onclick="closePaymentMethodModal()" style=" position: absolute; font-size: 30px; right: 20px; top: 16px; font-weight: bold; z-index: 999;">&times;</span>
 
             <div class="modal-body">
-                <h3 style="font-size: 24px; color: #4b4b4b;">Update your payment method</h3>
+                <h3 style="font-size: 24px; color: #4b4b4b;">@Resource.Update_your_payment_method</h3>
 
                 <ul class="nav nav-tabs" id="myTab" role="tablist">
                     <li class="nav-item" role="presentation">
-                        <button class="nav-link active" id="home-tab" data-bs-toggle="tab" data-bs-target="#stripe-tab-update" type="button" role="tab" aria-controls="home" aria-selected="true">Stripe</button>
+                        <button class="nav-link active" id="home-tab" data-bs-toggle="tab" data-bs-target="#stripe-tab-update" type="button" role="tab" aria-controls="home" aria-selected="true">@Resource.Stripe</button>
                     </li>
                     @*<li class="nav-item" role="presentation">
                             <button class="nav-link" id="profile-tab" data-bs-toggle="tab" data-bs-target="#paypal-tab-update" type="button" role="tab" aria-controls="profile" aria-selected="false">Paypal</button>
@@ -515,7 +515,7 @@
                 <div class="tab-content">
                     <div class="tab-pane fade show active" id="stripe-tab-update" role="tabpanel" aria-labelledby="stripe-tab">
                         <div id="crd-wraper-2">
-                            <h4 class="pt-5" style="color: #4b4b4b;">Existing card details</h4>
+                            <h4 class="pt-5" style="color: #4b4b4b;">@Resource.Existing_card_details</h4>
 
                             <div class="credit-card">
                                 <div class="d-flex justify-content-between">
@@ -530,7 +530,7 @@
                                     <div class="card-info">
                                         <div class="card-number" id="card-number"></div>
                                         <div class="card-expiration">
-                                            <label>Expires</label>
+                                            <label>@Resource.Expires</label>
                                             <div id="card-expiration"></div>
                                         </div>
                                     </div>
@@ -538,17 +538,17 @@
                             </div>
                         </div>
 
-                        <h4 class="pt-5" style="color: #4b4b4b;">Enter new card details</h4>
+                        <h4 class="pt-5" style="color: #4b4b4b;">@Resource.Enter_new_card_details</h4>
 
                         <form class="form-horizontal" id="final-payment-form">
 
                             <input name="COMPANY_ID" style="display:none;" readonly value="" />
                             <div id="card-details-contianer"></div>
                             <div style="font-size: smaller;">
-                                Your new payment method will be used in your active subscription created through stripe (If any).
+                               @Resource.Your_new_payment_method_will_be_used_in_your_active_subscription_created_through_stripe_If_any
                             </div>
                             <br />
-                            <button type="submit" class="btn btn-card-purple" style="width: 100%;"><i class="fa fa-plus" aria-hidden="true"></i> Update card details</button>
+                            <button type="submit" class="btn btn-card-purple" style="width: 100%;"><i class="fa fa-plus" aria-hidden="true"></i>@Resource.Update_card_details</button>
                         </form>
                     </div>
                     <!--<div class="tab-pane fade" id="paypal-tab-update" role="tabpanel" aria-labelledby="paypal-tab">
