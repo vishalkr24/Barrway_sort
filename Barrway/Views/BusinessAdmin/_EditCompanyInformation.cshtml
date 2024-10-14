@@ -128,13 +128,13 @@
 
     <div class="row form-group">
         <div class="col-md-6 mt-5">
-            <label>@Resource.Company_Name (English)</label>
+            <label>@Resource.Company_name (English)</label>
             @Html.TextBoxFor(model => model.COMPANY_NAME_ENGLISH, new { @class = "form-control", @placeholder = "Company Name English", @required = "true" })
             @Html.ValidationMessageFor(model => model.COMPANY_NAME_ENGLISH, "", new { @class = "invalid-feedback-2" })
 
         </div>
         <div class="col-md-6 mt-5">
-            <label>@Resource.Company_Name (Chinese)</label>
+            <label>@Resource.Company_name (Chinese)</label>
             @Html.TextBoxFor(model => model.COMPANY_NAME_CHINESE, new { @class = "form-control", @placeholder = "Company Name Chinese", @required = "true" })
             @Html.ValidationMessageFor(model => model.COMPANY_NAME_CHINESE, "", new { @class = "invalid-feedback-2" })
         </div>
