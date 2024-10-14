@@ -567,9 +567,6 @@
   <data name="Company Master" xml:space="preserve">
     <value>公司列表</value>
   </data>
-  <data name="Company Name" xml:space="preserve">
-    <value>公司名稱</value>
-  </data>
   <data name="Company Package" xml:space="preserve">
     <value>公司套餐</value>
   </data>
@@ -593,6 +590,9 @@
   </data>
   <data name="Company_Dashboard" xml:space="preserve">
     <value>Company Dashboard</value>
+  </data>
+  <data name="Company_name" xml:space="preserve">
+    <value>公司名稱</value>
   </data>
   <data name="Company_name_english_is_already_exist" xml:space="preserve">
     <value>Company name english is already exist!</value>
