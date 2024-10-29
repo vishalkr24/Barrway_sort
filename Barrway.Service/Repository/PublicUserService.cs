@@ -3065,11 +3065,29 @@ where led.LEDGER_TYPE = 'COIN' and ord.ORDER_TYPE = 'PACKAGE' and led.USER_ID = 
                         else
                         {
                             IsServicePaid = false;
+                            if (!string.IsNullOrEmpty(service[0]["fees_1"]?.ToString()))
+                            {
+                                ServiceFees = Convert.ToDouble(service[0]["fees_1"]);
+                            }
+                            else
+                            {
+                                ServiceFees = 0;
+                            }
+                                    
+                        }
+                    }
+                    else
+                    {
+                        IsServicePaid = false;
+                        if (!string.IsNullOrEmpty(service[0]["fees_1"]?.ToString()))
+                        {
+                            ServiceFees = Convert.ToDouble(service[0]["fees_1"]);
+                        }
+                        else
+                        {
                             ServiceFees = 0;
                         }
                     }
-
-                    
 
                     if (IsServicePaid)
                     {
