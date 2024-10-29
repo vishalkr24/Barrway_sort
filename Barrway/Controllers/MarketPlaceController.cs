@@ -118,8 +118,14 @@ namespace Barrway.Controllers
                 var JsonTags = company.TAGS;
                 if (JsonTags != null)
                 {
-                    List<TagsObject> Tagobjects = JsonConvert.DeserializeObject<List<TagsObject>>(JsonTags);
-                    company.TAGs = Tagobjects;
+                    try
+                    {
+                        List<TagsObject> Tagobjects = JsonConvert.DeserializeObject<List<TagsObject>>(JsonTags);
+                        company.TAGs = Tagobjects;
+                    }catch(Exception ex)
+                    {
+                        company.TAGs = new List<TagsObject>();
+                    }
                 }
             });
             return View(featuredCompany);
