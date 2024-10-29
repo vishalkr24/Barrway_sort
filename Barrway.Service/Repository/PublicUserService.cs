@@ -2995,7 +2995,7 @@ where led.LEDGER_TYPE = 'COIN' and ord.ORDER_TYPE = 'PACKAGE' and led.USER_ID = 
                     }
 
                     var balance = await GetUserCoinBalance(UserId, CompanyCode, CalendarCode);
-                    var service = await sqlFunction.ExecuteSqlQuery("select fees_1, IS_SERVICE_PAID from SERVICE_MASTER_1933 where Id = " + ServiceId);
+                    var service = await sqlFunction.ExecuteSqlQuery("select fees_1, IS_SERVICE_PAID, NEED_ONLINE_PAYMENT from SERVICE_MASTER_1933 where Id = " + ServiceId);
                     var calendar = await sqlFunction.ExecuteSqlQuery($@"select cmp.COMPANY_NAME_ENGLISH, cal.* from BUSINESS_CALENDAR_MASTER_1925 cal
                                                                     join BUSINESS_COMPANY_MASTER_1924 cmp on cmp.COMPANY_CODE = cal.COMPANY_CODE where cal.CALENDAR_CODE = '{CalendarCode}'");
 
@@ -3003,34 +3003,51 @@ where led.LEDGER_TYPE = 'COIN' and ord.ORDER_TYPE = 'PACKAGE' and led.USER_ID = 
 
                     bool IsServicePaid = false;
                     double ServiceFees = 0;
-                    if (service.Count() > 0 && !string.IsNullOrEmpty(service[0]["IS_SERVICE_PAID"]?.ToString()))
+
+                    if (!string.IsNullOrEmpty(service[0]["NEED_ONLINE_PAYMENT"]?.ToString()))
                     {
-                        if (service[0]["IS_SERVICE_PAID"]?.ToString() == "Y")
+                        if (service[0]["NEED_ONLINE_PAYMENT"]?.ToString() == "Y")
                         {
-                            if (!string.IsNullOrEmpty(service[0]["fees_1"]?.ToString()))
+                            if (service.Count() > 0 && !string.IsNullOrEmpty(service[0]["IS_SERVICE_PAID"]?.ToString()))
                             {
-                                if (Convert.ToInt32(service[0]["fees_1"]) > 0)
+                                if (service[0]["IS_SERVICE_PAID"]?.ToString() == "Y")
                                 {
-                                    IsServicePaid = true;
-
-                                    if (calendar.FirstOrDefault()["CALENDAR_CATEGORY_ID"]?.ToString() == "4" && calendar.FirstOrDefault()["CALENDAR_TYPE"]?.ToString() == "2")
+                                    if (!string.IsNullOrEmpty(service[0]["fees_1"]?.ToString()))
                                     {
-                                        ServiceFees = Convert.ToDouble(service[0]["fees_1"]);
-
-                                        if (TimeRange != null)
+                                        if (Convert.ToInt32(service[0]["fees_1"]) > 0)
                                         {
-                                            if (!string.IsNullOrEmpty(TimeRange.start) && !string.IsNullOrEmpty(TimeRange.end))
-                                            {
-                                                TimeSpan timeDifference = Convert.ToDateTime(TimeRange.end) - Convert.ToDateTime(TimeRange.start);
-                                                double hoursDifference = timeDifference.TotalHours;
+                                            IsServicePaid = true;
 
-                                                ServiceFees = ServiceFees * hoursDifference;
+                                            if (calendar.FirstOrDefault()["CALENDAR_CATEGORY_ID"]?.ToString() == "4" && calendar.FirstOrDefault()["CALENDAR_TYPE"]?.ToString() == "2")
+                                            {
+                                                ServiceFees = Convert.ToDouble(service[0]["fees_1"]);
+
+                                                if (TimeRange != null)
+                                                {
+                                                    if (!string.IsNullOrEmpty(TimeRange.start) && !string.IsNullOrEmpty(TimeRange.end))
+                                                    {
+                                                        TimeSpan timeDifference = Convert.ToDateTime(TimeRange.end) - Convert.ToDateTime(TimeRange.start);
+                                                        double hoursDifference = timeDifference.TotalHours;
+
+                                                        ServiceFees = ServiceFees * hoursDifference;
+                                                    }
+                                                }
                                             }
+                                            else
+                                            {
+                                                ServiceFees = Convert.ToInt32(service[0]["fees_1"]);
+                                            }
+                                        }
+                                        else
+                                        {
+                                            IsServicePaid = false;
+                                            ServiceFees = 0;
                                         }
                                     }
                                     else
                                     {
-                                        ServiceFees = Convert.ToInt32(service[0]["fees_1"]);
+                                        IsServicePaid = false;
+                                        ServiceFees = 0;
                                     }
                                 }
                                 else
@@ -3051,11 +3068,8 @@ where led.LEDGER_TYPE = 'COIN' and ord.ORDER_TYPE = 'PACKAGE' and led.USER_ID = 
                             ServiceFees = 0;
                         }
                     }
-                    else
-                    {
-                        IsServicePaid = false;
-                        ServiceFees = 0;
-                    }
+
+                    
 
                     if (IsServicePaid)
                     {
