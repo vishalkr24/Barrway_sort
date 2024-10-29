@@ -378,7 +378,7 @@
                 {
                     title: 'PRINT', field: 'ORDER_NO', formatter: function (cell, formatter) {
                         let ORDER_NO = cell.getData().ORDER_NO;
-                        return `<a href='/report/printinvoice?orderno=${ORDER_NO}' target='_blank' class='btn btn-info'>Print</a>`;
+                        return `<a href='/report/printinvoice?orderno=${ORDER_NO}' target='_blank' class='btn btn-primary text-light'>Print</a>`;
                     }
                 },
                 { title: 'PAYMENT ID', field: 'ORDER_NO', headerFilter: "input" },
