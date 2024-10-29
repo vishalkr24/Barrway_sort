@@ -2360,19 +2360,19 @@ FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
         //        if (string.IsNullOrEmpty(model.CARD_TYPE))
         //        {
         //            //errorList.Add("Choose a card type"); 
-        //            errorList.Add(Barrway.DTO.Resources.Resource.Something_went_wrong); //Resource.Something_went_wrong
+        //            errorList.Add(Barrway.DTO.Resources.MyResource.Something_went_wrong); //Resource.Something_went_wrong
         //        }
 
         //        if (!string.IsNullOrEmpty(model.CARD_NUMBER) && model.CARD_NUMBER.Length != 16)
         //        {
         //            //errorList.Add("Invalid Card number");
-        //            errorList.Add(Barrway.DTO.Resources.Resource.Invalid_Card_number);
+        //            errorList.Add(Barrway.DTO.Resources.MyResource.Invalid_Card_number);
         //        }
 
         //        if (!string.IsNullOrEmpty(model.CARD_CVV) && model.CARD_CVV.Length > 3)
         //        {
         //            //errorList.Add("Invalid Cvv"); 
-        //            errorList.Add(Barrway.DTO.Resources.Resource.Invalid_Cvv); 
+        //            errorList.Add(Barrway.DTO.Resources.MyResource.Invalid_Cvv); 
         //        }
 
         //        if (!string.IsNullOrEmpty(model.CARD_EXPIRY_DATE) && model.CARD_EXPIRY_DATE.Contains("/"))
@@ -2386,13 +2386,13 @@ FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
         //                {
         //                    errorList = new List<string>();
         //                    //errorList.Add("Looks like the card is expired!");
-        //                    errorList.Add(Barrway.DTO.Resources.Resource.Looks_like_the_card_is_expired);  //Looks_like_the_card_is_expired
+        //                    errorList.Add(Barrway.DTO.Resources.MyResource.Looks_like_the_card_is_expired);  //Looks_like_the_card_is_expired
         //                }
         //            }
         //            catch (Exception ex)
         //            {
         //                //errorList.Add("Invalid Expiry date");
-        //                errorList.Add(Barrway.DTO.Resources.Resource.Invalid_Expiry_date);
+        //                errorList.Add(Barrway.DTO.Resources.MyResource.Invalid_Expiry_date);
         //            }
         //        }
 

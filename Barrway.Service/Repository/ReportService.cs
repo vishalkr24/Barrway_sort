@@ -454,9 +454,9 @@ namespace Barrway.Service.Repository
                                 VALUES";
                 foreach (var item2 in resultCalendarWhise.GroupBy(x => x.CALENDAR_CODE))
                 {
-                    decimal? CLR_TOTAL_PAYMENT = item.Sum(x => x.TOTAL_PAYMENT);
-                    decimal? CLR_TOTAL_COMPANY_PAYMENT = item.Sum(x => x.TOTAL_COMPANY_PAYMENT);
-                    decimal? CLR_TOTAL_BARRWAY_PAYMENT = item.Sum(x => x.TOTAL_BARRWAY_PAYMENT);
+                    decimal? CLR_TOTAL_PAYMENT = item2.Sum(x => x.TOTAL_PAYMENT);
+                    decimal? CLR_TOTAL_COMPANY_PAYMENT = item2.Sum(x => x.TOTAL_COMPANY_PAYMENT);
+                    decimal? CLR_TOTAL_BARRWAY_PAYMENT = item2.Sum(x => x.TOTAL_BARRWAY_PAYMENT);
                     sqlString += $@" ('{formgroupkey}' ,2359 ,30314 ,0 ,0 ,0 ,0 ,0 ,0 ,NULL ,@InvoiceNo ,getdate() ,getdate(),NULL ,NULL ,'{item2.Key}' ,{CLR_TOTAL_PAYMENT}
                                   ,{CLR_TOTAL_COMPANY_PAYMENT},{CLR_TOTAL_BARRWAY_PAYMENT}),";
                 }
