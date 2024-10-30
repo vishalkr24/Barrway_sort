@@ -28,7 +28,7 @@ namespace Barrway.Service.Repository
             using (var db = new SqlConnection(connectionString))
             {
                 await db.OpenAsync();
-                affectedRows = await db.ExecuteAsync(sqlQuery);
+                affectedRows = await db.ExecuteAsync(sqlQuery, null, null, 520);
             }
             return affectedRows;
         }
