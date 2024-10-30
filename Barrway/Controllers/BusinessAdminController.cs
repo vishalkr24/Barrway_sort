@@ -31,6 +31,7 @@ using System.Reactive.Joins;
 using Barrway.Configuration;
 using Barrway.DTO.Paypal.Responses;
 using System.Numerics;
+using System.Configuration;
 
 
 namespace Barrway.Controllers
@@ -1775,6 +1776,49 @@ namespace Barrway.Controllers
                 ViewBag.PageId = 2;
                 TempData["ErrorMessage"] = Resource.Remove_single_quote_from_the_contentand_Try_again; //"Remove single quote from the content and Try again!";
                 return RedirectToAction("ManageCompanyWebsite", new { CompanyId = model.Id, PId = 2 });
+            }
+        }
+
+        [HttpPost]
+        public ActionResult UploadServiceTinyMCEFile(HttpPostedFileBase file, string companyCode)
+        {
+            // Check if a file is uploaded
+            if (file != null && file.ContentLength > 0)
+            {
+                try
+                {
+                    // Define the folder to save the file
+                    var uploadPath = Server.MapPath("~/UploadCompany/UploadService/");
+
+                    // Create the folder if it doesn't exist
+                    if (!Directory.Exists(uploadPath))
+                    {
+                        Directory.CreateDirectory(uploadPath);
+                    }
+
+                    // Create a unique file name
+                    var fileName = Path.GetFileName(file.FileName);
+                    var uniqueFileName = Guid.NewGuid() + "_" + fileName;
+
+                    // Combine the folder path and file name
+                    var filePath = Path.Combine(uploadPath, uniqueFileName);
+
+                    // Save the file to the server
+                    file.SaveAs(filePath);
+
+                    // Optionally, you can return the path or a success message
+                    return Json(new { success = true, filePath = "/UploadCompany/UploadService/" + uniqueFileName });
+                }
+                catch (Exception ex)
+                {
+                    // Handle exceptions
+                    return Json(new { success = false, message = ex.Message });
+                }
+            }
+            else
+            {
+                // Return an error message if no file was uploaded
+                return Json(new { success = false, message = "No file uploaded." });
             }
         }
 

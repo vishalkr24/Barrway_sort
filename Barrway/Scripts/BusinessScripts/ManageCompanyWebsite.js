@@ -3,8 +3,8 @@
 
     renderPage($("#pageCheckId").val());
     setSliderState();
-    $("input[name=Is_Published]").on("change", function () {        
-        if ($("input[name=Is_Published]").is(":checked") ==true) {           
+    $("input[name=Is_Published]").on("change", function () {
+        if ($("input[name=Is_Published]").is(":checked") == true) {
             $(".slider label[data-check-value=N]").addClass("active");
             $(".slider label[data-check-value=Y]").removeClass("active");
             var form = $('#CompanyWebsite');
@@ -25,7 +25,7 @@
 
             Swal.fire({
                 icon: "info",
-                title:"Once you unpublish, your website won't be visible to visitors. You can always publish it again by clicking [Publish] button.",
+                title: "Once you unpublish, your website won't be visible to visitors. You can always publish it again by clicking [Publish] button.",
                 showConfirmButton: true,
                 showCancelButton: true,
             }).then(function (check) {
@@ -38,15 +38,56 @@
                 }
             });
 
-            
+
         }
     })
 
-   // $("input[name=Is_Published]").trigger("change");
+    // $("input[name=Is_Published]").trigger("change");
 
     var companyId = localStorage.getItem("COMPANY_ID");
 
     setTimeout(function () {
+
+        const example_image_upload_handler = (blobInfo, progress) => new Promise((resolve, reject) => {
+            const xhr = new XMLHttpRequest();
+            xhr.withCredentials = false;
+            xhr.open('POST', '/BusinessAdmin/UploadServiceTinyMCEFile');
+
+            xhr.upload.onprogress = (e) => {
+                progress(e.loaded / e.total * 100);
+            };
+
+            xhr.onload = () => {
+                if (xhr.status === 403) {
+                    reject({ message: 'HTTP Error: ' + xhr.status, remove: true });
+                    return;
+                }
+
+                if (xhr.status < 200 || xhr.status >= 300) {
+                    reject('HTTP Error: ' + xhr.status);
+                    return;
+                }
+
+                const json = JSON.parse(xhr.responseText);
+
+                if (!json || typeof json.filePath != 'string') {
+                    reject('Invalid JSON: ' + xhr.responseText);
+                    return;
+                }
+                debugger;
+                resolve(json.filePath);
+            };
+
+            xhr.onerror = () => {
+                reject('Image upload failed due to a XHR Transport error. Code: ' + xhr.status);
+            };
+
+            const formData = new FormData();
+            formData.append('file', blobInfo.blob(), blobInfo.filename());
+
+            xhr.send(formData);
+        });
+
         tinymce.init({
             selector: 'textarea#COMPANY_SERVICE',
             plugins: 'preview importcss searchreplace autolink autosave save directionality code visualblocks visualchars fullscreen image link media template codesample table charmap pagebreak nonbreaking anchor insertdatetime advlist lists wordcount help charmap quickbars emoticons',
@@ -103,12 +144,13 @@
             noneditable_class: 'mceNonEditable',
             toolbar_mode: 'sliding',
             contextmenu: 'link image table',
-
+            automatic_uploads: true,
+            images_upload_handler: example_image_upload_handler
         });
     }, 500);
     setCountryData();
     /*setCompanyCategory();*/
-  
+
 
     SetCompanyDetails(companyId);
     SetCompanyPackageDetails(companyId);
@@ -125,15 +167,15 @@ function SetCompanyPackageDetails(companyId) {
         data: { CompanyId: companyId },
         dataType: 'json',
         success: function (response) {
-            if (response.Status) {                
-                console.log('Success:', response.Data);                
-            } else {                
-                console.log('Error:', response.Message);                
+            if (response.Status) {
+                console.log('Success:', response.Data);
+            } else {
+                console.log('Error:', response.Message);
             }
         },
-        error: function (xhr, status, error) {            
+        error: function (xhr, status, error) {
             console.error('Server Error:', error);
-            
+
         }
     });
 }
@@ -150,7 +192,7 @@ function setSliderState() {
         $(".slider label[data-check-value=N]").removeClass("active");
     } else if (IsPulished === "N") {
         const checkbox = document.getElementById("Is_Published");
-        checkbox.checked = false;       
+        checkbox.checked = false;
         $('#btn_preview').show();
         $(".slider label[data-check-value=N]").addClass("active");
         $(".slider label[data-check-value=Y]").removeClass("active");
@@ -190,7 +232,7 @@ function submitTemplate() {
                         }
                     });
                 }
-                
+
             }
         })
     } else {
@@ -264,7 +306,7 @@ function Unpublish() {
 
 
 $(document).on("change", "input[name=color-palette]", function () {
-    
+
     var colorId = $(this).attr("id");
     $("#color-palettes .palette").removeClass("active")
     $("#color-palettes input[name=color-palette]").prop("checked", false);
@@ -274,7 +316,7 @@ $(document).on("change", "input[name=color-palette]", function () {
 });
 
 $(document).on("change", "input[name=site-template]", function () {
-    
+
     var colorId = $(this).attr("id");
     $("#site-templates .palette").removeClass("active")
     $("#site-templates input[name=site-template]").prop("checked", false);
@@ -314,7 +356,7 @@ function SetColorPalettes() {
                                                 </div>
                                             </label>`);
             }
-           
+
             counter++;
         })
     }
@@ -327,7 +369,7 @@ function SetColorPalettes() {
         $("label[data-template-id=t" + colorId + "] .palette").addClass("active");
         $("label[data-template-id=t" + colorId + "] input[name=site-template]").prop("checked", true);
     }
-    
+
 }
 
 $(document).on("change", "#COUNTRY_ID", function () {
@@ -473,7 +515,7 @@ function renderPage(pageName) {
 function SetCompanyDetails(companyId) {
     var data = getSingleCompanyByCompanyId(companyId);
 
-    console.log(companyId,"companyId");
+    console.log(companyId, "companyId");
     console.log(data);
 
     $("#COMPANY_NAME_ENGLISH").val(data.Data.COMPANY_NAME_ENGLISH);
@@ -597,12 +639,12 @@ function savePhotoAlbum() {
                 $("#photoAlbumForm_ALBUM_PHOTO_PATH").val("");
                 $("#ALBUM_PHOTO_NAME").text("");
                 $("#ALBUM_PHOTO_ERROR").hide();
-                $("#uploadPhotoModal").modal("hide");               
+                $("#uploadPhotoModal").modal("hide");
                 $(".upload").empty();
                 setCompanyPhotoAlbum();
             } else {
                 console.log(result);
-                
+
             }
         },
         error: function (err) {
