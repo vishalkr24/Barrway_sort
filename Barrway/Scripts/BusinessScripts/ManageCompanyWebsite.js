@@ -75,6 +75,7 @@
                     return;
                 }
                 debugger;
+                
                 resolve(json.filePath);
             };
 
@@ -84,6 +85,7 @@
 
             const formData = new FormData();
             formData.append('file', blobInfo.blob(), blobInfo.filename());
+            formData.append("companyCode", localStorage.getItem("COMPANY_CODE"))
 
             xhr.send(formData);
         });

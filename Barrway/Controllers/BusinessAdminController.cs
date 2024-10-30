@@ -1752,7 +1752,7 @@ namespace Barrway.Controllers
             {
                 BusinessCompanyModel companyModel = new BusinessCompanyModel()
                 {
-                    COMPANY_SERVICE = model.COMPANY_SERVICE,
+                    COMPANY_SERVICE = model.COMPANY_SERVICE.Replace("../UploadCompany/UploadService", "/UploadCompany/UploadService"),
                     Id = model.Id
                 };
 
@@ -1788,7 +1788,7 @@ namespace Barrway.Controllers
                 try
                 {
                     // Define the folder to save the file
-                    var uploadPath = Server.MapPath("~/UploadCompany/UploadService/");
+                    var uploadPath = Server.MapPath("~/UploadCompany/UploadService/" + companyCode + "/");
 
                     // Create the folder if it doesn't exist
                     if (!Directory.Exists(uploadPath))
@@ -1806,8 +1806,10 @@ namespace Barrway.Controllers
                     // Save the file to the server
                     file.SaveAs(filePath);
 
+                    string finalPath = $"{Request.Url.Scheme}://{Request.Url.Authority}{Url.Content($"/UploadCompany/UploadService/{companyCode}/{uniqueFileName}")}";
+
                     // Optionally, you can return the path or a success message
-                    return Json(new { success = true, filePath = "/UploadCompany/UploadService/" + uniqueFileName });
+                    return Json(new { success = true, filePath = finalPath });
                 }
                 catch (Exception ex)
                 {
