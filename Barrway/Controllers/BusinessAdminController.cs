@@ -2634,16 +2634,24 @@ namespace Barrway.Controllers
                         if (!string.IsNullOrEmpty(userDetails.Data["STRIPE_SUBSCRIPTION_ID"]?.ToString()))
                         {
                             var subscriptionService = new SubscriptionService();
-                            Subscription subscription = subscriptionService.Get(userDetails.Data["STRIPE_SUBSCRIPTION_ID"]?.ToString());
+                            try
+                            {
+                                Subscription subscription = subscriptionService.Get(userDetails.Data["STRIPE_SUBSCRIPTION_ID"]?.ToString());
 
-                            if (subscription.Status == "active" || subscription.Status == "trialing")
-                            {
-                                subscriptionData.SUBSCRIPTION_STATUS = "Auto debit Active";
+                                if (subscription.Status == "active" || subscription.Status == "trialing")
+                                {
+                                    subscriptionData.SUBSCRIPTION_STATUS = "Auto debit Active";
+                                }
+                                else
+                                {
+                                    subscriptionData.SUBSCRIPTION_STATUS = "Auto debit Cancelled";
+                                }
                             }
-                            else
+                            catch (Exception ex)
                             {
-                                subscriptionData.SUBSCRIPTION_STATUS = "Auto debit Cancelled";
+                                subscriptionData.SUBSCRIPTION_STATUS = "Subscription Expired";
                             }
+                            
 
                         }
                     }

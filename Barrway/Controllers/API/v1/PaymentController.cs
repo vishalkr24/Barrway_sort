@@ -192,7 +192,10 @@ namespace Barrway.Controllers.API.v1
                     COMPANY_CODE = PackageData["COMPANY_CODE"].ToString(),
                     CREDIT_COIN = Convert.ToDouble(PackageData["PACKAGE_COIN"]),
                     DEBIT_COIN = 0,
+                    LEDGER_TYPE = "COIN",
+                    TRANSACTION_USER_TYPE = "USER",
                     ORDER_NO = tracker.ORDER_NO,
+                    REFERENCE_ORDER_NO = tracker.ORDER_NO,
                     USER_ID = User.Identity.Name,
                     TRANSACTION_TYPE = "Purchase"
                 };

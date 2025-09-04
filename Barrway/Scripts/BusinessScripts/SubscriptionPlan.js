@@ -379,19 +379,21 @@ function setSubscriptionDashboardData() {
                 }
             }
         }
-
-        if (dashboardData.Data.CARD_NUMBER != null && dashboardData.Data.CARD_NUMBER != "") {
-            $("#lblPaymentMethodAbbr").text(dashboardData.Data.CARD_TYPE + " " + dashboardData.Data.CARD_NUMBER);
-            $("#card-number").text(dashboardData.Data.CARD_NUMBER);
-            $("#lblCardExpiryDate").text(moment(dashboardData.Data.CARD_EXPIRY_DATE, "MM/YYYY").format("YYYY/MM"));
-            $("#card-expiration").text(dashboardData.Data.CARD_EXPIRY_DATE)
-            $("#card-type").text(dashboardData.Data.CARD_TYPE);
-            $("#changePaymentbtn").text("Manage payment methods");
-        } else {
-            $("#crd-wraper").hide();
-            $("#crd-wraper-2").hide();
-            $("#changePaymentbtn").text("Add card details");
+        if (dashboardData.Data != null) {
+            if (dashboardData.Data.CARD_NUMBER != null && dashboardData.Data.CARD_NUMBER != "") {
+                $("#lblPaymentMethodAbbr").text(dashboardData.Data.CARD_TYPE + " " + dashboardData.Data.CARD_NUMBER);
+                $("#card-number").text(dashboardData.Data.CARD_NUMBER);
+                $("#lblCardExpiryDate").text(moment(dashboardData.Data.CARD_EXPIRY_DATE, "MM/YYYY").format("YYYY/MM"));
+                $("#card-expiration").text(dashboardData.Data.CARD_EXPIRY_DATE)
+                $("#card-type").text(dashboardData.Data.CARD_TYPE);
+                $("#changePaymentbtn").text("Manage payment methods");
+            } else {
+                $("#crd-wraper").hide();
+                $("#crd-wraper-2").hide();
+                $("#changePaymentbtn").text("Add card details");
+            }
         }
+        
 
         if (dashboardData.Data.PAYPAL_CARD_NUMBER != null && dashboardData.Data.PAYPAL_CARD_NUMBER != "") {
             $("#card-number-paypal").text(dashboardData.Data.PAYPAL_CARD_NUMBER);

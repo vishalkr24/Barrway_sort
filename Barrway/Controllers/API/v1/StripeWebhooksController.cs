@@ -47,7 +47,7 @@ namespace Barrway.Controllers.API.v1
         private static readonly Logger logger = LogManager.GetCurrentClassLogger();
 
         //private const string endpointSecret = "whsec_c8700430c2e5ac4ae0c7ce7fb542783e8ace603bcc7e78f7158f3eec7af61e4c"; // for local testing
-        private const string endpointSecret = "whsec_84FdcmrV6HuZNY2RATgKyYIWMnTVzgXg"; // for live
+        private const string endpointSecret = "whsec_3WOVFPpslJUDDwzLGRkCP4ZCrb80Zpxs"; // for live
 
         public StripeWebhooksController(IBusinessUserService businessUserService, IMasterService masterService, ISqlFunction sqlFunction, IPublicUserService publicUserService)
         {
