@@ -101,9 +101,10 @@ namespace Barrway.Controllers.API.v1
             string OrderNo = model.ORDER_NO;
 
             var PackageData = await mobileAPIService.GetSingleCalendarPackage(model.Id);
+            var userDetails = await publicUserService.GetSinglePublicUserAccount(UserIdentity.UserName);
 
             PackageData.Data.Add("OrderNo", OrderNo);
-
+            
             try
             {
                 var temp = JsonConvert.SerializeObject(PackageData.Data);
@@ -121,6 +122,8 @@ namespace Barrway.Controllers.API.v1
                     {
                         Enabled = true,
                     },
+                    Description = "Payment Created",
+                    Customer = userDetails.Data["STRIPE_CUSTOMER_ID"]?.ToString(),
                 };
                 var service = new PaymentIntentService();
                 PaymentIntent p_intent = service.Create(options);
@@ -359,6 +362,7 @@ namespace Barrway.Controllers.API.v1
             string OrderNo = model.ORDER_NO;
 
             var orderResult = await mobileAPIService.GetSingleOrderDetails(model.ORDER_NO);
+            var userDetails = await publicUserService.GetSinglePublicUserAccount(UserIdentity.UserName);
 
             var currentOrder = orderResult.Data as IDictionary<string, object>;
 
@@ -414,6 +418,8 @@ namespace Barrway.Controllers.API.v1
                     {
                         Enabled = true,
                     },
+                    Description = "Payment Created",
+                    Customer = userDetails.Data["STRIPE_CUSTOMER_ID"]?.ToString(),
                 };
                 var service = new PaymentIntentService();
                 PaymentIntent p_intent = service.Create(options);
