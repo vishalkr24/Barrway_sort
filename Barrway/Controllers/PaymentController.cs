@@ -185,10 +185,8 @@ namespace Barrway.Controllers
                 EventData = await publicUserService.GetSingleEventDetails(model.SLOT_ID);
             }
 
-            var orderDetails = (await businessUserService.GetSingleBusinessOrder(OrderNo)).Data;
-
             EventData.Data.Add("OrderNo", OrderNo);
-            EventData.Data.Add("PlanName", orderDetails["PLAN_NAME"]);
+            EventData.Data.Add("PlanName", "Booking");
             EventData.Data.Add("OrderType", model.ORDER_TYPE);
             EventData.Data["start"] = data.start;
             EventData.Data["end"] = data.end;

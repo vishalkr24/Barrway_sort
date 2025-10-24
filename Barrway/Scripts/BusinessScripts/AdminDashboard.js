@@ -1,4 +1,5 @@
 ﻿$(document).ready(function () {
+    debugger;
     if (getUserRole() == "BUSINESS_USER" || getUserRole() == "GENERAL_USER") {
         setPageStatus();
     } else {
