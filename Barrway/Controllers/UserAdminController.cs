@@ -342,7 +342,7 @@ namespace Barrway.Controllers
                     SCH_RESOURCE = model.resources
                 });
 
-                string max_cap = null;
+                string max_cap = "0";
 
                 if (!string.IsNullOrEmpty(model.activities) && model.activities != "0")
                 {

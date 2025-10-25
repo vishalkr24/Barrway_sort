@@ -445,12 +445,12 @@
                 IS_UPLOAD_REQUIRED: $scope.IS_UPLOAD_REQUIRED,
                 UPLOAD_TIME: $scope.UPLOAD_TIME
             }
-
+            
             if ($scope.validateSchedularForm() && $scope.validateForm('DOWNLOADABLE_ATTACHMENT')) {
                 //data = JSON.stringify(data);
 
                 if ($scope.ViewName == "S3D" || $scope.ViewName == "S3E" || $scope.ViewName == "S3G") {
-                    data.SCH_RESOURCE = null;
+                    data.SCH_RESOURCE = -1;
                 }
 
                 if ($scope.ViewName == "S3H") {

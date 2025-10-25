@@ -91,7 +91,8 @@ $(document).ready(async function () {
 
     if (calendarDetails["CALENDAR_CATEGORY_ID"] == "4" && calendarDetails["CALENDAR_TYPE"] == "3") {
         is5CType = true;
-        $("#year-view-nav").show();
+        //$("#year-view-nav").show();
+        $("#year-view-nav").hide();
     }
     else {
         is5CType = false;
@@ -3406,12 +3407,12 @@ async function rendarPopupCalendar(assignDate) {
                                         success: function (additionalFormResponse) {
                                             if (additionalFormResponse.Status) {
                                                 // ------- Additional form already filled no need to fill ------- //
-
+                                                debugger;
                                                 if (response.Status) {
                                                     if (check == true) {
-                                                        invokeBookingService(star, end, bgevent);
+                                                        invokeBookingService(start, end, bgevent);
                                                     } else if (check === "other") {
-                                                        buyEventDynamic(eventData.Id ,eventData.start, eventData.end);
+                                                        buyEventDynamic(eventData.Id, start, end);
                                                     }
                                                 } else {
                                                     if (check == true) {
@@ -3434,7 +3435,7 @@ async function rendarPopupCalendar(assignDate) {
                                                 angular.element($("#AdditionalDetailsFormModal")).scope().selectEventDetails = $scope.selectEventDetails;
                                                 angular.element($("#AdditionalDetailsFormModal")).scope().EventType = "EVENT";
                                                 angular.element($("#AdditionalDetailsFormModal")).scope().bgEventDetails = {
-                                                    start: star,
+                                                    start: start,
                                                     end: end,
                                                     bgevent: bgevent
                                                 };
@@ -3493,9 +3494,9 @@ async function rendarPopupCalendar(assignDate) {
 
 }
 
-function invokeBookingService(star, end, bgevent) {
+function invokeBookingService(start, end, bgevent) {
     var data = {
-        "start": star,
+        "start": start,
         "end": end,
         "companyCode": COMPANY_CODE,
         "calendarCode": CALENDAR_CODE,
@@ -3530,8 +3531,8 @@ function invokeBookingService(star, end, bgevent) {
     })
 }
 
-function buyEventDynamic(EventId, start, end) {
-
+function buyEventDynamic(EventId, startTime, endTime) {
+    debugger;
     $.ajax({
         url: "/Account/CheckPublicUserLogin",
         type: "POST",
@@ -3581,8 +3582,8 @@ function buyEventDynamic(EventId, start, end) {
                     if (confirm) {
                         $("#txtPackageName").val(EventId);
                         $("#txtEventType").val("2");
-                        $("#txtStart").val(moment(start).format("YYYY-MM-DD HH:mm"))
-                        $("#txtEnd").val(moment(end).format("YYYY-MM-DD HH:mm"))
+                        $("#txtStart").val(moment(startTime).format("YYYY-MM-DD HH:mm"))
+                        $("#txtEnd").val(moment(endTime).format("YYYY-MM-DD HH:mm"))
                         $("#paymentForm").submit();
                     }
                 })
