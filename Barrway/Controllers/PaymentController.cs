@@ -1786,10 +1786,28 @@ namespace Barrway.Controllers
 
             if (userDetails.Status && userDetails.Data != null)
             {
-                if (!string.IsNullOrEmpty(userDetails.Data["STRIPE_DEFAULT_PAYMENT_METHOD_ID"]?.ToString()))
+                string defaultPaymentMethodId = null;
+
+                if (userDetails.Data.ContainsKey("STRIPE_DEFAULT_PAYMENT_METHOD_ID"))
                 {
-                    var service = new PaymentMethodService();
-                    PaymentMethod = service.Get(userDetails.Data["STRIPE_DEFAULT_PAYMENT_METHOD_ID"]?.ToString());
+                    defaultPaymentMethodId = userDetails.Data["STRIPE_DEFAULT_PAYMENT_METHOD_ID"]?.ToString();
+                }
+
+                if (!string.IsNullOrEmpty(defaultPaymentMethodId))
+                {
+                    try
+                    {
+                        var service = new PaymentMethodService();
+                        PaymentMethod = service.Get(defaultPaymentMethodId);
+                    }
+                    catch (StripeException ex)
+                    {
+                        logger.Warn(ex, "Unable to load Stripe default payment method for user {UserId}. PaymentMethodId: {PaymentMethodId}", UserIdentity.UserName, defaultPaymentMethodId);
+                    }
+                    catch (Exception ex)
+                    {
+                        logger.Error(ex, "Unexpected error while loading Stripe default payment method for user {UserId}. PaymentMethodId: {PaymentMethodId}", UserIdentity.UserName, defaultPaymentMethodId);
+                    }
                 }
             }
 
