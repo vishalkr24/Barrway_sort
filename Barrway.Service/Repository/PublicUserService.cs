@@ -1586,7 +1586,7 @@ namespace Barrway.Service.Repository
 
                     bool IsServicePaid = false;
                     int ServiceFees = 0;
-
+                    var a = service[0]["IS_SERVICE_PAID"]?.ToString();
                     if (!string.IsNullOrEmpty(service[0]["IS_SERVICE_PAID"]?.ToString()))
                     {
                         if (service[0]["IS_SERVICE_PAID"]?.ToString() == "Y")
@@ -1619,8 +1619,24 @@ namespace Barrway.Service.Repository
                     }
                     else
                     {
-                        IsServicePaid = false;
-                        ServiceFees = 0;
+                        if (!string.IsNullOrEmpty(service[0]["fees_1"]?.ToString()))
+                        {
+                            if (Convert.ToInt32(service[0]["fees_1"]) > 0)
+                            {
+                                IsServicePaid = true;
+                                ServiceFees = Convert.ToInt32(service[0]["fees_1"]);
+                            }
+                            else
+                            {
+                                IsServicePaid = false;
+                                ServiceFees = 0;
+                            }
+                        }
+                        else
+                        {
+                            IsServicePaid = false;
+                            ServiceFees = 0;
+                        }
                     }
 
 
@@ -1751,7 +1767,20 @@ namespace Barrway.Service.Repository
                             var start = Convert.ToDateTime(eventModal.start);
                             var end = Convert.ToDateTime(eventModal.end);
 
-                            var eventData = new { start = start, end = end, allDay = false, EVENT_TYPE = "BOOKING", description = "", resources = eventModal.resourceId, activities = eventModal.activityId, formGroupKey = formGroupKey }.ToDictionary();
+
+                            var eventData = new
+                            {
+                                start = start,
+                                end = end,
+                                allDay = false,
+                                EVENT_TYPE = "BOOKING",
+                                description = "",
+                                resources = eventModal.resourceId,
+                                activities = eventModal.activityId,
+                                formGroupKey = formGroupKey,
+                                COMPANY_CODE = eventModal.companyCode,
+                                CALENDAR_CODE = eventModal.calendarCode
+                            }.ToDictionary();
                             eventData["resources_" + eventModal.resourceFormId] = eventModal.resourceId;
                             eventData["activities_" + eventModal.activityFormId] = eventModal.activityId;
                             eventData["activities_" + eventModal.otherActivityformId] = eventModal.otherActivityId;

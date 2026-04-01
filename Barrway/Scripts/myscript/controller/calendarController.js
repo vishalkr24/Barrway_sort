@@ -10469,6 +10469,11 @@
 
             /*Company Code and Calendar Code add */
 
+            debugger;
+            if (localStorage.getItem("CALENDAR_CATEGORY_ID") == "4") {
+                temp.push({ "name": "EVENT_TYPE", "value": "SCHEDULE" });
+            }
+
             temp.push({ "name": "COMPANY_CODE", "value": localStorage.getItem("COMPANY_CODE") });
             temp.push({ "name": "CALENDAR_CODE", "value": localStorage.getItem("CALENDAR_CODE") });
             temp.push({ "name": "DOWNLOADABLE_ATTACHMENT", "value": $scope.createEventDetails.DOWNLOADABLE_ATTACHMENT });
