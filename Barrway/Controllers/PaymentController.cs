@@ -2988,7 +2988,7 @@ namespace Barrway.Controllers
             }
             catch (Exception ex)
             {
-
+                logger.Log(LogLevel.Error, ex.Message);
             }
 
             return new HttpStatusCodeResult(303);
