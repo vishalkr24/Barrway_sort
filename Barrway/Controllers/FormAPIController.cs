@@ -378,7 +378,7 @@ namespace Barrway.Controllers
                                 return Json(new AddUpdateDelete() { Status = false, Message = "You have reached the maximum limit of creating Session for this month. Upgrade your Plan to create Sessions." });
                             }
 
-                            var package = await businessUserService.GetCompanyActiveSubscriptionDetails(companyCode);
+                            var package = await businessUserService.GetCompanyActiveSubscriptionDetails(companyCode, User.Identity.Name);
 
                             if (data.action == 1)
                             {

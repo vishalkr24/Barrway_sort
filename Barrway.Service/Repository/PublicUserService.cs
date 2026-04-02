@@ -3013,7 +3013,7 @@ where led.LEDGER_TYPE = 'COIN' and ord.ORDER_TYPE = 'PACKAGE' and led.USER_ID = 
         {
             try
             {
-                var companySubscription = await businessUserService.GetCompanyActiveSubscriptionDetails(CompanyCode);
+                var companySubscription = await businessUserService.GetCompanyActiveSubscriptionDetails(CompanyCode, UserId);
 
                 if (companySubscription.Data != null)
                 {

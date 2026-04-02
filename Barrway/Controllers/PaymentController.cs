@@ -2254,8 +2254,6 @@ namespace Barrway.Controllers
 
                             if (!string.IsNullOrEmpty(companyDetails.Data["STRIPE_CUSTOMER_ID"]?.ToString()))
                             {
-                                var customerService = new CustomerService();
-                                var customer = customerService.Get(companyDetails.Data["STRIPE_CUSTOMER_ID"]?.ToString());
                                 // schedule type subscriptions
                                 var scheduleOptions = new SubscriptionScheduleCreateOptions
                                 {
@@ -3141,7 +3139,7 @@ namespace Barrway.Controllers
         {
             try
             {
-                var cancelResult = await ExecuteCanceSubscription(CompanyId);
+                var cancelResult = await ValidateAndExecuteCanceSubscription(CompanyId);
                 return Json(cancelResult);
             }
             catch (StripeException ex)
@@ -3150,10 +3148,15 @@ namespace Barrway.Controllers
             }
         }
 
-        private async Task<AddUpdateDelete> ExecuteCanceSubscription(string CompanyId)
+        private async Task<AddUpdateDelete> ValidateAndExecuteCanceSubscription(string CompanyId)
         {
             try
             {
+                if (string.IsNullOrEmpty(CompanyId))
+                {
+                    return await ExecuteCancelSubscription();
+                }
+
                 var companyDetails = await businessUserService.GetAllBusinessAssignedUsers(new FormGeneratorDTOs.DTOs.GenerateDynamicFormData(), CompanyId);
 
                 var assignList = companyDetails.Data as List<IDictionary<string, object>>;
@@ -3162,51 +3165,7 @@ namespace Barrway.Controllers
                 {
                     if (assignList.Any(x => x["COMPANY_ID"]?.ToString() == CompanyId && x["ASSIGNED_USER"]?.ToString() == UserIdentity.UserID && x["ROLE_TYPE"]?.ToString() == "SUPERUSER"))
                     {
-                        var userResult = await publicUserService.GetSinglePublicUserAccount(UserIdentity.UserName);
-                        if (!string.IsNullOrEmpty(userResult.Data["STRIPE_SUBSCRIPTION_ID"]?.ToString()))
-                        {
-                            string SubscriptionId = userResult.Data["STRIPE_SUBSCRIPTION_ID"]?.ToString();
-                            var subscriptionService = new SubscriptionService();
-                            var subscription = await subscriptionService.CancelAsync(SubscriptionId);
-
-                            // Check the status of the PaymentIntent
-                            if (subscription.Status == "canceled")
-                            {
-                                return new AddUpdateDelete() { Status = true, Message = "Subscription cancelled successfully!" };
-                            }
-                            else
-                            {
-                                return new AddUpdateDelete { Status = false, Message = "Unable to cancel your subscription. Contact customer support for more details." };
-                            }
-                        }
-
-                        else if (!string.IsNullOrEmpty(userResult.Data["PAYPAL_SUBSCRIPTION_ID"]?.ToString()))
-                        {
-                            var response = await _paypalClient.GetAuthorizationRequest();
-                            _paypalClient.SetToken(response.access_token);
-
-                            string SubscriptionId = userResult.Data["PAYPAL_SUBSCRIPTION_ID"]?.ToString();
-
-                            var cancelSubscriptionResult = await _paypalClient.CancelSubscription(SubscriptionId, new SubscriptionStatusChangeRequest()
-                            {
-                                reason = "user cancelled subscription"
-                            });
-
-                            // Check the status of the PaymentIntent
-                            if (cancelSubscriptionResult)
-                            {
-                                return new AddUpdateDelete() { Status = true, Message = "Subscription cancelled successfully!" };
-                            }
-                            else
-                            {
-                                return new AddUpdateDelete { Status = false, Message = "Unable to cancel your subscription. Contact customer support for more details." };
-                            }
-                        }
-                        else
-                        {
-                            return new AddUpdateDelete() { Status = false, Message = "No active subscriptions found." };
-                        }
-
+                        return await ExecuteCancelSubscription();
                     }
                     else
                     {
@@ -3221,6 +3180,54 @@ namespace Barrway.Controllers
             catch (StripeException ex)
             {
                 return new AddUpdateDelete() { Status = false, Message = "Unable to cancel your subscription. Contact customer support for more details." };
+            }
+        }
+
+        private async Task<AddUpdateDelete> ExecuteCancelSubscription()
+        {
+            var userResult = await publicUserService.GetSinglePublicUserAccount(UserIdentity.UserName);
+            if (!string.IsNullOrEmpty(userResult.Data["STRIPE_SUBSCRIPTION_ID"]?.ToString()))
+            {
+                string SubscriptionId = userResult.Data["STRIPE_SUBSCRIPTION_ID"]?.ToString();
+                var subscriptionService = new SubscriptionService();
+                var subscription = await subscriptionService.CancelAsync(SubscriptionId);
+
+                // Check the status of the PaymentIntent
+                if (subscription.Status == "canceled")
+                {
+                    return new AddUpdateDelete() { Status = true, Message = "Subscription cancelled successfully!" };
+                }
+                else
+                {
+                    return new AddUpdateDelete { Status = false, Message = "Unable to cancel your subscription. Contact customer support for more details." };
+                }
+            }
+
+            else if (!string.IsNullOrEmpty(userResult.Data["PAYPAL_SUBSCRIPTION_ID"]?.ToString()))
+            {
+                var response = await _paypalClient.GetAuthorizationRequest();
+                _paypalClient.SetToken(response.access_token);
+
+                string SubscriptionId = userResult.Data["PAYPAL_SUBSCRIPTION_ID"]?.ToString();
+
+                var cancelSubscriptionResult = await _paypalClient.CancelSubscription(SubscriptionId, new SubscriptionStatusChangeRequest()
+                {
+                    reason = "user cancelled subscription"
+                });
+
+                // Check the status of the PaymentIntent
+                if (cancelSubscriptionResult)
+                {
+                    return new AddUpdateDelete() { Status = true, Message = "Subscription cancelled successfully!" };
+                }
+                else
+                {
+                    return new AddUpdateDelete { Status = false, Message = "Unable to cancel your subscription. Contact customer support for more details." };
+                }
+            }
+            else
+            {
+                return new AddUpdateDelete() { Status = false, Message = "No active subscriptions found." };
             }
         }
 

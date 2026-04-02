@@ -703,7 +703,7 @@ namespace Barrway.Controllers
 
                 if (companyData.Status)
                 {
-                    var subscriptionData = await businessUserService.GetCompanyActiveSubscriptionDetails(CompanyCode);
+                    var subscriptionData = await businessUserService.GetCompanyActiveSubscriptionDetails(CompanyCode, "");
 
                     if (subscriptionData.Data != null)
                     {

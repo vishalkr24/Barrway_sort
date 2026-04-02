@@ -936,7 +936,7 @@ namespace Barrway.Controllers
                         if (createNewSchedule)
                         {
                             //var calendarCountCheckData = await businessUserService.GetSessionsForThisMonth(data.COMPANY_CODE, data.CALENDAR_CODE);
-                            var package = await businessUserService.GetCompanyActiveSubscriptionDetails(data.COMPANY_CODE);
+                            var package = await businessUserService.GetCompanyActiveSubscriptionDetails(data.COMPANY_CODE, User.Identity.Name);
 
                             //if (!calendarCountCheckData.Status)
                             //{
@@ -1003,7 +1003,7 @@ namespace Barrway.Controllers
                         if (createNewSchedule)
                         {
                             //var calendarCountCheckData = await businessUserService.GetSessionsForThisMonth(data.COMPANY_CODE, data.CALENDAR_CODE);
-                            var package = await businessUserService.GetCompanyActiveSubscriptionDetails(data.COMPANY_CODE);
+                            var package = await businessUserService.GetCompanyActiveSubscriptionDetails(data.COMPANY_CODE, User.Identity.Name);
 
                             //if (!calendarCountCheckData.Status)
                             //{
@@ -1123,7 +1123,7 @@ namespace Barrway.Controllers
                     }
 
                     var calendarCountCheckData = await businessUserService.GetSessionsForThisMonth(data.COMPANY_CODE, data.CALENDAR_CODE);
-                    var package = await businessUserService.GetCompanyActiveSubscriptionDetails(data.COMPANY_CODE);
+                    var package = await businessUserService.GetCompanyActiveSubscriptionDetails(data.COMPANY_CODE, User.Identity.Name);
 
                     if (!calendarCountCheckData.Status)
                     {
@@ -1370,7 +1370,7 @@ namespace Barrway.Controllers
                         else if (data.SCHEDULAR_TYPE == "CALENDAR")
                         {
                             //var calendarCountCheckData = await businessUserService.GetSessionsForThisMonth(data.COMPANY_CODE, data.CALENDAR_CODE);
-                            var package = await businessUserService.GetCompanyActiveSubscriptionDetails(data.COMPANY_CODE);
+                            var package = await businessUserService.GetCompanyActiveSubscriptionDetails(data.COMPANY_CODE, User.Identity.Name);
 
                             List<IDictionary<string, object>> serviceListRaw = (await businessUserService.GetServiceList(data.CALENDAR_CODE, data.COMPANY_CODE)).Data;
 
@@ -1641,7 +1641,7 @@ namespace Barrway.Controllers
                         else // Individual
                         {
                             //var calendarCountCheckData = await businessUserService.GetSessionsForThisMonth(data.COMPANY_CODE, data.CALENDAR_CODE);
-                            var package = await businessUserService.GetCompanyActiveSubscriptionDetails(data.COMPANY_CODE);
+                            var package = await businessUserService.GetCompanyActiveSubscriptionDetails(data.COMPANY_CODE, User.Identity.Name);
 
                             List<IDictionary<string, object>> serviceListRaw = (await businessUserService.GetServiceList(data.CALENDAR_CODE, data.COMPANY_CODE)).Data;
 

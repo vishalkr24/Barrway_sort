@@ -1492,7 +1492,7 @@ namespace Barrway.Controllers
                 var company = await businessUserService.GetSingleCompanyById(CompanyId);
                 if (company.Status)
                 {
-                    var activeSubscription = await businessUserService.GetCompanyActiveSubscriptionDetails(company.Data["COMPANY_CODE"]?.ToString());
+                    var activeSubscription = await businessUserService.GetCompanyActiveSubscriptionDetails(company.Data["COMPANY_CODE"]?.ToString(), "");
 
                     return Json(new AddUpdateDelete() { Status = true, Message = AppMessage.Success, Data = activeSubscription.Data }, JsonRequestBehavior.AllowGet);
                 }
@@ -1535,7 +1535,7 @@ namespace Barrway.Controllers
             try
             {
 
-                var _validation = await businessUserService.GetCompanyActiveSubscriptionDetails(model.Id, true);
+                var _validation = await businessUserService.GetCompanyActiveSubscriptionDetails(model.Id, User.Identity.Name, true);
 
                 if (!_validation.Status)
                 {
@@ -1590,7 +1590,7 @@ namespace Barrway.Controllers
             {
 
                 var invitationHistory = await businessUserService.GetAllRecentInvites(new GenerateDynamicFormData(), UserIdentity.UserID);
-                var _validation = await businessUserService.GetCompanyActiveSubscriptionDetails(BusinessId, true);
+                var _validation = await businessUserService.GetCompanyActiveSubscriptionDetails(BusinessId, User.Identity.Name, true);
 
                 if (!_validation.Status)
                 {
@@ -2083,7 +2083,7 @@ namespace Barrway.Controllers
 
                 if (company.Status)
                 {
-                    var currentPlan = await businessUserService.GetCompanyActiveSubscriptionDetails(model.COMPANY_CODE);
+                    var currentPlan = await businessUserService.GetCompanyActiveSubscriptionDetails(model.COMPANY_CODE, User.Identity.Name);
 
                     if (currentPlan.Status || !IsPartial)
                     {
@@ -2585,7 +2585,7 @@ namespace Barrway.Controllers
 
                 var userDetails = await publicUserService.GetSinglePublicUserAccount(UserIdentity.UserName);
 
-                var subscriptionDetails = await businessUserService.GetCompanyActiveSubscriptionDetails(CompanyId, true);
+                var subscriptionDetails = await businessUserService.GetCompanyActiveSubscriptionDetails(CompanyId, User.Identity.Name, true);
 
                 PaymentMethod PaymentMethod = null;
                 
@@ -2728,8 +2728,8 @@ namespace Barrway.Controllers
                 DateTime? endDate = null;
                 try
                 {
-                    if (!string.IsNullOrEmpty(StartDate))
-                        startDate = Convert.ToDateTime(StartDate);
+                    if (!string.IsNullOrEmpty(EndDate))
+                        endDate = Convert.ToDateTime(EndDate);
                 }
                 catch (Exception ex)
                 {

@@ -50,7 +50,7 @@ namespace Barrway.Controllers.API.v1
 
         //private const string endpointSecret = "whsec_c8700430c2e5ac4ae0c7ce7fb542783e8ace603bcc7e78f7158f3eec7af61e4c"; // for local testing
         //private const string endpointSecret = "whsec_3WOVFPpslJUDDwzLGRkCP4ZCrb80Zpxs"; // for live
-        private readonly string endpointSecret;
+        private string endpointSecret;
 
         public StripeWebhooksController(IBusinessUserService businessUserService, IMasterService masterService, ISqlFunction sqlFunction, IPublicUserService publicUserService)
         {
@@ -58,7 +58,7 @@ namespace Barrway.Controllers.API.v1
             _masterService = masterService;
             _sqlFunction = sqlFunction;
             _publicUserService = publicUserService;
-            endpointSecret = ConfigurationManager.AppSettings["StripeWebhookSecret"];
+            endpointSecret = ConfigurationManager.AppSettings["StripeWebhookSecret"]?.ToString();
         }
 
         private async Task<string> ReadRequestBody()
@@ -79,7 +79,7 @@ namespace Barrway.Controllers.API.v1
 
             try
             {
-                logger.Info("webhook called stripe:");
+                logger.Info("webhook called stripe:" + endpointSecret);
 
                 var stripeEvent = EventUtility.ConstructEvent(json,
                     headersDictionary["Stripe-Signature"], endpointSecret);
@@ -305,6 +305,36 @@ namespace Barrway.Controllers.API.v1
                     // First payment response is not yet recorded
                     // need to update the existing order and create a new payment history
 
+                    order = new BusinessOrderModel()
+                    {
+                        PAYMENT_TYPE = "STRIPE",
+                        PACKAGE_ID = OrderDetails["PACKAGE_ID"]?.ToString(),
+                        BOOKING_SESSION_COMPANY = OrderDetails["BOOKING_SESSION_COMPANY"]?.ToString(),
+                        CALENDAR_AVAILABLE = OrderDetails["CALENDAR_AVAILABLE"]?.ToString(),
+                        COMPANY_ID = OrderDetails["COMPANY_ID"]?.ToString(),
+                        IS_MONTHLY = OrderDetails["IS_MONTHLY"]?.ToString(),
+                        PLAN_DESCRIPTION = OrderDetails["PLAN_DESCRIPTION"]?.ToString(),
+                        PLAN_NAME = OrderDetails["PLAN_NAME"]?.ToString(),
+                        SESSION_MONTH_COMPANY = OrderDetails["SESSION_MONTH_COMPANY"]?.ToString(),
+                        VALIDITY_MONTHS = (isMonthly) ? 1 : 12,
+                        VALID_TILL = (isMonthly) ? System.DateTime.Now.AddMonths(1).ToString("yyyy-MM-dd HH:mm") : System.DateTime.Now.AddYears(1).ToString("yyyy-MM-dd HH:mm"),
+                        ORDER_PRICE = Convert.ToDouble(invoice.AmountPaid) / 100,
+                        UPGRADE_PACKAGE_ADJUSTMENT = 0,
+                        ORDER_QTY = 1,
+                        TRANSACTION_FEE = Convert.ToDouble(OrderDetails["TRANSACTION_FEE"]?.ToString()),
+                        USER_ID = Username,
+                        PAYMENT_ID = invoice.PaymentIntentId,
+                        PAYMENT_STATUS = "complete",
+                        ADMIN_AVAILABLE = OrderDetails["ADMIN_AVAILABLE"]?.ToString(),
+                        COMPANY_AVAILABLE = OrderDetails["COMPANY_AVAILABLE"]?.ToString(),
+                        IS_ACTIVE = "Y",
+                        IS_FREE_PLAN = "N",
+                        CHANGE_TYPE = "RENEW",
+                        PAYMENT_DATE = DateTimeUtility.Now(),
+                        PAYPAL_SUBSCRIPTION_ID = null,
+                        STRIPE_SUBSCRIPTION_ID = SubscriptionId,
+                        PROMOTION_CODE = "",
+                    };
                     OrderNo = OrderDetails["ORDER_NO"]?.ToString();
 
                 }
@@ -327,7 +357,7 @@ namespace Barrway.Controllers.API.v1
                 CompanyPaymentHistoryModel paymentHistoryModel = new CompanyPaymentHistoryModel()
                 {
                     PAYMENT_ID = invoice.PaymentIntentId,
-                    PLAN_ID = order.PACKAGE_ID,
+                    PLAN_ID = OrderDetails["PACKAGE_ID"]?.ToString(),
                     COMPANY_ID = order.COMPANY_ID,
                     HKD = order.ORDER_PRICE,
                     PAYMENT_STATUS = "complete",

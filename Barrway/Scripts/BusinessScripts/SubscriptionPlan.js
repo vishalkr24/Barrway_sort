@@ -404,14 +404,12 @@ function setSubscriptionDashboardData() {
         }
     }
 
-    if (localStorage.getItem("COMPANY_ROLE") == "SUPERUSER") {
-
-
+    if ((localStorage.getItem("COMPANY_ROLE") == undefined || localStorage.getItem("COMPANY_ROLE") == null || localStorage.getItem("COMPANY_ROLE") == "") || localStorage.getItem("COMPANY_ROLE") == "SUPERUSER") {
 
     } else {
         $(".subCard-superuser-action").empty();
     }
-
+    
     $("#lblCompanyName").text(localStorage.getItem("COMPANY_NAME_ENGLISH"));
 
     $(".lbl-user-name").text($("#userIdHidden").val());
