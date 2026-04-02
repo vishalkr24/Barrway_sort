@@ -156,7 +156,7 @@ namespace Barrway.Controllers.API.v1
             string Username = "";
             var webhookResource = webhookEvent.resource as Dictionary<string, object>;
             double totalPaid = 0.00;
-
+            logger.Log(NLog.LogLevel.Info, webhookEvent);
             try
             {
                 var subscriptionService = new SubscriptionService();
@@ -171,6 +171,8 @@ namespace Barrway.Controllers.API.v1
                     subscriptionAlreadyActive = false;
                     OrderDetails = (await _businessUserService.GetSingleBusinessOrderBySubscriptionId(SubscriptionId)).Data as IDictionary<string, object>;
                 }
+
+                logger.Log(NLog.LogLevel.Info, OrderDetails);
 
                 if (OrderDetails == null)
                     return new AddUpdateDelete();
@@ -279,7 +281,7 @@ namespace Barrway.Controllers.API.v1
                     // First payment response is already recorded
                     // cancel ReferecenceOrderDetails.ORDER_NO subscription
                     // Need to create a new order with payment history
-
+                    logger.Log(NLog.LogLevel.Info, "Aready active");
                     order = new BusinessOrderModel()
                     {
                         PAYMENT_TYPE = "STRIPE",
@@ -322,6 +324,36 @@ namespace Barrway.Controllers.API.v1
                     // need to update the existing order and create a new payment history
 
                     OrderNo = OrderDetails["ORDER_NO"]?.ToString();
+                    order = new BusinessOrderModel()
+                    {
+                        PAYMENT_TYPE = "STRIPE",
+                        PACKAGE_ID = OrderDetails["PACKAGE_ID"]?.ToString(),
+                        BOOKING_SESSION_COMPANY = OrderDetails["BOOKING_SESSION_COMPANY"]?.ToString(),
+                        CALENDAR_AVAILABLE = OrderDetails["CALENDAR_AVAILABLE"]?.ToString(),
+                        COMPANY_ID = OrderDetails["COMPANY_ID"]?.ToString(),
+                        IS_MONTHLY = OrderDetails["IS_MONTHLY"]?.ToString(),
+                        PLAN_DESCRIPTION = OrderDetails["PLAN_DESCRIPTION"]?.ToString(),
+                        PLAN_NAME = OrderDetails["PLAN_NAME"]?.ToString(),
+                        SESSION_MONTH_COMPANY = OrderDetails["SESSION_MONTH_COMPANY"]?.ToString(),
+                        VALIDITY_MONTHS = (isMonthly) ? 1 : 12,
+                        VALID_TILL = (isMonthly) ? System.DateTime.Now.AddMonths(1).ToString("yyyy-MM-dd HH:mm") : System.DateTime.Now.AddYears(1).ToString("yyyy-MM-dd HH:mm"),
+                        ORDER_PRICE = Convert.ToDouble(totalPaid) / 100,
+                        UPGRADE_PACKAGE_ADJUSTMENT = 0,
+                        ORDER_QTY = 1,
+                        TRANSACTION_FEE = Convert.ToDouble(OrderDetails["TRANSACTION_FEE"]?.ToString()),
+                        USER_ID = Username,
+                        PAYMENT_ID = webhookEvent.resource?.id,
+                        PAYMENT_STATUS = "complete",
+                        ADMIN_AVAILABLE = OrderDetails["ADMIN_AVAILABLE"]?.ToString(),
+                        COMPANY_AVAILABLE = OrderDetails["COMPANY_AVAILABLE"]?.ToString(),
+                        IS_ACTIVE = "Y",
+                        IS_FREE_PLAN = "N",
+                        CHANGE_TYPE = "RENEW",
+                        PAYMENT_DATE = DateTimeUtility.Now(),
+                        PAYPAL_SUBSCRIPTION_ID = null,
+                        STRIPE_SUBSCRIPTION_ID = SubscriptionId,
+                        PROMOTION_CODE = "",
+                    };
 
                 }
 
@@ -357,7 +389,7 @@ namespace Barrway.Controllers.API.v1
             }
             catch (Exception ex)
             {
-
+                logger.Error(ex);
             }
             return new AddUpdateDelete() { Status = true, Message = "Success" };
         }
