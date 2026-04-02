@@ -1,4 +1,5 @@
-﻿using Barrway.Configuration;
+﻿using AutoMapper.Configuration;
+using Barrway.Configuration;
 using Barrway.DTO.APIModels.Company;
 using Barrway.DTO.APIModels.Dashboard;
 using Barrway.DTO.APIModels.SearchAPI;
@@ -32,6 +33,7 @@ using System.Web;
 using System.Web.Http;
 using System.Web.Http.Description;
 using static ClosedXML.Excel.XLPredefinedFormat;
+using System.Configuration;
 
 namespace Barrway.Controllers.API.v1
 {
@@ -47,7 +49,8 @@ namespace Barrway.Controllers.API.v1
         private static readonly Logger logger = LogManager.GetCurrentClassLogger();
 
         //private const string endpointSecret = "whsec_c8700430c2e5ac4ae0c7ce7fb542783e8ace603bcc7e78f7158f3eec7af61e4c"; // for local testing
-        private const string endpointSecret = "whsec_3WOVFPpslJUDDwzLGRkCP4ZCrb80Zpxs"; // for live
+        //private const string endpointSecret = "whsec_3WOVFPpslJUDDwzLGRkCP4ZCrb80Zpxs"; // for live
+        private readonly string endpointSecret;
 
         public StripeWebhooksController(IBusinessUserService businessUserService, IMasterService masterService, ISqlFunction sqlFunction, IPublicUserService publicUserService)
         {
@@ -55,6 +58,7 @@ namespace Barrway.Controllers.API.v1
             _masterService = masterService;
             _sqlFunction = sqlFunction;
             _publicUserService = publicUserService;
+            endpointSecret = ConfigurationManager.AppSettings["StripeWebhookSecret"];
         }
 
         private async Task<string> ReadRequestBody()
