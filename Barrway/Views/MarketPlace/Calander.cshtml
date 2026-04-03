@@ -2155,7 +2155,7 @@
                                         buttons: buttonsWrap
 
                                     }).then(function (check) {
-
+                                        debugger;
                                         $.ajax({
                                             url: "/UserAdmin/CheckAdditionalFormDetails",
                                             method: "GET",
@@ -2464,7 +2464,7 @@
                         }
                     },
                     success: function (response) {
-
+                        
                         if (response.length > 0) {
 
                             var data = JSON.parse(response[0].fields);
@@ -2483,14 +2483,16 @@
 
 
                             setTimeout(function () {
+                                debugger;
                                 customEntryElementsValidation();
                                 var dataModelList = $('#customFormNew').serializeArray().map(x => x.name);
                                 dataModelList.forEach(x => {
-                                    if (x == "COMPANY_CODE" || x == "CALENDAR_CODE" || x == "RECORD_ID" || x == "USER_ID") {
+                                    if (x == "COMPANY_CODE" || x == "CALENDAR_CODE" || x == "RECORD_ID" || x == "USER_ID" || x == "PARTICIPANT_CODE" || x == "DEACTIVATE_DATE" || x == "REASON") {
                                         $(`#customFormNew .border-${x}`).hide();
                                     }
-                                    if (x == "USER_ID") {
-                                        $(`#USER_ID`).val($('#logon-user-id').val());
+                                    if (x == "STUDENT_ID") {
+                                        $(`#STUDENT_ID`).val($('#logon-user-id').val());
+                                        $(`#STUDENT_ID`).attr("readonly", true);
                                     }
                                     if (dataModel[x]) {
                                         $(`#customFormNew input[name=${x}]`).val(dataModel[x]);

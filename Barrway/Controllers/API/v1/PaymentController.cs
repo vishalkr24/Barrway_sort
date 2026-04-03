@@ -8,6 +8,7 @@ using Barrway.Service.Repository;
 using Barrway.Utility.Common;
 using DocumentFormat.OpenXml.Features;
 using Newtonsoft.Json;
+using NLog;
 using Stripe;
 using Stripe.Checkout;
 using System;
@@ -28,6 +29,9 @@ namespace Barrway.Controllers.API.v1
         private readonly IMobileAPIService mobileAPIService;
         private readonly ISqlFunction sqlFunction;
         private readonly IPublicUserService publicUserService;
+
+        private static readonly Logger logger = LogManager.GetCurrentClassLogger();
+
         public PaymentController(IMobileAPIService mobileAPIService, ISqlFunction sqlFunction, IPublicUserService publicUserService)
         {
             this.mobileAPIService = mobileAPIService;
@@ -113,6 +117,23 @@ namespace Barrway.Controllers.API.v1
 
                 metaData.Add("Data", temp.ToString());
 
+                
+                if (string.IsNullOrEmpty(userDetails.Data["STRIPE_CUSTOMER_ID"]?.ToString()))
+                {
+                    // create customer id
+                    var customerOptions = new CustomerCreateOptions
+                    {
+                        Name = userDetails.Data["FIRST_NAME"]?.ToString(),
+                        Email = userDetails.Data["USER_EMAIL"]?.ToString()
+                    };
+
+                    var customerService = new CustomerService();
+                    var customer = customerService.Create(customerOptions);
+
+                    var updateCustomerResult = await publicUserService.UpdateUserCustomerId(UserIdentity.UserName, customer.Id?.ToString());
+                    userDetails.Data["STRIPE_CUSTOMER_ID"] = customer.Id;
+                }
+
                 var options = new PaymentIntentCreateOptions
                 {
                     Metadata = metaData,
@@ -122,6 +143,7 @@ namespace Barrway.Controllers.API.v1
                     {
                         Enabled = true,
                     },
+                    SetupFutureUsage = "off_session",
                     Description = "Payment Created",
                     Customer = userDetails.Data["STRIPE_CUSTOMER_ID"]?.ToString(),
                 };
@@ -361,6 +383,7 @@ namespace Barrway.Controllers.API.v1
         [Route("api/payment/CreateEventCheckoutSession")]
         public async Task<IHttpActionResult> EventCheckoutSession(ApiOrderModel model)
         {
+            logger.Log(LogLevel.Info, JsonConvert.SerializeObject(model));
             string UserId = User.Identity.Name;
             string OrderNo = model.ORDER_NO;
 
@@ -370,7 +393,7 @@ namespace Barrway.Controllers.API.v1
             var currentOrder = orderResult.Data as IDictionary<string, object>;
 
             string ORDER_TYPE = "SLOT1";
-
+            logger.Log(LogLevel.Info, "Check2");
             if (currentOrder != null)
             {
                 ORDER_TYPE = currentOrder["ORDER_TYPE"]?.ToString();
@@ -386,7 +409,7 @@ namespace Barrway.Controllers.API.v1
             {
                 EventData = await publicUserService.GetSingleEventDetails(model.Id);
             }
-
+            logger.Log(LogLevel.Info, "Check3");
             EventData.Data.Add("OrderNo", OrderNo);
             EventData.Data.Add("OrderType", ORDER_TYPE);
 
@@ -405,12 +428,29 @@ namespace Barrway.Controllers.API.v1
 
             try
             {
+                logger.Log(LogLevel.Info, "Check4");
+
                 var temp = JsonConvert.SerializeObject(EventDataFinal);
 
                 Dictionary<string, string> metaData = new Dictionary<string, string>();
 
                 metaData.Add("Data", temp.ToString());
 
+                if (string.IsNullOrEmpty(userDetails.Data["STRIPE_CUSTOMER_ID"]?.ToString()))
+                {
+                    // create customer id
+                    var customerOptions = new CustomerCreateOptions
+                    {
+                        Name = userDetails.Data["FIRST_NAME"]?.ToString(),
+                        Email = userDetails.Data["USER_EMAIL"]?.ToString()
+                    };
+
+                    var customerService = new CustomerService();
+                    var customer = customerService.Create(customerOptions);
+
+                    var updateCustomerResult = await publicUserService.UpdateUserCustomerId(UserIdentity.UserName, customer.Id?.ToString());
+                    userDetails.Data["STRIPE_CUSTOMER_ID"] = customer.Id;
+                }
 
                 var options = new PaymentIntentCreateOptions
                 {
@@ -421,6 +461,7 @@ namespace Barrway.Controllers.API.v1
                     {
                         Enabled = true,
                     },
+                    SetupFutureUsage = "off_session",
                     Description = "Payment Created",
                     Customer = userDetails.Data["STRIPE_CUSTOMER_ID"]?.ToString(),
                 };
@@ -441,6 +482,7 @@ namespace Barrway.Controllers.API.v1
             }
             catch (Exception ex)
             {
+                logger.Log(LogLevel.Info, ex.Message);
                 return InternalServerError();
             }
         }

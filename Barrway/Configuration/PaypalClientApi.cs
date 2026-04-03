@@ -260,7 +260,7 @@ namespace Barrway.Configuration
                 //""cert_url"": ""{headerDictionary["Paypal-Cert-Url"]}"",
                 //""auth_algo"": ""{headerDictionary["Paypal-Auth-Algo"]}"",
                 //""transmission_sig"": ""{headerDictionary["Paypal-Transmission-Sig"]}"",
-                //""webhook_id"": ""3DR74443VF304702D"",
+                //""webhook_id"": ""04945232Y69665826"",
                 //""webhook_event"": {json}
                 //}}";
 
@@ -272,7 +272,7 @@ namespace Barrway.Configuration
 				""cert_url"": ""{headerDictionary["PAYPAL-CERT-URL"]}"",
 				""auth_algo"": ""{headerDictionary["PAYPAL-AUTH-ALGO"]}"",
 				""transmission_sig"": ""{headerDictionary["PAYPAL-TRANSMISSION-SIG"]}"",
-				""webhook_id"": ""3DR74443VF304702D"",
+				""webhook_id"": ""04945232Y69665826"",
 				""webhook_event"": {json}
 				}}";
 

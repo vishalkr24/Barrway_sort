@@ -154,11 +154,11 @@ namespace Barrway.Controllers.API.v1
         private async Task<AddUpdateDelete> HandlePaymentSuccess(string SubscriptionId, WebHookEvent webhookEvent)
         {
             string Username = "";
-            var webhookResource = webhookEvent.resource as Dictionary<string, object>;
-            double totalPaid = 0.00;
-            logger.Log(NLog.LogLevel.Info, webhookEvent);
             try
             {
+                Resource webhookResource = JsonConvert.DeserializeObject<Resource>(JsonConvert.SerializeObject(webhookEvent.resource));
+                double totalPaid = webhookResource.amount.total * 100;
+
                 var subscriptionService = new SubscriptionService();
                 bool subscriptionAlreadyActive = true;
 
@@ -284,7 +284,7 @@ namespace Barrway.Controllers.API.v1
                     logger.Log(NLog.LogLevel.Info, "Aready active");
                     order = new BusinessOrderModel()
                     {
-                        PAYMENT_TYPE = "STRIPE",
+                        PAYMENT_TYPE = "PAYPAL",
                         PACKAGE_ID = OrderDetails["PACKAGE_ID"]?.ToString(),
                         BOOKING_SESSION_COMPANY = OrderDetails["BOOKING_SESSION_COMPANY"]?.ToString(),
                         CALENDAR_AVAILABLE = OrderDetails["CALENDAR_AVAILABLE"]?.ToString(),
@@ -326,7 +326,7 @@ namespace Barrway.Controllers.API.v1
                     OrderNo = OrderDetails["ORDER_NO"]?.ToString();
                     order = new BusinessOrderModel()
                     {
-                        PAYMENT_TYPE = "STRIPE",
+                        PAYMENT_TYPE = "PAYPAL",
                         PACKAGE_ID = OrderDetails["PACKAGE_ID"]?.ToString(),
                         BOOKING_SESSION_COMPANY = OrderDetails["BOOKING_SESSION_COMPANY"]?.ToString(),
                         CALENDAR_AVAILABLE = OrderDetails["CALENDAR_AVAILABLE"]?.ToString(),
@@ -403,8 +403,10 @@ namespace Barrway.Controllers.API.v1
             bool subscriptionAlreadyActive = true;
 
             // For Subscription Events like CREATED or CANCELLED, the subscription ID is in resource.id
-            string paymentId = webhookEvent.resource?.id;
-            string totalAmount = webhookEvent.resource?.total;
+            Resource webhookResource = JsonConvert.DeserializeObject<Resource>(JsonConvert.SerializeObject(webhookEvent.resource));
+            string paymentId = webhookResource.id; 
+            double totalPaid = webhookResource.amount.total * 100;
+
 
             var OrderDetails = (await _businessUserService.GetUserActiveOrderBySubscriptionId(SubscriptionId)).Data as IDictionary<string, object>;
 
@@ -429,7 +431,7 @@ namespace Barrway.Controllers.API.v1
 
                 order = new BusinessOrderModel()
                 {
-                    PAYMENT_TYPE = "STRIPE",
+                    PAYMENT_TYPE = "PAYPAL",
                     PACKAGE_ID = OrderDetails["PACKAGE_ID"]?.ToString(),
                     BOOKING_SESSION_COMPANY = OrderDetails["BOOKING_SESSION_COMPANY"]?.ToString(),
                     CALENDAR_AVAILABLE = OrderDetails["CALENDAR_AVAILABLE"]?.ToString(),
@@ -440,7 +442,7 @@ namespace Barrway.Controllers.API.v1
                     SESSION_MONTH_COMPANY = OrderDetails["SESSION_MONTH_COMPANY"]?.ToString(),
                     VALIDITY_MONTHS = (isMonthly) ? 1 : 12,
                     VALID_TILL = (isMonthly) ? DateTimeUtility.Now().AddMonths(1).ToString("yyyy-MM-dd HH:mm") : DateTimeUtility.Now().AddYears(1).ToString("yyyy-MM-dd HH:mm"),
-                    ORDER_PRICE = Convert.ToDouble(totalAmount),
+                    ORDER_PRICE = Convert.ToDouble(totalPaid),
                     UPGRADE_PACKAGE_ADJUSTMENT = 0,
                     ORDER_QTY = 1,
                     TRANSACTION_FEE = Convert.ToDouble(OrderDetails["TRANSACTION_FEE"]?.ToString()),

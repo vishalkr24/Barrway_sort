@@ -1300,7 +1300,7 @@ from BUSINESS_CALENDAR_MASTER_1925 calendar
                 var companyData = await GetSingleCompanyById(CompanyId);
                 BusinessSubscriptionDashboardViewModel model = new BusinessSubscriptionDashboardViewModel();
 
-                string sqlQuery = $@"select * from BUSINESS_ORDER_MASTER_1970 where PAYMENT_STATUS = 'PROCESSING' and USER_ID = '{Username}';";
+                string sqlQuery = $@"select top 1 * from BUSINESS_ORDER_MASTER_1970 where PAYMENT_STATUS = 'PROCESSING' and USER_ID = '{Username}' order by created_at desc;";
                 var result = await sqlFunction.ExecuteSqlQuery(sqlQuery);
 
                 if (companyData.Data != null)

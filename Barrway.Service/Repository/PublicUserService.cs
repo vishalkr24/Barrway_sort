@@ -674,24 +674,33 @@ namespace Barrway.Service.Repository
         {
             var user = await authService.GetUser(model.USER_ID, FormRole.GENERAL_USER);
             string MasterQuery = "";
-
-            MasterQuery = $@"select dbo.CheckOneToManyBookingValidations('{model.transaction.CALENDAR_CODE}','{model.transaction.SLOT}','{DateTimeUtility.Now().ToString("yyyy-MM-dd HH:mm")}','{PaymentId}','{model.USER_ID}','{model.USER_EMAIL}','{model.transaction.COMPANY_CODE}','{model.transaction.ACTIVITY}','{model.transaction.RESOURCE}') as 'check'";
-
-            // check the validations
-            var dataCheck = await sqlFunction.ExecuteSqlQuery(MasterQuery);
-
-            if (dataCheck != null)
+            List<IDictionary<string, object>> dataCheck = new List<IDictionary<string, object>>();
+            try
             {
-                if (dataCheck.Count > 0)
-                {
-                    var splitResult = dataCheck.FirstOrDefault()["check"]?.ToString().Split(',').ToList();
+                MasterQuery = $@"select dbo.CheckOneToManyBookingValidations('{model.transaction.CALENDAR_CODE}','{model.transaction.SLOT}','{DateTimeUtility.Now().ToString("yyyy-MM-dd HH:mm")}','{PaymentId}','{model.USER_ID}','{model.USER_EMAIL}','{model.transaction.COMPANY_CODE}','{model.transaction.ACTIVITY}','{model.transaction.RESOURCE}') as 'check'";
 
-                    if (splitResult[1]?.ToString() == "N")
+                // check the validations
+                dataCheck = await sqlFunction.ExecuteSqlQuery(MasterQuery);
+
+                if (dataCheck != null)
+                {
+                    if (dataCheck.Count > 0)
                     {
-                        return new AddUpdateDelete() { Status = false, Message = splitResult[0] };
+                        var splitResult = dataCheck.FirstOrDefault()["check"]?.ToString().Split(',').ToList();
+
+                        if (splitResult[1]?.ToString() == "N")
+                        {
+                            return new AddUpdateDelete() { Status = false, Message = splitResult[0] };
+                        }
                     }
                 }
+
             }
+            catch (Exception ex)
+            {
+
+            }
+            
 
             var bookingsCheckData = await businessUserService.GetBookingsForThisMonth(model.transaction.COMPANY_CODE, model.transaction.SLOT);
             if (bookingsCheckData.Status)
@@ -873,7 +882,7 @@ namespace Barrway.Service.Repository
                                                    , '{model.transaction.SLOT}', '{model.USER_ID}')";
 
 
-            //var upcomingResult = await sqlFunction.ExecuteSqlCommandQuery(upcomingBookingQuery);
+            var upcomingResult = await sqlFunction.ExecuteSqlCommandQuery(upcomingBookingQuery);
 
             if (Convert.ToInt32(model.transaction.transaction_fees) > 0)
             {
@@ -2039,7 +2048,7 @@ namespace Barrway.Service.Repository
                     recordId = companyCode + "-";
                     recordId += formResult.Id.ToString().PadLeft(5, '0');
 
-                    string query = $@"update {tableName} set RECORD_ID = '{recordId}', USER_ID='{UserName}' where Id = {formResult.Id}";
+                    string query = $@"update {tableName} set PARTICIPANT_CODE = '{recordId}', STUDENT_ID='{UserName}' where Id = {formResult.Id}";
                     var result = await sqlFunction.ExecuteSqlCommandQuery(query);
 
                     var result2 = await AddFavoriteCalendar(new FavoriteCalendarModel()
@@ -2888,7 +2897,7 @@ where led.LEDGER_TYPE = 'COIN' and ord.ORDER_TYPE = 'PACKAGE' and led.USER_ID = 
                         {
                             TableName = TableNameRaw[0]["FormTableName"]?.ToString();
 
-                            query = $@"select * from {TableName} where USER_ID = '{UserId}' and COMPANY_CODE = (select COMPANY_CODE from BUSINESS_CALENDAR_MASTER_1925 where CALENDAR_CODE = '{CalendarCode}')";
+                            query = $@"select * from {TableName} where STUDENT_ID = '{UserId}' and COMPANY_CODE = (select COMPANY_CODE from BUSINESS_CALENDAR_MASTER_1925 where CALENDAR_CODE = '{CalendarCode}')";
 
                             result = await sqlFunction.ExecuteSqlQuery(query);
 
