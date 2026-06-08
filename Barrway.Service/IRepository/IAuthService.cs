@@ -53,6 +53,7 @@ namespace Barrway.Service.IRepository
 
         Task<AddUpdateDelete> ResetPasswordPhone(string userName, string newPassword);
         Task<List<IDictionary<string, object>>> GetAllUser(string ids);
+        Task<AddUpdateDelete> GuestUserSignUp();
 
     }
 }

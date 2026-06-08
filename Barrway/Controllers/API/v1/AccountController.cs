@@ -10,6 +10,7 @@ using Barrway.Utility.Common;
 using Stripe;
 using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using System.Net;
 using System.Net.Http;
@@ -47,7 +48,7 @@ namespace Barrway.Controllers.API.v1
             return new LoginResponse() { Status = false, Message = result.Message };
         }
 
-        [Route("api/account/loginPhone")]
+        [Route("api/account/loginphone")]
         [ApiKeyAuthorizationFilter]
         [HttpPost]
         public async Task<LoginResponse> UserPhoneLogin(LoginPhoneViewModel model)
@@ -62,7 +63,7 @@ namespace Barrway.Controllers.API.v1
             return new LoginResponse() { Status = false, Message = result.Message };
         }
 
-        [Route("api/account/SendResetPasswordLink")]
+        [Route("api/account/sendresetpasswordlink")]
         [ApiKeyAuthorizationFilter]
         [HttpPost]
         public async Task<IHttpActionResult> ForgotPassword(ForgotPasswordViewModel model)
@@ -121,7 +122,6 @@ namespace Barrway.Controllers.API.v1
 
         }
 
-
         [Route("api/account/signup")]
         [ApiKeyAuthorizationFilter]
         [HttpPost]
@@ -155,10 +155,7 @@ namespace Barrway.Controllers.API.v1
                     USER_PHONE = model.USER_PHONE,
                     USER_PASSWORD = Aes256CbcEncrypter.Encrypt(model.USER_PASSWORD),
                     USER_ID = model.USER_NAME,
-                    ROLE_ID = generalRoleId,
-                    COMPANY_PROFILE_STATUS = "N",
-                    COMPANY_CALENDAR_STATUS = "N",
-                    CURRENT_STEP = "COMPANY PROFILE"
+                    ROLE_ID = generalRoleId
                 };
 
                 AddUpdateDelete result = await signupService.RegisterUser(userMaserModel.ToDictionary());
@@ -212,7 +209,38 @@ namespace Barrway.Controllers.API.v1
             }
         }
 
-        
+        [Route("api/account/generateguestuser")]
+        [ApiKeyAuthorizationFilter]
+        [HttpPost]
+        public async Task<LoginResponse> GenerateGuestUser()
+        {
+            var result = await authService.GuestUserSignUp();
+            if (result.Status)
+            {
+                var access_token = TokenManager.GenerateToken(result.Data);
+                return new LoginResponse() { Status = true, Message = result.Message, Data = result.Data, access_token = access_token, expires_in = AppSettings.token_expire_time };
+            }
+            return new LoginResponse() { Status = false, Message = result.Message };
+        }
+        [Route("api/account/guestusertoken")]
+        [ApiKeyAuthorizationFilter]
+        [HttpPost]
+        public async Task<LoginResponse> GuestUserToken(GuestUserViewModel model)
+        {
+            var result = await authService.GetUser(model.UserName, FormRole.GUEST_USER);
+            if (result.Status)
+            {
+                var access_token = TokenManager.GenerateToken(result.Data);
+                return new LoginResponse() { Status = true, Message = result.Message, Data = result.Data, access_token = access_token, expires_in = AppSettings.token_expire_time };
+            }
+            return new LoginResponse() { Status = false, Message = result.Message };
+        }
 
+    }
+
+    public class GuestUserViewModel
+    {
+        [Required]
+        public string UserName { get; set; }
     }
 }
