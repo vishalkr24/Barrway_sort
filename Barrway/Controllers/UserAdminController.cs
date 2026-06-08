@@ -123,6 +123,7 @@ namespace Barrway.Controllers
                     var result = await publicUserService.UpdatePublicUserProfilePic(model);
 
                     file.SaveAs(Server.MapPath("~/UploadPublicUser/ProfilePhoto/" + userId + "/" + file.FileName.ToString()));
+                    UserIdentity.UpdateClaim("ProfilePhoto", path);
                     return Json(new AddUpdateDelete() { Status = true, Message = "Success", Data = path }, JsonRequestBehavior.AllowGet);
 
                 }
@@ -148,18 +149,6 @@ namespace Barrway.Controllers
                 bool UpdatePassword = false;
 
                 List<CustomErrorModel> errorList = new List<CustomErrorModel>();
-
-                if (model.USER_PASSWORD.Length < 8 || model.USER_PASSWORD.Length > 12)
-                {
-                    errorList.Add(new CustomErrorModel() { key = "USER_PASSWORD", message = "Password length should be between 8 and 12" });
-                }
-                else
-                {
-                    //if (userData.Data["USER_PASSWORD"].ToString() != model.USER_PASSWORD)
-                    //{
-                    //    UpdatePassword = true;
-                    //}
-                }
 
                 model.USER_ID = User.Identity.Name.ToString();
 
@@ -224,8 +213,19 @@ namespace Barrway.Controllers
 
                 if (result.Status)
                 {
-                    // send email to user
-                    //var resultEmail = await masterService.SendCalendarFile(UserIdentity.UserEmail, result.Data?.ToString());
+
+                    var PreferredLanguage = await publicUserService.GetUserPrefferedLanguage(model.USER_ID);
+
+                    if (PreferredLanguage.Status == true)
+                    {
+                        //var linkResult = await authService.sendBookingConfermationEmail(model.USER_ID, model.USER_EMAIL, "ClanderCode", "ClanderCode");
+
+                       
+                    }
+
+
+
+
                 }
 
                 return Json(result, JsonRequestBehavior.AllowGet);
@@ -233,7 +233,7 @@ namespace Barrway.Controllers
             }
             catch (Exception ex)
             {
-                return Json(new AddUpdateDelete() { Status = false, Message = "Failed" }, JsonRequestBehavior.AllowGet);
+                return Json(new AddUpdateDelete() { Status = false, Message = "Failed to book this event." }, JsonRequestBehavior.AllowGet);
             }
         }
 
@@ -254,7 +254,7 @@ namespace Barrway.Controllers
             }
             catch (Exception ex)
             {
-                return Json(new AddUpdateDelete() { Status = false, Message = "Failed" }, JsonRequestBehavior.AllowGet);
+                return Json(new AddUpdateDelete() { Status = false, Message = "Failed to book this course." }, JsonRequestBehavior.AllowGet);
             }
         }
 
@@ -324,6 +324,22 @@ namespace Barrway.Controllers
                     SCH_RESOURCE = model.resources
                 });
 
+                string max_cap = null;
+
+                if (!string.IsNullOrEmpty(model.activities) && model.activities != "0")
+                {
+                    List<IDictionary<string, object>> serviceListRaw = (await businessUserService.GetServiceList(model.CALENDAR_CODE, model.COMPANY_CODE)).Data;
+                    var serviceData = serviceListRaw.FirstOrDefault(x => x["Id"]?.ToString() == model.activities);
+                    if (serviceData != null)
+                    {
+                        if (!string.IsNullOrEmpty(serviceData["MAXIMUM_NO_OF_PARTICIPANTS"]?.ToString()))
+                        {
+                            max_cap = serviceData["MAXIMUM_NO_OF_PARTICIPANTS"]?.ToString();
+                        }
+                    }
+                }
+                
+
                 if (result2.Status)
                 {
                     string formGroupKey = Guid.NewGuid().ToString();
@@ -354,8 +370,8 @@ namespace Barrway.Controllers
                                                               ,[activities]
                                                               ,[COMPANY_SUBSCRIPTION_ID]
                                                               ,[description]
-                                                              ,[created_at], [updated_at],[EVENT_TYPE])
-	                                                          values('0', '{formGroupKey}', {(int)FormSetting.CALENDAR_FORM}, 30314, '0', 0, 0, '0', (select (Max(formRecordOrder)+1) from CALENDAR_FORM_1935), '0', '{model.COMPANY_CODE}', '{model.CALENDAR_CODE}', '{SQLUtility.TreatSingleQuoteForQuery(eventData.title)}', '{Convert.ToDateTime(model.start).ToString("yyyy-MM-ddTHH:mm:ss")}', '{Convert.ToDateTime(model.end).ToString("yyyy-MM-ddT23:59:59")}', 'false', '{SQLUtility.TreatSingleQuoteForQuery(model.resources)}', '{SQLUtility.TreatSingleQuoteForQuery(model.activities)}', '0', '{SQLUtility.TreatSingleQuoteForQuery(model.description)}', getDate(), getDate(),'BOOKING');
+                                                              ,[created_at], [updated_at],[EVENT_TYPE], [MAXIMUM_CAPACITY])
+	                                                          values('0', '{formGroupKey}', {(int)FormSetting.CALENDAR_FORM}, 30314, '0', 0, 0, '0', (select ISNULL(Max(formRecordOrder), 0) + 1 from CALENDAR_FORM_1935), '0', '{model.COMPANY_CODE}', '{model.CALENDAR_CODE}', '{SQLUtility.TreatSingleQuoteForQuery(eventData.title)}', '{Convert.ToDateTime(model.start).ToString("yyyy-MM-ddTHH:mm:ss")}', '{Convert.ToDateTime(model.end).ToString("yyyy-MM-ddT23:59:59")}', 'false', '{SQLUtility.TreatSingleQuoteForQuery(model.resources)}', '{SQLUtility.TreatSingleQuoteForQuery(model.activities)}', '0', '{SQLUtility.TreatSingleQuoteForQuery(model.description)}', getDate(), getDate(),'BOOKING', {max_cap});
 
                                                             insert into form_calenderreferrence(formId, formgroupkey, currentFormType, referrenceFormId, referrenceId, referrenceFormTable, referrenceColumnName, resourceFormId, resourceId, created_by, created_at, updated_by, updated_at)
                                                             values({(int)FormSetting.CALENDAR_FORM}, '{formGroupKey}', 0, {(int)FormSetting.LOCATION_MASTER}, '{SQLUtility.TreatSingleQuoteForQuery(model.resources)}', 'LOCATION_MASTER_1936', 'LOCATION_ADDRESS', {(int)FormSetting.LOCATION_MASTER}, '{SQLUtility.TreatSingleQuoteForQuery(model.resources)}', '{(int)FormSetting.CreatedUser}', getDate(), '{(int)FormSetting.CreatedUser}', getDate())

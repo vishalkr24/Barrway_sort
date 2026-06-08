@@ -70,6 +70,8 @@ namespace Barrway.DTO.APIModels.SearchAPI
         public object SERVICE_CHARGE_BY { get; set; }
         public string IsFavourite { get; set; }
         public string ALLOW_OVERLAP { get; set; }
+        public Dictionary<string,object> SETUP_JSON { get; set; }
+        public string CALENDAR_CONFIG_CATEGORY { get; set; }
     }
 
 

@@ -1,4 +1,5 @@
-﻿using Barrway.DTO.BusinessModels;
+﻿using Barrway.DTO.APIModels.Dashboard;
+using Barrway.DTO.BusinessModels;
 using Barrway.DTO.Common;
 using Barrway.DTO.MarketplaceModels;
 using Barrway.Security;
@@ -175,13 +176,12 @@ namespace Barrway.Controllers
 
         }
 
-        public async Task<ActionResult> AllCalanders()
+        public async Task<ActionResult> SubcategorywiseCalanders()
         {
             return View();
         }
 
-
-        public async Task<ActionResult> GetAllCalenderByCategory(CalandersPagination data)
+        public async Task<ActionResult> GetAllCalenderSubcategorywise(CalandersPagination data)
         {
             try
             {
@@ -215,6 +215,63 @@ namespace Barrway.Controllers
             }
         }
 
+
+
+        public async Task<ActionResult> AllCalanders()
+        {
+            return View();
+        }
+
+
+        public async Task<ActionResult> GetAllCalenderByCategory(CalandersPagination data)
+        {
+            try
+            {
+                var Heading = await masterService.GetHeaderDetails(data);
+                var transactionData = await masterService.AllCalandersByCategoryAndthereSubcategory(data);
+                var transactionList = transactionData.Data;
+                double last_page = 0;
+                double Pagination = 0;
+                if (transactionList != null && transactionList.Count > 0)
+                {
+                    var singData = transactionList[0];
+                    var total_records = Convert.ToInt32(singData["total_records"].ToString());
+                    var size = Convert.ToInt32(singData["size"].ToString());
+                    double paging = (double)total_records / size;
+                    Pagination = Math.Ceiling(paging);///Math.Floor(paging);
+
+                    if (total_records == size)
+                    {
+                        last_page = Math.Floor(paging);
+                    }
+                    else
+                    {
+                        last_page = Math.Floor(paging) + 1;
+                    }
+                }
+                return Json(new { data = transactionList, last_page, Pagination, Heading }, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                return Json(new AddUpdateDelete() { Status = false, Message = ex.ToString() }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+        //GetCalanderSubcategoryListbyCategory
+
+
+        public async Task<ActionResult> GetCalanderSubcategoryListbyCategory(string Category)
+        {
+            try
+            {
+                var Data = await masterService.GetCalanderSubcategoryListbyCategory(Category);  
+                return Json(new { data = Data }, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                return Json(new AddUpdateDelete() { Status = false, Message = ex.ToString() }, JsonRequestBehavior.AllowGet);
+            }
+        }
 
 
         [ValidateAjaxAntiForgeryToken]
@@ -407,6 +464,12 @@ namespace Barrway.Controllers
                 var data = JsonConvert.SerializeObject(companyData.Data);
                 
                 MarketplaceCompanyModel companyModel = JsonConvert.DeserializeObject<MarketplaceCompanyModel>(data);
+                string is_publish = companyModel.IS_SEARCHABLE_IN_MARKETPLACE;
+                if (string.IsNullOrEmpty(is_publish) || is_publish.ToLower() == "n")
+                {
+                    return RedirectToAction("Error404", "Marketplace");
+                }
+
                 companyModel.DEFAULT_CALENDAR_ID = CalendarCode;
                 companyModel.PAGE_URL = id;
 
@@ -481,6 +544,11 @@ namespace Barrway.Controllers
                 var data = JsonConvert.SerializeObject(companyData.Data);
 
                 MarketplaceCompanyModel companyModel = JsonConvert.DeserializeObject<MarketplaceCompanyModel>(data);
+                string is_publish = companyModel.IS_SEARCHABLE_IN_MARKETPLACE;
+                if (string.IsNullOrEmpty(is_publish) || is_publish.ToLower() == "n")
+                {
+                    return RedirectToAction("Error404", "Marketplace");
+                }
                 companyModel.DEFAULT_CALENDAR_ID = CalendarCode;
                 companyModel.PAGE_URL = id;
 
@@ -535,6 +603,11 @@ namespace Barrway.Controllers
                 var data = JsonConvert.SerializeObject(companyData.Data);
 
                 MarketplaceCompanyModel companyModel = JsonConvert.DeserializeObject<MarketplaceCompanyModel>(data);
+                string is_publish = companyModel.IS_SEARCHABLE_IN_MARKETPLACE;
+                if (string.IsNullOrEmpty(is_publish) || is_publish.ToLower() == "n")
+                {
+                    return RedirectToAction("Error404", "Marketplace");
+                }
                 companyModel.DEFAULT_CALENDAR_ID = CalendarCode;
                 companyModel.PAGE_URL = id;
 
@@ -594,11 +667,38 @@ namespace Barrway.Controllers
                 {
                     return RedirectToAction("Error404", "Marketplace");
                 }
-
-
-
-
+               
                 var companyData = await businessUserService.GetSingleCompanyByCompanyCode(CompanyCode);
+                var _data = JsonConvert.SerializeObject(companyData.Data);
+                MarketplaceCompanyModel companyModel = JsonConvert.DeserializeObject<MarketplaceCompanyModel>(_data);
+                string is_publish = companyModel.IS_SEARCHABLE_IN_MARKETPLACE;
+                if (string.IsNullOrEmpty(is_publish) || is_publish.ToLower() == "n")
+                {
+                    return RedirectToAction("Error404", "Marketplace");
+                }
+
+                if (companyData.Status)
+                {
+                    var subscriptionData = await businessUserService.GetCompanyActiveSubscriptionDetails(CompanyCode);
+
+                    if (subscriptionData.Data != null)
+                    {
+                        if (DateTimeUtility.Now() >= Convert.ToDateTime(subscriptionData.Data["BUFFER_EXPIRY_DATE"]?.ToString()))
+                        {
+                            return RedirectToAction("Error404", "Marketplace");
+                        }
+                    }
+                    else
+                    {
+                        return RedirectToAction("Error404", "Marketplace");
+                    }
+
+                }
+                else
+                {
+                    return RedirectToAction("Error404", "Marketplace");
+                }
+
                 AddUpdateDelete calendarData = await businessUserService.GetMarcketPlaceCompanyCalendarByCompanyId(companyData.Data["Id"].ToString());
 
 
@@ -614,7 +714,6 @@ namespace Barrway.Controllers
 
                     //var serviceEncrypted = JsonConvert.SerializeObject(serviceData.Data);
 
-                    MarketplaceCompanyModel companyModel = JsonConvert.DeserializeObject<MarketplaceCompanyModel>(data);
                     companyModel.DEFAULT_CALENDAR_ID = CalendarCode;
                     companyModel.calendars = JsonConvert.DeserializeObject<List<BusinessCalendarModel>>(calendarEncrypted);
                     companyModel.PAGE_URL = PageUrl;
@@ -700,7 +799,6 @@ namespace Barrway.Controllers
         {
             try
             {
-
                 string PageUrl = id;
                 string CompanyCode = id;
                 string CalendarCode = Cid;
@@ -715,32 +813,28 @@ namespace Barrway.Controllers
                     return RedirectToAction("Error404", "Marketplace");
                 }
 
-
-
-
                 var companyData = await businessUserService.GetSingleCompanyByCompanyCode(CompanyCode);
+
+                var _data = JsonConvert.SerializeObject(companyData.Data);
+                MarketplaceCompanyModel companyModel = JsonConvert.DeserializeObject<MarketplaceCompanyModel>(_data);
+                string is_publish = companyModel.IS_SEARCHABLE_IN_MARKETPLACE;
+                if (string.IsNullOrEmpty(is_publish) || is_publish.ToLower() == "n")
+                {
+                    return RedirectToAction("Error404", "Marketplace");
+                }
                 AddUpdateDelete calendarData = await businessUserService.GetMarcketPlaceCompanyCalendarByCompanyId(companyData.Data["Id"].ToString());
-
-
-
 
                 //var servilces=await businessUserService.GetServiceList(CalendarCode, CompanyCode);
                 //var serviceData = await globalMasterService.GetCompanyCategoryMaster();
                 if (calendarData.Status)
                 {
-
                     var data = JsonConvert.SerializeObject(companyData.Data);
                     var calendarEncrypted = JsonConvert.SerializeObject(calendarData.Data);
 
                     //var serviceEncrypted = JsonConvert.SerializeObject(serviceData.Data);
-
-                    MarketplaceCompanyModel companyModel = JsonConvert.DeserializeObject<MarketplaceCompanyModel>(data);
                     companyModel.DEFAULT_CALENDAR_ID = CalendarCode;
                     companyModel.calendars = JsonConvert.DeserializeObject<List<BusinessCalendarModel>>(calendarEncrypted);
                     companyModel.PAGE_URL = PageUrl;
-
-
-
 
                     if (CalendarCode == null)
                     {

@@ -1,4 +1,5 @@
 ﻿using Barrway.DTO.Common;
+using Barrway.DTO.UserAdminModels;
 using FormGeneratorDTOs.DTOs;
 using System;
 using System.Collections.Generic;
@@ -16,5 +17,6 @@ namespace Barrway.Service.IRepository
         Task<List<IDictionary<string, object>>> GetEvents(Form_DataTable data);
         Task<List<IDictionary<string, object>>> GetMyBooking(string userName, string companycode, DateTime start, DateTime end);
         Task<List<IDictionary<string, object>>> GetTransactionAll(string formGroupKey);
+        Task<AddUpdateDelete> CheckOverlapEventSameResource(CheckOverlapEvent data);
     }
 }

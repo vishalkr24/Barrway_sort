@@ -369,8 +369,6 @@ var COMPANY_CODE = "";
                             FormGroupKey: $scope.selectEventDetails.formGroupKey,
                             participant: {
                                 DESCRIPTION: String(eventData.description),
-                                COMPANY_CODE: eventData.COMPANY_CODE,
-                                CALENDAR_CODE: eventData.CALENDAR_CODE
                             },
                             transaction: {
                                 SLOT: eventData.Id,
@@ -530,9 +528,7 @@ var COMPANY_CODE = "";
                                                             ACTIVITY_NAME: eventData.customTitleSplit[1],
                                                             FormGroupKey: $scope.selectEventDetails.formGroupKey,
                                                             participant: {
-                                                                DESCRIPTION: String(eventData.description),
-                                                                COMPANY_CODE: eventData.COMPANY_CODE,
-                                                                CALENDAR_CODE: eventData.CALENDAR_CODE
+                                                                DESCRIPTION: String(eventData.description)
                                                             },
                                                             transaction: {
                                                                 SLOT: eventData.Id,
@@ -766,106 +762,6 @@ var COMPANY_CODE = "";
                             }
 
                         }, 500);
-                        
-
-
-                        //if (data["Page 1"] != null && data["Page 1"] != undefined) {
-                        //    var data2 = JSON.parse(data["Page 1"]);
-                        //    //debugger;
-                        //    let containerClass = "";
-
-                        //    dataModelList = [];
-                        //    data2.forEach(x => {
-
-                        //        dataModelList.push({
-                        //            label: x["label"],
-                        //            containerClass: "col-md-" + parseInt((12 / parseInt(100 / parseInt(x["column_width"])))),
-                        //            name: x["name"],
-                        //            type: x["type"],
-                        //            required: x["required"],
-                        //            description: x["description"],
-                        //            values: (x["type"] == "radio-group" || x["type"] == "select" || x["type"] == "checkbox-group") ? x["values"] : null
-                        //        });
-
-                        //    });
-
-                        //    let dataModel = {
-                        //        Id: 1,
-                        //        CALENDAR_CODE: $scope.calendarDetails.CALENDAR_CODE,
-                        //        COMPANY_CODE: $scope.calendarDetails.COMPANY_CODE,
-                        //        Is_New: true
-                        //    };
-
-                        //    $("#service-div").empty();
-                        //    $("#service-div").append(`<form class="form" id="service-elem"> <div class="row mt-3"></div></form>`)
-
-                        //    $("#service-div #service-elem .row").append(response[0].formContentHTMLTemp);
-
-                        //    $('#service-div #service-elem').on("submit", function (evt) {
-                        //        //debugger;
-                        //        try {
-                        //            if ($('#service-div #service-elem').valid()) {
-                        //                evt.preventDefault();
-                        //                $scope.createDynamicFormEntry();
-                        //            } else {
-                        //                evt.preventDefault();
-                        //            }
-                        //        } catch (err) {
-                        //            evt.preventDefault();
-                        //        }
-                        //    })
-
-                        //    dataModelList.forEach(x => {
-                        //        if (x.name == "COMPANY_CODE" || x.name == "CALENDAR_CODE" || x.name == "RECORD_ID") {
-                        //            //$("#service-div #service-elem-" + dataModel.Id + " .row ").
-                        //            $(`#service-div .border-${x.name}`).hide();
-                        //        } else {
-                        //            if (x.name.includes('button')) {
-                        //                $(`#service-div .border-${x.name}0`).addClass("col-sm-2");
-                        //                $(`#service-div .border-${x.name}00`).addClass("col-sm-2");
-                        //            }
-                        //            dataModel[x.name] = "";
-                        //        }
-
-                        //        $(`#service-div input[name=${x.name}]`).val(dataModel[x.name]);
-                        //    });
-
-                        //    dataList = [];
-                        //    dataList.push(dataModel);
-                        //    setTimeout(function () {
-                        //        dataModelList.forEach(x => {
-                        //            if (x.type == "file") {
-
-                        //            } else {
-                        //                $(`#service-div input[name^=${x.name}]`).bind("keyup change paste", function () {
-                        //                    dataList[0][x.name] = this.value;
-                        //                })
-
-                        //                $(`#service-div select[name^=${x.name}]`).bind("keyup change paste", function () {
-                        //                    dataList[0][x.name] = this.value;
-                        //                })
-
-                        //                $(`#service-div textarea[name^=${x.name}]`).bind("keyup change paste", function () {
-                        //                    dataList[0][x.name] = this.value;
-                        //                })
-                        //            }
-
-                        //            if (x.type == "select") {
-                        //                dataList[0][x.name] = this.value;
-                        //            }
-
-                        //        });
-                        //    }, 500);
-
-
-                        //    var element = document.querySelector('#service-div');
-                        //    element.scrollTop = element.scrollHeight;
-
-                        //    $("#customEventDetailsModelPopUp").modal("hide");
-                        //    $("#customEventDetailsServiceModelPopUp").modal("hide");
-                        //    //$("#AdditionalDetailsFormModal").modal("show");
-                        //    hideLoader();
-                        //}
 
                     }
 
@@ -1009,8 +905,6 @@ var COMPANY_CODE = "";
                                     FormGroupKey: $scope.selectEventDetails.formGroupKey,
                                     participant: {
                                         DESCRIPTION: String(eventData.description),
-                                        COMPANY_CODE: eventData.COMPANY_CODE,
-                                        CALENDAR_CODE: eventData.CALENDAR_CODE
                                     },
                                     transaction: {
                                         SLOT: eventData.Id,
