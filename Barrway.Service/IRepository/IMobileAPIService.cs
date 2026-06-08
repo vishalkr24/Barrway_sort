@@ -79,7 +79,8 @@ namespace Barrway.Service.IRepository
 
         Task<List<IDictionary<string, object>>> GetUserEvents(UserEventsViewmodel model, string userEmail);
 
-        Task<AddUpdateDelete> GetCalendarFilters(int FilterType, string CompanyCode, string CalendarCode);
+        Task<AddUpdateDelete> GetCalendarFilters(string CompanyCode, string CalendarCode);
+        Task<AddUpdateDelete> getCalendarList(string CompanyCode);
 
         Task<AddUpdateDelete<BlogDetailModel>> GetBlogdetail(int BlogId);
 
@@ -92,9 +93,9 @@ namespace Barrway.Service.IRepository
 
         Task<AddUpdateDelete> UpdatePublicUserProfilePic(PublicAccountModel model);
 
-        Task<List<EventLIst>> GetCalnderEvents(CalendarEvents Request);
-
+        Task<List<EventList>> GetCalnderEvents(CalendarEvents Request);
         Task<AddUpdateDelete> GetcalanderDetails(FavoriteCalendarViewModel model);
+
         #region
 
         Task<AddUpdateDelete> GetSingleCalendarPackage(string PackageId);

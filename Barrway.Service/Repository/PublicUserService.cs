@@ -567,7 +567,7 @@ namespace Barrway.Service.Repository
                 var bookingsCheckData = await businessUserService.GetBookingsForThisMonth(model.participant.COMPANY_CODE, model.transaction.SLOT);
                 if (bookingsCheckData.Status)
                 {
-                    if (Convert.ToInt32(bookingsCheckData.Data["AVAILABLE_BOOKINGS"]?.ToString()) == 0)
+                    if (Convert.ToInt32(bookingsCheckData.Data["AVAILABLE_BOOKINGS"]?.ToString()) == 0 && Convert.ToInt32(bookingsCheckData.Data["ASSIGNED_BOOKINGS"]?.ToString()) != -1)
                     {
                         return new AddUpdateDelete() { Status = false, Message = "Unable to book this event" };
                     }
@@ -731,6 +731,7 @@ namespace Barrway.Service.Repository
                         ORDER_NO = (model.transaction.transaction_fees == "0") ? "" : paymentId,
                         TRANSACTION_TYPE = "Booking"
                     };
+
                     var ledgerResult = await masterService.CreateLedgerEntry(ledger);
 
                 }
@@ -894,7 +895,7 @@ namespace Barrway.Service.Repository
                     var bookingsCheckData = await businessUserService.GetBookingsForThisMonth(model.participant.COMPANY_CODE, result[0]["Id"]?.ToString());
                     if (bookingsCheckData.Status)
                     {
-                        if (Convert.ToInt32(bookingsCheckData.Data["AVAILABLE_BOOKINGS"]?.ToString()) == 0)
+                        if (Convert.ToInt32(bookingsCheckData.Data["AVAILABLE_BOOKINGS"]?.ToString()) == 0 && Convert.ToInt32(bookingsCheckData.Data["ASSIGNED_BOOKINGS"]?.ToString()) != -1)
                         {
                             return new AddUpdateDelete() { Status = false, Message = "Unable to book this event" };
                         }

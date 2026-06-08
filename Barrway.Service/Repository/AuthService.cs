@@ -433,12 +433,19 @@ namespace Barrway.Service.Repository
                                     join ROLE_MASTER_1917 user_role on user_role.Id = user_m.ROLE_ID
                                     where user_m.USER_ID = N'{userID}' and user_m.ROLE_ID = '{((int)formRole).ToString()}' and bau.ASSIGNED_USER = user_m.Id";
                 }
+                else if((int)formRole == 5)
+                {
+                    sqlQuery = $@"select user_m.*, role_m.ROLE_NAME
+                                  from USER_MASTER_1915 user_m
+                                  join ROLE_MASTER_1917 role_m on role_m.Id = user_m.ROLE_ID
+                                  where user_m.USER_ID = N'{userID}' and user_m.ROLE_ID = '{((int)formRole).ToString()}'";
+                }
                 else
                 {
                     sqlQuery = $@"select user_m.*, role_m.ROLE_NAME,p_user.FIRST_NAME from USER_MASTER_1915 user_m
-join ROLE_MASTER_1917 role_m on role_m.Id = user_m.ROLE_ID
-join PUBLIC_USER_ACCOUNT_1943 p_user on p_user.USER_ID=user_m.USER_ID
-                                    where user_m.USER_ID = N'{userID}' and user_m.ROLE_ID = '{((int)formRole).ToString()}'";
+                                  join ROLE_MASTER_1917 role_m on role_m.Id = user_m.ROLE_ID
+                                  join PUBLIC_USER_ACCOUNT_1943 p_user on p_user.USER_ID=user_m.USER_ID
+                                  where user_m.USER_ID = N'{userID}' and user_m.ROLE_ID = '{((int)formRole).ToString()}'";
                 }
 
 
@@ -447,7 +454,7 @@ join PUBLIC_USER_ACCOUNT_1943 p_user on p_user.USER_ID=user_m.USER_ID
                 if (result.Count() > 0)
                 {
                     var user = result.FirstOrDefault();
-                    user["USER_PASSWORD"] = Aes256CbcEncrypter.Decrypt(user["USER_PASSWORD"]?.ToString());
+                    //user["USER_PASSWORD"] = Aes256CbcEncrypter.Decrypt(user["USER_PASSWORD"]?.ToString());
                     return new AddUpdateDelete() { Status = true, Message = "Success", Data = user };
                 }
                 else
@@ -1060,6 +1067,39 @@ join PUBLIC_USER_ACCOUNT_1943 p_user on p_user.USER_ID=user_m.USER_ID
             return result;
         }
 
+        public async Task<AddUpdateDelete> GuestUserSignUp()
+        {
+            var modelDic = new Dictionary<string, object>();
+            var guestid = Guid.NewGuid().ToString();
+            modelDic.Add("USER_ID", guestid);
+            modelDic.Add("ROLE_ID", ((int)FormRole.GUEST_USER).ToString());
+            modelDic.Add("IS_ACTIVE", "NO");
+            modelDic.Add("IS_EMAIL_VERIFIED", "NO");
+            modelDic.Add("IS_PHONE_VERIFIED", "NO");
+            modelDic.Add("USER_EMAIL", guestid+"@barrway.com");
+            modelDic.Add("IS_EXTERNAL_SIGNUP", "N");
+            modelDic.Add("PROFILE_STATUS", "PENDING");
+            modelDic.Add("SIGNUP_TYPE", "GUEST");
+            modelDic.Add("COMPANY_PROFILE_STATUS", "N");
+            modelDic.Add("COMPANY_CALENDAR_STATUS", "N");
+            
+
+            Form_DataTable data = new Form_DataTable();
+            data.action = (int)FormAction.Save;
+            data.formId = (int)FormSetting.USER_MASTER;
+            data.formfieldDataListTemp = CustomMethods.ConvertDicToNameValuePair(modelDic);
+            data.formGroupKey = Guid.NewGuid().ToString();
+            var formResult = (await formAPIRepository.GeneratedFormData(data)).Data;
+            if (formResult.res == 1)
+            {
+                var user = (await GetUser(guestid, FormRole.GUEST_USER)).Data;
+                return new AddUpdateDelete() { Status = true, Message = AppMessage.Success, Data = user };
+            }
+            else
+            {
+                return new AddUpdateDelete() { Status = false, Message = formResult.Message };
+            }
+        }
 
     }
 }

@@ -18,6 +18,7 @@ using Barrway.Utility.Common;
 using Microsoft.AspNet.SignalR;
 using Barrway.WebSocket;
 using Microsoft.IdentityModel.Tokens;
+using DocumentFormat.OpenXml.Office2010.Excel;
 
 namespace Barrway.Controllers
 {
@@ -269,6 +270,16 @@ namespace Barrway.Controllers
                     ViewBag.SuccessMessage = TempData["SuccessMessage"];
                 }
 
+                if (TempData.ContainsKey("ErrorMessage"))
+                {
+                    ViewBag.ErrorMessage = TempData["ErrorMessage"];
+                }
+
+                if (TempData.ContainsKey("ReturnUrl"))
+                {
+                    ViewBag.ReturnUrl = TempData["ReturnUrl"];
+                }
+
                 if (string.IsNullOrEmpty(CompanyId) && string.IsNullOrEmpty(CalendarCode))
                 {
                     return RedirectToAction("Dashboard");
@@ -397,6 +408,11 @@ namespace Barrway.Controllers
                             ViewBag.ErrorMessage = TempData["ErrorMessage"]?.ToString();
                         }
 
+                        if (TempData.Any(x => x.Key == "ReturnUrl"))
+                        {
+                            ViewBag.ReturnUrl = TempData["ReturnUrl"]?.ToString();
+                        }
+
                         return View(businessCompanyModel);
                     }
                     else
@@ -442,6 +458,17 @@ namespace Barrway.Controllers
             {
                 ViewBag.SuccessMessage = TempData["SuccessMessage"]?.ToString();
             }
+
+            if (TempData.ContainsKey("ErrorMessage"))
+            {
+                ViewBag.ErrorMessage = TempData["ErrorMessage"]?.ToString();
+            }
+
+            if (TempData.ContainsKey("ReturnUrl"))
+            {
+                ViewBag.ReturnUrl = TempData["ReturnUrl"]?.ToString();
+            }
+
             return View();
         }
 
@@ -504,6 +531,20 @@ namespace Barrway.Controllers
 
         public async Task<ActionResult> SubscriptionPlan()
         {
+            if (TempData["ErrorMessage"] != null)
+            {
+                ViewBag.ErrorMessage = TempData["ErrorMessage"];
+            }
+
+            if (TempData["SuccessMessage"] != null)
+            {
+                ViewBag.SuccessMessage = TempData["SuccessMessage"];
+            }
+
+            if (TempData["ReturnUrl"] != null)
+            {
+                ViewBag.ReturnUrl = TempData["ReturnUrl"];
+            }
             return View();
         }
 
@@ -849,6 +890,40 @@ namespace Barrway.Controllers
                     return View("SetupCompanyProfile");
                 }
 
+                var _user = await authService.GetUser(UserIdentity.UserName);
+
+                if (_user.Status && _user.Data != null)
+                {
+                    var _checkValidationResult = await businessUserService.GetUserActiveSubscriptionDetails(UserIdentity.UserName);
+
+                    if (!_checkValidationResult.Status)
+                    {
+                        ViewBag.IsNew = IsNew;
+                        ViewBag.ErrorMessage = _checkValidationResult.Message;
+
+                        if (_checkValidationResult.Data == null)
+                        {
+                            TempData["ErrorMessage"] = _checkValidationResult.Message;
+                            TempData["ReturnUrl"] = "/BusinessAdmin/SubscriptionPlan";
+                            return RedirectToAction("SubscriptionPlan");
+                        }
+                        else
+                        {
+                            return View("SetupCompanyProfile");
+                        }
+                    }
+                    else
+                    {
+                        if (Convert.ToInt32(_checkValidationResult.Data["AVAILABLE_COMPANY"]?.ToString()) <= 0 && Convert.ToInt32(_checkValidationResult.Data["ASSIGNED_COMPANY"]?.ToString()) != -1)
+                        {
+                            ViewBag.IsNew = IsNew;
+                            ViewBag.ErrorMessage = "Upgrade your plan to create a new company.";
+                            ViewBag.ReturnUrl = "/BusinessAdmin/SubscriptionPlan";
+                            return View("SetupCompanyProfile");
+                        }
+                    }
+                }
+
                 BusinessCompanyModel businessCompanyModel = new BusinessCompanyModel()
                 {
                     CREATED_USER_ID = UserIdentity.UserID,
@@ -916,13 +991,72 @@ namespace Barrway.Controllers
             }
         }
 
+        public async Task<ActionResult> GetUserActiveSubscriptionPlan()
+        {
+            try
+            {
+                var activeSubscription = await businessUserService.GetUserActiveSubscriptionDetails(UserIdentity.UserName);
+                if (activeSubscription.Status)
+                {
+                    return Json(new AddUpdateDelete() { Status = true, Message = AppMessage.Success, Data = activeSubscription.Data }, JsonRequestBehavior.AllowGet);
+                }
+                else
+                {
+                    if (activeSubscription.Data != null)
+                    {
+                        return Json(new AddUpdateDelete() { Status = false, Message = "You subscription plan is expired! Renew your subscription to continue.", Data = activeSubscription.Data }, JsonRequestBehavior.AllowGet);
+                    }
+                    else
+                    {
+                        var user = await authService.GetUser(UserIdentity.UserName);
+
+                        if (user.Status)
+                        {
+                            var userData = user.Data as IDictionary<string, object>;
+
+                            if (userData != null)
+                            {
+                                if (userData["CURRENT_STEP"]?.ToString() == "COMPLETED")
+                                {
+                                    return Json(new AddUpdateDelete() { Status = false, Message = "Seems like you don't have any active subscription plan." }, JsonRequestBehavior.AllowGet);
+                                }
+                                else
+                                {
+                                    return Json(new AddUpdateDelete() { Status = true, Message = "" }, JsonRequestBehavior.AllowGet);
+                                }
+                            }
+
+                        }
+
+                        return Json(new AddUpdateDelete() { Status = true, Message = "" }, JsonRequestBehavior.AllowGet);
+
+                    }
+                    
+                }
+
+            }
+            catch (Exception ex)
+            {
+                return Json(new AddUpdateDelete() { Status = false, Message = "Seems like you don't have any active subscription plan." }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
         public async Task<ActionResult> GetCompanyActiveSubscriptionPlan(string CompanyId)
         {
             try
             {
-                var activeSubscription = await businessUserService.GetCompanyActiveSubscriptionDetails(CompanyId);
+                var company = await businessUserService.GetSingleCompanyById(CompanyId);
+                if (company.Status)
+                {
+                    var activeSubscription = await businessUserService.GetCompanyActiveSubscriptionDetails(company.Data["COMPANY_CODE"]?.ToString());
 
-                return Json(new AddUpdateDelete() { Status = true, Message = AppMessage.Success, Data = activeSubscription.Data }, JsonRequestBehavior.AllowGet);
+                    return Json(new AddUpdateDelete() { Status = true, Message = AppMessage.Success, Data = activeSubscription.Data }, JsonRequestBehavior.AllowGet);
+                }
+                else
+                {
+                    return Json(new AddUpdateDelete() { Status = false, Message = "Invalid company Id" }, JsonRequestBehavior.AllowGet);
+                }
+                
             }
             catch (Exception ex)
             {
@@ -956,6 +1090,21 @@ namespace Barrway.Controllers
         {
             try
             {
+
+                var _validation = await businessUserService.GetCompanyActiveSubscriptionDetails(model.COMPANY_ID);
+
+                if (!_validation.Status)
+                {
+                    return Json(new AddUpdateDelete() { Status = false, Message = "Can't assign you as admin!" }, JsonRequestBehavior.AllowGet);
+                }
+                else
+                {
+                    if (Convert.ToInt32(_validation.Data["AVAILABLE_ADMIN"]?.ToString()) <= 0 && Convert.ToInt32(_validation.Data["ASSIGNED_ADMIN"]?.ToString()) != -1)
+                    {
+                        return Json(new AddUpdateDelete() { Status = false, Message = "Can't assign you as admin!" }, JsonRequestBehavior.AllowGet);
+                    }
+                }
+
                 var result = await businessUserService.UpdateInvitationStatus(model.REQUEST_TOKEN, model.STATUS, User.Identity.Name);
                 if (result.Status)
                 {
@@ -990,10 +1139,43 @@ namespace Barrway.Controllers
         }
 
         [HttpPost]
-        public async Task<ActionResult> SendEmailInvite(string Email, string BusinessId)
+        public async Task<ActionResult> SendEmailInvite(string Email, string BusinessId) // BusinessId is CompanyId
         {
             try
             {
+
+                var invitationHistory = await businessUserService.GetAllRecentInvites(new GenerateDynamicFormData(), UserIdentity.UserID);
+                var _validation = await businessUserService.GetCompanyActiveSubscriptionDetails(BusinessId, true);
+
+                if (!_validation.Status)
+                {
+                    return Json(new AddUpdateDelete() { Status = false, Message = _validation.Message }, JsonRequestBehavior.AllowGet);
+                }
+                else
+                {
+                    if (Convert.ToInt32(_validation.Data["AVAILABLE_ADMIN"]?.ToString()) <= 0 && Convert.ToInt32(_validation.Data["ASSIGNED_ADMIN"]?.ToString()) != -1)
+                    {
+                        
+                        return Json(new AddUpdateDelete() { Status = false, Message = "Upgrade your plan to add more admin(s)." }, JsonRequestBehavior.AllowGet);
+                    }
+                    else
+                    {
+                        var _invitationData = invitationHistory.Data as List<IDictionary<string, object>>;
+                        if (_invitationData != null)
+                        {
+                            if (_invitationData.Count > 0)
+                            {
+                                if (_invitationData.Where(x => x["STATUS"]?.ToString() == "Pending").ToList().Count >= Convert.ToInt32(_validation.Data["AVAILABLE_ADMIN"]?.ToString()) && Convert.ToInt32(_validation.Data["ASSIGNED_ADMIN"]?.ToString()) != -1)
+                                {
+                                    return Json(new AddUpdateDelete() { Status = false, Message = "You have already invited maximum admins allowed." });
+                                }
+                            }
+                        }
+                        
+                    }
+                    
+                }
+
                 var targetUser = await authService.GetUserByEmail(Email);
 
                 if (targetUser.Status)
@@ -1194,7 +1376,8 @@ namespace Barrway.Controllers
                 {
                     return View("ManageCompanyWebsite", model);
                 }
-                
+
+
                 if (!string.IsNullOrEmpty(model.PAGE_URL))
                 {
                     string PAGE_URL = string.IsNullOrEmpty(model.PAGE_URL) ? model.PAGE_URL : model.PAGE_URL.Replace(" ", "_");
@@ -1399,26 +1582,16 @@ namespace Barrway.Controllers
 
                 if (company.Status)
                 {
-                    var currentPlan = await businessUserService.GetCompanyActiveSubscriptionDetails(company.Data["Id"]?.ToString());
+                    var currentPlan = await businessUserService.GetCompanyActiveSubscriptionDetails(model.COMPANY_CODE);
 
                     if (currentPlan.Status || !IsPartial)
                     {
                         var currentPlanData = currentPlan.Data as IDictionary<string, object>;
 
-                        AddUpdateDelete allCalendars = await businessUserService.GetCompanyCalendarByCompanyId(company.Data["Id"]?.ToString());
+                        int calendarLimit = Convert.ToInt32(currentPlanData["AVAILABLE_CALENDARS"]?.ToString());
+                        bool UnilimitedCalendars = (Convert.ToInt32(currentPlanData["ASSIGNED_CALENDARS"]?.ToString()) == -1) ? true : false;
 
-                        int calendarLimit = Convert.ToInt32(currentPlanData["ASSIGNED_CALENDARS"]?.ToString());
-
-                        int currentCalendars = 0;
-                        if (allCalendars.Status)
-                        {
-                            if (allCalendars.Data != null)
-                            {
-                                currentCalendars = allCalendars.Data.Count;
-                            }
-                        }
-
-                        if (calendarLimit > 0 || !IsPartial)
+                        if (calendarLimit > 0 || !IsPartial || UnilimitedCalendars)
                         {
                             string path = "";
                             string fileName = "";
@@ -1512,6 +1685,11 @@ namespace Barrway.Controllers
                             {
                                 ViewBag.IsPartial = IsPartial;
                                 ViewBag.ErrorMessage = result.Message;
+                                if (result.Data == "LIMIT")
+                                {
+
+                                    ViewBag.ReturnUrl = "/BusinessAdmin/SubscriptionPlan";
+                                }
                                 ViewBag.IsStep2 = 'Y';
                                 return View("SetupCompanyCalendar", model);
                             }
@@ -1522,7 +1700,8 @@ namespace Barrway.Controllers
                             ViewBag.IsPartial = IsPartial;
                             ViewBag.IsStep2 = 'Y';
                             ViewBag.ErrorMessage = "You have already created maximum no. of calendars in your current package. Please upgrade you package to create more calendars.";
-                            
+
+                            ViewBag.ReturnUrl = "/BusinessAdmin/SubscriptionPlan";
                             return View("SetupCompanyCalendar", model);
                         }
                     }
@@ -1531,6 +1710,7 @@ namespace Barrway.Controllers
                         ModelState.AddModelError("UNIVERSAL_ERROR", "No active package found for this company. Kindly subscribe to a package and try again!");
                         ViewBag.IsPartial = IsPartial;
                         ViewBag.ErrorMessage = "No active package found for this company. Kindly subscribe to a package and try again!";
+                        ViewBag.ReturnUrl = "/BusinessAdmin/SubscriptionPlan";
                         ViewBag.IsStep2 = 'Y';
                         return View("SetupCompanyCalendar", model);
                     }
@@ -1794,7 +1974,7 @@ namespace Barrway.Controllers
         {
             try
             {
-                var subscriptionPlanData = await businessUserService.GetAllSubscriptionPlansForBusiness();
+                var subscriptionPlanData = await businessUserService.GetAllSubscriptionPlansForBusiness(UserIdentity.UserName);
 
                 return Json(new AddUpdateDelete() { Status = true, Message = "Sucess", Data = subscriptionPlanData.Data }, JsonRequestBehavior.AllowGet);
 

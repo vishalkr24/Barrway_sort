@@ -63,7 +63,7 @@ namespace Barrway.Controllers
                 PAYMENT_TYPE = "STRIPE",
                 ORDER_PRICE = Convert.ToDouble(EventData.Data["fees_1"]),
                 ORDER_QTY = 1,
-                SLOT_ID = (EventType == 1 || (EventType == 1))? Id: null,
+                SLOT_ID = (EventType == 1 || (EventType == 1)) ? Id : null,
                 SERVICE_ID = (EventType == 3) ? Id : null,
                 ORDER_TYPE = (EventType == 1) ? "SLOT1" : (EventType == 2) ? "SLOT2" : "COURSE",
                 USER_ID = User.Identity.Name,
@@ -690,60 +690,74 @@ namespace Barrway.Controllers
         {
             var PackageData = await masterService.GetSingleCompanyPackage(Id);
 
-            if (!string.IsNullOrEmpty(companyId))
+            var checkResult = await businessUserService.CheckValidationsForSubscription(Id, UserIdentity.UserName, UserIdentity.UserID);
+
+            if (!checkResult.Status)
             {
-                BusinessOrderModel order = new BusinessOrderModel()
+                TempData["ErrorMessage"] = checkResult.Message;
+                return RedirectToAction("SubscriptionPlan", "BusinessAdmin");
+            }
+
+            if (PackageData.Data["IS_FREE_PLAN"]?.ToString() == "Y")
+            {
+                isMonthly = true;
+            }
+
+            BusinessOrderModel order = new BusinessOrderModel()
+            {
+                PAYMENT_TYPE = "STRIPE",
+                PACKAGE_ID = Id,
+                BOOKING_SESSION_COMPANY = PackageData.Data["VALID_BOOKING_SESSION"]?.ToString(),
+                CALENDAR_AVAILABLE = PackageData.Data["NUM_OF_AVAIL_CLR"]?.ToString(),
+                COMPANY_ID = companyId,
+                IS_MONTHLY = (isMonthly) ? "Y" : "N",
+                PLAN_DESCRIPTION = PackageData.Data["PLAN_DESC"]?.ToString(),
+                PLAN_NAME = PackageData.Data["PLAN_NAME"]?.ToString(),
+                SESSION_MONTH_COMPANY = PackageData.Data["VALID_SESSIONS"]?.ToString(),
+                VALIDITY_MONTHS = (isMonthly) ? 1 : 12,
+                VALID_TILL = (isMonthly) ? DateTimeUtility.Now().AddMonths(1).ToString("yyyy-MM-dd HH:mm") : DateTimeUtility.Now().AddYears(1).ToString("yyyy-MM-dd HH:mm"),
+                ORDER_PRICE = (isMonthly) ? Convert.ToDouble(PackageData.Data["PLAN_PRICE"]?.ToString()) : Convert.ToDouble(PackageData.Data["YEARA_PRICE"]?.ToString()) * 12,
+                UPGRADE_PACKAGE_ADJUSTMENT = ((Convert.ToDouble(checkResult.Data) < 0) ? Convert.ToDouble(checkResult.Data) * -1 : Convert.ToDouble(checkResult.Data)),
+                ORDER_QTY = 1,
+                USER_ID = User.Identity.Name,
+                PAYMENT_ID = "",
+                PAYMENT_STATUS = "",
+                ADMIN_AVAILABLE = PackageData.Data["COMPANY_ADMIN"]?.ToString(),
+                COMPANY_AVAILABLE = PackageData.Data["AVAILABLE_COMPANY"]?.ToString(),
+                IS_ACTIVE = (PackageData.Data["IS_FREE_PLAN"]?.ToString() == "Y") ? "Y" : "N",
+                IS_FREE_PLAN = PackageData.Data["IS_FREE_PLAN"]?.ToString()
+            };
+
+            var result = await masterService.CreateBusinessOrder(order);
+            if (result.Status)
+            {
+                order.ORDER_NO = result.Data;
+
+                if (order.IS_FREE_PLAN == "Y")
                 {
-                    PAYMENT_TYPE = "STRIPE",
-                    PACKAGE_ID = Id,
-                    BOOKING_SESSION_COMPANY = PackageData.Data["VALID_BOOKING_SESSION"]?.ToString(),
-                    CALENDAR_AVAILABLE = PackageData.Data["NUM_OF_AVAIL_CLR"]?.ToString(),
-                    COMPANY_ID = companyId,
-                    IS_MONTHLY = (isMonthly) ? "Y" : "N",
-                    PLAN_DESCRIPTION = PackageData.Data["PLAN_DESC"]?.ToString(),
-                    PLAN_NAME = PackageData.Data["PLAN_NAME"]?.ToString(),
-                    SESSION_MONTH_COMPANY = PackageData.Data["VALID_SESSIONS"]?.ToString(),
-                    VALIDITY_DAYS = (isMonthly) ? 30 : 365,
-                    VALID_TILL = (isMonthly) ? DateTimeUtility.Now().AddMonths(1).ToString("yyyy-MM-dd HH:mm") : DateTimeUtility.Now().AddYears(1).ToString("yyyy-MM-dd HH:mm"),
-                    ORDER_PRICE = (isMonthly) ? Convert.ToDouble(PackageData.Data["PLAN_PRICE"]?.ToString()) : Convert.ToDouble(PackageData.Data["YEARA_PRICE"]?.ToString()),
-                    ORDER_QTY = 1,
-                    USER_ID = User.Identity.Name,
-                    PAYMENT_ID = "",
-                    PAYMENT_STATUS = "",
-                    TRANSACTION_FEE = Convert.ToDouble(PackageData.Data["PAYMENT_TRAN_FEE"]?.ToString())
+                    TempData["SuccessMessage"] = "Your free plan has been activated successfully!";
+                    return RedirectToAction("SubscriptionPlan", "BusinessAdmin");
+                }
+
+                BusinessOrderDetailsViewModel orderDetailsViewModel = new BusinessOrderDetailsViewModel()
+                {
+                    Order = order,
                 };
 
-                var result = await masterService.CreateBusinessOrder(order);
                 if (result.Status)
                 {
-                    order.ORDER_NO = result.Data;
-
-                    BusinessOrderDetailsViewModel orderDetailsViewModel = new BusinessOrderDetailsViewModel()
-                    {
-                        Order = order,
-                    };
-
-                    if (result.Status)
-                    {
-                        return View(orderDetailsViewModel);
-                        //OrderNo = result.Data;
-                    }
-                    else
-                    {
-                        return RedirectToAction("BusinessOrderFailed");
-                    }
+                    return View(orderDetailsViewModel);
+                    //OrderNo = result.Data;
                 }
                 else
                 {
                     return RedirectToAction("BusinessOrderFailed");
                 }
-
             }
             else
             {
                 return RedirectToAction("BusinessOrderFailed");
             }
-
         }
 
         [HttpPost]
@@ -751,6 +765,8 @@ namespace Barrway.Controllers
         {
             string UserId = User.Identity.Name;
             string OrderNo = model.ORDER_NO;
+
+            var orderData = await businessUserService.GetSingleBusinessOrder(OrderNo);
 
             var PackageData = await masterService.GetSingleCompanyPackage(model.PACKAGE_ID);
             PackageData.Data.Add("OrderNo", OrderNo);
@@ -765,24 +781,51 @@ namespace Barrway.Controllers
                 metaData.Add("Data", temp.ToString());
 
                 double price = 0;
-                if (model.IS_MONTHLY == "Y")
+                if (orderData.Data["IS_MONTHLY"]?.ToString() == "Y")
                 {
-                    price = Convert.ToDouble(PackageData.Data["PLAN_PRICE"]?.ToString());
+                    price = (Convert.ToDouble(orderData.Data["ORDER_PRICE"]?.ToString()) * model.VALIDITY_MONTHS) - Convert.ToDouble(orderData.Data["UPGRADE_PACKAGE_ADJUSTMENT"]?.ToString());
                 }
                 else
                 {
-                    price = Convert.ToDouble(PackageData.Data["YEARA_PRICE"]?.ToString());
+                    price = (Convert.ToDouble(orderData.Data["ORDER_PRICE"]?.ToString()) * 12) - Convert.ToDouble(orderData.Data["UPGRADE_PACKAGE_ADJUSTMENT"]?.ToString());
                 }
 
-                var options = new SessionCreateOptions
+                if (price <= 0)
                 {
-                    LineItems = new List<SessionLineItemOptions>
+                    // package upgrade no need to take payment
+                    string query = $@"update BUSINESS_ORDER_MASTER_1970 set VALID_TILL = '{DateTimeUtility.Now().AddMonths(model.VALIDITY_MONTHS).ToString("yyyy-MM-dd HH:mm")}', VALIDITY_MONTHS = {model.VALIDITY_MONTHS}, ORDER_PRICE = '{((price < 0) ? 0 : price)}', IS_ACTIVE = 'Y' where ORDER_NO = '{OrderNo}'
+                                      update BUSINESS_ORDER_MASTER_1970 set IS_ACTIVE = 'N' where ORDER_NO != '{OrderNo}' and USER_ID = '{UserIdentity.UserName}'";
+
+                    var updateOrderResult = await sqlFunction.ExecuteSqlCommandQuery(query);
+
+                    if (updateOrderResult > 0)
+                    {
+                        TempData["SuccessMessage"] = "Your package has been upgraded successfully!";
+                        return RedirectToAction("SubscriptionPlan", "BusinessAdmin");
+                    }
+                    else
+                    {
+                        TempData["SuccessMessage"] = "Failed to upgrade your package. Please try after some time!";
+                        return RedirectToAction("SubscriptionPlan", "BusinessAdmin");
+                    }
+
+                }
+                else
+                {
+                    // implement payment module
+                    string query = $@"update BUSINESS_ORDER_MASTER_1970 set VALID_TILL = '{DateTimeUtility.Now().AddMonths(model.VALIDITY_MONTHS).ToString("yyyy-MM-dd HH:mm")}', VALIDITY_MONTHS = {model.VALIDITY_MONTHS}, ORDER_PRICE = '{price}' where ORDER_NO = '{OrderNo}'";
+
+                    var updateOrderResult = await sqlFunction.ExecuteSqlCommandQuery(query);
+
+                    var options = new SessionCreateOptions
+                    {
+                        LineItems = new List<SessionLineItemOptions>
                     {
                         new SessionLineItemOptions
                         {
                             PriceData = new SessionLineItemPriceDataOptions
                             {
-                               UnitAmount = (long)(price + (price * Convert.ToDouble(PackageData.Data["PAYMENT_TRAN_FEE"]?.ToString())) / 100)*100,
+                               UnitAmount = (long)price*100,
                                Currency = "hkd",
                                ProductData = new SessionLineItemPriceDataProductDataOptions
                                {
@@ -794,26 +837,29 @@ namespace Barrway.Controllers
                             Quantity = 1
                         }
                     },
-                    Mode = "payment",
-                    Metadata = metaData,
-                    SuccessUrl = ConfigurationManager.AppSettings["baseurl"] + "Payment/BzSuccess?SessionId={CHECKOUT_SESSION_ID}",
-                    CancelUrl = ConfigurationManager.AppSettings["baseurl"] + "Payment/BzCancel?SessionId={CHECKOUT_SESSION_ID}"
-                };
+                        Mode = "payment",
+                        Metadata = metaData,
+                        SuccessUrl = ConfigurationManager.AppSettings["baseurl"] + "Payment/BzSuccess?SessionId={CHECKOUT_SESSION_ID}",
+                        CancelUrl = ConfigurationManager.AppSettings["baseurl"] + "Payment/BzCancel?SessionId={CHECKOUT_SESSION_ID}"
+                    };
 
-                var service = new SessionService();
-                Session session = service.Create(options);
+                    var service = new SessionService();
+                    Session session = service.Create(options);
 
-                PaymentTrackerModel tracker = new PaymentTrackerModel()
-                {
-                    ORDER_NO = OrderNo,
-                    PAYMENT_REQUEST_JSON = JsonConvert.SerializeObject(options),
-                    REQUEST_TIME = DateTimeUtility.Now(),
-                    PAYMENT_RESPONSE_JSON = ""
-                };
+                    PaymentTrackerModel tracker = new PaymentTrackerModel()
+                    {
+                        ORDER_NO = OrderNo,
+                        PAYMENT_REQUEST_JSON = JsonConvert.SerializeObject(options),
+                        REQUEST_TIME = DateTimeUtility.Now(),
+                        PAYMENT_RESPONSE_JSON = ""
+                    };
 
-                var resultTracker = await masterService.CreatePaymentTracker(tracker);
+                    var resultTracker = await masterService.CreatePaymentTracker(tracker);
 
-                Response.Headers.Add("Location", session.Url);
+                    Response.Headers.Add("Location", session.Url);
+                }
+
+
 
             }
             catch (Exception ex)
@@ -839,7 +885,8 @@ namespace Barrway.Controllers
                     var session = service.Get(SessionId);
                     var PackageData = JsonConvert.DeserializeObject<IDictionary<string, object>>(session.Metadata["Data"]);
 
-                    string query = $@"update BUSINESS_ORDER_MASTER_1970 set PAYMENT_STATUS = '{session.Status}',PAYMENT_ID = '{session.PaymentIntentId}' where ORDER_NO = '{PackageData["OrderNo"].ToString()}' ";
+                    string query = $@"update BUSINESS_ORDER_MASTER_1970 set PAYMENT_STATUS = '{session.Status}',PAYMENT_ID = '{session.PaymentIntentId}', PAYMENT_DATE = '{DateTimeUtility.Now().ToString("yyyy-MM-dd HH:mm")}', IS_ACTIVE = 'Y' where ORDER_NO = '{PackageData["OrderNo"].ToString()}';
+                                        update BUSINESS_ORDER_MASTER_1970 set IS_ACTIVE = 'N' where ORDER_NO != '{PackageData["OrderNo"].ToString()}' and USER_ID = '{UserIdentity.UserName}'";
                     var updateResult = await sqlFunction.ExecuteSqlCommandQuery(query);
 
                     PaymentTrackerModel tracker = new PaymentTrackerModel()
@@ -856,7 +903,7 @@ namespace Barrway.Controllers
                     {
                         PAYMENT_ID = session.PaymentIntentId,
                         PLAN_ID = (PackageData["Id"]).ToString(),
-                        COMPANY_ID = PackageData["CompanyId"].ToString(),
+                        COMPANY_ID = PackageData["CompanyId"]?.ToString(),
                         HKD = (long)session.AmountTotal / 100,
                         PAYMENT_STATUS = session.Status,
                         PAYMENT_METHOD = "Card",
@@ -867,19 +914,19 @@ namespace Barrway.Controllers
 
                     var resultPaymentHistory = await masterService.CreateCompanyPaymentHistory(paymentHistoryModel);
 
-                    CompanySubscriptionDetailsModel details = new CompanySubscriptionDetailsModel()
-                    {
-                        ASSIGNED_BOOKINGS = Convert.ToDouble(PackageData["VALID_BOOKING_SESSION"]?.ToString()),
-                        ASSIGNED_CALENDARS = Convert.ToDouble(PackageData["NUM_OF_AVAIL_CLR"]?.ToString()),
-                        ASSIGNED_SESSIONS = Convert.ToDouble(PackageData["VALID_SESSIONS"]?.ToString()),
-                        COMPANY_ID = PackageData["CompanyId"]?.ToString(),
-                        IS_ACTIVE = "Y",
-                        IS_FREE_PLAN = "N",
-                        PLAN_ID = PackageData["Id"]?.ToString(),
-                        ORDER_ID = PackageData["OrderNo"]?.ToString(),
-                    };
+                    //CompanySubscriptionDetailsModel details = new CompanySubscriptionDetailsModel()
+                    //{
+                    //    ASSIGNED_BOOKINGS = Convert.ToDouble(PackageData["VALID_BOOKING_SESSION"]?.ToString()),
+                    //    ASSIGNED_CALENDARS = Convert.ToDouble(PackageData["NUM_OF_AVAIL_CLR"]?.ToString()),
+                    //    ASSIGNED_SESSIONS = Convert.ToDouble(PackageData["VALID_SESSIONS"]?.ToString()),
+                    //    COMPANY_ID = PackageData["CompanyId"]?.ToString(),
+                    //    IS_ACTIVE = "Y",
+                    //    IS_FREE_PLAN = "N",
+                    //    PLAN_ID = PackageData["Id"]?.ToString(),
+                    //    ORDER_ID = PackageData["OrderNo"]?.ToString(),
+                    //};
 
-                    var result2 = await businessUserService.AddCompanySubscriptionDetails(details);
+                    //var result2 = await businessUserService.AddCompanySubscriptionDetails(details);
 
                     ViewBag.PaymentId = PackageData["OrderNo"].ToString();
                 }
@@ -923,11 +970,11 @@ namespace Barrway.Controllers
                 {
                     PAYMENT_ID = session.PaymentIntentId,
                     PLAN_ID = (PackageData["Id"]).ToString(),
-                    COMPANY_ID = PackageData["COMPANY_ID"].ToString(),
-                    HKD = (Convert.ToDouble(PackageData["ORDER_PRICE"]?.ToString()) + Convert.ToDouble((Convert.ToDouble(PackageData["ORDER_PRICE"]?.ToString()) * Convert.ToDouble(PackageData["TRANSACTION_FEE"]?.ToString())) / 100)),
+                    COMPANY_ID = PackageData["CompanyId"]?.ToString(),
+                    HKD = (long)session.AmountTotal / 100,
                     PAYMENT_STATUS = session.Status,
                     PAYMENT_METHOD = "Card",
-                    PAYMENT_DESCRIPTION = PackageData["PLAN_NAME"]?.ToString() + "/" + PackageData["PLAN_DESCRIPTION"]?.ToString(),
+                    PAYMENT_DESCRIPTION = PackageData["PLAN_NAME"]?.ToString() + "/" + PackageData["PLAN_DESC"]?.ToString(),
                     PAYMENT_DATE = DateTimeUtility.Now(),
                     ORDER_ID = PackageData["OrderNo"].ToString()
                 };
