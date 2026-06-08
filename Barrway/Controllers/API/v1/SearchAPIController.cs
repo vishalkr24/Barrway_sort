@@ -111,7 +111,6 @@ namespace Barrway.Controllers.API.v1
             }
         }
 
-
         [Route("api/blogs/blogDetail/{blogId?}")]
         [HttpPost]
         [ResponseType(typeof(BlogDetailModel))]

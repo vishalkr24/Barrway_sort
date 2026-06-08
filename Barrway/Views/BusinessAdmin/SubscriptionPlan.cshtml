@@ -18,6 +18,29 @@
             margin-left: 16px;
             border-radius:4px;
         }*/
+
+    .slider{
+        list-style:none;
+        border-radius:50px;
+        border: 1px solid lightgrey;
+        display:flex;
+        width: max-content;
+        padding:0px;
+        margin-left:auto;
+    }
+
+        .slider label {
+            padding: 10px 24px;
+            border-radius: 50px;
+            font-weight: 600;
+        }
+
+            .slider label.active {
+                padding: 10px 24px;
+                border-radius: 50px;
+                background: rgba(226, 71, 108, 1);
+                color: white;
+            }
 </style>
 
 <main id="content" role="main" class="main">
@@ -32,16 +55,27 @@
             </div>
         </div>
         <div class="row">
-            <div class="col-md-12">
+            <div class="col-md-6">
                 <div class="heading">
                     <h2>@Resource.Subscription_Plans</h2>
                 </div>
             </div>
+            <div class="col-md-6">
+                <div class="heading">
+
+                    <label class="slider">
+                        <input type="checkbox" class="d-none" name="Is_Monthly_Check" id="Is_Monthly_Check" />
+                        <label data-check-value="month" for="Is_Monthly_Check">Monthly</label>
+                        <label class="active" data-check-value="year" for="Is_Monthly_Check">Yearly</label>
+                    </label>
+                </div>
+            </div>
         </div>
+
         <!-- End Row -->
         <!-- row start pricing -->
         <div class="row Pricing-wrapper">
-            <div class="col-md-12" id="divSubscriptionPlans">
+            <div class="col-md-12 d-flex justify-content-between flex-wrap" id="divSubscriptionPlans">
                 @*<div class="pricing-custome">
                     <div class="pricing-custome-inner">
                         <div class="heder-price purple"></div>

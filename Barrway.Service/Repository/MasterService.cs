@@ -344,10 +344,12 @@ join BUSINESS_COMPANY_MASTER_1924 company on company.COMPANY_CODE = f.COMPANY_CO
                 int PageNumber = data.page > 0 ? data.page : 1;
 
                 string strSql = $@"declare @PageSize int={PageSize} ,  @PageNumber int={PageNumber} ; with formdata as (
-select calendar.CALENDAR_NAME, company.COMPANY_NAME_ENGLISH, f.* from [dbo].[PARTICIPANT_MASTER_1940] f
-join BUSINESS_CALENDAR_MASTER_1925 calendar on calendar.CALENDAR_CODE = f.CALENDAR_CODE
-join BUSINESS_COMPANY_MASTER_1924 company on company.COMPANY_CODE = f.COMPANY_CODE
-                                    where f.COMPANY_CODE='{companyCode}' and f.CALENDAR_CODE='{calendarCode}' {(!string.IsNullOrEmpty(applyFilterQuery) ? " and " + applyFilterQuery : "")}
+
+									select distinct p.*, calendar.CALENDAR_NAME, company.COMPANY_NAME_ENGLISH from TRANSACTION_MASTER_1942 t
+									join BUSINESS_CALENDAR_MASTER_1925 calendar on calendar.CALENDAR_CODE = t.CALENDAR_CODE
+									join BUSINESS_COMPANY_MASTER_1924 company on company.COMPANY_CODE = t.COMPANY_CODE
+									join PARTICIPANT_MASTER_1940 p on p.Id = t.STUDENT
+									where t.COMPANY_CODE='{companyCode}' and t.CALENDAR_CODE='{calendarCode}' {(!string.IsNullOrEmpty(applyFilterQuery) ? " and " + applyFilterQuery : "")}
                                     )
                                     Select COUNT(*) OVER() total_records,@PageSize size, @PageNumber as 'page',* from formdata  ORDER BY {column} {dir} OFFSET @PageSize * (@PageNumber - 1) ROWS   FETCH NEXT @PageSize ROWS ONLY OPTION(RECOMPILE);";
 
@@ -666,9 +668,9 @@ join BUSINESS_COMPANY_MASTER_1924 company on company.COMPANY_CODE = f.COMPANY_CO
                                       FROM [dbo].[LEDGER_MASTER_1957] f
                                       join PUBLIC_USER_ACCOUNT_1943 u on u.USER_ID = f.USER_ID
                                       join BUSINESS_CALENDAR_MASTER_1925 cal on cal.CALENDAR_CODE = f.CALENDAR_CODE
-                                      join PAYMENT_HISTORY_MASTER_1956 history on history.PAYMENT_ID = f.ORDER_NO
+                                      join PAYMENT_HISTORY_MASTER_1956 history on history.PAYMENT_ID = f.REFERENCE_ORDER_NO
                                       join CALENDAR_PACKAGE_MASTER_1952 pack on pack.Id = history.PLAN_ID
-                                      where f.COMPANY_CODE = '{companyCode}' {(!string.IsNullOrEmpty(applyFilterQuery) ? " and " + applyFilterQuery : "")}
+                                      where f.LEDGER_TYPE = 'COIN' and f.COMPANY_CODE = '{companyCode}' {(!string.IsNullOrEmpty(applyFilterQuery) ? " and " + applyFilterQuery : "")}
                                     )
                                     Select COUNT(*) OVER() total_records,@PageSize size, @PageNumber as 'page',* from formdata  ORDER BY {column} {dir} OFFSET @PageSize * (@PageNumber - 1) ROWS   FETCH NEXT @PageSize ROWS ONLY OPTION(RECOMPILE);";
 
@@ -819,9 +821,9 @@ join BUSINESS_COMPANY_MASTER_1924 company on company.COMPANY_CODE = f.COMPANY_CO
                                       FROM [dbo].[LEDGER_MASTER_1957] f
                                       join PUBLIC_USER_ACCOUNT_1943 u on u.USER_ID = f.USER_ID
                                       join BUSINESS_CALENDAR_MASTER_1925 cal on cal.CALENDAR_CODE = f.CALENDAR_CODE
-                                      join PAYMENT_HISTORY_MASTER_1956 history on history.PAYMENT_ID = f.ORDER_NO
+                                      join PAYMENT_HISTORY_MASTER_1956 history on history.PAYMENT_ID = f.REFERENCE_ORDER_NO
                                       join CALENDAR_PACKAGE_MASTER_1952 pack on pack.Id = history.PLAN_ID
-                                      where f.Id = '{Id}'";
+                                      where f.Id = '{Id}' and f.LEDGER_TYPE = 'COIN'";
 
             var paymentHistory = await sqlFunction.ExecuteSqlQuery(strSql);
 
@@ -938,9 +940,9 @@ join BUSINESS_COMPANY_MASTER_1924 company on company.COMPANY_CODE = f.COMPANY_CO
                                       FROM [dbo].[LEDGER_MASTER_1957] f
                                       join PUBLIC_USER_ACCOUNT_1943 u on u.USER_ID = f.USER_ID
                                       join BUSINESS_CALENDAR_MASTER_1925 cal on cal.CALENDAR_CODE = f.CALENDAR_CODE
-                                      join PAYMENT_HISTORY_MASTER_1956 history on history.PAYMENT_ID = f.ORDER_NO
+                                      join PAYMENT_HISTORY_MASTER_1956 history on history.PAYMENT_ID = f.REFERENCE_ORDER_NO
                                       join CALENDAR_PACKAGE_MASTER_1952 pack on pack.Id = history.PLAN_ID
-                                      where f.Id = '{LedgerId}'";
+                                      where f.Id = '{LedgerId}' and f.LEDGER_TYPE = 'COIN'";
 
                 var listresult = await sqlFunction.ExecuteSqlQuery(strSql);
                 if (listresult.Count() > 0)
@@ -1398,7 +1400,24 @@ join BUSINESS_COMPANY_MASTER_1924 company on company.COMPANY_CODE = f.COMPANY_CO
             {
 
 
-                string sqlQuery = $@"select f.Id,f.CALENDAR_NAME,f.CALENDAR_CODE,f.CALENDAR_PHOTO_NAME,f.CALENDAR_PHOTO_PATH,f.COMPANY_CODE,f.TAGS,cmp.COMPANY_NAME_ENGLISH from BUSINESS_CALENDAR_MASTER_1925 f join BUSINESS_COMPANY_MASTER_1924 cmp on cmp.COMPANY_CODE = f.COMPANY_CODE where cmp.IS_TEMPLATE = 'N' and f.[STATUS]='PUBLISH' and (f.CALENDAR_NAME like '%{keyword}%' OR f.TAGS like '%{keyword}%') ";
+                string sqlQuery = $@"select *from(SELECT distinct  f.Id,f.CALENDAR_NAME,f.CALENDAR_CODE,f.CALENDAR_PHOTO_NAME,f.CALENDAR_PHOTO_PATH,f.COMPANY_CODE,f.TAGS,company.COMPANY_NAME_ENGLISH
+                              ,f.[PRIORITY],f.[SEQUENCE]
+							  ,(select top 1 VALID_TILL from BUSINESS_ORDER_MASTER_1970 bom1 where bom1.IS_ACTIVE = 'Y' and bom1.USER_ID = um.USER_ID order by Id desc) VALID_TILL
+							  ,(select top 1 IS_FREE_PLAN from BUSINESS_ORDER_MASTER_1970 bom1 where bom1.IS_ACTIVE = 'Y' and bom1.USER_ID = um.USER_ID order by Id desc) IS_FREE_PLAN
+                         FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] f
+                         left join  CALENDAR_SUB_CATEGORY_MASTER_1930  subCategory on EXISTS(SELECT * FROM split_string(f.[CALENDAR_SUB_CATEGORY_ID] , ',') where tuple=subCategory.[Id]) 
+                         join CALENDAR_COMMON_CATEGORY_1978 category on category.Id = f.CALENDAR_COMMON_CATEGORY_ID
+                         join DISTRICT_MASTER_1928 district on district.Id = f.DISTRICT_ID
+                         join BUSINESS_COMPANY_MASTER_1924 company on company.COMPANY_CODE = f.COMPANY_CODE
+                         join BUSINESS_ASSIGNED_USERS_1964 bau on bau.COMPANY_ID = company.Id and bau.ROLE_TYPE = 'SUPERUSER'
+						 join USER_MASTER_1915 um on um.Id = bau.ASSIGNED_USER
+                         where f.STATUS = 'PUBLISH' and company.IS_SEARCHABLE_IN_MARKETPLACE = 'Y' and company.IS_ACTIVE = 'Y' and company.IS_TEMPLATE = 'N' and f.CALENDAR_USE_TYPE = 'PUBLIC' and f.IS_VISIBLE_ON_MARKETPLACE_HOME='Y'
+						 and (f.CALENDAR_NAME like '%{keyword}%' OR f.TAGS like '%{keyword}%')
+                        ) as t where  (
+							((cast(DATEADD(day, 2, VALID_TILL) as datetime) > '{DateTimeUtility.Now().ToString("yyyy-MM-dd HH:mm")}') and IS_FREE_PLAN = 'N')
+							or
+							((cast(DATEADD(month, 3, VALID_TILL) as datetime) > '{DateTimeUtility.Now().ToString("yyyy-MM-dd HH:mm")}') and IS_FREE_PLAN = 'Y')
+						 ) ORDER BY  t.[PRIORITY] DESC , t.[SEQUENCE] asc";
 
                 var result = await sqlFunction.ExecuteSqlQuery(sqlQuery);
 
@@ -1418,7 +1437,7 @@ join BUSINESS_COMPANY_MASTER_1924 company on company.COMPANY_CODE = f.COMPANY_CO
             {
 
 
-                string sqlQuery = $@"select * from BUSINESS_COMPANY_MASTER_1924 f where f.IS_TEMPLATE = 'N' and 
+                string sqlQuery = $@"select * from BUSINESS_COMPANY_MASTER_1924 f where f.IS_TEMPLATE = 'N' and f.IS_SEARCHABLE_IN_MARKETPLACE='Y'
                                      (f.COMPANY_NAME_ENGLISH like '%{keyword}%' or f.COMPANY_NAME_ENGLISH like '%{keyword}%' OR TAGS LIKE '%{keyword}%')";
                 var result = await sqlFunction.ExecuteSqlQuery(sqlQuery);
 
@@ -1846,19 +1865,25 @@ join BUSINESS_COMPANY_MASTER_1924 company on company.COMPANY_CODE = f.COMPANY_CO
                                      ,company.PAGE_URL
                                      ,calendar.IS_FEATURED,calendar.[SEQUENCE],calendar.[PRIORITY],
                                     ROW_NUMBER() OVER(PARTITION BY calendar.[Id] ORDER BY calendar.[Id]) AS RowNum
+                                ,(select top 1 VALID_TILL from BUSINESS_ORDER_MASTER_1970 bom1 where bom1.IS_ACTIVE = 'Y' and bom1.USER_ID = um.USER_ID order by Id desc) VALID_TILL
+							  ,(select top 1 IS_FREE_PLAN from BUSINESS_ORDER_MASTER_1970 bom1 where bom1.IS_ACTIVE = 'Y' and bom1.USER_ID = um.USER_ID order by Id desc) IS_FREE_PLAN
                                 FROM[dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
                                left join  CALENDAR_SUB_CATEGORY_MASTER_1930  subCategory on EXISTS(SELECT * FROM split_string(calendar.[CALENDAR_SUB_CATEGORY_ID] , ',') where tuple=subCategory.[Id]) 
                                 join CALENDAR_COMMON_CATEGORY_1978 category on category.Id = calendar.CALENDAR_COMMON_CATEGORY_ID
                                 join DISTRICT_MASTER_1928 district on district.Id = calendar.DISTRICT_ID
                                 join BUSINESS_COMPANY_MASTER_1924 company on company.COMPANY_CODE = calendar.COMPANY_CODE
-                                where company.IS_SEARCHABLE_IN_MARKETPLACE = 'Y' and company.IS_ACTIVE = 'Y' and company.IS_TEMPLATE = 'N' and calendar.CALENDAR_USE_TYPE = 'PUBLIC' and [STATUS]='PUBLISH' {(!string.IsNullOrEmpty(filter) ? filter : "")}  
-                                       )Select COUNT(*) OVER() total_records,@PageSize size, @PageNumber as 'page',* from formdata where  RowNum = 1  {Short} OFFSET  @PageSize * (@PageNumber - 1) ROWS   FETCH NEXT @PageSize ROWS ONLY OPTION(RECOMPILE);";
-
-
-
-
-
-
+                                join BUSINESS_ASSIGNED_USERS_1964 bau on bau.COMPANY_ID = company.Id and bau.ROLE_TYPE = 'SUPERUSER'
+								join USER_MASTER_1915 um on um.Id = bau.ASSIGNED_USER
+                                where company.IS_ACTIVE = 'Y' and company.IS_TEMPLATE = 'N' and company.IS_SEARCHABLE_IN_MARKETPLACE='Y' and calendar.CALENDAR_USE_TYPE = 'PUBLIC' and [STATUS]='PUBLISH' {(!string.IsNullOrEmpty(filter) ? filter : "")}  
+                                       )Select COUNT(*) OVER() total_records,@PageSize size, @PageNumber as 'page',* 
+						from formdata 
+						where  RowNum = 1  
+						and   (
+							((cast(DATEADD(day, 2, VALID_TILL) as datetime) > '{DateTimeUtility.Now().ToString("yyyy-MM-dd HH:mm")}') and IS_FREE_PLAN = 'N')
+							or
+							((cast(DATEADD(month, 3, VALID_TILL) as datetime) > '{DateTimeUtility.Now().ToString("yyyy-MM-dd HH:mm")}') and IS_FREE_PLAN = 'Y')
+						 )
+						 {Short} OFFSET  @PageSize * (@PageNumber - 1) ROWS   FETCH NEXT @PageSize ROWS ONLY OPTION(RECOMPILE);";
 
                 List<IDictionary<string, object>> companySubCategoryResult = await sqlFunction.ExecuteSqlQuery(query);
 
@@ -2114,15 +2139,15 @@ join BUSINESS_COMPANY_MASTER_1924 company on company.COMPANY_CODE = f.COMPANY_CO
                                 ,[formGroupKey]
                                 ,[PLAN_NAME]
                                 ,[PLAN_DESC]
-                                ,[PLAN_PRICE]
-                                ,[PLAN_PRICE]*12- ((PLAN_PRICE*12*{disc})/100) [YEARA_PRICE]
-                                ,NUM_OF_AVAIL_CLR
-								,VALID_SESSIONS
-                                ,[PAYMENT_TRAN_FEE]
+                                ,[PLAN_PRICE]   
+                                ,[YEARLY_PRICE] [YEARA_PRICE]
+                                ,(case when NUM_OF_AVAIL_CLR=-1 then 'Unlimited' else cast(NUM_OF_AVAIL_CLR as varchar(50)) end) NUM_OF_AVAIL_CLR
+								,(case when VALID_SESSIONS=-1 then 'Unlimited' else cast(VALID_SESSIONS as varchar(50)) end) VALID_SESSIONS
+                                ,isnull(COMPANY_ADMIN,'N/A') as COMPANY_ADMIN ,Isnull(COMPANY_WEBSITE,'N/A') as COMPANY_WEBSITE,isnull(PAYMENT_GATEWAY,'N/A') as PAYMENT_GATEWAY ,[PAYMENT_TRAN_FEE], AVAILABLE_COMPANY
                                 ,[PLAN_STATUS]
                                 ,[created_at]
                                 ,[IS_FREE_PLAN]
-								,VALID_BOOKING_SESSION
+								,(case when VALID_BOOKING_SESSION=-1 then 'Unlimited' else cast(VALID_BOOKING_SESSION as varchar(50)) end) VALID_BOOKING_SESSION
                               FROM [dbo].[BUSINESS_PLAN_MASTER_1966] where PLAN_STATUS = 'ACTIVE' and Id = '{PackageId}'";
                 var result = await sqlFunction.ExecuteSqlQuery(query);
 

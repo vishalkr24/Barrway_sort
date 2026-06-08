@@ -213,7 +213,7 @@ namespace Barrway.Controllers
 
         [AllowAnonymous]
         [HttpPost]
-        [ValidateAntiForgeryToken]
+        [RedirectAntiforgeryValidationFailed]
         public async Task<ActionResult> ResendForgetPasswordVerificationOTP()
         {
             try
@@ -254,7 +254,7 @@ namespace Barrway.Controllers
 
         [AllowAnonymous]
         [HttpPost]
-        [ValidateAntiForgeryToken]
+        [RedirectAntiforgeryValidationFailed]
         public async Task<ActionResult> PhoneOtpVerification(PhoneOtp model)
         {
             try
@@ -402,7 +402,7 @@ namespace Barrway.Controllers
 
         [AllowAnonymous]
         [HttpPost]
-        [ValidateAntiForgeryToken]
+        [RedirectAntiforgeryValidationFailed]
         public async Task<ActionResult> SuperAdminLogin(LoginViewModel model)
         {
             if (!ModelState.IsValid)
@@ -462,7 +462,8 @@ namespace Barrway.Controllers
 
         [AllowAnonymous]
         [HttpPost]
-        [ValidateAntiForgeryToken]
+        //[ValidateAntiForgeryToken]
+        [RedirectAntiforgeryValidationFailed]
         public async Task<ActionResult> BusinessLogin(LoginViewModel model, string returnUrl = null)
         {
             if (!ModelState.IsValid)
@@ -499,6 +500,7 @@ namespace Barrway.Controllers
                                                     new Claim(ClaimTypes.Sid, user["Id"].ToString()),
                                                     new Claim("FirstName", firstName),
                                                     new Claim("LastName", lastName),
+                                                    new Claim("ProfilePhoto",(user["PROFILE_PHOTO_PATH"]?.ToString())??"")
                                                     //new Claim(ClaimTypes.Role, user["ROLE_NAME"].ToString()),
                                                     }, CookieAuthenticationDefaults.AuthenticationType);
 
@@ -531,7 +533,7 @@ namespace Barrway.Controllers
 
         [AllowAnonymous]
         [HttpPost]
-        [ValidateAntiForgeryToken]
+        [RedirectAntiforgeryValidationFailed]
         public async Task<ActionResult> BusinessPhoneLogin(PhoneLoginViewModel model, string returnUrl = null)
         {
             if (!ModelState.IsValid)
@@ -660,7 +662,7 @@ namespace Barrway.Controllers
 
         [AllowAnonymous]
         [HttpPost]
-        [ValidateAntiForgeryToken]
+        [RedirectAntiforgeryValidationFailed]
         public async Task<ActionResult> BusinessSignUp(EmailSignUpViewModel model)
         {
             TempData.Keep();
@@ -698,10 +700,7 @@ namespace Barrway.Controllers
                     USER_EMAIL = model.USER_EMAIL,
                     USER_PASSWORD = encryptedPassword,
                     USER_ID = model.USER_NAME,
-                    ROLE_ID = generalRoleId,
-                    COMPANY_PROFILE_STATUS = "N",
-                    COMPANY_CALENDAR_STATUS = "N",
-                    CURRENT_STEP = "COMPANY PROFILE"
+                    ROLE_ID = generalRoleId
                 };
 
                 AddUpdateDelete result = await signupService.RegisterUser(userMaserModel.ToDictionary());
@@ -820,7 +819,7 @@ namespace Barrway.Controllers
 
         [AllowAnonymous]
         [HttpPost]
-        [ValidateAntiForgeryToken]
+        [RedirectAntiforgeryValidationFailed]
         public async Task<ActionResult> BusinessSignUpPhone(PhoenSignUpViewModel model)
         {
             if (!ModelState.IsValid)
@@ -858,10 +857,7 @@ namespace Barrway.Controllers
                     USER_PHONE = phone,
                     USER_PASSWORD = encryptedPassword,
                     USER_ID = model.USER_NAME,
-                    ROLE_ID = generalRoleId,
-                    COMPANY_PROFILE_STATUS = "N",
-                    COMPANY_CALENDAR_STATUS = "N",
-                    CURRENT_STEP = "COMPANY PROFILE"
+                    ROLE_ID = generalRoleId
                 };
 
                 AddUpdateDelete result = await signupService.RegisterUser(userMaserModel.ToDictionary());
@@ -970,7 +966,7 @@ namespace Barrway.Controllers
 
         [AllowAnonymous]
         [HttpPost]
-        [ValidateAntiForgeryToken]
+        [RedirectAntiforgeryValidationFailed]
         public async Task<ActionResult> MobileVerification(PhoneOtp model)
         {
             try
@@ -1014,7 +1010,7 @@ namespace Barrway.Controllers
 
         [AllowAnonymous]
         [HttpPost]
-        [ValidateAntiForgeryToken]
+        [RedirectAntiforgeryValidationFailed]
         public async Task<ActionResult> ResendVerificationOTP()
         {
             try
@@ -1656,7 +1652,10 @@ namespace Barrway.Controllers
 
 
 
-
+        [HttpGet]
+        public async Task<ActionResult> sessionerror() {
+            return View();
+        }
 
 
 
