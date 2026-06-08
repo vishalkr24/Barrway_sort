@@ -595,10 +595,30 @@ namespace Barrway.Controllers
                     return RedirectToAction("Error404", "Marketplace");
                 }
 
-
-
-
                 var companyData = await businessUserService.GetSingleCompanyByCompanyCode(CompanyCode);
+
+                if (companyData.Status)
+                {
+                    var subscriptionData = await businessUserService.GetCompanyActiveSubscriptionDetails(CompanyCode);
+
+                    if (subscriptionData.Data != null)
+                    {
+                        if (DateTimeUtility.Now() >= Convert.ToDateTime(subscriptionData.Data["BUFFER_EXPIRY_DATE"]?.ToString()))
+                        {
+                            return RedirectToAction("Error404", "Marketplace");
+                        }
+                    }
+                    else
+                    {
+                        return RedirectToAction("Error404", "Marketplace");
+                    }
+
+                }
+                else
+                {
+                    return RedirectToAction("Error404", "Marketplace");
+                }
+
                 AddUpdateDelete calendarData = await businessUserService.GetMarcketPlaceCompanyCalendarByCompanyId(companyData.Data["Id"].ToString());
 
 

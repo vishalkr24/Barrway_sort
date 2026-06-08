@@ -497,7 +497,7 @@ function setCompanyDetails() {
     
     var allCompanies = getAllCompanies();
     var user = getSingleUser();
-    
+    debugger;
     if (allCompanies.Status) {
         var data = allCompanies.Data;
         $("#navbar-company-selector").empty();
@@ -593,7 +593,7 @@ function setCompanyDetails() {
     }
 
     $("#disp-navbar-company-selector").append(`<div class="add-company">
-                                            <a href="/BusinessAdmin/CompanyMaster"><button>+ Add new company</button></a>
+                                            <a href="/BusinessAdmin/SetupCompanyProfile?&IsNew=true"><button>+ Add new company</button></a>
                                         </div>`);
 }
 

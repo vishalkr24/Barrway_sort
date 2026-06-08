@@ -57,12 +57,12 @@ namespace Barrway.Controllers
         public async Task<ActionResult> ManageForm(FormTable data)
         {
 
-            if(!string.IsNullOrEmpty(data.customForms) && data.customForms.Contains("2310"))
+            if (!string.IsNullOrEmpty(data.customForms) && data.customForms.Contains("2310"))
             {
-                string[] customFormsSplit= data.customForms.Split(',');
-                int index = customFormsSplit.ToList().FindIndex(x=>x=="2310");
+                string[] customFormsSplit = data.customForms.Split(',');
+                int index = customFormsSplit.ToList().FindIndex(x => x == "2310");
                 customFormsSplit = customFormsSplit.Where(x => x != "2310").ToArray();
-                data.customForms=string.Join(",", customFormsSplit);
+                data.customForms = string.Join(",", customFormsSplit);
                 string[] customFormIdsSplit = data.customFormIds.Split(',');
                 customFormIdsSplit = customFormIdsSplit.Where(x => x != customFormIdsSplit[index]).ToArray();
                 data.customFormIds = string.Join(",", customFormIdsSplit);
@@ -360,12 +360,12 @@ namespace Barrway.Controllers
                                 return Json(new AddUpdateDelete() { Status = false, Message = "Can not create event after the package expiry date." });
                             }
 
-                            if (Convert.ToInt32(checkResult.Data["AVAILABLE_SESSIONS"]?.ToString()) == 0)
+                            if (Convert.ToInt32(checkResult.Data["AVAILABLE_SESSIONS"]?.ToString()) == 0 && Convert.ToInt32(checkResult.Data["ASSIGNED_SESSIONS"]?.ToString()) != -1)
                             {
                                 return Json(new AddUpdateDelete() { Status = false, Message = "You have reached the maximum limit of creating Session for this month. Upgrade your Plan to create Sessions." });
                             }
 
-                            var package = await businessUserService.GetCompanyActiveSubscriptionDetails(companyCode, true);
+                            var package = await businessUserService.GetCompanyActiveSubscriptionDetails(companyCode);
 
                             if (data.action == 1)
                             {
@@ -582,8 +582,9 @@ namespace Barrway.Controllers
             string calendarCode = "";
             string comapnyCode = "";
             var deserData = JsonConvert.DeserializeObject<List<Dictionary<string, object>>>(data.formfieldDataListTemp);
-            if (deserData == null || deserData.Count()==0) {
-                return Json(new GenerateDynamicFormData(){ res=0,Message=AppMessage.InvaidRequest});
+            if (deserData == null || deserData.Count() == 0)
+            {
+                return Json(new GenerateDynamicFormData() { res = 0, Message = AppMessage.InvaidRequest });
             }
             if (deserData.Any(x => x["name"]?.ToString() == "COMPANY_CODE"))
             {
@@ -600,8 +601,10 @@ namespace Barrway.Controllers
 
             var result = await publicUserService.CreateDynamicFormEntry(data, comapnyCode, calendarCode, userId);
 
-            if (!result.Status) {
-                if (result.Data != null) {
+            if (!result.Status)
+            {
+                if (result.Data != null)
+                {
                     return Json(result.Data);
                 }
                 else
@@ -1060,13 +1063,13 @@ namespace Barrway.Controllers
                             var checkData = checkResult.Data as List<IDictionary<string, string>>;
                             if (checkData != null && checkData.Count > 0)
                             {
-                                if (checkData.Any(x=> x["OverlapBookingFlag"]?.ToString() == "N"))
+                                if (checkData.Any(x => x["OverlapBookingFlag"]?.ToString() == "N"))
                                 {
                                     parseData = checkData;
                                     data.formfieldDataListTemp = JsonConvert.SerializeObject(parseData);
                                     return Json(new AddUpdateDelete() { Status = false, Message = "Can't enroll in overlapping slots!", Data = data }, JsonRequestBehavior.AllowGet);
                                 }
-                                    
+
                             }
                         }
 
@@ -1164,17 +1167,7 @@ namespace Barrway.Controllers
 
 
         [HttpPost]
-        public ActionResult UploadFile(
- string reqType,
- string uid,
- string appId,
- string appTitle,
- string formId,
- string formTitle,
- bool isImportData,
- int userId,
- string actionType,
- List<HttpPostedFileBase> file1)
+        public ActionResult UploadFile( string reqType, string uid, string appId, string appTitle, string formId, string formTitle, bool isImportData, int userId, string actionType, List<HttpPostedFileBase> file1)
         {
             if (file1 != null && file1.Count() > 0)
             {
@@ -1232,17 +1225,7 @@ namespace Barrway.Controllers
         }
 
         [HttpPost]
-        public ActionResult UploadFileCustom(
-string reqType,
-string uid,
-string appId,
-string appTitle,
-string formId,
-string formTitle,
-bool isImportData,
-int userId,
-string actionType,
-List<HttpPostedFileBase> file1)
+        public ActionResult UploadFileCustom(string reqType, string uid, string appId, string appTitle, string formId, string formTitle, bool isImportData, int userId, string actionType, List<HttpPostedFileBase> file1)
         {
             if (file1 != null && file1.Count() > 0)
             {
@@ -1387,17 +1370,7 @@ List<HttpPostedFileBase> file1)
         }
 
 
-        private FileUploadResponse ForwardToExternalApi(
-       List<string> filePath,
-       string reqType,
-       string uid,
-       string appId,
-       string appTitle,
-       string formId,
-       string formTitle,
-       bool isImportData,
-       int userId,
-       string actionType)
+        private FileUploadResponse ForwardToExternalApi(List<string> filePath, string reqType, string uid, string appId, string appTitle, string formId, string formTitle, bool isImportData, int userId, string actionType)
         {
             // Define the API endpoint
             var baseapi = System.Web.Configuration.WebConfigurationManager.AppSettings["webapibaseurl"].ToString();
