@@ -35,11 +35,11 @@
                     {
                         <h1 class="display-5">Business Invitation</h1>
                         <p class="mb-1">
-                            Dear User,
-                            <br />You have received a Business Invite from <b>@Model.SENT_BY</b> to Join their Company <b>@Model.COMPANY_ID</b>
+                            @Resource.Dear_User,
+                            <br />@Resource.You_have_received_a_Business_Invite_from <b>@Model.SENT_BY</b> @Resource.to_Join_their_Company <b>@Model.COMPANY_ID</b>
                         </p>
                         <p>
-                            <b>Kindly Approve or Reject the invitation below:</b>
+                            <b>@Resource.Kindly_Approve_or_Reject_the_invitation_below :</b>
                         </p>
                         
                         using (Html.BeginForm("ApproveRejectInvite", "BusinessAdmin", FormMethod.Post, new { @id="decisionform" }))
@@ -64,8 +64,8 @@
 
                                 <div class="form-group">
                                     <div class="col-md-offset-2 col-md-12">
-                                        <button type="button" class="btn btn-primary decision-button" value="Accept">Accept</button>
-                                        <button type="button" class="btn btn-danger decision-button" value="Reject">Reject</button>
+                                        <button type="button" class="btn btn-primary decision-button" value="Accept">@Resource.Accept</button>
+                                        <button type="button" class="btn btn-danger decision-button" value="Reject">@Resource.Reject</button>
                                     </div>
                                 </div>
                             </div>
@@ -76,7 +76,7 @@
                     }
                     else
                     {
-                        <h1 class="display-5">Invalid Invitation Link</h1>
+                        <h1 class="display-5">@Resource.Invalid_Invitation_Link</h1>
                     }
 
                 </div>

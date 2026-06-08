@@ -24,6 +24,7 @@ using System.Web.WebPages;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using NLog;
+using Barrway.Resources;
 
 namespace Barrway.Controllers
 {
@@ -123,12 +124,13 @@ namespace Barrway.Controllers
                     var result = await publicUserService.UpdatePublicUserProfilePic(model);
 
                     file.SaveAs(Server.MapPath("~/UploadPublicUser/ProfilePhoto/" + userId + "/" + file.FileName.ToString()));
-                    return Json(new AddUpdateDelete() { Status = true, Message = "Success", Data = path }, JsonRequestBehavior.AllowGet);
+                    UserIdentity.UpdateClaim("ProfilePhoto", path);
+                    return Json(new AddUpdateDelete() { Status = true, Message = Resource.Success, Data = path }, JsonRequestBehavior.AllowGet);
 
                 }
                 else
                 {
-                    return Json(new AddUpdateDelete() { Status = true, Message = "Please select an image", Data = null }, JsonRequestBehavior.AllowGet);
+                    return Json(new AddUpdateDelete() { Status = true, Message = Resource.Please_select_an_image, Data = null }, JsonRequestBehavior.AllowGet);
                 }
 
             }
@@ -149,18 +151,6 @@ namespace Barrway.Controllers
 
                 List<CustomErrorModel> errorList = new List<CustomErrorModel>();
 
-                if (model.USER_PASSWORD.Length < 8 || model.USER_PASSWORD.Length > 12)
-                {
-                    errorList.Add(new CustomErrorModel() { key = "USER_PASSWORD", message = "Password length should be between 8 and 12" });
-                }
-                else
-                {
-                    //if (userData.Data["USER_PASSWORD"].ToString() != model.USER_PASSWORD)
-                    //{
-                    //    UpdatePassword = true;
-                    //}
-                }
-
                 model.USER_ID = User.Identity.Name.ToString();
 
                 if (errorList.Count > 0)
@@ -175,7 +165,7 @@ namespace Barrway.Controllers
                 }
 
 
-                return Json(new AddUpdateDelete() { Status = true, Message = "Success" });
+                return Json(new AddUpdateDelete() { Status = true, Message = Resource.Success });
             }
             catch (Exception ex)
             {
@@ -199,12 +189,12 @@ namespace Barrway.Controllers
                 {
 
                 }
-                return Json(new AddUpdateDelete() { Status = false, Message = "Something went wrong" }, JsonRequestBehavior.AllowGet);
+                return Json(new AddUpdateDelete() { Status = false, Message =Resource.Something_went_wrong  }, JsonRequestBehavior.AllowGet);
 
             }
             else
             {
-                return Json(new AddUpdateDelete() { Status = false, Message = "form not Found." }, JsonRequestBehavior.AllowGet);
+                return Json(new AddUpdateDelete() { Status = false, Message =  "form not Found." }, JsonRequestBehavior.AllowGet);
             }
         }
 
@@ -224,8 +214,36 @@ namespace Barrway.Controllers
 
                 if (result.Status)
                 {
-                    // send email to user
-                    //var resultEmail = await masterService.SendCalendarFile(UserIdentity.UserEmail, result.Data?.ToString());
+
+                    var PreferredLanguage = await publicUserService.GetUserPrefferedLanguage(model.USER_ID);
+
+                    if (PreferredLanguage.Status == true)
+                    {
+                        var linkResult = await publicUserService.GetSingleEventDetails(model.transaction.SLOT);
+                        string prefferedLanguage = PreferredLanguage.Data["Preferred_language"];
+                        string name = linkResult.Data["customFourthTitle"];
+                        string CmpanyName = linkResult.Data["COMPANY_NAME"].Split('|')[0];
+                        string ServiceName = linkResult.Data["ServiceName"];
+                        string serviceProviderName = linkResult.Data["ServiceProviderName"];
+                        string Location = linkResult.Data["ServiceProviderName"];                        
+                        string statTime = linkResult.Data["start"];
+                        string Endtime = linkResult.Data["end"];
+                        string calanderLink = "company/calander/"+linkResult.Data["COMPANY_CODE"] +"/"+linkResult.Data["CALENDAR_CODE"];
+                        DateTime statTimedateTime = DateTime.Parse(linkResult.Data["start"]);
+                        string formattedstartDateTime = $"{statTimedateTime:MMMM d, yyyy (dddd)\n h:mm tt} - {statTimedateTime.AddHours(1):h:mm tt}";
+
+                        DateTime EndtimedateTime = DateTime.Parse(linkResult.Data["end"]);
+                        string formattedEndDateTime = $"{EndtimedateTime:MMMM d, yyyy (dddd)\n h:mm tt} - {EndtimedateTime.AddHours(1):h:mm tt}";
+
+                        string time = formattedstartDateTime+ " To " + formattedEndDateTime;
+                        var result2 = SendActivationLink.sendBookingConfermationEmail( prefferedLanguage, model.USER_EMAIL, name,  CmpanyName,  ServiceName,  serviceProviderName,  Location,  time, calanderLink);
+
+
+                    }
+
+
+
+
                 }
 
                 return Json(result, JsonRequestBehavior.AllowGet);
@@ -233,7 +251,7 @@ namespace Barrway.Controllers
             }
             catch (Exception ex)
             {
-                return Json(new AddUpdateDelete() { Status = false, Message = "Failed" }, JsonRequestBehavior.AllowGet);
+                return Json(new AddUpdateDelete() { Status = false, Message = Resource.Failed_to_book_this_event }, JsonRequestBehavior.AllowGet);
             }
         }
 
@@ -254,7 +272,7 @@ namespace Barrway.Controllers
             }
             catch (Exception ex)
             {
-                return Json(new AddUpdateDelete() { Status = false, Message = "Failed" }, JsonRequestBehavior.AllowGet);
+                return Json(new AddUpdateDelete() { Status = false, Message = Resource.Failed_to_book_this_event }, JsonRequestBehavior.AllowGet);
             }
         }
 
@@ -324,6 +342,22 @@ namespace Barrway.Controllers
                     SCH_RESOURCE = model.resources
                 });
 
+                string max_cap = "0";
+
+                if (!string.IsNullOrEmpty(model.activities) && model.activities != "0")
+                {
+                    List<IDictionary<string, object>> serviceListRaw = (await businessUserService.GetServiceList(model.CALENDAR_CODE, model.COMPANY_CODE)).Data;
+                    var serviceData = serviceListRaw.FirstOrDefault(x => x["Id"]?.ToString() == model.activities);
+                    if (serviceData != null)
+                    {
+                        if (!string.IsNullOrEmpty(serviceData["MAXIMUM_NO_OF_PARTICIPANTS"]?.ToString()))
+                        {
+                            max_cap = serviceData["MAXIMUM_NO_OF_PARTICIPANTS"]?.ToString();
+                        }
+                    }
+                }
+                
+
                 if (result2.Status)
                 {
                     string formGroupKey = Guid.NewGuid().ToString();
@@ -354,8 +388,8 @@ namespace Barrway.Controllers
                                                               ,[activities]
                                                               ,[COMPANY_SUBSCRIPTION_ID]
                                                               ,[description]
-                                                              ,[created_at], [updated_at],[EVENT_TYPE])
-	                                                          values('0', '{formGroupKey}', {(int)FormSetting.CALENDAR_FORM}, 30314, '0', 0, 0, '0', (select (Max(formRecordOrder)+1) from CALENDAR_FORM_1935), '0', '{model.COMPANY_CODE}', '{model.CALENDAR_CODE}', '{SQLUtility.TreatSingleQuoteForQuery(eventData.title)}', '{Convert.ToDateTime(model.start).ToString("yyyy-MM-ddTHH:mm:ss")}', '{Convert.ToDateTime(model.end).ToString("yyyy-MM-ddT23:59:59")}', 'false', '{SQLUtility.TreatSingleQuoteForQuery(model.resources)}', '{SQLUtility.TreatSingleQuoteForQuery(model.activities)}', '0', '{SQLUtility.TreatSingleQuoteForQuery(model.description)}', getDate(), getDate(),'BOOKING');
+                                                              ,[created_at], [updated_at],[EVENT_TYPE], [MAXIMUM_CAPACITY])
+	                                                          values('0', '{formGroupKey}', {(int)FormSetting.CALENDAR_FORM}, 30314, '0', 0, 0, '0', (select ISNULL(Max(formRecordOrder), 0) + 1 from CALENDAR_FORM_1935), '0', '{model.COMPANY_CODE}', '{model.CALENDAR_CODE}', '{SQLUtility.TreatSingleQuoteForQuery(eventData.title)}', '{Convert.ToDateTime(model.start).ToString("yyyy-MM-ddTHH:mm:ss")}', '{Convert.ToDateTime(model.end).ToString("yyyy-MM-ddT23:59:59")}', 'false', '{SQLUtility.TreatSingleQuoteForQuery(model.resources)}', '{SQLUtility.TreatSingleQuoteForQuery(model.activities)}', '0', '{SQLUtility.TreatSingleQuoteForQuery(model.description)}', getDate(), getDate(),'BOOKING', {max_cap});
 
                                                             insert into form_calenderreferrence(formId, formgroupkey, currentFormType, referrenceFormId, referrenceId, referrenceFormTable, referrenceColumnName, resourceFormId, resourceId, created_by, created_at, updated_by, updated_at)
                                                             values({(int)FormSetting.CALENDAR_FORM}, '{formGroupKey}', 0, {(int)FormSetting.LOCATION_MASTER}, '{SQLUtility.TreatSingleQuoteForQuery(model.resources)}', 'LOCATION_MASTER_1936', 'LOCATION_ADDRESS', {(int)FormSetting.LOCATION_MASTER}, '{SQLUtility.TreatSingleQuoteForQuery(model.resources)}', '{(int)FormSetting.CreatedUser}', getDate(), '{(int)FormSetting.CreatedUser}', getDate())
@@ -367,11 +401,11 @@ namespace Barrway.Controllers
 
                     if (finalResult > 0)
                     {
-                        return Json(new AddUpdateDelete() { Status = true, Message = "Booking successfull!" }, JsonRequestBehavior.AllowGet);
+                        return Json(new AddUpdateDelete() { Status = true, Message = Resource.Booking_successful }, JsonRequestBehavior.AllowGet);
                     }
                     else
                     {
-                        return Json(new AddUpdateDelete() { Status = true, Message = "Booking failed!" }, JsonRequestBehavior.AllowGet);
+                        return Json(new AddUpdateDelete() { Status = true, Message = Resource.Booking_failed }, JsonRequestBehavior.AllowGet);
                     }
                 }
                 else
@@ -547,7 +581,7 @@ namespace Barrway.Controllers
             }
             else
             {
-                return Json(new AddUpdateDelete() { Status = false, Message = "Kindly login and try again." }, JsonRequestBehavior.AllowGet);
+                return Json(new AddUpdateDelete() { Status = false, Message =Resource.Kindly_login_and_try_again }, JsonRequestBehavior.AllowGet);
             }
         }
 

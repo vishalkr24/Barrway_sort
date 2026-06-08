@@ -127,11 +127,11 @@
             <div class="col-sm mb-2 mb-sm-0">
                 <nav aria-label="breadcrumb">
                     <ol class="breadcrumb breadcrumb-no-gutter">
-                        <li class="breadcrumb-item"><a class="breadcrumb-link" ui-sref="Home()">Home</a></li>
-                        <li class="breadcrumb-item active" aria-current="page">My Payment History</li>
+                        <li class="breadcrumb-item"><a class="breadcrumb-link" ui-sref="Home()">{{translation.Home}}</a></li>
+                        <li class="breadcrumb-item active" aria-current="page">{{translation.My_Payment_History}}</li>
                     </ol>
                 </nav>
-                <h1 class="page-header-title">My Payment History</h1>
+                <h1 class="page-header-title">{{translation.My_Payment_History}}</h1>
             </div>
         </div>
     </div>
@@ -152,7 +152,7 @@
                                            ng-if="isInvoiceForm">
                                             <i class="fa fa-file-code-o"></i>
                                             <span class="action-name">{{translation.Generate_Invoice}}</span>
-                                        </a>
+                                        </a>    
                                         <a class="btn btn-primary mb-2 mb-lg-0"
                                            ng-click="generatePrintInvoiceFunc(2)"
                                            ng-if="isInvoiceForm">
@@ -300,7 +300,7 @@
                             <div class="mark-attendance-details">
                                 <h4 style="font-weight:500">Attendance: <b>{{currentTransactionAttendance}}</b></h4>
                                 <div>
-                                    <button class="btn btn-success" ng-click="markPresent()">Present</button> <button class="btn btn-warning" ng-click="markAbsent()">Absent</button> <button type="button" class="btn btn-default" ng-click="closeAttendanceModel()" aria-label="Close">Cancel</button>
+                                    <button class="btn btn-success" ng-click="markPresent()">{{translation.Present}} </button> <button class="btn btn-warning" ng-click="markAbsent()"> {{translation.Absent}} </button> <button type="button" class="btn btn-default" ng-click="closeAttendanceModel()" aria-label="Close">{{translation.Cancel}} </button>
                                 </div>
                             </div>
                         </div>
@@ -426,8 +426,8 @@
                 <label class="col-sm-4" for="fileType">{{translation.Action}}:</label>
                 <div class="col-sm-8">
 
-                    <label class="me-10"><input type="radio" name="typeOfAction" ng-model="importDataFileParam.typeOfAction" value="Append" checked="checked"> Append</label>
-                    <label class="me-10"><input type="radio" name="typeOfAction" ng-model="importDataFileParam.typeOfAction" value="Overwrite" checked="checked"> Overwrite</label>
+                    <label class="me-10"><input type="radio" name="typeOfAction" ng-model="importDataFileParam.typeOfAction" value="Append" checked="checked"> {{translation.Append}}</label>
+                    <label class="me-10"><input type="radio" name="typeOfAction" ng-model="importDataFileParam.typeOfAction" value="Overwrite" checked="checked"> {{translation.Overwrite}}</label>
                     <!--<label><input type="radio" ng-model="importDataFileParam.typeOfAction" name="typeOfAction" value="Overwrite"> Overwrite</label>-->
                 </div>
             </div>
@@ -442,7 +442,7 @@
         </div>
         <div class="modal-footer">
             <a href="javascript:void(0)" class="btn btn-primary" ng-click="importDataFile()">{{translation.Upload}}</a>
-            <button type="button" class="btn btn-warning" data-dismiss="modal">Cancel</button>
+            <button type="button" class="btn btn-warning" data-dismiss="modal">{{translation.Cancel}}</button>
         </div>
     </form>
 
@@ -495,9 +495,9 @@
             <form class="form-horizontal">
                 <div class="form-group mb-0 text-center">
                     <div class="col col-sm-12">
-                        <button class="btn btn-danger" data-dismiss="modal" ng-click="deleteMessageClick(1)">Delete For Me</button> &nbsp;
-                        <button class="btn btn-danger" data-dismiss="modal" ng-click="deleteMessageClick(2)">Delete For Everyone</button> &nbsp;
-                        <button class="btn btn-warning" data-dismiss="modal">Cancel</button>
+                        <button class="btn btn-danger" data-dismiss="modal" ng-click="deleteMessageClick(1)">{{translation.Delete_For_Me}}</button> &nbsp;
+                        <button class="btn btn-danger" data-dismiss="modal" ng-click="deleteMessageClick(2)">{{translation.Delete_For_Everyone}} </button> &nbsp;
+                        <button class="btn btn-warning" data-dismiss="modal">{{translation.Cancel}}</button>
                     </div>
                 </div>
             </form>

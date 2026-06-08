@@ -51,10 +51,10 @@ namespace Barrway
 
             // TODO: Register your type's mappings here.
             // container.RegisterType<IProductRepository, ProductRepository>();
-            
+
             var mapper = AutoMapperConfiguration.InitializeAutoMapper().CreateMapper();
             container.RegisterInstance<IMapper>(mapper);
-            container.RegisterType<ILogger>(new InjectionFactory(c =>{return LogManager.GetCurrentClassLogger();}));
+            container.RegisterType<ILogger>(new InjectionFactory(c => { return LogManager.GetCurrentClassLogger(); }));
             container.RegisterType<IAuthService, AuthService>();
             //container.RegisterType(typeof(ISqlFunction<>), typeof(SqlFunction<>), new TransientLifetimeManager());
             container.RegisterType<ISqlFunction, SqlFunction>();
@@ -71,6 +71,8 @@ namespace Barrway
             container.RegisterSingleton<IQueueService, QueueService>();
             container.RegisterSingleton<IMobileAPIService, MobileAPIService>();
             container.RegisterSingleton<ICommonService, CommonService>();
+            container.RegisterSingleton<INotificationService, NotificationService>();
+            container.RegisterSingleton<IReportService, ReportService>();
 
             GlobalConfiguration.Configuration.DependencyResolver = new UnityDependencyResolver(container);
 

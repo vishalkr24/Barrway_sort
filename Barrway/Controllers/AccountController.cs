@@ -21,6 +21,9 @@ using System.Web.Security;
 using Barrway.DTO.PublicModels;
 using Barrway.Security;
 using NLog;
+using DocumentFormat.OpenXml.EMMA;
+using System.Web.Http.Results;
+using Barrway.Resources;
 
 namespace Barrway.Controllers
 {
@@ -104,7 +107,8 @@ namespace Barrway.Controllers
                 {
                     if (string.IsNullOrEmpty(userData.Data["USER_EMAIL"]?.ToString()))
                     {
-                        return Json(new AddUpdateDelete() { Status = false, Message = "Email Id not registered to send link." });
+                        //return Json(new AddUpdateDelete() { Status = false, Message = "Email Id not registered to send link." });
+                        return Json(new AddUpdateDelete() { Status = false, Message = Resource.Email_Id_not_registered_to_send_link });
                     }
 
                     model.Email = userData.Data["USER_EMAIL"]?.ToString();
@@ -116,14 +120,14 @@ namespace Barrway.Controllers
                 {
                     if (User.Identity.IsAuthenticated)
                     {
-                        return Json(new AddUpdateDelete() { Status = true, Message = $"change password email has been sent to {model.Email}. Please follow the instructions." });
+                        return Json(new AddUpdateDelete() { Status = true, Message = $"{Resource.change_password_email_has_been_sent_to } {model.Email}. {Resource.Please_follow_the_instructions}" });
                     }
                     else
                     {
                         TempData["VERIFICATION"] = "Pending";
                         TempData["VERIFICATION_EMAIL"] = model.Email;
 
-                        TempData["UpdateEmailSussess"] = $"A verification email has been sent to {model.Email}. Please follow the instructions.";
+                        TempData["UpdateEmailSussess"] = $"{Resource.A_verification_email_has_been_sent_to} {model.Email}.{Resource.Please_follow_the_instructions}";
 
                         model.Email = "";
                         ModelState.Clear();
@@ -138,7 +142,7 @@ namespace Barrway.Controllers
             }
             else
             {
-                ViewBag.ErrorMessage = "Enter a valid email id";
+                ViewBag.ErrorMessage = Resource.Please_Enter_Valid_Email ;
             }
 
             if (User.Identity.IsAuthenticated)
@@ -188,7 +192,7 @@ namespace Barrway.Controllers
                         Session["ForgetMobileNumber"] = model.USER_PHONE;
                         TempData["VERIFICATION"] = "Pending";
                         TempData["VERIFICATION_Phone"] = "+" + model.Country_Code + model.USER_PHONE;
-                        TempData["MobileVerificationSuccessMessage"] = "an Otp message has been sent to your registered mobile number !";
+                        TempData["MobileVerificationSuccessMessage"] = Resource.an_Otp_message_has_been_sent_to_your_registered_mobile_number;
                         return RedirectToAction("PhoneOtpVerification", "Account");
                     }
                     else
@@ -199,7 +203,7 @@ namespace Barrway.Controllers
                 }
                 else
                 {
-                    TempData["ForgotPasswordError"] = "mobile number is not registered";
+                    TempData["ForgotPasswordError"] = Resource.mobile_number_is_not_registered;
                 }
 
             }
@@ -213,7 +217,7 @@ namespace Barrway.Controllers
 
         [AllowAnonymous]
         [HttpPost]
-        [ValidateAntiForgeryToken]
+        [RedirectAntiforgeryValidationFailed]
         public async Task<ActionResult> ResendForgetPasswordVerificationOTP()
         {
             try
@@ -223,11 +227,11 @@ namespace Barrway.Controllers
                 if (!string.IsNullOrEmpty(MobileNumber))
                 {
                     var Result = MessageRepository.SendOtpSmS(MobileNumber);
-                    TempData["MobileVerificationSuccessMessage"] = "new OTP has been sent !";
+                    TempData["MobileVerificationSuccessMessage"] = Resource.new_OTP_has_been_sent; //"new OTP has been sent !";
                 }
                 else
                 {
-                    TempData["MobileVerificationErroMessage"] = "Session expired!";
+                    TempData["MobileVerificationErroMessage"] = Resource.Session_expired;    //"Session expired!";
                 }
                 return RedirectToAction("MobileVerification", "Account");
             }
@@ -254,7 +258,7 @@ namespace Barrway.Controllers
 
         [AllowAnonymous]
         [HttpPost]
-        [ValidateAntiForgeryToken]
+        [RedirectAntiforgeryValidationFailed]
         public async Task<ActionResult> PhoneOtpVerification(PhoneOtp model)
         {
             try
@@ -273,7 +277,7 @@ namespace Barrway.Controllers
                     }
                     else
                     {
-                        TempData["MobileVerificationErroMessage"] = "invalid OTP !";
+                        TempData["MobileVerificationErroMessage"] = Resource.Invalid_OTP;
                     }
                 }
 
@@ -319,7 +323,7 @@ namespace Barrway.Controllers
                         Session["ForgetCountryCode"] = "";
                         Session["ForgetMobileNumber"] = "";
                         ModelState.Clear();
-                        TempData["Resetsuccess"] = "Password updated successfully !";
+                        TempData["Resetsuccess"] = Resource.Password_updated_successfully;
                         return View();
                     }
                     else
@@ -402,7 +406,7 @@ namespace Barrway.Controllers
 
         [AllowAnonymous]
         [HttpPost]
-        [ValidateAntiForgeryToken]
+        [RedirectAntiforgeryValidationFailed]
         public async Task<ActionResult> SuperAdminLogin(LoginViewModel model)
         {
             if (!ModelState.IsValid)
@@ -462,7 +466,8 @@ namespace Barrway.Controllers
 
         [AllowAnonymous]
         [HttpPost]
-        [ValidateAntiForgeryToken]
+        //[ValidateAntiForgeryToken]
+        [RedirectAntiforgeryValidationFailed]
         public async Task<ActionResult> BusinessLogin(LoginViewModel model, string returnUrl = null)
         {
             if (!ModelState.IsValid)
@@ -499,6 +504,7 @@ namespace Barrway.Controllers
                                                     new Claim(ClaimTypes.Sid, user["Id"].ToString()),
                                                     new Claim("FirstName", firstName),
                                                     new Claim("LastName", lastName),
+                                                    new Claim("ProfilePhoto",(user["PROFILE_PHOTO_PATH"]?.ToString())??"")
                                                     //new Claim(ClaimTypes.Role, user["ROLE_NAME"].ToString()),
                                                     }, CookieAuthenticationDefaults.AuthenticationType);
 
@@ -523,15 +529,83 @@ namespace Barrway.Controllers
             else
             {
                 ModelState.AddModelError("ERROR_MESSAGE", loginresult.Message);
+                if (loginresult.Code == 5001)
+                {
+                    ViewBag.ResendVerificationLink = "Y";
+                }
+
             }
 
             return View(model);
         }
 
+        [HttpPost]
+        [AllowAnonymous]
+        public async Task<ActionResult> ResendEmailVerificationLink(EmailSignUpViewModel model)
+        {
+            if (!string.IsNullOrEmpty(model.USER_EMAIL))
+            {
+                var userResult = await authService.GetUserByEmail(model.USER_EMAIL);
+
+                if (userResult.Status)
+                {
+                    var tokenList = await authService.GetTokenListByUserId(userResult.Data["USER_ID"]?.ToString());
+
+                    if (tokenList.Status)
+                    {
+                        DateTime CurrentTime = DateTimeUtility.Now();
+                        DateTime PrevTime = DateTimeUtility.Now().AddHours(-2);
+
+                        List<IDictionary<string, object>> tokenListData = tokenList.Data as List<IDictionary<string, object>>;
+
+                        if (tokenListData.Any(x => Convert.ToDateTime(x["TOKEN_TIME"]?.ToString()) >= PrevTime && Convert.ToDateTime(x["TOKEN_TIME"]?.ToString()) <= CurrentTime))
+                        {
+                            tokenListData = tokenListData.Where(x => Convert.ToDateTime(x["TOKEN_TIME"]?.ToString()) >= PrevTime && Convert.ToDateTime(x["TOKEN_TIME"]?.ToString()) <= CurrentTime).ToList();
+
+                            if (tokenListData.Count >= 3)
+                            {
+                                ViewBag.ErrorMessage = Resource.Limit_e_ceeded_for_requesting_verification_mail_Please_try_again_after_2_hours; //"Limit exceeded for requesting verification mail. Please try again after 2 hours.";
+                                return View("BusinessLogin", new LoginViewModel() { USER_EMAIL = model.USER_EMAIL, ReturnUrl = "" });
+                            }
+
+                        }
+
+                    }
+
+                    var linkResult = await authService.sendActivationLink(userResult.Data["USER_ID"]?.ToString(), model.USER_EMAIL, FormRole.GENERAL_USER);
+
+                    if (linkResult.Status)
+                    {
+                        TempData["VERIFICATION"] = "Pending";
+                        TempData["VERIFICATION_EMAIL"] = model.USER_EMAIL;
+                        return RedirectToAction("EmailVerification", "Account");
+                    }
+                    else
+                    {
+                        ViewBag.ErrorMessage = Resource.Verification_email_not_sent_Please_try_again_after_some_time; //"Verification email not sent. Please try again after some time.";
+                        return View("BusinessLogin", new LoginViewModel() { USER_EMAIL = model.USER_EMAIL, ReturnUrl = "" });
+                    }
+
+                }
+                else
+                {
+                    ViewBag.ErrorMessage = Resource.Please_enter_a_registered_email_Id_and_try_again; //"Please enter a registered email Id and try again!"; 
+                    return View("BusinessLogin", new LoginViewModel() { USER_EMAIL = model.USER_EMAIL, ReturnUrl = "" });
+                }
+
+            }
+            else
+            {
+                ViewBag.ErrorMessage = Resource.Please_refresh_page_and_try_to_login_again;//"Please refresh page and try to login again.";
+                return View("BusinessLogin", new LoginViewModel() { USER_EMAIL = model.USER_EMAIL, ReturnUrl = "" });
+            }
+
+        }
+
 
         [AllowAnonymous]
         [HttpPost]
-        [ValidateAntiForgeryToken]
+        [RedirectAntiforgeryValidationFailed]
         public async Task<ActionResult> BusinessPhoneLogin(PhoneLoginViewModel model, string returnUrl = null)
         {
             if (!ModelState.IsValid)
@@ -542,6 +616,14 @@ namespace Barrway.Controllers
 
             var loginresult = await authService.GetUserbyPhone(model.USER_PHONE, model.Country_Code, model.USER_PASSWORD, (int)FormRole.GENERAL_USER, true);
 
+            if (loginresult.Status == false && loginresult.Data !=null && loginresult.Data["IS_PHONE_VERIFIED"].ToString() != "Y")
+            { 
+                Session["MobileNUmber"] = model.USER_PHONE;
+                Session["CountryCode"] = model.Country_Code;
+
+                TempData["LogInErrorMessage"] = Resource.Phone_is_not_verified; //"Phone is not verified";
+            }
+
             if (loginresult.Status)
             {
                 var user = loginresult.Data;
@@ -550,7 +632,7 @@ namespace Barrway.Controllers
 
                 string firstName = "";
                 string lastName = "";
-
+                 
                 if (!string.IsNullOrEmpty(user["FIRST_NAME"]?.ToString()))
                 {
                     firstName = user["FIRST_NAME"]?.ToString();
@@ -603,6 +685,118 @@ namespace Barrway.Controllers
             return View(model);
         }
 
+
+
+        [AllowAnonymous]
+        [HttpGet]
+        [OutputCache(NoStore = true, Location = System.Web.UI.OutputCacheLocation.None)]
+        public async Task<ActionResult> ResendvarificationCode()
+        {
+            if (User.Identity.IsAuthenticated)
+            {
+                var user = await authService.GetUser(User.Identity.Name, FormRole.GENERAL_USER);
+                if (user.Status)
+                {
+                    return RedirectToAction("Dashboard", "UserAdmin");
+                }
+                else
+                {
+                    Logout();
+                }
+            }
+            else
+            {
+                var USER_PHONE = Session["MobileNUmber"]?.ToString();
+                var Country_Code = Session["CountryCode"]?.ToString();
+                var user = await authService.GetOtpTime(USER_PHONE);
+
+
+
+
+
+
+
+                if (user.Status)
+                {
+                    if ((user.Data["OtpSendTime"].ToString() == "" || user.Data["OtpSendTime"].ToString() ==null ) && (user.Data["OtpAttemptcount"].ToString() =="" && user.Data["OtpAttemptcount"].ToString() == ""))
+                    {
+                        var Result = MessageRepository.SendOtpSmS("+" + Country_Code + USER_PHONE);
+                        if (Result == true)
+                        {
+                            await authService.SaveOtpTime(USER_PHONE);
+                            Session["VarificationMobileNUmber"] = "+" + Country_Code + USER_PHONE;
+                            Session["MobileNUmber"] = USER_PHONE;
+                            TempData["VERIFICATION"] = "Pending";
+                            TempData["VERIFICATION_Phone"] = "+" + Country_Code + USER_PHONE;
+                            TempData["MobileVerificationSuccessMessage"] = Resource.an_Otp_message_has_been_sent_to_your_registered_mobile_number; // "an Otp message has been sent to your registered mobile number !";
+                            return RedirectToAction("MobileVerification", "Account");
+                        }
+                    }
+                    else
+                    {
+                        DateTime Otp_time = DateTime.Parse(user.Data["OtpSendTime"].ToString());
+                        DateTime CurentDate = Otp_time.AddHours(2);
+
+                        int RequestCount = int.Parse(user.Data["OtpAttemptcount"].ToString());
+
+                        if (RequestCount < 3)
+                        {
+                            var Result = MessageRepository.SendOtpSmS("+" + Country_Code + USER_PHONE);
+                            if (Result == true)
+                            {
+                                await authService.SaveOtpTime(USER_PHONE);
+                                Session["VarificationMobileNUmber"] = "+" + Country_Code + USER_PHONE;
+                                Session["MobileNUmber"] = USER_PHONE;
+                                TempData["VERIFICATION"] = "Pending";
+                                TempData["VERIFICATION_Phone"] = "+" + Country_Code + USER_PHONE;
+                                TempData["MobileVerificationSuccessMessage"] = Resource.an_Otp_message_has_been_sent_to_your_registered_mobile_number; //"an Otp message has been sent to your registered mobile number !";
+                                return RedirectToAction("MobileVerification", "Account");
+                            }
+
+
+                        }
+
+                        else if (RequestCount >= 3 && CurentDate <= DateTime.Now)
+                        {
+                            var Result = MessageRepository.SendOtpSmS("+" + Country_Code + USER_PHONE);
+                            if (Result == true)
+                            {
+                                await authService.UpdateOtpTimeAntAttempt(USER_PHONE);
+                                Session["VarificationMobileNUmber"] = "+" + Country_Code + USER_PHONE;
+                                Session["MobileNUmber"] = USER_PHONE;
+                                TempData["VERIFICATION"] = "Pending";
+                                TempData["VERIFICATION_Phone"] = "+" + Country_Code + USER_PHONE;
+                                TempData["MobileVerificationSuccessMessage"] = Resource.an_Otp_message_has_been_sent_to_your_registered_mobile_number; //"an Otp message has been sent to your registered mobile number !";
+                                return RedirectToAction("MobileVerification", "Account");
+                            }
+
+                        }
+                        else
+                        {
+                            TempData["MobileVerificationErrorMessage"] = Resource.You_have_reached_maximum_limit_of_verification_SMS_please_try_after_2_Hrs;//"You have reached maximum limit of verification SMS please try after 2 Hrs.";
+
+                            return RedirectToAction("BusinessPhoneLogin", "Account");
+                        }
+
+                    }
+
+
+
+                    
+                   
+                    
+                }
+                else
+                {
+                    TempData["MobileVerificationErrorMessage"] = Resource.Some_thing_went_wrong_please_try_again_later; //"Some thing went wrong please try again later !";
+                    return RedirectToAction("BusinessPhoneLogin", "Account");
+                }
+
+               
+               
+            }
+            return View();
+        }
 
 
 
@@ -660,7 +854,7 @@ namespace Barrway.Controllers
 
         [AllowAnonymous]
         [HttpPost]
-        [ValidateAntiForgeryToken]
+        [RedirectAntiforgeryValidationFailed]
         public async Task<ActionResult> BusinessSignUp(EmailSignUpViewModel model)
         {
             TempData.Keep();
@@ -671,7 +865,7 @@ namespace Barrway.Controllers
 
             if (!model.TERMS_ACCEPTED)
             {
-                ModelState.AddModelError("TERMS_ACCEPTED", "Please check our terms & conditions.");
+                ModelState.AddModelError("TERMS_ACCEPTED",  Resource.Please_check_our_terms_and_conditions); //Please check our terms & conditions. //
                 return View(model);
             }
 
@@ -698,10 +892,7 @@ namespace Barrway.Controllers
                     USER_EMAIL = model.USER_EMAIL,
                     USER_PASSWORD = encryptedPassword,
                     USER_ID = model.USER_NAME,
-                    ROLE_ID = generalRoleId,
-                    COMPANY_PROFILE_STATUS = "N",
-                    COMPANY_CALENDAR_STATUS = "N",
-                    CURRENT_STEP = "COMPANY PROFILE"
+                    ROLE_ID = generalRoleId
                 };
 
                 AddUpdateDelete result = await signupService.RegisterUser(userMaserModel.ToDictionary());
@@ -727,7 +918,8 @@ namespace Barrway.Controllers
                     USER_ID = model.USER_NAME,
                     DATE_OF_BIRTH = null,
                     FIRST_NAME = model.FIRST_NAME,
-                    LAST_NAME = model.LAST_NAME
+                    LAST_NAME = model.LAST_NAME,
+                    Preferred_language = "Traditional Chinese",
                 };
 
                 AddUpdateDelete publicResult = await publicUserService.CreatePublicUserAccount(businessModel);
@@ -772,7 +964,7 @@ namespace Barrway.Controllers
                     }
                     else
                     {
-                        ModelState.AddModelError("USER_NAME", "Unable to register this user.");
+                        ModelState.AddModelError("USER_NAME", Resource.Unable_to_register_this_user);  //Unable to register this user 
                         return View(model);
                     }
                 }
@@ -783,12 +975,12 @@ namespace Barrway.Controllers
             {
                 if (userByEmail.Status)
                 {
-                    ModelState.AddModelError("USER_EMAIL", "Email already registered");
+                    ModelState.AddModelError("USER_EMAIL", Resource.Email_already_registered); //Email already registered
                 }
 
                 if (userByID.Status)
                 {
-                    ModelState.AddModelError("USER_NAME", "User name is already taken");
+                    ModelState.AddModelError("USER_NAME", Resource.User_name_is_already_taken);// User_name_is_already_taken
                 }
 
                 return View(model);
@@ -820,7 +1012,7 @@ namespace Barrway.Controllers
 
         [AllowAnonymous]
         [HttpPost]
-        [ValidateAntiForgeryToken]
+        [RedirectAntiforgeryValidationFailed]
         public async Task<ActionResult> BusinessSignUpPhone(PhoenSignUpViewModel model)
         {
             if (!ModelState.IsValid)
@@ -830,7 +1022,7 @@ namespace Barrway.Controllers
 
             if (!model.TERMS_ACCEPTED)
             {
-                ModelState.AddModelError("TERMS_ACCEPTED", "Please check our terms & conditions.");
+                ModelState.AddModelError("TERMS_ACCEPTED", Resource.Please_check_our_terms_and_conditions);//Please check our terms & conditions.
                 return View(model);
             }
             string phone = model.USER_PHONE.Trim().Replace(" ", "");
@@ -858,10 +1050,7 @@ namespace Barrway.Controllers
                     USER_PHONE = phone,
                     USER_PASSWORD = encryptedPassword,
                     USER_ID = model.USER_NAME,
-                    ROLE_ID = generalRoleId,
-                    COMPANY_PROFILE_STATUS = "N",
-                    COMPANY_CALENDAR_STATUS = "N",
-                    CURRENT_STEP = "COMPANY PROFILE"
+                    ROLE_ID = generalRoleId
                 };
 
                 AddUpdateDelete result = await signupService.RegisterUser(userMaserModel.ToDictionary());
@@ -878,6 +1067,7 @@ namespace Barrway.Controllers
                     DATE_OF_BIRTH = null,
                     FIRST_NAME = model.FIRST_NAME,
                     LAST_NAME = model.LAST_NAME,
+                    Preferred_language= "Traditional Chinese",
                 };
 
                 AddUpdateDelete publicResult = await publicUserService.CreatePublicUserAccount(businessModel);
@@ -898,7 +1088,7 @@ namespace Barrway.Controllers
                         Session["MobileNUmber"] = phone;
                         TempData["VERIFICATION"] = "Pending";
                         TempData["VERIFICATION_Phone"] = "+" + model.Country_Code + phone;
-                        TempData["MobileVerificationSuccessMessage"] = "an Otp message has been sent to your registered mobile number !";
+                        TempData["MobileVerificationSuccessMessage"] = Resource.an_Otp_message_has_been_sent_to_your_registered_mobile_number;
                         return RedirectToAction("MobileVerification", "Account");
 
                     }
@@ -930,7 +1120,7 @@ namespace Barrway.Controllers
                     }
                     else
                     {
-                        ModelState.AddModelError("USER_NAME", "Unable to register this user.");
+                        ModelState.AddModelError("USER_NAME", Resource.Unable_to_register_this_user); //Unable_to_register_this_user
                         return View(model);
                     }
                 }
@@ -941,12 +1131,12 @@ namespace Barrway.Controllers
             {
                 if (userByPhone.Status)
                 {
-                    ModelState.AddModelError("USER_PHONE", "Phone is already registered");
+                    ModelState.AddModelError("USER_PHONE", Resource.Phone_is_already_registered);//Phone is already registered
                 }
 
                 if (userByID.Status)
                 {
-                    ModelState.AddModelError("USER_PHONE", "User name is already taken");
+                    ModelState.AddModelError("USER_PHONE", Resource.User_name_is_already_taken);//User name is already taken
                 }
 
                 return View(model);
@@ -970,7 +1160,7 @@ namespace Barrway.Controllers
 
         [AllowAnonymous]
         [HttpPost]
-        [ValidateAntiForgeryToken]
+        [RedirectAntiforgeryValidationFailed]
         public async Task<ActionResult> MobileVerification(PhoneOtp model)
         {
             try
@@ -985,17 +1175,17 @@ namespace Barrway.Controllers
                     if (Result.Status == true)
                     {
 
-                        var UserDetails = await authService.GetUserByPhone(_MObileNumber);
+                        ///var UserDetails = await authService.GetUserByPhone(_MObileNumber.Replace(" ", ""));
 
-                        var _result = await authService.ChangePhoneVarificationStatus(_MObileNumber);
+                        var _result = await authService.ChangePhoneVarificationStatus(_MObileNumber.Replace(" ", ""));
 
 
-                        TempData["MobileVerificationSuccessMessage"] = "Mobile verification completed successfully !";
-                        return RedirectToAction("BusinessLogin", "Account");
+                        TempData["MobileVerificationSuccessMessage"] = Resource.Mobile_verification_completed_successfully;//Mobile verification completed successfully !
+                        return RedirectToAction("BusinessPhoneLogin", "Account");
                     }
                     else
                     {
-                        TempData["MobileVerificationErroMessage"] = "invalid OTP !";
+                        TempData["MobileVerificationErroMessage"] = Resource.Invalid_OTP;//invalid OTP !
                     }
                 }
 
@@ -1014,7 +1204,7 @@ namespace Barrway.Controllers
 
         [AllowAnonymous]
         [HttpPost]
-        [ValidateAntiForgeryToken]
+        [RedirectAntiforgeryValidationFailed]
         public async Task<ActionResult> ResendVerificationOTP()
         {
             try
@@ -1024,11 +1214,11 @@ namespace Barrway.Controllers
                 if (!string.IsNullOrEmpty(MobileNumber))
                 {
                     var Result = MessageRepository.SendOtpSmS(MobileNumber);
-                    TempData["MobileVerificationSuccessMessage"] = "new OTP has been sent !";
+                    TempData["MobileVerificationSuccessMessage"] = Resource.new_OTP_has_been_sent; //"new OTP has been sent !";  
                 }
                 else
                 {
-                    TempData["MobileVerificationErroMessage"] = "Session expired!";
+                    TempData["MobileVerificationErroMessage"] = Resource.Session_expired;//"Session expired!";
                 }
                 return RedirectToAction("MobileVerification", "Account");
             }
@@ -1258,7 +1448,7 @@ namespace Barrway.Controllers
         {
             if (string.IsNullOrEmpty(token))
             {
-                TempData["failed"] = "invalid Request";
+                TempData["failed"] = Resource.invalid_Request; //"invalid Request";
                 return View();
             }
 
@@ -1275,13 +1465,13 @@ namespace Barrway.Controllers
 
                     if (DateTimeUtility.Now().Subtract(createdTime).TotalHours > 24)
                     {
-                        TempData["failed"] = "Email Activation Link Expired!";
+                        TempData["failed"] = Resource.Email_Activation_Link_Expired;//Email_Activation_Link_Expired
                         return View();
                     }
                     var verificationResult = await authService.UserVerification(token, userName);
                     if (verificationResult.Status)
                     {
-                        TempData["success"] = "Email verification successfull.";
+                        TempData["success"] = Resource.Email_verification_successful; //Email_verification_successful
                         if (role == "GENERAL_USER")
                         {
                             int affectedRows = await sqlFunction.ExecuteSqlCommandQuery("update USER_MASTER_1915 set CURRENT_STEP = 'COMPANY PROFILE' where USER_ID = N'" + userName + "'");
@@ -1298,13 +1488,13 @@ namespace Barrway.Controllers
                 }
                 else
                 {
-                    TempData["failed"] = "Invalid Token";
+                    TempData["failed"] = Resource.Invalid_Token; //"Invalid Token";
                     return View();
                 }
             }
             else
             {
-                TempData["failed"] = "Invalid activation link!";
+                TempData["failed"] = Resource.Invalid_activation_link;//"Invalid activation link!";
                 return View();
             }
         }
@@ -1317,7 +1507,7 @@ namespace Barrway.Controllers
             ResetPasswordViewModel model = new ResetPasswordViewModel() { token = token };
             if (string.IsNullOrEmpty(token))
             {
-                TempData["failed"] = "Invalid Request";
+                TempData["failed"] = Resource.invalid_Request; //"Invalid Request";
                 //return View(model);
                 return RedirectToAction("InvalidUrl");
             }
@@ -1327,7 +1517,7 @@ namespace Barrway.Controllers
             {
                 if (result.Data["IS_ACTIVE"] != "YES")
                 {
-                    TempData["failed"] = "Invalid Request!";
+                    TempData["failed"] = Resource.invalid_Request; //"Invalid Request!";
                     return RedirectToAction("InvalidUrl");
                 }
 
@@ -1343,7 +1533,7 @@ namespace Barrway.Controllers
                         {
                             //TempData["failed"] = "Reset Password Link Expired!";
                             //return View(model);
-                            TempData["failed"] = "Invalid Request!";
+                            TempData["failed"] = Resource.invalid_Request;//"Invalid Request!";
                             return RedirectToAction("InvalidUrl");
                         }
 
@@ -1354,19 +1544,19 @@ namespace Barrway.Controllers
                         //TempData["failed"] = "Invalid Token!";
                         //return View(model);
 
-                        TempData["failed"] = "Invalid Request!";
+                        TempData["failed"] = Resource.invalid_Request; //"Invalid Request!";
                         return RedirectToAction("InvalidUrl");
                     }
                 }
                 else
                 {
-                    TempData["failed"] = "Invalid Request !";
+                    TempData["failed"] = Resource.invalid_Request;//"Invalid Request !";
                     return RedirectToAction("InvalidUrl");
                 }
             }
             else
             {
-                TempData["failed"] = "Invalid Request !";
+                TempData["failed"] = Resource.invalid_Request;//"Invalid Request !";
                 return RedirectToAction("InvalidUrl");
             }
 
@@ -1383,7 +1573,7 @@ namespace Barrway.Controllers
             var result = await authService.GetToken(model.token);
             if (result.Data["IS_ACTIVE"] != "YES")
             {
-                TempData["failed"] = "Reset password link expired!";
+                TempData["failed"] = Resource.Reset_password_link_expired;//"Reset password link expired!";
             }
 
             if (result.Status && (result.Data as IDictionary<string, object>)["IS_ACTIVE"]?.ToString() == "YES")
@@ -1396,13 +1586,13 @@ namespace Barrway.Controllers
 
                     if (DateTimeUtility.Now().Subtract(createdTime).TotalHours > 24)
                     {
-                        TempData["failed"] = "Reset password link expired!";
+                        TempData["failed"] = Resource.Reset_password_link_expired;//"Reset password link expired!";
                     }
                     result = await authService.ResetPassword(model.token, result.Data["USER_ID"].ToString(), model.newpassword);
                     if (result.Status)
                     {
                         ModelState.Clear();
-                        TempData["Resetsuccess"] = "Password updated successfully!";
+                        TempData["Resetsuccess"] = Resource.Reset_password_link_expired;//"Password updated successfully!";
                     }
                     else
                     {
@@ -1413,13 +1603,13 @@ namespace Barrway.Controllers
                 else
                 {
                     ModelState.Clear();
-                    TempData["failed"] = "Invalid activation link!";
+                    TempData["failed"] = Resource.Reset_password_link_expired; //"Invalid activation link!";
                 }
             }
             else
             {
                 ModelState.Clear();
-                TempData["failed"] = "Invalid activation link!";
+                TempData["failed"] = Resource.Invalid_activation_link;//"Invalid activation link!";
             }
             return View(model);
         }
@@ -1453,7 +1643,7 @@ namespace Barrway.Controllers
             var loginInfo = GoogleLoginViewModel.GetLoginInfo(claimsPrincipal);
             if (loginInfo == null)
             {
-                TempData["TmpMsg"] = new AddUpdateDelete() { Status = false, Message = "External login failed" };
+                TempData["TmpMsg"] = new AddUpdateDelete() { Status = false, Message = Resource.External_login_failed };
                 return RedirectToAction("Login");
             }
 
@@ -1538,7 +1728,7 @@ namespace Barrway.Controllers
         {
             var username = TempData["USER_ID"] as string;
             TempData.Keep();
-            return View(new UpdateUserEmailModel() { UserName=username});
+            return View(new UpdateUserEmailModel() { UserName = username });
         }
 
         [HttpPost]
@@ -1567,7 +1757,7 @@ namespace Barrway.Controllers
                         TempData["VERIFICATION"] = "Pending";
                         TempData["VERIFICATION_EMAIL"] = model.Email;
 
-                        TempData["UpdateEmailSussess"] = "varification email has been sent to " + model.Email + " please fallow instructions !";
+                        TempData["UpdateEmailSussess"] = Resource.varification_email_has_been_sent_to+" " + model.Email + " "+ Resource.please_fallow_instructions;
 
                         model.Email = "";
                         return View(model);
@@ -1585,7 +1775,7 @@ namespace Barrway.Controllers
                 }
                 else
                 {
-                    TempData["UpdateEmailFailure"] = "Email address is already in use !";
+                    TempData["UpdateEmailFailure"] = Resource.Email_already_registered;    //"Email address is already in use !";
 
                     return View(model);
                 }
@@ -1604,7 +1794,7 @@ namespace Barrway.Controllers
         {
             if (string.IsNullOrEmpty(token))
             {
-                TempData["failed"] = "Invalid Request";
+                TempData["failed"] = Resource.invalid_Request; //"Invalid Request";
                 return View();
             }
 
@@ -1622,13 +1812,13 @@ namespace Barrway.Controllers
 
                     if (DateTimeUtility.Now().Subtract(createdTime).TotalHours > 24)
                     {
-                        TempData["failed"] = "Email Activation Link Expired!";
+                        TempData["failed"] = Resource.Email_Activation_Link_Expired; //"Email Activation Link Expired!";
                         return View();
                     }
                     var verificationResult = await authService.UserVerification(token, userName);
                     if (verificationResult.Status)
                     {
-                        TempData["success"] = "Email verification successfull.";
+                        TempData["success"] = Resource.Email_verification_successful;//"Email verification successfull.";
 
                         var Result = await authService.UpdateUserEmailAddress(Email, userName);
 
@@ -1643,20 +1833,24 @@ namespace Barrway.Controllers
                 }
                 else
                 {
-                    TempData["failed"] = "Invalid Token";
+                    TempData["failed"] = Resource.Invalid_Token; //"Invalid Token";
                     return View();
                 }
             }
             else
             {
-                TempData["failed"] = "Invalid activation link!";
+                TempData["failed"] = Resource.Invalid_activation_link; //"Invalid activation link!";
                 return View();
             }
         }
 
 
 
-
+        [HttpGet]
+        public async Task<ActionResult> sessionerror()
+        {
+            return View();
+        }
 
 
 

@@ -5,12 +5,22 @@
 }
 
 <style>
-    .setup-card{
+    .setup-card {
         min-width: max-content;
         max-width: 320px;
     }
 
+    .card-icon {
+        font-size: 2rem;
+    }
 
+    .card-text {
+        margin-top: 1rem;
+    }
+
+    .bg-colo-grey {
+        background-color: #f7f4ff;
+    }
 </style>
 
 <main id="content" role="main" class="main" style="display:none;">
@@ -19,18 +29,18 @@
         <div class="row">
             <div class="col-md-12">
                 <div class="bredcrump">
-                    <span><a class="lbl-company-name" href="javascript:void(0)">Company name</a> / <a href="javascript:void(0)">@Resource.Dashboard</a> </span>
+                    <span><a class="lbl-company-name" href="javascript:void(0)">@Resource.Company name</a> / <a href="javascript:void(0)">@Resource.Dashboard</a> </span>
                 </div>
             </div>
         </div>
         <div class="row">
             <div class="col-lg-12">
                 <div class="row">
-                    
+
                     <div class="startbusiness row" style="margin-left:0px; max-width:100%;">
                         <div class="col-md-12">
                             <div class="hed-til">
-                                <h1>4 Steps to start your business here.</h1>
+                                <h1>@Resource.Four_Steps_to_start_your_business_here</h1>
                             </div>
                         </div>
                         <div class="setup-card">
@@ -50,7 +60,7 @@
                                 <br />
                                 <h3>@Resource.Set_up_calendar</h3>
 
-                                <span id="CalendarSetupBtn" onclick="location.href = '/BusinessAdmin/SetupCompanyCalendar?IsPartial=true'">
+                                <span id="CalendarSetupBtn" onclick="location.href = `/BusinessAdmin/SetupCompanyCalendar?IsPartial=true&CompanyId=${localStorage.getItem('COMPANY_ID')}`">
                                     <a href="javascript:void(0)" class="purple">@Resource.Go</a>
                                 </span>
                             </div>
@@ -59,7 +69,7 @@
                             <div class="setup">
                                 <span>@Resource.Step 3</span>
                                 <br />
-                                <h3>Setup up business schedule</h3>
+                                <h3>@Resource.Setup_up_business_schedule</h3>
 
                                 <span id="ScheduleSetupBtn" onclick="location.href = '/calendar/index#/calendar/schedular-form/'">
                                     <a href="javascript:void(0)" class="purple">@Resource.Go</a>
@@ -77,7 +87,7 @@
                                 </span>
                             </div>
                         </div>
-                        <div class="setup-card">
+                        @*<div class="setup-card">
                             <div class="setup d-flex align-items-center" style="height: 139.05px; cursor:pointer;" onclick="window.location.href = 'https://youtube.com'">
                                 <div style="width:40%" class="text-center">
                                     <img src="~/assets/img/setup_demo.png" style="width: 100%; max-width: 75px; height: 80px;" />
@@ -86,12 +96,12 @@
                                     Quick start guide
                                 </div>
 
-                            </div>
+                            </div>*@
                         </div>
                     </div>
                 </div>
             </div>
-            
+
         </div>
         <!-- End Content -->
     </div>
@@ -104,7 +114,7 @@
         <div class="row">
             <div class="col-md-12">
                 <div class="bredcrump">
-                    <span><a class="lbl-company-name" href="javascript:void(0)">Company name</a> / <a href="javascript:void(0)">@Resource.Dashboard</a> </span>
+                    <span><a class="lbl-company-name" href="javascript:void(0)">@Resource.Company name</a> / <a href="javascript:void(0)">@Resource.Dashboard</a> </span>
                 </div>
             </div>
         </div>
@@ -401,30 +411,33 @@
                                     </div>
                                     <div class="w-r w-20">
                                         <p>
-                                            <a href="/BusinessAdmin/SubscriptionPlan" class="see-plan barrway-red">See plans</a>
+                                            <a href="/BusinessAdmin/SubscriptionPlan" class="see-plan barrway-red">@Resource.See_plans</a>
                                         </p>
                                     </div>
                                 </div>
                                 <div class="wb-bottom">
-                                    <div class="w-l w-100" style="max-height: 457px; overflow: auto;">
-                                        <table id="subs-det-table">
-                                            <tbody>
-                                                <tr>
-                                                    <td>Vaid till:</td>
-                                                    <td class="valid-till">YYYY-MM-DD</td>
-                                                </tr>
-                                                <tr>
-                                                    <td>Calendar available</td>
-                                                    <td class="booking-available">1/2</td>
-                                                </tr>
-                                                <tr rowspan="2">
-                                                    <td>
-                                                        <b>Available session/ calendar</b>
-                                                    </td>
-                                                </tr>
-                                            </tbody>
-                                        </table>
-                                    </div>                                    
+                                    
+                                </div>
+                            </div>
+                            <div>
+                                <div class="w-l w-100 p-3 pt-0" style="max-height: 457px; overflow: auto;">
+                                    <table id="subs-det-table">
+                                        <tbody>
+                                            <tr>
+                                                <td>@Resource.Vaid_till :</td>
+                                                <td class="valid-till">YYYY-MM-DD</td>
+                                            </tr>
+                                            <tr>
+                                                <td>@Resource.Calendar_available </td>
+                                                <td class="booking-available">1/2</td>
+                                            </tr>
+                                            <tr rowspan="2">
+                                                <td>
+                                                    <b>@Resource.Available_session / @Resource.Calendar</b>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
                                 </div>
                             </div>
                         </div>
@@ -436,6 +449,8 @@
     </div>
 
 </main>
+
+
 
 
 @section scripts{

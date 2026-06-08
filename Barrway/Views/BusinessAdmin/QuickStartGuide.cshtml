@@ -1,0 +1,262 @@
+﻿
+@{
+    Layout = "~/Views/Shared/_BusinessAdminLayout.cshtml";
+    ViewBag.Title = @Resource.Dashboard;
+}
+
+<style>
+    .setup-card {
+        min-width: max-content;
+        max-width: 320px;
+    }
+
+    .card-icon {
+        font-size: 2rem;
+    }
+
+    .card-text {
+        margin-top: 1rem;
+    }
+
+    .bg-colo-grey {
+        background-color: #f7f4ff;
+    }
+    .quick_guide_wrap {
+        width: 100%;
+        float: left;
+    }
+
+    .quick_guide_inner {
+        max-width: 90%;
+        margin: 0 auto;
+        display: flex;
+        justify-content: flex-start;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+        .quick_guide_inner a {
+            width: 19%;
+            margin-bottom: 30px;
+        }
+
+            .quick_guide_inner a .card {
+                margin-bottom: 0px;
+                height: 100%;
+            }
+    @@media screen and (max-width:1365px) {
+        .quick_guide_inner a {
+            width: 24%;
+        }
+    }
+    @@media screen and (max-width:1024px) {
+        .quick_guide_inner a {
+            width: 32%;
+        }
+    }
+    @@media screen and (max-width:767px) {
+        .quick_guide_inner a {
+            width: 100%;
+        }
+        .quick_guide_inner a {
+            margin-bottom: 15px;
+        }
+        .quick_guide_inner {
+            max-width: 100%;
+        }
+    }
+</style>
+
+
+<main id="content-3" class="main">
+    <!-- Content -->
+    <div class="content">
+        <div class="row">
+            <div class="col-md-12">
+                <div class="bredcrump">
+                    <span><a class="lbl-company-name" href="javascript:void(0)">Company name</a> / <a href="javascript:void(0)">@Resource.Dashboard</a> </span>
+                </div>
+            </div>
+        </div>
+      
+        <div class="quick_guide_wrap">
+            <div class="quick_guide_inner">
+                <a href="/BusinessAdmin/Dashboard">
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="card-icon">
+                                <img src="/assets/marketplace/image/graph.png" alt="" class="hns" />
+                            </div>
+                            <h5 class="card-title">@Resource.Company Dashboard</h5>
+                            <p class="card-text">@Resource.This_is_a_dashboard_for_the_information_related_to_your_company</p>
+                        </div>
+                    </div>
+                </a>
+                <a href="javascript:void(0)" onclick="showComapanyWebsiteDetails(1)">
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="card-icon">
+                                <img src="/assets/marketplace/image/web.png" alt="" class="hns">
+                            </div>
+                            <h5 class="card-title">@Resource.Company </h5>
+                            <p class="card-text"> @Resource.You_can_set_up_a_website_to_showcase_your_service_and_company_information</p>
+                        </div>
+                    </div>
+                </a>
+                <a href="/BusinessAdmin/CalendarMaster">
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="card-icon">
+                                <img src="/assets/marketplace/image/cal_navp.png" alt="" class="hns">
+                            </div>
+                            <h5 class="card-title">@Resource.Calendar_Master</h5>
+                            <p class="card-text">@Resource.List_of_all_your_calendars_under_this_company</p>
+                        </div>
+                    </div>
+                </a>
+                <a href="/calendar/index#/calendar/location-master/2306">
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="card-icon">
+                                <img src="/assets/marketplace/image/Real_State_Icons.png" alt="" class="hns">
+                            </div>
+                            <h5 class="card-title">@Resource.Location Master</h5>
+                            <p class="card-text">@Resource.Table_for_your_event_location_eg_Room_A_Shop_B</p>
+                        </div>
+                    </div>
+                </a>
+                <a href="/calendar/index#/calendar/service-master/2303">
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="card-icon">
+                                <img src="/assets/marketplace/image/Group 811540.png" alt="" class="hns">
+                            </div>
+                            <h5 class="card-title">@Resource.Service Master</h5>
+                            <p class="card-text">@Resource.Table_for_your_service_eg_massage_dentist_hair_cut</p>
+                        </div>
+                    </div>
+                </a>
+                <a href="/calendar/index#/calendar/service-provider-master/2304">
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="card-icon">
+                                <img src="/assets/marketplace/image/Group 811536.png" alt="" class="hns">
+                            </div>
+                            <h5 class="card-title">@Resource.Service Provider Master</h5>
+                            <p class="card-text">@Resource.Table_for_your_service_eg_massage_dentist_hair_cut</p>
+                        </div>
+                    </div>
+                </a>
+                <a href="calendar/index#/calendar/calendar-package/2322">
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="card-icon">
+                                <img src="/assets/marketplace/image/sp.png" alt="" class="hns">
+                            </div>
+                            <h5 class="card-title">@Resource.Service package </h5>
+                            <p class="card-text">@Resource.Set_up_sale_package_for_your_customers_to_purchase_your_services</p>
+                        </div>
+                    </div>
+                </a>
+                <a href="/BusinessAdmin/SubscriptionPlan">
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="card-icon">
+                                <img src="/assets/marketplace/image/subs.png" alt="" class="hns">
+                            </div>
+                            <h5 class="card-title">@Resource.Subscription</h5>
+                            <p class="card-text">@Resource.This_is_your_subscription_with_our_Barrway_com_service</p>
+                        </div>
+                    </div>
+                </a>
+                <a href="javascript:void(0)" onclick="goToCompanyAdminMaster()">
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="card-icon">
+                                <img src="/assets/marketplace/image/user.png" alt="" class="hns">
+                            </div>
+                            <h5 class="card-title">@Resource.User </h5>
+                            <p class="card-text">@Resource.Table_for_users_who_can_manage_admin_portal</p>
+                        </div>
+                    </div>
+                </a>
+                <a href="/BusinessAdmin/Reports">
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="card-icon">
+                                <img src="/assets/marketplace/image/Business_Icons_2.png" alt="" class="hns">
+                            </div>
+                            <h5 class="card-title">@Resource.Report</h5>
+                            <p class="card-text">@Resource.Reports_for_you_to_analyses_your_business</p>
+                        </div>
+                    </div>
+                </a>
+            </div>
+        </div>
+        <div class="quick_guide_wrap">
+            <div class="quick_guide_inner">
+                <a href="/calendar/index#/home">
+                    <div class="card bg-colo-grey">
+                        <div class="card-body">
+                            <div class="card-icon">
+                                <img src="/assets/marketplace/image/cal.png" alt="" class="hns">
+                            </div>
+                            <h5 class="card-title">@Resource.Calendar_Dashboard </h5>
+                            <p class="card-text">@Resource.This_is_a_dashboard_for_your_calendar_upcoming_booking_information</p>
+                        </div>
+                    </div>
+                </a>
+                <a href="/calendar/index#/calendar">
+                    <div class="card bg-colo-grey">
+                        <div class="card-body">
+                            <div class="card-icon">
+                                <img src="/assets/marketplace/image/oncal.png" alt="" class="hns">
+                            </div>
+                            <h5 class="card-title">@Resource.Calendar </h5>
+                            <p class="card-text">@Resource.The_is_the_calendar_for_all_your_events_booking_You_can_add_edit_any_booking_here</p>
+                        </div>
+                    </div>
+                </a>
+                <a href="javascript:void(0)" onclick="openCalendarSetting()">
+                    <div class="card bg-colo-grey">
+                        <div class="card-body">
+                            <div class="card-icon">
+                                <img src="/assets/marketplace/image/calse.png" alt="" class="hns">
+                            </div>
+                            <h5 class="card-title">@Resource.Calendar_Setting</h5>
+                            <p class="card-text">@Resource.You_may_edit_your_calendar_setting_here_eg_calendar_display_time_format</p>
+                        </div>
+                    </div>
+                </a>
+                <a href="/calendar/index#/calendar/schedular-form-table/2311">
+                    <div class="card bg-colo-grey">
+                        <div class="card-body">
+                            <div class="card-icon">
+                                <img src="/assets/marketplace/image/sch.png" alt="" class="hns">
+                            </div>
+                            <h5 class="card-title">@Resource.scheduler</h5>
+                            <p class="card-text">@Resource.Use_this_to_up_multiple_events_in_the_calendar</p>
+                        </div>
+                    </div>
+                </a>
+                <a href="/calendar/index#/calendar/transaction-master/2312">
+                    <div class="card bg-colo-grey">
+                        <div class="card-body">
+                            <div class="card-icon">
+                                <img src="/assets/marketplace/image/trans.png" alt="" class="hns">
+                            </div>
+                            <h5 class="card-title">@Resource.Attendance </h5>
+                            <p class="card-text">@Resource.Table_shows_your_customers_attendance_record</p>
+                        </div>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </div>
+</main>
+
+
+
+@section scripts{
+    <script src="~/Scripts/BusinessScripts/AdminDashboard.js"></script>
+}

@@ -892,6 +892,7 @@
         img.scaled {
             /*  width: 100%;*/
         }
+
         .form-group.borderSet.col-sm-6 > .col-sm-12 > div {
             display: flex;
             align-items: center;
@@ -1269,7 +1270,7 @@
                         <div id="tabs" style="display:none">
                             <ul>
                                 <li id="year-view-nav" data-value="year view">
-                                    <a href="#yearview" onclick="window.location.href='/company/calanderyearview/@ViewBag.CompanyCode/@ViewBag.CalendarCode'">Year View</a>
+                                    <a href="#yearview" onclick="window.location.href='/company/calanderyearview/@ViewBag.CompanyCode/@ViewBag.CalendarCode'">@Resource.Year_View</a>
                                 </li>
                                 <li id="list-view-nav" data-value="List view" style="display:none;">
                                     <a href="#list-view"><span class="blck"><img src="~/assets/img/listbar.svg" /></span> <span class="white"><img src="~/assets/img/white-listbars.svg" /></span> <span class="n_sm">@Resource.List_View</span></a>
@@ -1320,7 +1321,7 @@
                 </div>
                 <div class="modal-body pt-0">
                     <div>
-                        <label class="lbl-already-booked" ng-if="selectEventDetails.deadlineError && selectEventDetails.IsAlreadyBooked == 'N'">Regret: Deadline Crossed!</label>
+                        <label class="lbl-already-booked" ng-if="selectEventDetails.deadlineError && selectEventDetails.IsAlreadyBooked == 'N'">@Resource.Regret_Deadline_Crossed</label>
                     </div>
                     <div class="event-detail div-flex">
                         <div class="div-flex">
@@ -1339,7 +1340,7 @@
                             <div ng-if="!selectEventDetails.allDay">{{selectEventDetails.customTime}}</div>
 
                             <div ng-if="selectEventDetails.allDay" class="{{selectEventDetails.customDate}}">{{selectEventDetails.customDate}}</div>
-                            <div style="color: #E2476C; font-weight: 500; padding: 12px 0px; padding-bottom: 8px; ">Booking deadline: {{selectEventDetails.BOOKING_DEADLINE_DATE}}</div>
+                            <div style="color: #E2476C; font-weight: 500; padding: 12px 0px; padding-bottom: 8px; ">@Resource.Booking_deadline {{selectEventDetails.BOOKING_DEADLINE_DATE}}</div>
                             <input value="{{selectEventDetails.Id}}" id="newtag-inputHidden" type="hidden">
 
                             <div ng-repeat="tag in totalSelectListTagify">
@@ -1350,7 +1351,7 @@
 
 
                             <div class="form-group mt-2 p-0" ng-if="selectEventDetails.DOWNLOADABLE_ATTACHMENT && selectEventDetails.DOWNLOADABLE_ATTACHMENT!='' && selectEventDetails.DOWNLOADABLE_ATTACHMENT!='null' && selectEventDetails.DOWNLOADABLE_ATTACHMENT!=' '">
-                                <label ng-show="selectEventDetails.downloadLabelShow">Document download</label>
+                                <label ng-show="selectEventDetails.downloadLabelShow">@Resource.Document_download</label>
                                 <ul style="list-style-type:none;margin:0;padding:0;margin-top:10px;">
                                     <li ng-repeat="item in selectEventDetails.DOWNLOADABLE_ATTACHMENT_FILES" ng-if="item.type=='public'"><a ng-href="{{item.url}}" target="_blank"><i class="fa fa-file"></i> {{item.name}}</a></li>
                                     <li ng-repeat="item in selectEventDetails.DOWNLOADABLE_ATTACHMENT_FILES" ng-if="item.type=='user' && selectEventDetails.IsAlreadyBooked == 'Y'"><a ng-href="{{item.url}}" target="_blank"><i class="fa fa-file"></i> {{item.name}}</a></li>
@@ -1389,7 +1390,7 @@
                         <input type="hidden" ng-model="selectEventDetails.ASSESSMENT_FILES_LIST" value="" id="DOWNLOAD_FILE_LIST" />
 
                         <div class="form-group mt-2 p-0">
-                            <button type="button" onclick="angular.element(this).scope().uploadFiles(true)" id="EventUploadBtn2" class="btn btn-primary disable" disabled>Upload</button>
+                            <button type="button" onclick="angular.element(this).scope().uploadFiles(true)" id="EventUploadBtn2" class="btn btn-primary disable" disabled>@Resource.Upload</button>
                         </div>
 
                         <ul>
@@ -1402,12 +1403,12 @@
                     </div>
 
                     <div class="div-flex div-list">
-                        <button type="button" class="btn btn-secondary" style="margin-top: 12px;" data-bs-dismiss="modal" data-dismiss="modal">Close</button>
-                        <button type="button" class="btn btn-primary public-primary" style="margin-top: 12px;" ng-if="selectEventDetails.OverlapBookingFlag == 'Y' && selectEventDetails.isEnroll && selectEventDetails.IsAlreadyBooked == 'N' && !selectEventDetails.deadlineError" ng-click="enrollPublicUser()">Enroll</button>
-                        <label class="btn public-primary" disabled style="margin-top:12px; cursor:not-allowed;" ng-if="(selectEventDetails.OverlapBookingFlag == 'N' && selectEventDetails.IsAlreadyBooked == 'N') || (selectEventDetails.deadlineError && selectEventDetails.IsAlreadyBooked == 'N')">You can't book this session</label>
-                        <button type="button" class="btn btn-primary public-primary" style="margin-top: 12px;" ng-if="selectEventDetails.isEnroll && selectEventDetails.IsAlreadyBooked == 'Y' && selectEventDetails.IsReviewable == 'N'" ng-click="cancelPublicUserBooking()">Cancel Booking</button>
-                        <button type="button" class="btn btn-primary public-primary" style="margin-top: 12px;" ng-if="!selectEventDetails.isEnroll && selectEventDetails.IsAlreadyBooked == 'Y' && selectEventDetails.IsReviewable == 'Y'" ng-click="reviewSession()">Review Session</button>
-                        <button class="btn btn-danger public-primary" ng-if="selectEventDetails.ATTEND == 'Y'" style="margin-top: 12px;" ng-click="AttendSession(selectEventDetails.Id, 'NORMAL')">Attend</button>
+                        <button type="button" class="btn btn-secondary" style="margin-top: 12px;" data-bs-dismiss="modal" data-dismiss="modal">@Resource.Close</button>
+                        <button type="button" class="btn btn-primary public-primary" style="margin-top: 12px;" ng-if="selectEventDetails.OverlapBookingFlag == 'Y' && selectEventDetails.isEnroll && selectEventDetails.IsAlreadyBooked == 'N' && !selectEventDetails.deadlineError" ng-click="enrollPublicUser()">@Resource.Enroll</button>
+                        <label class="btn public-primary" disabled style="margin-top:12px; cursor:not-allowed;" ng-if="(selectEventDetails.OverlapBookingFlag == 'N' && selectEventDetails.IsAlreadyBooked == 'N') || (selectEventDetails.deadlineError && selectEventDetails.IsAlreadyBooked == 'N')">@Resource.You_can_t_book_this_session</label>
+                        <button type="button" class="btn btn-primary public-primary" style="margin-top: 12px;" ng-if="selectEventDetails.isEnroll && selectEventDetails.IsAlreadyBooked == 'Y' && selectEventDetails.IsReviewable == 'N'" ng-click="cancelPublicUserBooking()">@Resource.Cancel_Booking</button>
+                        <button type="button" class="btn btn-primary public-primary" style="margin-top: 12px;" ng-if="!selectEventDetails.isEnroll && selectEventDetails.IsAlreadyBooked == 'Y' && selectEventDetails.IsReviewable == 'Y'" ng-click="reviewSession()">@Resource.Review_Session</button>
+                        <button class="btn btn-danger public-primary" ng-if="selectEventDetails.ATTEND == 'Y'" style="margin-top: 12px;" ng-click="AttendSession(selectEventDetails.Id, 'NORMAL')">@Resource.Attend</button>
                         <img src="~/assets/img/QR_CODE_LOGO.png" ng-if="selectEventDetails.ATTEND == 'Y'" ng-click="AttendSession(selectEventDetails.TransactionId, 'QR')" style="height: 40px; width: 40px; margin-top: 12px;" />
                     </div>
                 </div>
@@ -1554,33 +1555,27 @@
         <div class="modal-dialog modal-dialog-slideout" role="document" style="width:100%">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h3 class="modal-title" style="color: #72328A; font-weight: 700;" id="exampleModalLabel">Course Details</h3>
+                    <h3 class="modal-title" style="color: #72328A; font-weight: 700;" id="exampleModalLabel">@Resource.Course_Details</h3>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body pt-0">
                     <div>
-                        <label class="lbl-already-booked" ng-if="courseEventsList[(courseEventsList.length-1)].Value[0].IsBooked == 'Y'">You have already booked this course!</label>
+                        <label class="lbl-already-booked" ng-if="IsCourseBooked == 'Y'">@Resource.You_have_already_booked_this_course</label>
                     </div>
                     <div class="event-detail div-flex">
                         <div class="div-flex">
                             <div class="title">
 
-                                <div class="temp" ng-repeat="d in selectEventDetails.dropdownList">
+                                <div class="temp">
                                     <div style="display:block" class="titleContainer">
-                                        @*<p class="title1" style="font-size:16px;font-weight:600">
-                                                {{d.dropdownListData.title}}
-                                                <img ng-if="d.formId=='2303'" ng-src="/assets/marketplace/image/Group 811540.png" />
-                                                <img ng-if="d.formId=='2306'" ng-src="/assets/marketplace/image/Real_State_Icons.png" />
-                                                <img ng-if="d.formId=='2304'" ng-src="/assets/marketplace/image/Group 811536.png" />
-                                            </p>*@
-                                        <p class="title1" style="font-weight:bold; font-size: 16px;"> {{d.formTitle}}</p>
+                                        <p class="title1" style="font-weight:bold; font-size: 16px;"> {{courseEventsList.SERVICE_NAME}}</p>
                                     </div>
                                 </div>
 
                             </div>
 
                             <div class="div-flex div-list" ng-if="selectEventDetails.description != '' && selectEventDetails.description != null && selectEventDetails.description != ' ' && selectEventDetails.description != undefined">
-                                <label style="font-weight:bold; font-size: 16px;">Description</label>
+                                <label style="font-weight:bold; font-size: 16px;">@Resource.Description</label>
 
                                 <label class="pr-2" style="margin-top: 20px; font-weight: 400;" ng-bind-html="selectEventDetails.description | safeHtml">
                                 </label>
@@ -1589,36 +1584,41 @@
                             <hr />
 
                             <div class="form-group mt-2 p-0">
-
-                                <label style="font-size: 16px;">Events:</label>
-                                <br />
-                                <div class="events-list-container" id="events-list-container">
-                                    <div class="events-list-block" ng-repeat="item in courseEventsList track by $index" ng-class="{'old-session': item.Value[0].IsPreviousSession == 'Y'}" id="{{'event_' + (item.Value[0].IsPreviousSession)}}">
-                                        <div class="event-tracker">
-                                            <i ng-if="item.Value[0].IsPreviousSession == 'N'" class="fa fa-circle-o" aria-hidden="true"></i>
-                                            <i ng-if="item.Value[0].IsPreviousSession == 'Y'" style="color:grey;" class="fa fa-circle-o" aria-hidden="true"></i>
-                                        </div>
-                                        <div class="event-tracker-line"><div></div></div>
-                                        <div class="event-detail">
-                                            <label>{{item.Key}}</label>
-                                            <ul>
-                                                <li ng-repeat="event in item.Value">
-                                                    <div>{{event.start}} - {{event.end}}</div>
-                                                    <div style="margin-top: 12px; text-align:left;">
-                                                        <button class="btn btn-primary public-primary" style="border-radius: 50px;" ng-if="event.ATTEND == 'Y'" ng-click="AttendSession(event.Id, 'NORMAL')">Attend</button>
-                                                        <img src="~/assets/img/QR_CODE_LOGO.png" ng-if="event.ATTEND == 'Y'" ng-click="AttendSession(event.TransactionId, 'QR')" style="height: 32px; width: 32px;" />
-                                                    </div>
-                                                </li>
-                                            </ul>
+                                <div ng-repeat="group in courseEventsList.GROUPS">
+                                    <label style="font-size: 16px;">{{group.LOCATION_NAME}}</label> <br />
+                                    <label style="font-size: 16px;">{{group.SERVICE_PROVIDER_NAME}}</label>
+                                    <br />
+                                    <div class="events-list-container" id="events-list-container">
+                                        <div class="events-list-block" ng-repeat="item in group.EVENT_LIST track by $index" ng-class="{'old-session': item.IsPreviousSession == 'Y'}" id="{{'event_' + (item.IsPreviousSession)}}">
+                                            <div class="event-tracker">
+                                                <i ng-if="item.IsPreviousSession == 'N'" class="fa fa-circle-o" aria-hidden="true"></i>
+                                                <i ng-if="item.IsPreviousSession == 'Y'" style="color:grey;" class="fa fa-circle-o" aria-hidden="true"></i>
+                                            </div>
+                                            <div class="event-tracker-line">
+                                                <div></div>
+                                            </div>
+                                            <div class="event-detail">
+                                                <label>{{item.date}}</label>
+                                                <ul>
+                                                    <li>
+                                                        <div>{{item.start}} - {{item.end}}</div>
+                                                        <div style="margin-top: 12px; text-align:left;">
+                                                            <button class="btn btn-primary public-primary" style="border-radius: 50px;" ng-if="item.ATTEND == 'Y'" ng-click="AttendSession(item.Id, 'NORMAL')">@Resource.Attend</button>
+                                                            <img src="~/assets/img/QR_CODE_LOGO.png" ng-if="item.ATTEND == 'Y'" ng-click="AttendSession(item.TransactionId, 'QR')" style="height: 32px; width: 32px;" />
+                                                        </div>
+                                                    </li>
+                                                </ul>
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
+                                
                             </div>
 
                             <hr />
                             <div class="form-group mt-2 p-0" ng-if="selectEventDetails.DOWNLOADABLE_ATTACHMENT && selectEventDetails.DOWNLOADABLE_ATTACHMENT!='' && selectEventDetails.DOWNLOADABLE_ATTACHMENT!='null' && selectEventDetails.DOWNLOADABLE_ATTACHMENT!=' '">
 
-                                <label ng-show="selectEventDetails.downloadLabelShow">Document download</label>
+                                <label ng-show="selectEventDetails.downloadLabelShow">@Resource.Document_download</label>
 
                                 <ul style="padding:0" class="already-uploaded-ul">
                                     <li ng-repeat="item in selectEventDetails.DOWNLOADABLE_ATTACHMENT_FILES" ng-if="item.type=='public'">
@@ -1630,7 +1630,7 @@
                                         <a ng-href="{{item.url}}" target="_blank" title="{{item.name}}"><img src="~/assets/css/images/attachment-img.PNG" /></a>
                                         <div title="{{item.name}}" class="attachment-name">{{item.name}}</div>
                                     </li>
-                                    
+
                                     <li ng-repeat="item in selectEventDetails.DOWNLOADABLE_ATTACHMENT_FILES" ng-if="item.type=='register' && calendarDetails.IS_ADDITIONAL_FORM_ENTRY">
                                         <a ng-href="{{item.url}}" target="_blank" title="{{item.name}}"><img src="~/assets/css/images/attachment-img.PNG" /></a>
                                         <div title="{{item.name}}" class="attachment-name">{{item.name}}</div>
@@ -1650,7 +1650,7 @@
                     <div class="form-group mt-2 p-0" ng-if="selectEventDetails.isEnroll && selectEventDetails.IsAlreadyBooked == 'Y' && selectEventDetails.IS_UPLOAD_REQUIRED=='Y'
                          && (selectEventDetails.UPLOAD_TIME=='ANYTIME' || selectEventDetails.UPLOAD_TIME=='AFTER')">
                         <div class="form-group mt-2 p-0">
-                            <label for="SELECT_DOWNLOADABLE_ATTACHMENT">Upload Attachments</label>
+                            <label for="SELECT_DOWNLOADABLE_ATTACHMENT">@Resource.Upload_Attachments</label>
                             <input type="file" name="SELECT_DOWNLOADABLE_ATTACHMENT" class="form-control" onchange="angular.element(this).scope().validateForm('SELECT_DOWNLOADABLE_ATTACHMENT',false)" accept="image/*,.pdf,.doc,.docx,.xls,.xlsx" multiple id="SELECT_DOWNLOADABLE_ATTACHMENT" />
                             <span id="fileError2" style="color:red" class="error-message"></span><br>
                             <span id="fileSuccess" class="text-success"></span>
@@ -1659,7 +1659,7 @@
                         <input type="hidden" ng-model="selectEventDetails.ASSESSMENT_FILES_LIST" value="" id="DOWNLOAD_FILE_LIST" />
 
                         <div class="form-group mt-2 p-0">
-                            <button type="button" onclick="angular.element(this).scope().uploadFiles(true)" id="EventUploadBtn2" class="btn btn-primary disable" disabled>Upload</button>
+                            <button type="button" onclick="angular.element(this).scope().uploadFiles(true)" id="EventUploadBtn2" class="btn btn-primary disable" disabled>@Resource.Upload</button>
                         </div>
 
                         <ul>
@@ -1674,8 +1674,8 @@
 
                     <br />
                     <div class="div-flex div-list">
-                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" data-dismiss="modal">Close</button>
-                        <button type="button" class="btn btn-primary public-primary" ng-if="courseEventsList[(courseEventsList.length-1)].Value[0].IsBooked == 'N'" ng-click="enrollCourse()">Buy Course</button>
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" data-dismiss="modal">@Resource.Close</button>
+                        <button type="button" class="btn btn-primary public-primary" ng-if="IsCourseBooked == 'N'" ng-click="enrollCourse()">@Resource.Buy_Course</button>
                     </div>
                 </div>
                 @*<div class="modal-footer">
@@ -1725,7 +1725,7 @@
                             </div>
 
                             <div class="form-group mt-2 p-0" ng-if="selectEventDetails.DOWNLOADABLE_ATTACHMENT && selectEventDetails.DOWNLOADABLE_ATTACHMENT!='' && selectEventDetails.DOWNLOADABLE_ATTACHMENT!='null' && selectEventDetails.DOWNLOADABLE_ATTACHMENT!=' '">
-                                <label ng-show="selectEventDetails.downloadLabelShow">Document download</label>
+                                <label ng-show="selectEventDetails.downloadLabelShow">@Resource.Document_download</label>
                                 <ul style="list-style-type:none;margin:0;padding:0;margin-top:10px;">
                                     <li ng-repeat="item in selectEventDetails.DOWNLOADABLE_ATTACHMENT_FILES" ng-if="item.type=='public'"><a ng-href="{{item.url}}" target="_blank"><i class="fa fa-file"></i> {{item.name}}</a></li>
                                     <li ng-repeat="item in selectEventDetails.DOWNLOADABLE_ATTACHMENT_FILES" ng-if="item.type=='user' && selectEventDetails.IsAlreadyBooked == 'Y'"><a ng-href="{{item.url}}" target="_blank"><i class="fa fa-file"></i> {{item.name}}</a></li>
@@ -1738,7 +1738,7 @@
                     <div class="div-flex div-list-bar"></div>
                     <div class="div-flex div-list">
                         <div class="d-flex justify-content-between align-items-center p-0">
-                            <h5 class="list-title mb-0" id="newtabuList"><strong id="strongFormName">0 Student in this Slot</strong></h5>
+                            <h5 class="list-title mb-0" id="newtabuList"><strong id="strongFormName">0 @Resource.Student_in_this_Slot</strong></h5>
 
                         </div>
                         <ol id="newtabuListUl">
@@ -1748,7 +1748,7 @@
                         </ul>
                     </div>
                     <div class="div-flex">
-                        <p style="font-weight:600">The white area is the available time. Please click on the available time to book.</p>
+                        <p style="font-weight:600">@Resource.The_white_area_is_the_available_time_Please_click_on_the_available_time_to_book</p>
                     </div>
 
                     <div id="agenda-view2">
@@ -1793,7 +1793,7 @@
                             <i class="fa fa-calendar" aria-hidden="true"></i>
                         </label>
                         <span style="margin: 0px 8px;">
-                            to
+                           To
                         </span>
                         <label for="endListViewDate" class="form-group form-control" style="display: inline; border: 1px solid lightgrey;">
                             <input type="text" id="endListViewDate" onkeydown="return false;" style="border: none; outline: none; font-weight: bold; width: 90px;" />
@@ -1806,22 +1806,22 @@
                     <div style="display:flex; border: 1px solid lightgrey;">
                         <input type="number" id="date-counter" class="form-control" style="border:none; outline:none;" min="1" placeholder="5" value="1" />
                         <label class="navigation-element btn btn-default btn-primary">
-                            Day
+                            @Resource.Day
                             <input type="radio" name="date-calc-type" value="day" style="display:none;" checked />
                         </label>
                         <label class="navigation-element btn btn-default">
-                            Month
+                            @Resource.Month
                             <input type="radio" name="date-calc-type" value="month" style="display:none;" />
                         </label>
                         <label class="navigation-element btn btn-default">
-                            Year
+                            @Resource.Year
                             <input type="radio" name="date-calc-type" value="year" style="display:none;" />
                         </label>
                     </div>
                     <span style="font-size:smaller; color:grey;">No. of <span id="txt-calc-type"></span></span>
 
                     <div style="display: flex; justify-content: flex-end; margin-top: 24px;">
-                        <button class="btn btn-default" style="margin-right: 12px" data-bs-dismiss="modal">Cancel</button> <button class="btn btn-danger" style="background: #E2476C;" ng-click="enrollPublicUserForRental()">Confirm booking</button>
+                        <button class="btn btn-default" style="margin-right: 12px" data-bs-dismiss="modal">@Resource.Cancel</button> <button class="btn btn-danger" style="background: #E2476C;" ng-click="enrollPublicUserForRental()">@Resource.Confirm_booking</button>
                     </div>
 
                 </div>
@@ -1834,7 +1834,7 @@
         <div class="modal-dialog modal-lg" style="width: 100%;" role="document">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title" id="exampleModalLabel">Fill your details</h5>
+                    <h5 class="modal-title" id="exampleModalLabel">@Resource.Fill_your_details</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body" style="padding-top: 0px;">
@@ -1863,7 +1863,7 @@
         <div class="modal-dialog modal-lg" style="width: 100%;" role="document">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h2 class="modal-title" id="exampleModalLabel">Fill your details</h2>
+                    <h2 class="modal-title" id="exampleModalLabel">@Resource.Fill_your_details</h2>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body" style="padding-top: 0px;">
@@ -1881,7 +1881,7 @@
 
     <!--Form Entry-->
     @*<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.8.0/js/bootstrap-datepicker.js"></script>
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.8.0/css/bootstrap-datepicker.css" rel="stylesheet" />*@
+        <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.8.0/css/bootstrap-datepicker.css" rel="stylesheet" />*@
 
     <script src="/fg-assets/js/bootstrap-datetimepicker.js"></script>
     <link rel="stylesheet" href="/fg-assets/css/bootstrap-datetimepicker.css">
@@ -1918,6 +1918,8 @@
 
             $scope.userDetail = mainService.loginDetails();
 
+            $scope.registrationType = "CREDIT"; // CREDIT or BUY
+            $scope.EventType = "EVENT"; // EVENT or COURSE
             $scope.IsEventBackground = false;
             $scope.bgEventDetails = {};
             //$rootScope.safeApply = function (fn) {
@@ -2053,8 +2055,7 @@
             };
 
             $scope.enrollPublicUser = function () {
-
-
+                debugger;
                 console.log($scope.selectEventDetails);
                 showLoader();
                 $.ajax({
@@ -2079,7 +2080,7 @@
                             });
                         } else {
                             var eventData = $scope.selectEventDetails;
-
+                            debugger;
                             if (moment($scope.selectEventDetails.BOOKING_DEADLINE) < moment()) {
 
                                 swal({
@@ -2101,7 +2102,6 @@
                                 },
                                 async: false,
                                 success: function (response) {
-                                    debugger;
                                     const wrapper = document.createElement('div');
                                     wrapper.innerHTML = `<div>
                                                               ${eventData.customDate}
@@ -2125,12 +2125,29 @@
                                         confirm: (response.Status) ? "Use Credits" : "Buy Package"
                                     }
 
-                                    if (response.Data.fees == 0 || eventData.NEED_ONLINE_PAYMENT == 'N') {
+                                    if (response.Code == 1002) {
                                         buttonsWrap = {
-                                            cancel: "Cancel",
-                                            confirm: "Yes"
+                                            cancel: "Okay"
+                                        }
+                                    } else {
+                                        if (response.Data.fees == 0 || eventData.NEED_ONLINE_PAYMENT == 'N') {
+                                            buttonsWrap = {
+                                                cancel: "Cancel",
+                                                confirm: "Yes"
+                                            }
+                                        } else {
+                                            if (!response.Data.hasPackages && !response.Status) {
+                                                buttonsWrap = {
+                                                    cancel: "Cancel",
+                                                    individualButton: {
+                                                        text: "Buy Now",
+                                                        value: "other"
+                                                    },
+                                                }
+                                            }
                                         }
                                     }
+                                    
 
                                     swal({
                                         title: "You are going to book",
@@ -2138,108 +2155,53 @@
                                         buttons: buttonsWrap
 
                                     }).then(function (check) {
+                                        debugger;
+                                        $.ajax({
+                                            url: "/UserAdmin/CheckAdditionalFormDetails",
+                                            method: "GET",
+                                            data: {
+                                                CalendarCode: eventData.CALENDAR_CODE
+                                            },
+                                            success: function (additionalFormResponse) {
+                                                if (additionalFormResponse.Status) {
+                                                    // ------- Additional form already filled no need to fill ------- //
 
-                                        if (check == true) {
-                                            showLoader();
-                                            if (response.Status) {
-                                                $.ajax({
-                                                    url: "/UserAdmin/CheckAdditionalFormDetails",
-                                                    method: "GET",
-                                                    data: {
-                                                        CalendarCode: eventData.CALENDAR_CODE
-                                                    },
-                                                    success: function (response) {
-                                                        if (response.Status) {
-                                                            var obj = {
-                                                                USER_ID: "",
-                                                                RESOURCE_NAME: eventData.customTitleSplit[0],
-                                                                ACTIVITY_NAME: eventData.customTitleSplit[1],
-                                                                FormGroupKey: $scope.selectEventDetails.formGroupKey,
-                                                                participant: {
-                                                                    DESCRIPTION: String(eventData.description),
-                                                                    COMPANY_CODE: eventData.COMPANY_CODE,
-                                                                    CALENDAR_CODE: eventData.CALENDAR_CODE
-                                                                },
-                                                                transaction: {
-                                                                    SLOT: eventData.Id,
-                                                                    RESOURCE: eventData.resourceId,
-                                                                    ACTIVITY: eventData.activities,
-                                                                    STUDENT: "",
-                                                                    REMARKS: "",
-                                                                    FEES: "",
-                                                                    ATTENDANCE: "NOT-MARKED",
-                                                                    COMPANY_CODE: eventData.COMPANY_CODE,
-                                                                    CALENDAR_CODE: eventData.CALENDAR_CODE
-                                                                }
-                                                            }
-
-                                                            $.ajax({
-                                                                url: "/UserAdmin/EnrollPublicUserForCalendar",
-                                                                type: "POST",
-                                                                data: obj,
-                                                                success: function (data) {
-                                                                    hideLoader();
-                                                                    if (!data.Status) {
-                                                                        if (data.Message == "ALREADY-ENROLLED") {
-                                                                            swal({
-                                                                                title: "Can't Enroll Again!",
-                                                                                text: "You are already enrolled in this event.",
-                                                                                icon: "error",
-                                                                                button: "Okay"
-                                                                            });
-                                                                        } else if (data.Message == "LIMIT-ERROR") {
-                                                                            swal({
-                                                                                title: "Regret",
-                                                                                text: "Maximum no. of participants already enrolled in this activity.",
-                                                                                icon: "error",
-                                                                                button: "Okay"
-                                                                            });
-                                                                        } else if (data.Message == "DEADLINE-CROSSED") {
-                                                                            swal({
-                                                                                icon: "error",
-                                                                                title: "Regret",
-                                                                                text: "Booking deadline is crossed. Can't book this event now."
-                                                                            });
-                                                                        }else {
-                                                                            swal({
-                                                                                title: "Warning!",
-                                                                                text: data.Message,
-                                                                                icon: "error",
-                                                                                button: "Okay"
-                                                                            });
-                                                                        }
-                                                                    } else {
-                                                                        swal({
-                                                                            title: "Congratulations!",
-                                                                            text: "Enrolled Successfully!",
-                                                                            icon: "success",
-                                                                            button: "Okay"
-                                                                        }).then(function (boolValue) {
-                                                                            window.location.reload();
-                                                                        });
-
-                                                                    }
-
-                                                                },
-                                                                error: function () {
-                                                                    swal({ type: 'error', showCloseButton: true, html: "something went wrong!" });
-                                                                }
-                                                            })
-                                                        } else {
-                                                            $scope.renderAdditionalDetailsForm();
+                                                    if (response.Status) {
+                                                        if (check == true) {
+                                                            $scope.enrollEventByCredits(eventData);
+                                                        } else if (check === "other") {
+                                                            buyEvent(eventData.Id)
                                                         }
-                                                    },
-                                                    error: function (error) {
-                                                        console.error(error);
+                                                    } else {
+                                                        if (check == true) {
+                                                            window.location.replace("/company/package/" + localStorage.getItem("COMPANY_CODE") + "/" + localStorage.getItem("CALENDAR_CODE"));
+                                                        } else if (check === "other") {
+                                                            buyEvent(eventData.Id)
+                                                        }
                                                     }
-                                                });
-                                            } else {
-                                                window.location.replace("/company/package/" + localStorage.getItem("COMPANY_CODE") + "/" + localStorage.getItem("CALENDAR_CODE"));
-                                            }
 
-                                        } else if (check === "other")  {
-                                            buyEvent(eventData.Id)
-                                        }
+                                                    
+
+                                                } else {
+                                                    // -------- user needs to fill additional form -------- //
+                                                    if (check == true) {
+                                                        $scope.registrationType = "CREDIT"
+                                                        $scope.EventType = "EVENT";
+
+                                                    } else if (check === "other") {
+                                                        $scope.registrationType = "BUY"
+                                                        $scope.EventType = "EVENT";
+                                                        //buyEvent(eventData.Id)
+                                                    }
+
+                                                    $scope.renderAdditionalDetailsForm();
+                                                }
+                                            },
+                                            error: function (error) {
+                                                console.error(error);
+                                            }
+                                        });
+
                                     });
 
                                 }
@@ -2310,10 +2272,26 @@
                                         confirm: (response.Status) ? "Use Credits" : "Buy Package"
                                     }
 
-                                    if (response.Data.fees == 0 || eventData.NEED_ONLINE_PAYMENT == 'N') {
+                                    if (response.Code == 1002) {
                                         buttonsWrap = {
-                                            cancel: "Cancel",
-                                            confirm: "Yes"
+                                            cancel: "Okay"
+                                        }
+                                    } else {
+                                        if (response.Data.fees == 0 || eventData.NEED_ONLINE_PAYMENT == 'N') {
+                                            buttonsWrap = {
+                                                cancel: "Cancel",
+                                                confirm: "Yes"
+                                            }
+                                        } else {
+                                            if (!response.Data.hasPackages && !response.Status) {
+                                                buttonsWrap = {
+                                                    cancel: "Cancel",
+                                                    individualButton: {
+                                                        text: "Buy Now",
+                                                        value: "other"
+                                                    },
+                                                }
+                                            }
                                         }
                                     }
 
@@ -2324,104 +2302,52 @@
 
                                     }).then(function (check) {
                                         debugger;
-                                        if (check == true) {
-                                            showLoader();
-                                            if (response.Status) {
-                                                $.ajax({
-                                                    url: "/UserAdmin/CheckAdditionalFormDetails",
-                                                    method: "GET",
-                                                    data: {
-                                                        CalendarCode: eventData.CALENDAR_CODE
-                                                    },
-                                                    success: function (response) {
-                                                        if (response.Status) {
-                                                            debugger;
-                                                            var obj = {
-                                                                USER_ID: "",
-                                                                RESOURCE_NAME: eventData.customTitleSplit[0],
-                                                                ACTIVITY_NAME: eventData.customTitleSplit[1],
-                                                                FormGroupKey: $scope.selectEventDetails.formGroupKey,
-                                                                participant: {
-                                                                    DESCRIPTION: String(eventData.description),
-                                                                    COMPANY_CODE: eventData.COMPANY_CODE,
-                                                                    CALENDAR_CODE: eventData.CALENDAR_CODE
-                                                                },
-                                                                transaction: {
-                                                                    SLOT: eventData.Id,
-                                                                    RESOURCE: eventData.resourceId,
-                                                                    ACTIVITY: eventData.activities,
-                                                                    STUDENT: "",
-                                                                    REMARKS: "",
-                                                                    FEES: "",
-                                                                    ATTENDANCE: "NOT-MARKED",
-                                                                    COMPANY_CODE: eventData.COMPANY_CODE,
-                                                                    CALENDAR_CODE: eventData.CALENDAR_CODE
-                                                                }
-                                                            }
 
-                                                            $.ajax({
-                                                                url: "/UserAdmin/EnrollCourse",
-                                                                type: "POST",
-                                                                data: obj,
-                                                                success: function (data) {
-                                                                    hideLoader();
-                                                                    if (!data.Status) {
-                                                                        if (data.Message == "ALREADY-ENROLLED") {
-                                                                            swal({
-                                                                                title: "Can't Enroll Again!",
-                                                                                text: "You are already enrolled in this course.",
-                                                                                icon: "error",
-                                                                                button: "Okay"
-                                                                            });
-                                                                            //swal({ type: 'error', showCloseButton: true, html: "You are already enrolled in this calendar." });
-                                                                        } else if (data.Message == "LIMIT-ERROR") {
-                                                                            swal({
-                                                                                title: "Failed to Enroll!",
-                                                                                text: "Maximum no. of participants already enrolled in this course.",
-                                                                                icon: "error",
-                                                                                button: "Okay"
-                                                                            });
-                                                                        } else {
-                                                                            swal({
-                                                                                title: "Warning!",
-                                                                                text: data.Message,
-                                                                                icon: "error",
-                                                                                button: "Okay"
-                                                                            });
-                                                                        }
-                                                                    } else {
-                                                                        swal({
-                                                                            title: "Congratulations!",
-                                                                            text: "Enrolled Successfully!",
-                                                                            icon: "success",
-                                                                            button: "Okay"
-                                                                        }).then(function (boolValue) {
-                                                                            window.location.reload();
-                                                                        });
+                                        $.ajax({
+                                            url: "/UserAdmin/CheckAdditionalFormDetails",
+                                            method: "GET",
+                                            data: {
+                                                CalendarCode: eventData.CALENDAR_CODE
+                                            },
+                                            success: function (additionalFormResponse) {
+                                                if (additionalFormResponse.Status) {
+                                                    // ------- Additional form already filled no need to fill ------- //
 
-                                                                    }
-
-                                                                },
-                                                                error: function () {
-                                                                    swal({ type: 'error', showCloseButton: true, html: "something went wrong!" });
-                                                                }
-                                                            })
-                                                        } else {
-                                                            $scope.renderAdditionalDetailsForm();
+                                                    if (response.Status) {
+                                                        if (check == true) {
+                                                            $scope.enrollCourseByCredits(eventData);
+                                                        } else if (check === "other") {
+                                                            buyCourse(eventData.activities);
                                                         }
-                                                    },
-                                                    error: function (error) {
-                                                        console.error(error);
+                                                    } else {
+                                                        if (check == true) {
+                                                            window.location.replace("/company/package/" + localStorage.getItem("COMPANY_CODE") + "/" + localStorage.getItem("CALENDAR_CODE"));
+                                                        } else if (check === "other") {
+                                                            buyCourse(eventData.activities);
+                                                        }
                                                     }
-                                                });
-                                            } else {
-                                                window.location.replace("/company/package/" + localStorage.getItem("COMPANY_CODE") + "/" + localStorage.getItem("CALENDAR_CODE"));
-                                            }
 
-                                        } else if (check === "other") {
-                                            debugger;
-                                            buyCourse(eventData.activities);
-                                        }
+
+
+                                                } else {
+                                                    // -------- user needs to fill additional form -------- //
+                                                    if (check == true) {
+                                                        $scope.registrationType = "CREDIT"
+                                                        $scope.EventType = "COURSE";
+
+                                                    } else if (check === "other") {
+                                                        $scope.registrationType = "BUY"
+                                                        $scope.EventType = "COURSE";
+                                                    }
+
+                                                    $scope.renderAdditionalDetailsForm();
+                                                }
+                                            },
+                                            error: function (error) {
+                                                console.error(error);
+                                            }
+                                        });
+
                                     });
 
                                 }
@@ -2538,7 +2464,7 @@
                         }
                     },
                     success: function (response) {
-
+                        
                         if (response.length > 0) {
 
                             var data = JSON.parse(response[0].fields);
@@ -2557,14 +2483,16 @@
 
 
                             setTimeout(function () {
+                                debugger;
                                 customEntryElementsValidation();
                                 var dataModelList = $('#customFormNew').serializeArray().map(x => x.name);
                                 dataModelList.forEach(x => {
-                                    if (x == "COMPANY_CODE" || x == "CALENDAR_CODE" || x == "RECORD_ID" || x == "USER_ID") {
+                                    if (x == "COMPANY_CODE" || x == "CALENDAR_CODE" || x == "RECORD_ID" || x == "USER_ID" || x == "PARTICIPANT_CODE" || x == "DEACTIVATE_DATE" || x == "REASON") {
                                         $(`#customFormNew .border-${x}`).hide();
                                     }
-                                    if (x == "USER_ID") {
-                                        $(`#USER_ID`).val($('#logon-user-id').val());
+                                    if (x == "STUDENT_ID") {
+                                        $(`#STUDENT_ID`).val($('#logon-user-id').val());
+                                        $(`#STUDENT_ID`).attr("readonly", true);
                                     }
                                     if (dataModel[x]) {
                                         $(`#customFormNew input[name=${x}]`).val(dataModel[x]);
@@ -2804,82 +2732,36 @@
                                     }
                                 }).then(function (value) {
                                     debugger;
-                                    if ($scope.IsEventBackground) {
-                                        invokeBookingService($scope.bgEventDetails.start, $scope.bgEventDetails.end, $scope.bgEventDetails.bgevent);
-                                    } else {
-                                        var obj = {
-                                            USER_ID: "",
-                                            RESOURCE_NAME: eventData.customTitleSplit[0],
-                                            ACTIVITY_NAME: eventData.customTitleSplit[1],
-                                            FormGroupKey: $scope.selectEventDetails.formGroupKey,
-                                            participant: {
-                                                DESCRIPTION: String(eventData.description),
-                                                COMPANY_CODE: eventData.COMPANY_CODE,
-                                                CALENDAR_CODE: eventData.CALENDAR_CODE
-                                            },
-                                            transaction: {
-                                                SLOT: eventData.Id,
-                                                RESOURCE: eventData.resourceId,
-                                                ACTIVITY: eventData.activities,
-                                                STUDENT: "",
-                                                REMARKS: "",
-                                                FEES: "",
-                                                ATTENDANCE: "NOT-MARKED",
-                                                COMPANY_CODE: eventData.COMPANY_CODE,
-                                                CALENDAR_CODE: eventData.CALENDAR_CODE
+
+                                    if ($scope.EventType == "EVENT") {
+                                        if ($scope.IsEventBackground) {
+                                            if ($scope.registrationType == "CREDIT") {
+                                                invokeBookingService($scope.bgEventDetails.start, $scope.bgEventDetails.end, $scope.bgEventDetails.bgevent);
+                                            } else {
+                                                buyEventDynamic(eventData.Id, $scope.bgEventDetails.start, $scope.bgEventDetails.end);
                                             }
+                                            
+                                        } else {
+
+                                            if ($scope.registrationType == "CREDIT") {
+                                                $scope.enrollEventByCredits(eventData);
+                                            } else {
+                                                buyEvent(eventData.Id);
+                                            }
+
+                                        }
+                                    } else {
+                                        // ----- COURSE type event ----- //
+
+                                        if ($scope.registrationType == "CREDIT") {
+                                            $scope.enrollCourseByCredits(eventData);
+                                        } else {
+                                            buyCourse(eventData.activities);
                                         }
 
-                                        $.ajax({
-                                            url: "/UserAdmin/EnrollPublicUserForCalendar",
-                                            type: "POST",
-                                            data: obj,
-                                            success: function (data) {
-                                                hideLoader();
-                                                if (!data.Status) {
-                                                    if (data.Message == "ALREADY-ENROLLED") {
-                                                        swal({
-                                                            title: "Can't Enroll Again!",
-                                                            text: "You are already enrolled in this event.",
-                                                            icon: "error",
-                                                            button: "Okay"
-                                                        });
-                                                        //swal({ type: 'error', showCloseButton: true, html: "You are already enrolled in this calendar." });
-                                                    } else if (data.Message == "LIMIT-ERROR") {
-                                                        swal({
-                                                            title: "Failed to Enroll!",
-                                                            text: "Maximum no. of participants already enrolled in this activity.",
-                                                            icon: "error",
-                                                            button: "Okay"
-                                                        });
-                                                    } else {
-                                                        swal({
-                                                            title: "Warning!",
-                                                            text: data.Message,
-                                                            icon: "error",
-                                                            button: "Okay"
-                                                        });
-                                                    }
-                                                } else {
-                                                    swal({
-                                                        title: "Congratulations!",
-                                                        text: "Enrolled Successfully!",
-                                                        icon: "success",
-                                                        button: "Okay"
-                                                    }).then(function (boolValue) {
-                                                        window.location.reload();
-                                                    });
-
-                                                }
-
-                                                $("#AdditionalDetailsFormModal").modal("hide");
-                                                $("#AdditionalDetailsFormModal #service-div").empty();
-                                            },
-                                            error: function () {
-                                                swal({ type: 'error', showCloseButton: true, html: "something went wrong!" });
-                                            }
-                                        })
                                     }
+
+
 
                                 });
 
@@ -2899,6 +2781,153 @@
                         }
                     })
 
+            }
+
+            $scope.enrollEventByCredits = function (eventData) {
+                var obj = {
+                    USER_ID: "",
+                    RESOURCE_NAME: eventData.customTitleSplit[0],
+                    ACTIVITY_NAME: eventData.customTitleSplit[1],
+                    FormGroupKey: $scope.selectEventDetails.formGroupKey,
+                    participant: {
+                        DESCRIPTION: String(eventData.description)
+                    },
+                    transaction: {
+                        SLOT: eventData.Id,
+                        RESOURCE: eventData.resourceId,
+                        ACTIVITY: eventData.activities,
+                        STUDENT: "",
+                        REMARKS: "",
+                        FEES: "",
+                        ATTENDANCE: "NOT-MARKED",
+                        COMPANY_CODE: eventData.COMPANY_CODE,
+                        CALENDAR_CODE: eventData.CALENDAR_CODE
+                    }
+                }
+
+                $.ajax({
+                    url: "/UserAdmin/EnrollPublicUserForCalendar",
+                    type: "POST",
+                    data: obj,
+                    success: function (data) {
+                        hideLoader();
+                        if (!data.Status) {
+                            if (data.Message == "ALREADY-ENROLLED") {
+                                swal({
+                                    title: "Can't Enroll Again!",
+                                    text: "You are already enrolled in this event.",
+                                    icon: "error",
+                                    button: "Okay"
+                                });
+                            } else if (data.Message == "LIMIT-ERROR") {
+                                swal({
+                                    title: "Regret",
+                                    text: "Maximum no. of participants already enrolled in this activity.",
+                                    icon: "error",
+                                    button: "Okay"
+                                });
+                            } else if (data.Message == "DEADLINE-CROSSED") {
+                                swal({
+                                    icon: "error",
+                                    title: "Regret",
+                                    text: "Booking deadline is crossed. Can't book this event now."
+                                });
+                            } else {
+                                swal({
+                                    title: "Warning!",
+                                    text: data.Message,
+                                    icon: "error",
+                                    button: "Okay"
+                                });
+                            }
+                        } else {
+                            swal({
+                                title: "Congratulations!",
+                                text: "Enrolled Successfully!",
+                                icon: "success",
+                                button: "Okay"
+                            }).then(function (boolValue) {
+                                window.location.reload();
+                            });
+
+                        }
+
+                    },
+                    error: function () {
+                        swal({ type: 'error', showCloseButton: true, html: "something went wrong!" });
+                    }
+                })
+            }
+
+            $scope.enrollCourseByCredits = function (eventData) {
+                var obj = {
+                    USER_ID: "",
+                    RESOURCE_NAME: eventData.customTitleSplit[0],
+                    ACTIVITY_NAME: eventData.customTitleSplit[1],
+                    FormGroupKey: $scope.selectEventDetails.formGroupKey,
+                    participant: {
+                        DESCRIPTION: String(eventData.description)
+                    },
+                    transaction: {
+                        SLOT: eventData.Id,
+                        RESOURCE: eventData.resourceId,
+                        ACTIVITY: eventData.activities,
+                        STUDENT: "",
+                        REMARKS: "",
+                        FEES: "",
+                        ATTENDANCE: "NOT-MARKED",
+                        COMPANY_CODE: eventData.COMPANY_CODE,
+                        CALENDAR_CODE: eventData.CALENDAR_CODE
+                    }
+                }
+
+                $.ajax({
+                    url: "/UserAdmin/EnrollCourse",
+                    type: "POST",
+                    data: obj,
+                    success: function (data) {
+                        hideLoader();
+                        if (!data.Status) {
+                            if (data.Message == "ALREADY-ENROLLED") {
+                                swal({
+                                    title: "Can't Enroll Again!",
+                                    text: "You are already enrolled in this course.",
+                                    icon: "error",
+                                    button: "Okay"
+                                });
+                                //swal({ type: 'error', showCloseButton: true, html: "You are already enrolled in this calendar." });
+                            } else if (data.Message == "LIMIT-ERROR") {
+                                swal({
+                                    title: "Failed to Enroll!",
+                                    text: "Maximum no. of participants already enrolled in this course.",
+                                    icon: "error",
+                                    button: "Okay"
+                                });
+                            } else {
+                                swal({
+                                    title: "Warning!",
+                                    text: data.Message,
+                                    icon: "error",
+                                    button: "Okay"
+                                });
+                            }
+                        } else {
+                            swal({
+                                title: "Congratulations!",
+                                text: "Enrolled Successfully!",
+                                icon: "success",
+                                button: "Okay"
+                            }).then(function (boolValue) {
+                                window.location.reload();
+                            });
+
+                        }
+
+                    },
+                    error: function () {
+                        swal({ type: 'error', showCloseButton: true, html: "something went wrong!" });
+                    }
+                })
             }
 
             $scope.enrollPublicUserForRental = function () {
@@ -3151,7 +3180,7 @@
                      $('#FormBody .form-group .date input[type=text]').removeClass('disabled');
                      $('#FormBody .form-group  input[type=email]').removeAttr('disabled');
                      $('#FormBody .form-group  input[type=password]').removeAttr('disabled');
-                     $('#btn_save').attr('value', '@Resources.Resource.Submit');
+                     $('#btn_save').attr('value', '@Resource.Submit');
                      $('#btn_save').removeClass('btn-edit').addClass('btn-success');
                  });
                  $(document).on('click', '#btn_exit', function (e) {
@@ -4177,7 +4206,7 @@
                 $("input:hidden[name=" + id + "]").attr('value', newStringUrl);
             }
             catch (ex) {
-                //for single upload 
+                //for single upload
                 var singleId = (this).parentElement.parentElement.parentElement.getElementsByTagName('input')[0].id;
                 $("input:hidden[name=" + singleId + "]").attr('value', '');
             }

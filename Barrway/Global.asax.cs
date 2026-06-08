@@ -15,15 +15,18 @@ using Stripe;
 using System.Globalization;
 using Microsoft.AspNet.SignalR;
 using Barrway.WebSocket;
+using FirebaseAdmin.Messaging;
 
 namespace Barrway
 {
     public class MvcApplication : System.Web.HttpApplication
     {
+        private static readonly Logger logger = LogManager.GetCurrentClassLogger();
         protected void Application_Start(object sender, EventArgs e)
         {
-            GlobalHost.Configuration.ConnectionTimeout = TimeSpan.FromSeconds(50);
 
+
+            GlobalHost.Configuration.ConnectionTimeout = TimeSpan.FromSeconds(50);
             AreaRegistration.RegisterAllAreas();
             FilterConfig.RegisterGlobalFilters(GlobalFilters.Filters);
             GlobalConfiguration.Configure(WebApiConfig.Register);
@@ -31,7 +34,8 @@ namespace Barrway
             BundleConfig.RegisterBundles(BundleTable.Bundles);
             //AntiForgeryConfig.UniqueClaimTypeIdentifier = ClaimTypes.NameIdentifier;
             var secretKey = WebConfigurationManager.AppSettings["StripeSecretKey"];
-            StripeConfiguration.SetApiKey(secretKey);
+            //string secretKey = "sk_test_51NR9S5SHwMLetZw57BIRtJSXgVgu4UbR3wEBeceCSse26QIjh3XQD3scCxgWr2r2wQRIX1qJO7SofIxMiNjgwLdV00lTwcZNnq";
+            StripeConfiguration.ApiKey = secretKey;
             AntiForgeryConfig.SuppressIdentityHeuristicChecks = true;
         }
 
@@ -99,6 +103,19 @@ namespace Barrway
                 System.Threading.Thread.CurrentThread.CurrentCulture = cultureInfo;
                 System.Threading.Thread.CurrentThread.CurrentUICulture = cultureInfo;
             }
+        }
+
+        protected void Application_Error(object sender, EventArgs e)
+        {
+            Exception exception = Server.GetLastError();
+            // Log the exception (optional)
+            logger.Error(exception);
+
+            Response.Clear();
+            Server.ClearError();
+
+            // Redirect to an error page
+            Response.Redirect("~/Home/Error");
         }
 
 

@@ -1,0 +1,140 @@
+﻿
+@{
+    ViewBag.Title = "GeneratePaySlip";
+    Layout = null;
+    var serviceProviderGroupData = Model as List<Dictionary<string, object>>;
+    var baseUrl = string.Format("{0}://{1}/{2}", HttpContext.Current.Request.Url.Scheme, HttpContext.Current.Request.Url.Authority, $"/");
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <base href="@baseUrl" />
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link href="assets/css/vendor.min.css" rel="stylesheet" />
+    <link href="assets/css/theme.min.css" rel="stylesheet" />
+    <script src="Scripts/jquery-3.4.1.min.js"></script>
+    <style type="text/css">
+        body {
+            font-size: 0.700rem;
+        }
+
+        .td-num {
+            text-align: right;
+        }
+
+        .all-caps-blue {
+            color: #5A8BC3;
+            text-transform: uppercase;
+        }
+
+        @@media print {
+            .pagebreak {
+                page-break-before: always;
+            }
+
+            tr > td:last-of-type {
+                text-align: end;
+            }
+            /* page-break-after works, as well */
+        }
+
+        tr > td:last-of-type {
+            text-align: end;
+        }
+    </style>
+</head>
+<body>
+
+
+
+    @if (serviceProviderGroupData != null && serviceProviderGroupData.Count() > 0)
+    {
+        int i = 0;
+        foreach (var item in serviceProviderGroupData)
+        {
+
+
+
+
+            <div class="container-fluid pagebreak">
+                <div class="row">
+                    @if (i == 0)
+                    {
+                        <h2>Barrway</h2>
+                        <p>Service Provider Payslip</p>
+                    }
+                    <div class="col-md-12">
+                        <ul class="list-group">
+                            <li class="list-group-item">Create date: <strong>@DateTime.Now.ToString("yyyy-MM-dd")</strong></li>
+                            <li class="list-group-item">Service provider name: <strong> @item["SERVICE_PROVIDER_NAME"]</strong></li>
+                            <li class="list-group-item">Payment period:<strong> @ViewBag.startDate - @ViewBag.endDate</strong></li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-12">
+                        <table class="table">
+                            <tr style="font-weight: bold;">
+                                <td>CALENDAR</td>
+                                <td>SERVICE NAME</td>
+                                <td>LOCATION</td>
+                                <td>DURATION (Hour)</td>
+                                <td>FROM TIME</td>
+                                <td>TO TIME</td>
+                                <td>UNIT RATE($/H)</td>
+                                <td>PAYMENT</td>
+                            </tr>
+                            <tbody class="table-hover">
+                                @if (item["TRANSACTION_LIST"] != null)
+                                {
+                                    var ledgerlist = item["TRANSACTION_LIST"] as List<IDictionary<string, object>>;
+
+                                    foreach (var ledger in ledgerlist)
+                                    {
+                                        <tr>
+                                            <td>@ledger["CALENDAR_NAME"]</td>
+                                            <td>@ledger["SERVICE_NAME"]</td>
+                                            <td>@ledger["LOCATION_NAME"]</td>
+                                            <td>@Html.Raw(string.Format("{0:00}", ledger["DURATION"]))</td>
+                                            <td>@(ledger["start"] !=null && ledger["start"] != System.DBNull.Value ? Convert.ToDateTime(ledger["start"]).ToString("yyyy-MM-dd HH:mm"):"")</td>
+                                            <td>@(ledger["end"] !=null && ledger["end"] != System.DBNull.Value ? Convert.ToDateTime(ledger["end"]).ToString("yyyy-MM-dd HH:mm"):"")</td>
+                                            <td> @Html.Raw(string.Format("{0:00}", ledger["HOURLY_FEE"]))</td>
+                                            <td> @Html.Raw(string.Format("{0:00}", ledger["TOTAL_PAYMENT"]))</td>
+                                        </tr>
+                                    }
+                                }
+                            </tbody>
+                            <tr>
+                                <td><b>Grand total</b></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td class="td-num"><b>M$ @string.Format("{0:00}", item["TOTAL_AMOUNT"])</b></td>
+                            </tr>
+                        </table>
+
+                    </div>
+                </div>
+            </div>
+            i++;
+        }
+    }
+    <script type="text/javascript">
+
+        $(document).ready(function () {
+
+
+            setTimeout(window.print(), 3000);
+        });
+
+
+    </script>
+</body>
+</html>
+

@@ -1,16 +1,18 @@
-﻿
+
 @{
     ViewBag.Title = "Subscription Plan";
     Layout = "~/Views/Shared/_BusinessAdminLayout.cshtml";
 }
 
+<link href="~/fg-assets/tabulator/css/tabulator_site.min.css" rel="stylesheet" />
+<link href="~/fg-newAssets/css/style.css" rel="stylesheet" />
+
 <style>
     .price-btn {
         margin-top: 8px;
         text-align: left;
-        
     }
-/*
+    /*
         .price-btn button {
             border-radius: 30px;
             border: none;
@@ -18,185 +20,683 @@
             margin-left: 16px;
             border-radius:4px;
         }*/
+
+    .slider {
+        list-style: none;
+        border-radius: 50px;
+        border: 1px solid lightgrey;
+        display: flex;
+        width: max-content;
+        padding: 0px;
+        margin-left: auto;
+    }
+
+        .slider label {
+            padding: 10px 24px;
+            border-radius: 50px;
+            font-weight: 600;
+        }
+
+            .slider label.active {
+                padding: 10px 24px;
+                border-radius: 50px;
+                background: rgba(226, 71, 108, 1);
+                color: white;
+            }
+
+
+    .w-l2 h1 {
+        font-weight: 700;
+        font-size: 23px;
+        line-height: 27px;
+        color: #222222;
+    }
+
+    .wb-bottom-2 {
+        margin-top: 16px;
+        bottom: 16px;
+        position: absolute;
+    }
+
+    .btn-card-purple {
+        border-radius: 50px;
+        background: #72328A;
+        color: white;
+        font-size: 13px;
+    }
+
+        .btn-card-purple:hover {
+            border-radius: 50px;
+            background: #552667;
+            color: white;
+        }
+
+    .btn-card-red {
+        border-radius: 50px;
+        background: rgb(226, 71, 108);
+        color: white;
+        font-size: 13px;
+    }
+
+        .btn-card-red:hover {
+            border-radius: 50px;
+            background: rgb(226, 71, 108);
+            color: white;
+        }
+
+    .btn-card-green {
+        border-radius: 50px;
+        background: rgb(33 136 58);
+        color: white;
+        font-size: 13px;
+    }
+
+        .btn-card-green:hover {
+            border-radius: 50px;
+            background: rgb(33 136 58);
+            color: white;
+        }
+
+    .wraping {
+        min-height: 250px;
+    }
+
+    .subscription-status-label {
+        font-size: 12px;
+        padding: 3px 8px;
+        border-radius: 3px;
+    }
+
+    .subscription-gateway-label {
+        font-size: 12px;
+        padding: 3px 8px;
+        border-radius: 3px;
+        border: 1px dashed #7c7c7c;
+        color: #2b2b2b;
+        text-transform: capitalize;
+    }
+
+        .subscription-gateway-label i {
+            margin-right: 4px;
+        }
+
+    .subscription-status-label.active-status {
+        /*background: green;
+            color: white;*/
+        border: 1px dashed #7c7c7c;
+        color: #2b2b2b;
+    }
+
+    .subscription-status-label.canceled-status {
+        /*background: rgba(226, 71, 108);
+        color: white;*/
+        border: 1px dashed #7c7c7c;
+        color: #2b2b2b;
+    }
+
+    .company-list-ul {
+        list-style: none;
+        max-height: 171px;
+        overflow: auto;
+        padding: 1em;
+        margin-bottom: 0px;
+    }
+
+        .company-list-ul .company-list-element-container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            padding-bottom: 8px;
+            border-bottom: 1px dashed lightgrey;
+        }
+
+        .company-list-ul li:last-child .company-list-element-container {
+            border-bottom: none;
+        }
+
+        .company-list-ul .company-list-element-name {
+            width: 100%;
+            text-overflow: ellipsis;
+            overflow: hidden;
+        }
+
+    .card-btn-scp {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        margin-top: 10px;
+        flex-wrap: wrap;
+    }
+
+        .card-btn-scp a, .card-btn-scp span {
+            margin-bottom: 5px;
+        }
+    /*.card-btn-scp a:focus, .card-btn-scp a:hover {
+                color: #ffffff;
+            }*/
+
+    .payment-processing-message {
+        text-align: center;
+        padding: 12px 18px;
+        /*width: max-content;*/
+        background: #e2476c;
+        color: white;
+        border-radius: 6px;
+        margin: auto;
+        margin-bottom: 16px;
+    }
 </style>
 
-<main id="content" role="main" class="main">
+<div class="payment-processing-container hide" id="paymentProcessingContainer">
+    <div class="payment-processing-message">
+        Your payment is still processing your subscription details will be updated and subscription plan will be activated once we received confirmation from payment provider.
+    </div>
+</div>
+
+<main id="content" role="main" class="main" style="display:none;">
+    <div class="content container-fluid">
+
+        
+
+        <!-- row start -->
+        <div class="row">
+            <div class="col-md-12">
+                <div class="bredcrump">
+                    <span><a href="javascript:void(0)" class="lbl-user-name">@Resource.Company name</a></span>
+                    <span>/ <a href="javascript:void(0)">@Resource.Subscription @Resource.Dashboard</a></span>
+                </div>
+            </div>
+        </div>
+
+
+        <div class="row">
+            <div class="col-md-12">
+                <div class="heading">
+                    <h2>@Resource.Subscription_Plan_and_Payment</h2>
+                </div>
+            </div>
+            <div class="col-md-12 mt-3 mb-4">
+                <div class="row">
+                    <div class="col-md-4" style="max-width: 500px;">
+                        <div class="wraping">
+                            <div class="top-head light-purple">
+                                <h3>@Resource.Payment method</h3>
+                            </div>
+                            <div class="wrap-body">
+                                <div class="wb-top-2">
+                                    <div id="crd-wraper">
+                                        <div class="w-l2">
+                                            <h1 id="lblPaymentMethodAbbr"></h1>
+                                        </div>
+                                        <div class="w-d">
+                                            @Resource.Expires <span id="lblCardExpiryDate"></span>
+                                        </div>
+                                    </div>
+
+                                </div>
+                                <div class="wb-bottom-2 subCard-superuser-action">
+                                    <div>
+                                        <a class="btn btn-card-purple" id="changePaymentbtn" href="javascript:void(0)" onclick="changePaymentMethod()">@Resource.Change</a>
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4" style="max-width: 500px;">
+                        <div class="wraping">
+                            <div class="top-head light-purple">
+                                <h3>@Resource.Subscription plan</h3>
+                            </div>
+                            <div class="wrap-body">
+                                <div class="wb-top-2">
+                                    <div class="w-l2 pb-2">
+                                        <div>
+                                            <h1 id="lblPlanName" class="mb-0">Basic Plan</h1>
+                                        </div>
+                                    </div>
+                                    <div class="w-l2 d-flex align-items-center gap-2 pb-2">
+                                        <div>
+                                            <label class="subscription-status-label" id="subscription-status-label"></label>
+                                        </div>
+                                        <span style="font-weight:bold; color: black;">&bull;</span>
+                                        <div>
+                                            <label class="subscription-gateway-label" id="subscription-gateway-type-label"></label>
+                                        </div>
+                                    </div>
+                                    <div class="w-d">
+                                       @Resource.Next bill on <span id="lblSubscriptionExiryDate"></span><br />
+                                        HK$ <span id="lblSubscriptionYearlyPrice"></span>
+                                    </div>
+                                </div>
+                                <div class="subCard-superuser-action">
+                                    <div class="card-btn-scp">
+                                        <a class="btn btn-card-red hide" id="cancel-subscription-btn" href="javascript:void(0)" onclick="cancelSubscription()">@Resource.Cancel Subscription</a>
+                                        <form method="post" action="/Payment/ReactivateSubscription" id="reactive-subscription-form" class="hide" style="display:inline-block;">
+                                            <button type="submit" class="btn btn-card-green" id="reactive-subscription-btn">@Resource.Reactivate_Subscription</button>
+                                        </form>
+
+                                        <a class="btn btn-card-purple" href="javascript:void(0)" onclick="showSubscriptionPlansSections()">@Resource.Change_Plan</a>
+                                        <span><a href="javascript:void(0)" onclick="showSubscriptionPlansSections()"> @Resource.View_all_plans ></a></span>
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4" style="max-width: 500px;">
+                        <div class="wraping">
+                            <div class="top-head light-purple d-flex align-items-center justify-content-between">
+                                <h3>Company in this plan</h3>
+                                <a class="btn btn-card-purple" href="/BusinessAdmin/CompanyMaster">@Resource.View_All</a>
+                            </div>
+                            <div>
+                                <ul class="company-list-ul" id="companyInThisPlan"></ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mt-2">
+            <div class="col-md-12">
+                <div class="heading">
+                    <h2>@Resource.Subscription_payment_history</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-12">
+                <div class="table-controls-legend form-inline pageActions action-btns">
+                    <div class="tabulator-section w-100">
+                        <div class="row mb-3">
+                            <div class="col-xl-4 mb-2 mb-lg-0">
+                                <form class="text-left" id="search-form">
+                                    <div style="display:inline-block">
+                                        <label for="filter-field" style="justify-content:flex-start">
+                                            @Resource.From_date
+                                        </label>
+                                        <input class="form-control" type="date" id="pay-his-start-date" />
+                                    </div>
+                                    <div style="display:inline-block; margin-left: 16px;">
+                                        <label for="filter-field" style="justify-content:flex-start">
+                                            @Resource.To_date
+                                        </label>
+                                        <input class="form-control" type="date" id="pay-his-end-date" />
+                                    </div>
+                                    <div style="display:inline-block; margin-left: 16px;">
+                                        <button class="btn btn-card-purple" onclick="bindPaymentHistoryTabulator()" style="font-size: 14px;">@Resource.Filter</button>
+                                    </div>
+                                </form>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+                <div class="tabulator-section">
+                    <div class="form-builder-loader text-center">
+                        <div class="loader">
+                            <i class="fa fa-spinner fa-pulse fa-fw"> </i>
+                            <div>
+                                @Resource.Loading_Form_Tabulator...
+                            </div>
+                        </div>
+                    </div>
+                    <div id="form-records"></div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</main>
+
+<main id="content-2" role="main" class="main" style="display:none;">
     <!-- Content -->
     <div class="content container-fluid">
         <!-- row start -->
         <div class="row">
             <div class="col-md-12">
                 <div class="bredcrump">
-                    <span><a href="javascript:void(0)" class="lbl-company-name">Company name</a></span> <span>/ <a href="javascript:void(0)">@Resource.Subscription</span></a> <span><a href="javascript:void(0)">/ @Resource.Subscription_Plans</a> </span>
+                    <span><i class="fa fa-arrow-circle-o-left" onclick="showSubscriptionDashboardSection();" aria-hidden="true" style="font-size: 23px; color: black; position: absolute; margin-left: -26px; margin-top: -2px;"></i></span> <span><a href="javascript:void(0)" class="lbl-user-name">@Resource.Company name</a></span> <span>/ <a href="javascript:void(0)" onclick="showSubscriptionDashboardSection()">@Resource.Subscription @Resource.Dashboard</span></a> <span><a href="javascript:void(0)">/ @Resource.Subscription_Plans</a> </span>
                 </div>
             </div>
         </div>
         <div class="row">
-            <div class="col-md-12">
+            <div class="col-md-6">
                 <div class="heading">
                     <h2>@Resource.Subscription_Plans</h2>
                 </div>
             </div>
-        </div>
-        <!-- End Row -->
-        <!-- row start pricing -->
-        <div class="row Pricing-wrapper">
-            <div class="col-md-12" id="divSubscriptionPlans">
-                @*<div class="pricing-custome">
-                    <div class="pricing-custome-inner">
-                        <div class="heder-price purple"></div>
-                        <div class="pricing-body">
-                            <h3>Your current plan</h3>
-                            <h2>Basic plan</h2>
-                            <p><span class="extra-larg purple-color">$XX</span> <span class="sm">/ month (paid yearly)</span></p>
-                            <p>HK$ 299/ month</p>
-                            <table>
-                                <tbody>
-                                    <tr>
-                                        <td>Vaid till:</td>
-                                        <td>YYYY-MM-DD</td>
-                                    </tr>
-                                    <tr>
-                                        <td> Booking transaction (per month)</td>
-                                        <td>1000/5,0002/3</td>
-                                    </tr>
-                                    <tr>
-                                        <td>Calendar available</td>
-                                        <td>2/3</td>
-                                    </tr>
-                                    <tr>
-                                        <td>Client package available</td>
-                                        <td>1/5</td>
-                                    </tr>
-                                    <tr>
-                                        <td>Number of admin</td>
-                                        <td>Yes</td>
-                                    </tr>
-                                    <tr>
-                                        <td>Photo album in company profile</td>
-                                        <td>Yes</td>
-                                    </tr>
-                                    <tr>
-                                        <td>Client payment</td>
-                                        <td>No</td>
-                                    </tr>
-                                    <tr>
-                                        <td>Promotion in market place Chat with client</td>
-                                        <td>No</td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                </div>
-                <div class="pricing-custome">
-                    <div class="pricing-custome-inner">
-                        <div class="heder-price turquois"></div>
-                        <div class="pricing-body">
-                            <h3>Your current plan</h3>
-                            <h2>Basic plan</h2>
-                            <p><span class="extra-larg turquois-color">$XX</span> <span class="sm">/ month (paid yearly)</span></p>
-                            <p>HK$ 299/ month</p>
-                            <table>
-                                <tbody>
-                                    <tr>
-                                        <td>Vaid till:</td>
-                                        <td>YYYY-MM-DD</td>
-                                    </tr>
-                                    <tr>
-                                        <td> Booking transaction (per month)</td>
-                                        <td>1000/5,0002/3</td>
-                                    </tr>
-                                    <tr>
-                                        <td>Calendar available</td>
-                                        <td>2/3</td>
-                                    </tr>
-                                    <tr>
-                                        <td>Client package available</td>
-                                        <td>1/5</td>
-                                    </tr>
-                                    <tr>
-                                        <td>Number of admin</td>
-                                        <td>Yes</td>
-                                    </tr>
-                                    <tr>
-                                        <td>Photo album in company profile</td>
-                                        <td>Yes</td>
-                                    </tr>
-                                    <tr>
-                                        <td>Client payment</td>
-                                        <td>No</td>
-                                    </tr>
-                                    <tr>
-                                        <td>Promotion in market place Chat with client</td>
-                                        <td>No</td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                            <div class="price-btn"><button class="upgrade">Upgrade</button></div>
-                        </div>
-                    </div>
-                </div>
+            <div class="col-md-6">
+                <div class="heading">
 
-                <div class="pricing-custome">
-                    <div class="pricing-custome-inner">
-                        <div class="heder-price salmon"></div>
-                        <div class="pricing-body">
-                            <h3>Your current plan</h3>
-                            <h2>Basic plan</h2>
-                            <p><span class="extra-larg salmon-color">$XX</span> <span class="sm">/ month (paid yearly)</span></p>
-                            <p>HK$ 299/ month</p>
-                            <table>
-                                <tbody>
-                                    <tr>
-                                        <td>Vaid till:</td>
-                                        <td>YYYY-MM-DD</td>
-                                    </tr>
-                                    <tr>
-                                        <td> Booking transaction (per month)</td>
-                                        <td>1000/5,0002/3</td>
-                                    </tr>
-                                    <tr>
-                                        <td>Calendar available</td>
-                                        <td>2/3</td>
-                                    </tr>
-                                    <tr>
-                                        <td>Client package available</td>
-                                        <td>1/5</td>
-                                    </tr>
-                                    <tr>
-                                        <td>Number of admin</td>
-                                        <td>Yes</td>
-                                    </tr>
-                                    <tr>
-                                        <td>Photo album in company profile</td>
-                                        <td>Yes</td>
-                                    </tr>
-                                    <tr>
-                                        <td>Client payment</td>
-                                        <td>No</td>
-                                    </tr>
-                                    <tr>
-                                        <td>Promotion in market place Chat with client</td>
-                                        <td>No</td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                            <div class="price-btn"><button class="contact">Contact Us</button></div>
-                        </div>
-                    </div>
-                </div>*@
+                    <label class="slider">
+                        <input type="checkbox" checked class="d-none" name="Is_Monthly_Check" id="Is_Monthly_Check" />
+                        <label data-check-value="month" for="Is_Monthly_Check">@Resource.Monthly</label>
+                        <label class="active" data-check-value="year" for="Is_Monthly_Check">@Resource.Yearly</label>
+                    </label>
+                </div>
             </div>
-
         </div>
-        <!-- end -->
+
+        <div class="row Pricing-wrapper">
+            <div class="col-md-12 d-flex justify-content-between flex-wrap" id="divSubscriptionPlans"></div>
+        </div>
 
     </div>
 
-    <form action="/Payment/BusinessOrderDetails" method="post" id="paymentForm" style="display:none;"><input id="txtIsMonthly" name="isMonthly"/> <input id="txtCompanyId" name="companyId" /> <input id="txtPackageName" name="Id" /></form>
+    <form action="/Payment/BusinessOrderDetails" method="post" id="paymentForm" style="display:none;"><input id="txtIsMonthly" name="isMonthly" /> <input id="txtCompanyId" name="companyId" /> <input id="txtPackageName" name="Id" /></form>
 </main>
 
+<style>
+    /* Basic styles for the card input form */
+    #final-payment-form {
+        max-width: 600px;
+        margin: 0;
+        /*border: 1px solid #ddd;*/
+        border-radius: 8px;
+        /*box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);*/
+    }
+
+    .pf-header {
+        padding: 4px 0px 4px 0px;
+        font-weight: bold;
+        font-size: 15px;
+    }
+
+    #card-details-contianer {
+        padding: 10px 12px;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+        background-color: #f9f9f9;
+        margin-bottom: 10px;
+    }
+</style>
+
+<style>
+
+    .credit-card {
+        position: relative;
+        width: 100%;
+        max-width: 300px;
+        height: 175px;
+        background: linear-gradient(135deg, #1e5799 0%, #2989d8 50%, #207cca 75%);
+        border-radius: 15px;
+        padding: 20px;
+        color: white;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        font-family: 'Arial', sans-serif;
+    }
+
+    /* Logo of the card */
+    .card-logo {
+        position: absolute;
+        top: 20px;
+        right: 20px;
+        font-size: 18px;
+        font-weight: bold;
+        color: #ffd700;
+    }
+
+    .logo-text {
+        font-family: 'Courier New', Courier, monospace;
+        text-transform: uppercase;
+    }
+
+    /* Chip design */
+    .card-chip {
+        width: 40px;
+        height: 30px;
+        background: gold;
+        border-radius: 4px;
+        margin-top: 10px;
+    }
+
+    /* Card details styling */
+    .card-details {
+        position: absolute;
+        bottom: 20px;
+        left: 20px;
+        right: 20px;
+    }
+
+    .card-number {
+        font-size: 20px;
+        letter-spacing: 2px;
+        margin-bottom: 10px;
+    }
+
+    .card-info {
+        display: flex;
+        justify-content: space-between;
+        background: none !important;
+    }
+
+    .card-holder,
+    .card-expiration {
+        display: flex;
+        flex-direction: column;
+    }
+
+        .card-holder label,
+        .card-expiration label {
+            font-size: 10px;
+            color: #a9c0d7;
+        }
+
+    #PaymentMethodModal .nav-link {
+        color: inherit !important;
+    }
+</style>
+
+<div class="modal modal-m" id="PaymentMethodModal" role="dialog">
+
+    <div class="modal-dialog" role="document" style="margin: 0px; margin-left: auto;">
+        <div class="modal-content" style="height: 100vh;">
+            @*<div class="modal-header" style="text-align:right;">
+
+                </div>*@
+            <span type="button" onclick="closePaymentMethodModal()" style=" position: absolute; font-size: 30px; right: 20px; top: 16px; font-weight: bold; z-index: 999;">&times;</span>
+
+            <div class="modal-body">
+                <h3 style="font-size: 24px; color: #4b4b4b;">@Resource.Update_your_payment_method</h3>
+
+                <ul class="nav nav-tabs" id="myTab" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active" id="home-tab" data-bs-toggle="tab" data-bs-target="#stripe-tab-update" type="button" role="tab" aria-controls="home" aria-selected="true">Stripe</button>
+                    </li>
+                    @*<li class="nav-item" role="presentation">
+                            <button class="nav-link" id="profile-tab" data-bs-toggle="tab" data-bs-target="#paypal-tab-update" type="button" role="tab" aria-controls="profile" aria-selected="false">Paypal</button>
+                        </li>*@
+                </ul>
+                <div class="tab-content">
+                    <div class="tab-pane fade show active" id="stripe-tab-update" role="tabpanel" aria-labelledby="stripe-tab">
+                        <div id="crd-wraper-2">
+                            <h4 class="pt-5" style="color: #4b4b4b;">@Resource.Existing_card_details</h4>
+
+                            <div class="credit-card">
+                                <div class="d-flex justify-content-between">
+                                    <div class="card-logo">
+                                        <span class="logo-text text-capitalize" id="card-type"></span>
+                                    </div>
+                                    <div class="card-chip"></div>
+                                </div>
+
+                                <div class="card-details">
+
+                                    <div class="card-info">
+                                        <div class="card-number" id="card-number"></div>
+                                        <div class="card-expiration">
+                                            <label>@Resource.Expires</label>
+                                            <div id="card-expiration"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <h4 class="pt-5" style="color: #4b4b4b;">@Resource.Enter_new_card_details</h4>
+
+                        <form class="form-horizontal" id="final-payment-form">
+
+                            <input name="COMPANY_ID" style="display:none;" readonly value="" />
+                            <div id="card-details-contianer"></div>
+                            <div style="font-size: smaller;">
+                               @Resource.Your_new_payment_method_will_be_used_in_your_active_subscription_created_through_stripe_If_any
+                            </div>
+                            <br />
+                            <button type="submit" class="btn btn-card-purple" style="width: 100%;"><i class="fa fa-plus" aria-hidden="true"></i>@Resource.Update_card_details</button>
+                        </form>
+                    </div>
+                    <!--<div class="tab-pane fade" id="paypal-tab-update" role="tabpanel" aria-labelledby="paypal-tab">
+                        <div id="crd-wraper-3">
+                            <h4 class="pt-5" style="color: #4b4b4b;">Existing card details</h4>
+
+                            <div class="credit-card">
+                                <div class="d-flex justify-content-between">
+                                    <div class="card-logo">
+                                        <span class="logo-text text-capitalize" id="card-type-paypal"></span>
+                                    </div>
+                                    <div class="card-chip"></div>
+                                </div>
+
+                                <div class="card-details">
+
+                                    <div class="card-info">
+                                        <div class="card-number" id="card-number-paypal"></div>
+                                        <div class="card-expiration-paypal">
+                                            <label>Expires</label>
+                                            <div id="card-expiration-paypal"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <h4 class="pt-5" style="color: #4b4b4b;">Enter new card details</h4>
+
+                        <style>
+
+                            .card-form {
+                                background-color: #fff;
+                                padding-top: 1rem;
+                                border-radius: 10px;
+                                box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+                                width: 100%;
+                                max-width: 400px;
+                            }
+
+                                .card-form h2 {
+                                    text-align: center;
+                                    margin-bottom: 1.5rem;
+                                    font-size: 24px;
+                                    color: #333;
+                                }
+
+                                .card-form .form-group {
+                                    margin-bottom: 1rem;
+                                    padding: 0px !important;
+                                }
+
+                                    .card-form .form-group label {
+                                        display: block;
+                                        font-size: 14px;
+                                        margin-bottom: 0.5rem;
+                                        color: #666;
+                                    }
+
+                                    .card-form .form-group input {
+                                        width: 100%;
+                                        padding: 0.75rem;
+                                        font-size: 14px;
+                                        border: 1px solid #ccc;
+                                        border-radius: 5px;
+                                        box-sizing: border-box;
+                                    }
+
+                                        .card-form .form-group input:focus {
+                                            border-color: #007bff;
+                                            outline: none;
+                                            box-shadow: 0 0 5px rgba(0, 123, 255, 0.5);
+                                        }
+
+                                .card-form .form-row {
+                                    display: flex;
+                                    justify-content: space-between;
+                                }
+
+                                    .card-form .form-row .form-group {
+                                        flex: 1;
+                                        margin-right: 10px;
+                                    }
+
+                                        .card-form .form-row .form-group:last-child {
+                                            margin-right: 0;
+                                        }
+                        </style>
+
+                        <div class="card-form">
+                            <form action="/Payment/ValidatePayPalCardDetails" method="post">
+                                <div class="form-group">
+                                    <label for="CardNumber">Card Number</label>
+                                    <input type="text" id="CardNumber" name="CardNumber" placeholder="1234 5678 9123 4567" required />
+                                </div>
+
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="ExpMonth">Expiration Month</label>
+                                        <input type="text" id="ExpMonth" name="ExpMonth" placeholder="MM" required />
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="ExpYear">Expiration Year</label>
+                                        <input type="text" id="ExpYear" name="ExpYear" placeholder="YY" required />
+                                    </div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="CVV">CVV</label>
+                                    <input type="text" id="CVV" name="CVV" placeholder="123" required />
+                                </div>
+                                <br />
+                                <button type="submit" class="btn btn-card-purple" style="width: 100%;"><i class="fa fa-plus" aria-hidden="true"></i> Update card details</button>
+                            </form>
+                        </div>-->
+                    @*<form class="form-horizontal" id="final-payment-form-2" action="/Payment/SaveCard" method="post">
+
+                            <label>Card Number:</label>
+                            <input type="text" name="CardNumber" required />
+
+                            <label>Expiration Month:</label>
+                            <input type="text" name="ExpMonth" required />
+
+                            <label>Expiration Year:</label>
+                            <input type="text" name="ExpYear" required />
+
+                            <label>CVV:</label>
+                            <input type="text" name="CVV" required />
+                            <div style="font-size: smaller;">
+                                Your new payment method will be used in your active subscription created through paypal (If any).
+                            </div>
+                            <br />
+                            <button type="submit" class="btn btn-card-purple" style="width: 100%;"><i class="fa fa-plus" aria-hidden="true"></i> Update card details</button>
+                        </form>*@
+                    <!--</div>-->
+                </div>
+
+            </div>
+            <div class="modal-footer">
+
+            </div>
+
+        </div>
+    </div>
+</div>
+
 @section scripts{
-    
+    <script src="~/Scripts/jquery.blockUI/jquery.blockUI.min.js"></script>
+    <script src="/fg-assets/tabulator/js/tabulator.js"></script>
     <script src="~/Scripts/BusinessScripts/SubscriptionPlan.js"></script>
 }

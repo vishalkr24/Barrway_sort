@@ -265,12 +265,13 @@ function showElementById(id) {
     $(document.getElementById(id)).show();
 }
 
-function getCompanyWebsite() {
+function getCompanyWebsite(companyCode) {
     var data;
     $.ajax({
         url: "/BusinessAdmin/GetBusinessAccountWebsite/",
         data: {
-            UserId: $("#userIdHidden").val()
+            UserId: $("#userIdHidden").val(),
+            CompanyCode: companyCode
         },
         async: false,
         type: "GET",
@@ -409,6 +410,25 @@ function GetAllSubscriptionPlansForBusiness() {
     return data;
 }
 
+function GetSubscriptionDashboardData(companyId) {
+    var data;
+    $.ajax({
+        url: "/BusinessAdmin/GetSubscriptionDashboardData/",
+        async: false,
+        data: {
+            CompanyId: companyId
+        },
+        type: "GET",
+        success: function (response) {
+            data = response;
+        },
+        error: function (errorResponse) {
+            data = null;
+        }
+    })
+    return data;
+}
+
 function GetCompanyActiveSubscriptionPlan(companyId) {
     var data;
     $.ajax({
@@ -417,6 +437,22 @@ function GetCompanyActiveSubscriptionPlan(companyId) {
         data: {
             CompanyId: companyId
         },
+        type: "GET",
+        success: function (response) {
+            data = response;
+        },
+        error: function (errorResponse) {
+            data = null;
+        }
+    })
+    return data;
+}
+
+function GetUserActiveSubscriptionPlan() {
+    var data;
+    $.ajax({
+        url: "/BusinessAdmin/GetUserActiveSubscriptionPlan/",
+        async: false,
         type: "GET",
         success: function (response) {
             data = response;

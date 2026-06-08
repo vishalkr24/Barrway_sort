@@ -2,10 +2,94 @@
     showNavbarNavigation('manage-website');
 
     renderPage($("#pageCheckId").val());
+    setSliderState();
+    $("input[name=Is_Published]").on("change", function () {
+        if ($("input[name=Is_Published]").is(":checked") == true) {
+            $(".slider label[data-check-value=N]").addClass("active");
+            $(".slider label[data-check-value=Y]").removeClass("active");
+            var form = $('#CompanyWebsite');
+            form.validate();
+            console.log(form.validate(), "hhjhg");
+            if (!form.valid()) {
+                const checkbox = document.getElementById("Is_Published");
+                checkbox.checked = false;
+                return false;
+            }
+            else {
+                submitTemplate();
+            }
+        } else {
+            $(".slider label[data-check-value=Y]").addClass("active");
+            $(".slider label[data-check-value=N]").removeClass("active");
+
+
+            Swal.fire({
+                icon: "info",
+                title: "Once you unpublish, your website won't be visible to visitors. You can always publish it again by clicking [Publish] button.",
+                showConfirmButton: true,
+                showCancelButton: true,
+            }).then(function (check) {
+                if (check.isConfirmed) {
+                    Unpublish();
+                } else {
+                    $('#Is_Published').prop('checked', true);
+                    //$(".slider label[data-check-value=N]").addClass("active");
+                    //$(".slider label[data-check-value=Y]").removeClass("active");
+                }
+            });
+
+
+        }
+    })
+
+    // $("input[name=Is_Published]").trigger("change");
 
     var companyId = localStorage.getItem("COMPANY_ID");
 
     setTimeout(function () {
+
+        const example_image_upload_handler = (blobInfo, progress) => new Promise((resolve, reject) => {
+            const xhr = new XMLHttpRequest();
+            xhr.withCredentials = false;
+            xhr.open('POST', '/BusinessAdmin/UploadServiceTinyMCEFile');
+
+            xhr.upload.onprogress = (e) => {
+                progress(e.loaded / e.total * 100);
+            };
+
+            xhr.onload = () => {
+                if (xhr.status === 403) {
+                    reject({ message: 'HTTP Error: ' + xhr.status, remove: true });
+                    return;
+                }
+
+                if (xhr.status < 200 || xhr.status >= 300) {
+                    reject('HTTP Error: ' + xhr.status);
+                    return;
+                }
+
+                const json = JSON.parse(xhr.responseText);
+
+                if (!json || typeof json.filePath != 'string') {
+                    reject('Invalid JSON: ' + xhr.responseText);
+                    return;
+                }
+                debugger;
+                
+                resolve(json.filePath);
+            };
+
+            xhr.onerror = () => {
+                reject('Image upload failed due to a XHR Transport error. Code: ' + xhr.status);
+            };
+
+            const formData = new FormData();
+            formData.append('file', blobInfo.blob(), blobInfo.filename());
+            formData.append("companyCode", localStorage.getItem("COMPANY_CODE"))
+
+            xhr.send(formData);
+        });
+
         tinymce.init({
             selector: 'textarea#COMPANY_SERVICE',
             plugins: 'preview importcss searchreplace autolink autosave save directionality code visualblocks visualchars fullscreen image link media template codesample table charmap pagebreak nonbreaking anchor insertdatetime advlist lists wordcount help charmap quickbars emoticons',
@@ -62,17 +146,60 @@
             noneditable_class: 'mceNonEditable',
             toolbar_mode: 'sliding',
             contextmenu: 'link image table',
-
+            automatic_uploads: true,
+            images_upload_handler: example_image_upload_handler
         });
     }, 500);
     setCountryData();
     /*setCompanyCategory();*/
-  
+
 
     SetCompanyDetails(companyId);
+    SetCompanyPackageDetails(companyId);
 
     SetColorPalettes();
 });
+
+
+
+function SetCompanyPackageDetails(companyId) {
+    $.ajax({
+        url: '/BusinessAdmin/GetCompanyPackages',
+        type: 'POST',
+        data: { CompanyId: companyId },
+        dataType: 'json',
+        success: function (response) {
+            if (response.Status) {
+                console.log('Success:', response.Data);
+            } else {
+                console.log('Error:', response.Message);
+            }
+        },
+        error: function (xhr, status, error) {
+            console.error('Server Error:', error);
+
+        }
+    });
+}
+
+
+
+
+function setSliderState() {
+    if (IsPulished === "Y") {
+        const checkbox = document.getElementById("Is_Published");
+        checkbox.checked = true;
+        $('#btn_preview').hide();
+        $(".slider label[data-check-value=Y]").addClass("active");
+        $(".slider label[data-check-value=N]").removeClass("active");
+    } else if (IsPulished === "N") {
+        const checkbox = document.getElementById("Is_Published");
+        checkbox.checked = false;
+        $('#btn_preview').show();
+        $(".slider label[data-check-value=N]").addClass("active");
+        $(".slider label[data-check-value=Y]").removeClass("active");
+    }
+}
 
 function submitTemplate() {
     let PaletteId = String($("input[name=color-palette]:checked").val());
@@ -91,18 +218,23 @@ function submitTemplate() {
                 }
             },
             success: function (response) {
+                var page_url = $('#basic-addon3').text() + $('#PAGE_URL').val();
+                debugger;
                 if (response != null) {
-                    swal({
+                    Swal.fire({
                         icon: (response.Status) ? "success" : "error",
                         title: (response.Status) ? "Success" : "Error",
-                        text: (response.Status) ? "Template Updated Successfully" : "Something went wong",
+                        html: `<h3>You site is published and live online.</p>
+                               <input type="text" id="customInput" class="swal2-input" value="${page_url}">
+                               <button class="swal2-confirm swal2-styled" onclick="copyText(${response.Status})">Copy</button>`,
+                        showConfirmButton: false
                     }).then(function (check) {
                         if (response.Status == true) {
-                            showComapanyWebsiteDetails(1);
+                            //showComapanyWebsiteDetails(1);
                         }
                     });
                 }
-                
+
             }
         })
     } else {
@@ -110,8 +242,73 @@ function submitTemplate() {
     }
 }
 
+function copyText(status) {
+    var input = document.getElementById("customInput");
+    input.select();
+    input.setSelectionRange(0, 99999); // For mobile devices
+
+    // Copy the text inside the input
+    document.execCommand("copy");
+
+    // Notify the user
+    Swal.fire({
+        icon: 'success',
+        title: 'Copied!',
+        text: 'Page url has been copied to clipboard.',
+        timer: 1500,
+        showConfirmButton: false
+    }).then(function (check) {
+        if (status == true) {
+            showComapanyWebsiteDetails(1);
+        }
+    });
+}
+
+function Unpublish() {
+    let PaletteId = String($("input[name=color-palette]:checked").val());
+    let TemplateId = String($("input[name=site-template]:checked").val());
+    TemplateId = TemplateId.substring(1, TemplateId.length);
+    PaletteId = PaletteId.substring(1, PaletteId.length);
+    if (PaletteId != null && PaletteId != "" && TemplateId != null && TemplateId != "") {
+        $.ajax({
+            url: "/BusinessAdmin/UnpublishCompany",
+            method: "POST",
+            data: {
+                model: {
+                    Id: localStorage.getItem("COMPANY_ID"),
+                    TEMPLATE_ID: TemplateId,
+                    PALETTE_ID: PaletteId
+                }
+            },
+            success: function (response) {
+                if (response != null && !response.Status) {
+                    Swal.fire({
+                        icon: (response.Status) ? "success" : "error",
+                        title: (response.Status) ? "Success" : "Error",
+                        text: (response.Status) ? "Unpublished" : "Something went wong",
+                    }).then(function (check) {
+                        if (response.Status == true) {
+                            showComapanyWebsiteDetails(1);
+                        }
+                    });
+                } else {
+                    showComapanyWebsiteDetails(1);
+                }
+
+            }
+        })
+    } else {
+        alert("Please choose and template and color palette.");
+    }
+}
+
+
+
+
+
+
 $(document).on("change", "input[name=color-palette]", function () {
-    
+
     var colorId = $(this).attr("id");
     $("#color-palettes .palette").removeClass("active")
     $("#color-palettes input[name=color-palette]").prop("checked", false);
@@ -121,7 +318,7 @@ $(document).on("change", "input[name=color-palette]", function () {
 });
 
 $(document).on("change", "input[name=site-template]", function () {
-    
+
     var colorId = $(this).attr("id");
     $("#site-templates .palette").removeClass("active")
     $("#site-templates input[name=site-template]").prop("checked", false);
@@ -161,7 +358,7 @@ function SetColorPalettes() {
                                                 </div>
                                             </label>`);
             }
-           
+
             counter++;
         })
     }
@@ -174,7 +371,7 @@ function SetColorPalettes() {
         $("label[data-template-id=t" + colorId + "] .palette").addClass("active");
         $("label[data-template-id=t" + colorId + "] input[name=site-template]").prop("checked", true);
     }
-    
+
 }
 
 $(document).on("change", "#COUNTRY_ID", function () {
@@ -320,6 +517,7 @@ function renderPage(pageName) {
 function SetCompanyDetails(companyId) {
     var data = getSingleCompanyByCompanyId(companyId);
 
+    console.log(companyId, "companyId");
     console.log(data);
 
     $("#COMPANY_NAME_ENGLISH").val(data.Data.COMPANY_NAME_ENGLISH);
@@ -443,12 +641,12 @@ function savePhotoAlbum() {
                 $("#photoAlbumForm_ALBUM_PHOTO_PATH").val("");
                 $("#ALBUM_PHOTO_NAME").text("");
                 $("#ALBUM_PHOTO_ERROR").hide();
-                $("#uploadPhotoModal").modal("hide");               
+                $("#uploadPhotoModal").modal("hide");
                 $(".upload").empty();
                 setCompanyPhotoAlbum();
             } else {
                 console.log(result);
-                
+
             }
         },
         error: function (err) {
@@ -456,3 +654,163 @@ function savePhotoAlbum() {
         }
     });
 }
+
+
+
+//$(document).ready(function () {
+//    // Initialize the jQuery Validate plugin on the form
+//    $("CompanyWebsite").validate({
+//        rules: {
+//            COMPANY_CODE: {
+//                required: true,
+//            },
+//            COMPANY_LOGO_PATH: {
+//                required: true,
+//                extension: "jpg|jpeg|png|gif"
+//            },
+//            COMPANY_BANNER_PATH: {
+//                required: true,
+//                extension: "jpg|jpeg|png|gif"
+//            },
+//            IS_SEARCHABLE_IN_MARKETPLACE: {
+//                required: true,
+//            },
+//            PAGE_URL: {
+//                required: true,
+//                url: true
+//            },
+//            COMPANY_NAME_ENGLISH: {
+//                required: true,
+//            },
+//            COMPANY_NAME_CHINESE: {
+//                required: true,
+//            },
+//            COMPANY_ADDRESS: {
+//                required: true,
+//            },
+//            COUNTRY_ID: {
+//                required: true,
+//                min: 1
+//            },
+//            CITY_ID: {
+//                required: true,
+//                min: 1
+//            },
+//            DISTRICT_ID: {
+//                required: true,
+//                min: 1
+//            },
+//            COMPANY_PHONE: {
+//                required: true,
+//                digits: true
+//            },
+//            COMPANY_EMAIL: {
+//                required: true,
+//                email: true
+//            },
+//            FACEBOOK_URL: {
+//                url: true
+//            },
+//            INSTAGRAM_URL: {
+//                url: true
+//            },
+//            WECHAT_URL: {
+//                url: true
+//            },
+//            TWITTER_URL: {
+//                url: true
+//            },
+//            COMPANY_DESCRIPTION: {
+//                required: true,
+//                maxlength: 200
+//            },
+//            Latitude: {
+//                required: true,
+//                number: true
+//            },
+//            Longitude: {
+//                required: true,
+//                number: true
+//            },
+//            TAGS: {
+//                required: true
+//            }
+//        },
+//        messages: {
+//            COMPANY_CODE: {
+//                required: "Company Code is required",
+//            },
+//            COMPANY_LOGO_PATH: {
+//                required: "Please upload a company logo",
+//                extension: "Only image files (jpg, jpeg, png, gif) are allowed"
+//            },
+//            COMPANY_BANNER_PATH: {
+//                required: "Please upload a website banner",
+//                extension: "Only image files (jpg, jpeg, png, gif) are allowed"
+//            },
+//            PAGE_URL: {
+//                required: "Page URL is required",
+//                url: "Please enter a valid URL"
+//            },
+//            COMPANY_NAME_ENGLISH: {
+//                required: "Company name (English) is required",
+//            },
+//            COMPANY_NAME_CHINESE: {
+//                required: "Company name (Chinese) is required",
+//            },
+//            COMPANY_ADDRESS: {
+//                required: "Company address is required",
+//            },
+//            COUNTRY_ID: {
+//                required: "Please select a country",
+//                min: "Please select a valid country"
+//            },
+//            CITY_ID: {
+//                required: "Please select a city",
+//                min: "Please select a valid city"
+//            },
+//            DISTRICT_ID: {
+//                required: "Please select a district",
+//                min: "Please select a valid district"
+//            },
+//            COMPANY_PHONE: {
+//                required: "Company phone number is required",
+//                digits: "Please enter a valid phone number"
+//            },
+//            COMPANY_EMAIL: {
+//                required: "Company email is required",
+//                email: "Please enter a valid email address"
+//            },
+//            COMPANY_DESCRIPTION: {
+//                required: "Company description is required",
+//                maxlength: "Description cannot exceed 200 words"
+//            },
+//            Latitude: {
+//                required: "Latitude is required",
+//                number: "Please enter a valid latitude"
+//            },
+//            Longitude: {
+//                required: "Longitude is required",
+//                number: "Please enter a valid longitude"
+//            },
+//            TAGS: {
+//                required: "Tags are required"
+//            }
+//        },
+//        errorElement: "span",
+//        errorClass: "invalid-feedback-2",
+//        highlight: function (element) {
+//            $(element).closest('.form-group').addClass('has-error');
+//        },
+//        unhighlight: function (element) {
+//            $(element).closest('.form-group').removeClass('has-error');
+//        },
+//        errorPlacement: function (error, element) {
+//            if (element.parent('.input-group').length) {
+//                error.insertAfter(element.parent());
+//            } else {
+//                error.insertAfter(element);
+//            }
+//        }
+//    });
+//});

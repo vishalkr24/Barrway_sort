@@ -21,14 +21,15 @@ namespace Barrway.Service.Repository
 {
     public class FormAPIRepository : IFormAPIRepository
     {
-        
+
         private readonly RestClient _client;
         private readonly string _url = ConfigurationManager.AppSettings["webapibaseurl"];
-        
-        public FormAPIRepository()
+        private readonly SqlFunction sqlFunction;
+
+        public FormAPIRepository(SqlFunction sqlFunction)
         {
             _client = new RestClient(_url);
-          
+            this.sqlFunction = sqlFunction;
         }
 
         public async Task<AddUpdateDelete<IEnumerable<TabulatorConfigurationsDTO>>> manageTabulatorConfig(TabulatorConfigurationsDTO data)
@@ -77,10 +78,7 @@ RemoteCertificateValidationCallback
                 request.AddBody(dataDic);
                 request.AddHeader("content-type", "application/json");
                 ServicePointManager.ServerCertificateValidationCallback = new
-RemoteCertificateValidationCallback
-(
-   delegate { return true; }
-);
+                RemoteCertificateValidationCallback(delegate { return true; });
                 var response = await _client.ExecuteAsync(request);
                 if (response.Content != null)
                 {
@@ -101,7 +99,7 @@ RemoteCertificateValidationCallback
             }
             catch (Exception ex)
             {
-                return new AddUpdateDelete<GetFormRecordListResponseModel>() { Status = false, Message =ex.Message };
+                return new AddUpdateDelete<GetFormRecordListResponseModel>() { Status = false, Message = ex.Message };
             }
         }
 
@@ -320,7 +318,7 @@ RemoteCertificateValidationCallback
             }
             catch (Exception ex)
             {
-                return new AddUpdateDelete<List<FormTable>>() { Status = false, Data = new List<FormTable>(),Message=ex.Message };
+                return new AddUpdateDelete<List<FormTable>>() { Status = false, Data = new List<FormTable>(), Message = ex.Message };
             }
         }
         public async Task<AddUpdateDelete<FormTable>> ManageFormApp(FormTable data)
@@ -355,7 +353,7 @@ RemoteCertificateValidationCallback
             }
             catch (Exception ex)
             {
-                return new AddUpdateDelete<FormTable>() { Status = false,Message=ex.Message };
+                return new AddUpdateDelete<FormTable>() { Status = false, Message = ex.Message };
             }
         }
 
@@ -429,6 +427,30 @@ RemoteCertificateValidationCallback
             catch (Exception ex)
             {
                 return new AddUpdateDelete<List<Languages>>() { Status = false, Message = ex.Message };
+            }
+        }
+
+        public async Task<AddUpdateDelete> UpdateFormRecord(Form_DataTable data)
+        {
+            string query = $@"select t.topicTitle+'_'+cast(t.topicID as nvarchar) as tablename from topic t
+                                join form f on f.topicID = t.topicID
+                                where f.formID = {data.formId}";
+
+            var tableNameResult = await sqlFunction.ExecuteSqlQuery(query);
+
+            string tableName = tableNameResult.FirstOrDefault()["tablename"]?.ToString();
+
+            query = $@"update {tableName} set {data.fieldName} = '{data.fieldDataText}' where Id = {data.Id};";
+
+            var result = await sqlFunction.ExecuteSqlCommandQuery(query);
+
+            if (result > 0)
+            {
+                return new AddUpdateDelete() { Status = true, Message = "Updated successfully!" };
+            }
+            else
+            {
+                return new AddUpdateDelete() { Status = false, Message = "Failed to update data!" };
             }
         }
 
@@ -530,7 +552,7 @@ RemoteCertificateValidationCallback
                 return null;
             }
         }
-        
+
         public async Task<ReferalFormDataResponseModel> getReferralFormFields(Form_DataTable data)
         {
             try
@@ -631,7 +653,7 @@ RemoteCertificateValidationCallback
             }
         }
 
-        public async Task<List<IDictionary<string,object>>> getJSONjsTree(int root, string title, string formId, string resourceActivityForm, string previousSelection, string selectedRoot, string query, string id, string companyCode, string calendarCode)
+        public async Task<List<IDictionary<string, object>>> getJSONjsTree(int root, string title, string formId, string resourceActivityForm, string previousSelection, string selectedRoot, string query, string id, string companyCode, string calendarCode)
         {
             try
             {
@@ -641,19 +663,20 @@ RemoteCertificateValidationCallback
                 {
                     customFilters.Add(new CustomFilter() { FieldName = "CALENDAR_CODE", Value = calendarCode });
                 }
-                
-                JsonTreeModel jsonTree = new JsonTreeModel() { 
-                root= root,
-                title= title,
-                formId= formId, 
-                resourceActivityForm= resourceActivityForm,
-                previousSelection= previousSelection,
-                selectedRoot= selectedRoot,
-                query= query,
-                id= id,
-                CustomFilters= customFilters
+
+                JsonTreeModel jsonTree = new JsonTreeModel()
+                {
+                    root = root,
+                    title = title,
+                    formId = formId,
+                    resourceActivityForm = resourceActivityForm,
+                    previousSelection = previousSelection,
+                    selectedRoot = selectedRoot,
+                    query = query,
+                    id = id,
+                    CustomFilters = customFilters
                 };
-               
+
 
                 var request = new RestRequest($"api/FormAPI/getJSONjsTreeCustomFilter", Method.Post) { RequestFormat = DataFormat.Json };
                 request.AddBody(jsonTree);
@@ -715,8 +738,8 @@ RemoteCertificateValidationCallback
                 return new List<FormListDataView>(); ;
             }
         }
-        
-       
+
+
         public async Task<formDataHeadersList> getReferralFormFieldsAndDataGET(int action, string formID, string formGroupKey)
         {
             try

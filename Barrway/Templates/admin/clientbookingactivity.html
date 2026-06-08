@@ -1,0 +1,140 @@
+﻿<div class="container-fluid" id="mypage">
+    <div class="page-header">
+        <div class="row align-items-end">
+            <div class="col-sm mb-2 mb-sm-0">
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb breadcrumb-no-gutter">
+                        <li class="breadcrumb-item"><a class="breadcrumb-link" ui-sref="Home()">{{translation.Home}}</a></li>
+                        <li class="breadcrumb-item active" aria-current="page">Client booking activity</li>
+                    </ol>
+                </nav>
+
+                <h1 class="page-header-title">
+                    Client booking activity <i data-bs-toggle="tooltip" class="fa fa-info-circle" data-bs-placement="top" title="Lists client bookings, showing appointment dates, service types and attendance"></i>
+                </h1>
+            </div>
+            <!-- End Col -->
+            <!-- End Col -->
+        </div>
+        <!-- End Row -->
+    </div>
+
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card card-default">
+                <div class="card-body pt-0 mp-0 p-1">
+                    <form name="myForm" id="myForm" novalidate>
+                        <div class="row">
+                            <div class="col-md-4 col-lg-3 col-xl-3 col-sm-6">
+                                <div class="form-group">
+                                    <label for="fromdate">Group By</label>
+                                    <select class="form-control" id="tabgroupby" ng-change="groupbychange(tabgroupby)" ng-model="tabgroupby">
+                                        <option value=""></option>
+                                        <option value="STUDENT_NAME">Client</option>
+                                        <option value="CALENDAR_NAME">Calendar</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-4 col-lg-3 col-xl-3 col-sm-6">
+                                <div class="form-group">
+                                    <label for="fromdate">From date</label>
+                                    <div class="input-group date" id="fromdate">
+                                        <input class="form-control" type="text" name="fromdate" placeholder="DD-MM-YYYY" ng-model="userForm.fromdate" required>
+                                        <div class="input-group-addon input-group-text">
+                                            <i class="fa fa-calendar"></i>
+                                        </div>
+                                    </div>
+
+                                    <div ng-messages="myForm.fromdate.$error" ng-show="myForm.fromdate.$error.required && invalid" style="color:red" role="alert">
+                                        <div ng-message="required">Field is required</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4 col-lg-3 col-xl-3 col-sm-6">
+                                <div class="form-group">
+                                    <label for="todate">To date</label>
+                                    <div class="input-group date" id="todate">
+                                        <input class="form-control" type="text" name="todate" placeholder="DD-MM-YYYY" ng-model="userForm.todate" required>
+                                        <div class="input-group-addon input-group-text">
+                                            <i class="fa fa-calendar"></i>
+                                        </div>
+                                    </div>
+                                    <div ng-messages="myForm.todate.$error" ng-show="myForm.todate.$error.required && invalid" style="color:red" role="alert">
+                                        <div ng-message="required">Field is required</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4 col-lg-3 col-xl-3 col-sm-6">
+                                <div class="form-group mt-4">
+                                    <label></label>
+                                    <button type="button" ng-click="filterDate(myForm)" class="btn btn-primary float-start">FILTER</button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+
+                    <div>
+
+                    </div>
+                </div>
+            </div>
+
+            <div class="card radius-15">
+                <div class="card-body">
+
+                    <div class="row">
+                        <div class="col-xl-12 text-lg-right text-md-left" style="text-align:end">
+                            <a class="btn btn-primary mb-2 mb-lg-0" ng-click="uploaddownloadPopup()">
+                                <i class="fa fa-file-excel"></i>
+                                <span class="action-name">
+                                    Excel
+                                </span>
+                            </a>
+                        </div>
+
+                        <div class="col-md-12">
+                            <div class="tabulator-section w-100">
+                                <div class="form-builder-loader" style="display: none;">
+                                    <div class="loader">
+                                        <i class="fa fa-spinner fa-pulse fa-fw"> </i>
+                                        <div>
+                                            Loading Form Tabulator...
+                                        </div>
+                                    </div>
+                                </div>
+                                <div id="form-records"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<link href="../../fg-assets/fullcalendar-scheduler/dist/bootstrap-datetimepicker.css" rel="stylesheet" />
+<script src="../../fg-assets/fullcalendar-scheduler/dist/bootstrap-datetimepicker.js"></script>
+
+<script>
+    var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
+    var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+        return new bootstrap.Tooltip(tooltipTriggerEl)
+    });
+    $("#fromdate,#todate").datetimepicker({
+        "format": 'dd-mm-yyyy',
+        "assumeNearbyYear": true,
+        "autoclose": true,
+        "todayBtn": true,
+        'showTimepicker': false,
+        "todayHighlight": true,
+        "minView": 2,
+        "viewMode": 'days',
+        "pickerPosition": 'bottom-left'
+    }).on('changeDate', function (e) {
+        
+        //var value = $("#datecontrol").data("datetimepicker").getDate();
+        //$scope.setvalue = $("#datecontrol").data("datetimepicker").getDate();
+        //$scope.formDetailsDataInfo.searchByDate = moment($scope.setvalue, "YYYY-MM-DD").format("YYYY-MM-DD");
+    });
+</script>

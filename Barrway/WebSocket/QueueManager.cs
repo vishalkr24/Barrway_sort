@@ -17,7 +17,7 @@ namespace Barrway.WebSocket
 {
     public class QueueManager : Hub
     {
-        private readonly QueueService queueService = new QueueService(new SqlFunction(), new FormAPIRepository());
+        private readonly QueueService queueService = new QueueService(new SqlFunction(), new FormAPIRepository(new SqlFunction()));
 
         public async override Task OnConnected()
         {

@@ -53,5 +53,8 @@ namespace Barrway.Service.IRepository
 
         Task<AddUpdateDelete<List<IDictionary<string, object>>>> GetallHotblogs(Pagination data);
 
+        Task<AddUpdateDelete> GetCalanderSubcategoryListbyCategory(string CategoryId);
+        Task<AddUpdateDelete> AllCalandersByCategoryAndthereSubcategory(CalandersPagination data);
+
     }
 }

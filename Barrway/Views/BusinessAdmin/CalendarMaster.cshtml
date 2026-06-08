@@ -7,19 +7,114 @@
 <link href="~/fg-assets/tabulator/css/tabulator_site.min.css" rel="stylesheet" />
 <link href="~/fg-newAssets/css/style.css" rel="stylesheet" />
 <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css" integrity="sha384-wvfXpqpZZVQGK6TAh5PVlGOfQNHSoD2xbE+QkPxCAFlNEevoEH3Sl0sibVcOQVnN" crossorigin="anonymous">
+<style>
+
+   /* .content-cust {
+        display: flex;
+        justify-content: center;
+        
+       
+    }
+
+        .content-cust .switch {
+            position: relative;
+            display: inline-block;
+            width: 60px;
+            height: 34px;
+        }
+
+            .content-cust .switch input {
+                opacity: 0;
+                width: 0;
+                height: 0;
+            }
+
+        .content-cust .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #6e6e6e;
+            transition: 0.4s;
+        }
+
+            .content-cust .slider:before {
+                position: absolute;
+                content: "";
+                height: 26px;
+                width: 26px;
+                left: 4px;
+                bottom: 4px;
+                background-color: white;
+                transition: 0.4s;
+            }
+
+    .content-cust input:checked + .slider {
+        background-color: #1849ab;
+    }
+
+    .content-cust input:focus + .slider {
+        box-shadow: 0 0 0 4px rgba(21, 156, 228, 0.7);
+        outline: none;
+    }
+
+    .content-cust input:checked + .slider:before {
+        transform: translateX(26px);
+    }
+
+        .content-cust .slider.round {
+            border-radius: 34px;
+        }
+
+            .content-cust .slider.round:before {
+                border-radius: 50%;
+            }*/
+
+    .slider {
+        list-style: none;
+        border-radius: 50px;
+        border: 1px solid lightgrey;
+        display: flex;
+        width: max-content;
+        padding: 0px;
+        margin-left: auto;
+    }
+
+        .slider label {
+            padding: 10px 24px;
+            border-radius: 50px;
+            
+        }
+        .slider label {
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+            .slider label.active {
+                padding: 10px 24px;
+                border-radius: 50px;
+                background: rgba(226, 71, 108, 1);
+                color: white;
+            }
+  
+</style>
+
+
 <main id="content" role="main" class="main">
     <div class="content container-fluid">
         <div class="row">
             <div class="col-md-12">
                 <div class="bredcrump">
-                    <span><a class="lbl-company-name" href="javascript:void(0)">Company name</a> / <a href="javascript:void(0)">@Resource.Calendar_Master</a> </span>
+                    <span><a class="lbl-company-name" href="javascript:void(0)">@Resource.Company name  </a> / <a href="javascript:void(0)">@Resource.Calendar_Master</a> </span>
                 </div>
             </div>
         </div>
 
         <div class="row mb-2">
             <div class="col-md-12 form-inner" style="max-width:100%;">
-                <h2><b>@Resource.Calendar_Master</b> <span style="float:right;">@*<button class="btn btn-success">Calendar Templates</button>*@ <button class="btn btn-primary" onclick="setupNewCompanyCalendar()">@Resource.Add_New_Calendar</button></span></h2>
+                <h2><b>@Resource.Calendar_Master</b> <span style="float:right;">@*<button class="btn btn-success">Calendar Templates</button>*@ <button class="btn btn-primary" onclick="setupNewCompanyCalendar()">@Resource.Add_new_calendar</button></span></h2>
 
             </div>
         </div>
@@ -31,7 +126,7 @@
                         <div class="loader">
                             <i class="fa fa-spinner fa-pulse fa-fw"> </i>
                             <div>
-                                Loading Form Tabulator...
+                                @Resource.Loading_Form_Tabulator...
                             </div>
                         </div>
                     </div>

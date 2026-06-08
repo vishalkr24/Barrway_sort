@@ -17,7 +17,6 @@ section {
 
 
 
-
 /*======================== top bar ==============================*/
 .main-header {
     width: 100%;
@@ -169,7 +168,7 @@ div#myNavbar .navbar-nav li ul li a:hover {
 }
 
 @media screen and (min-width:769px) {
-    .navbar-collapse.collapse {
+    div#myNavbar {
         display: flex !important;
         justify-content: right;
     }
@@ -383,7 +382,12 @@ section.subcatageory {
     align-items: center;
     color: #E2476C;
 }
-
+@media screen and (max-width:767px){
+    .booking-text h2 {
+        font-size: 23px;
+        line-height: 33px;
+    }
+}
 .booking-text p {
     font-weight: 400;
     font-size: 15px;
@@ -416,6 +420,16 @@ section.subcatageory {
     font-size: 40px;
     color: #e2476c;
     font-weight: 700;
+}
+@media screen and (max-width:767px) {
+    .hdiw-inner h2 {
+        font-size: 23px;
+        line-height: 33px;
+        text-align: left;
+    }
+    section.bookinng.mt-80 {
+        margin-top: 30px;
+    }
 }
 
 .im img {
@@ -532,7 +546,7 @@ section.bredcrum {
     float: left;
     border-radius: 40px;
     font-size: 16px;
-    text-align: center;
+    text-align: left;
 }
 
 .filter p, .Search p {
@@ -545,19 +559,27 @@ section.bredcrum {
     margin-right: 10px;
     width: 22px;
 }
+.filter {
+    width: 100%;
+    max-width: 145px;
+}
 
 .filter-tags {
     width: 100%;
     float: left;
 }
 
-    .filter-tags input {
-        width: 100%;
-        border: 1px solid #ddd;
-        height: 40px;
-        border-radius: 40px;
-        outline: none;
-    }
+.Search .filter-tags {
+    max-width: 145px;
+}
+
+.filter-tags input {
+    width: 100%;
+    border: 1px solid #ddd;
+    height: 40px;
+    border-radius: 40px;
+    outline: none;
+}
 
 .inner-content {
     width: 100%;
@@ -748,6 +770,9 @@ div#com-nav .navbar-nav li {
     .cd-banner img {
         width: 100%;
     }
+.custome-cb-banner {
+
+}
 
 .address {
     width: 100%;
@@ -1713,11 +1738,11 @@ div#myNavbar .navbar-nav li.rl ul a:hover {
     position: relative;
 }
 
-.custome-ser {
+/*.custome-ser {
     width: 100%;
     float: left;
     position: relative;
-}
+}*/
 
     .custome-ser:after {
         content: "";
@@ -1799,4 +1824,29 @@ div#blogrow .col-md-4:nth-child(4) {
     width: 49px;
     padding: 4px 11px 3px;
     border-radius: 5px;
+}
+
+
+/* Mobile view */
+@media (max-width: 600px) {
+    .owl-carousel img {
+        height: 120px; /* Set your desired height */
+        object-fit: cover; /* Maintain aspect ratio */
+    }
+}
+
+/* Tablet view */
+@media (min-width: 600px) and (max-width: 1000px) {
+    .owl-carousel img {
+        height: 200px; /* Adjust as needed */
+        object-fit: cover;
+    }
+}
+
+/* Desktop view */
+@media (min-width: 1000px) {
+    .owl-carousel img {
+        height: 300px; /* Adjust as needed */
+        object-fit: cover;
+    }
 }

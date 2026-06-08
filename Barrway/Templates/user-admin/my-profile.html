@@ -2,11 +2,13 @@
     .mobileNumberDiv {
         display: flex;
     }
+
     .select2-container {
         margin-right: 10px !important;
         border: 1px solid #8171B0;
         border-radius: 4px;
     }
+
         .select2-container > span.selection > span {
             border: none;
         }
@@ -50,7 +52,7 @@
 
                 <div class="col-lg-5 col-xl-5">
                     <div class="">
-                        <button class="btn btn-default" style="float:right; margin-left:16px;" ng-click="saveUserProfileData()">{{translation.Save}}</button>
+                        <button class="btn btn-primary" style="float:right; margin-left:16px;" ng-click="saveUserProfileData()">{{translation.Save}}</button>
                         <button class="back" style="float:right;">{{translation.Cancel}}</button>
 
                     </div>
@@ -67,7 +69,7 @@
 
                     <div class="mt-6">
                         <form>
-                            <label for="PROFILE_PHOTO" class="btn btn-default" style="color: white; border-radius: 100px; font-weight:100; padding-left: 24px; padding-right: 24px;">
+                            <label for="PROFILE_PHOTO" class="btn btn-primary" style="color: white; border-radius: 100px; font-weight:100; padding-left: 24px; padding-right: 24px;">
                                 {{translation.Add_pic}}
                             </label>
                             <input type="file" id="PROFILE_PHOTO" name="PROFILE_PHOTO" onchange="validateImage()" style="display:none;" accept="image/*" />
@@ -79,15 +81,15 @@
 
                     <div class="row">
                         <!--<div class="col-md-6">
-                            <div class="form-group">
-                                <div>
-                                    <label>{{translation.User_Level}}</label>
-                                </div>
-                                <input type="text" class="form-control" placeholder="user level" disabled value="Admin" />
-                            </div>
+        <div class="form-group">
+            <div>
+                <label>{{translation.User_Level}}</label>
+            </div>
+            <input type="text" class="form-control" placeholder="user level" disabled value="Admin" />
+        </div>
 
-                        </div>-->
-                        
+    </div>-->
+
                         <div class="col-md-6  mt-4">
                             <div class="form-group">
                                 <div>
@@ -97,15 +99,9 @@
                                 <!--<div class="invalid-feedback-2" id="USER_ID_ERROR">User name is already registered</div>-->
                             </div>
                         </div>
-                        <div class="col-md-6 mt-4">
-                            <div class="form-group">
-                                <div>
-                                    <label>{{translation.Password}}</label>
-                                </div>
-                                <input type="password" readonly class="form-control disabled" disabled id="USER_PASSWORD" placeholder="password" value="{{userData.USER_PASSWORD}}" />
-                                <div class="invalid-feedback-2" id="USER_PASSWORD_ERROR">Password range should be between 6 and 12</div>
-                            </div>
+                        <div class="col-md-6  mt-4">
                         </div>
+
                         <div class="col-md-6 mt-4">
                             <div class="form-group">
                                 <div>
@@ -137,15 +133,15 @@
                         </div>
 
                         <!--<div class="col-md-6 mt-4">
-                            <div class="form-group">
-                                <div>
-                                    <label>{{translation.Nick_name}} ({{translation.this_will_appear_on_dashboard}}) *</label>
-                                </div>
-                                <input type="text" class="form-control" placeholder="nick name" id="NICK_NAME" value="{{userData.NICK_NAME}}" />
-                                <div class="invalid-feedback-2" id="NICK_NAME_ERROR">Nick name is required</div>
-                            </div>
+        <div class="form-group">
+            <div>
+                <label>{{translation.Nick_name}} ({{translation.this_will_appear_on_dashboard}}) *</label>
+            </div>
+            <input type="text" class="form-control" placeholder="nick name" id="NICK_NAME" value="{{userData.NICK_NAME}}" />
+            <div class="invalid-feedback-2" id="NICK_NAME_ERROR">Nick name is required</div>
+        </div>
 
-                        </div>-->
+    </div>-->
 
                         <div class="col-md-6 mt-4">
                             <div class="form-group">
@@ -385,10 +381,10 @@
                                     <input type="text" class="form-control" id="USER_PHONE" style="width: 60%;" placeholder="phone" value="{{userData.USER_PHONE}}" />
                                     <div class="invalid-feedback-2" id="USER_PHONE_ERROR">Enter a valid phone number</div>
                                     <!--<input type="hidden" name="Country_Code" id="Country_Code" />
-                                        <input type="hidden" name="Country_Origin_Code" id="Country_Origin_Code" />
-                                        <input type="text" name="USER_PHONE" id="USER_PHONE" placeholder="Phone" class="form-control" value="" autocomplete="new-password" />
-                                        <span id="valid-msg" class="hide">✓ Valid</span>
-                                        <span id="error-msg" class="hide"></span>-->
+                <input type="hidden" name="Country_Origin_Code" id="Country_Origin_Code" />
+                <input type="text" name="USER_PHONE" id="USER_PHONE" placeholder="Phone" class="form-control" value="" autocomplete="new-password" />
+                <span id="valid-msg" class="hide">✓ Valid</span>
+                <span id="error-msg" class="hide"></span>-->
                                 </div>
                             </div>
 
@@ -417,6 +413,20 @@
 
                         </div>
 
+                        <div class="col-md-6 mt-4">
+                            <div class="form-group">
+                                <div>
+                                    <label>Preferred language</label>
+                                </div>
+                                <select class="form-control valid" id="Preferred_language" style="width: 40%; margin-right: 10px;" name="Preferred_language" aria-invalid="false">
+                                    <option value="Traditional Chinese">Traditional Chinese</option>
+                                    <option value="English">English</option>
+                                </select>
+                                <div class="invalid-feedback-2" id="Preferred_languageE_ERROR">Please select your Preferred language</div>
+                            </div>
+
+                        </div>
+                       
                     </div>
                 </div>
 

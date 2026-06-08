@@ -454,10 +454,10 @@
                 <nav aria-label="breadcrumb">
                     <ol class="breadcrumb breadcrumb-no-gutter">
                         <li class="breadcrumb-item"><a class="breadcrumb-link" ui-sref="Home()">{{translation.Home}}</a></li>
-                        <li class="breadcrumb-item active" aria-current="page">My Bookings</li>
+                        <li class="breadcrumb-item active" aria-current="page">{{translation.My_Bookings}}</li>
                     </ol>
                 </nav>
-                <h1 class="page-header-title">My Bookings</h1>
+                <h1 class="page-header-title">{{translation.My_Bookings}}</h1>
             </div>
         </div>
     </div>
@@ -470,10 +470,10 @@
                         <div id="page-tabs" class="ui-tabs ui-corner-all ui-widget ui-widget-content" style="border: none;">
                             <ul class="nav nav-tabs">
                                 <li class="nav-item">
-                                    <a class="nav-link active" id="nav-link-upcoming" ng-click="BindMyBookings(1)" href="javascript:void(0)">Upcoming Bookings</a>
+                                    <a class="nav-link active" id="nav-link-upcoming" ng-click="BindMyBookings(1)" href="javascript:void(0)">{{translation.Upcoming_Bookings}} </a>
                                 </li>
                                 <li class="nav-item">
-                                    <a class="nav-link" id="nav-link-past" ng-click="BindMyBookings(2)" href="javascript:void(0)">Past Bookings</a>
+                                    <a class="nav-link" id="nav-link-past" ng-click="BindMyBookings(2)" href="javascript:void(0)">{{translation.Past_Bookings}}</a>
                                 </li>
                             </ul>
                         </div>
@@ -514,7 +514,7 @@
             <div class="modal-content">
                 <div class="jss3726" ng-include="'bg-svg.html'"></div>
                 <div class="modal-header">
-                    <h3 class="modal-title">Mark Attendance</h3>
+                    <h3 class="modal-title">{{translation.Mark_Attendance}} </h3>
                 </div>
                 <div class="modal-body">
                     <div class="row">
@@ -527,9 +527,9 @@
                         </div>
                         <div class="col-lg-6">
                             <div class="mark-attendance-details">
-                                <h4 style="font-weight:500">Attendance: <b>{{currentTransactionAttendance}}</b></h4>
+                                <h4 style="font-weight:500">{{translation.Attendance}}: <b>{{currentTransactionAttendance}}</b></h4>
                                 <div>
-                                    <button class="btn btn-success" ng-click="markPresent()">Present</button> <button class="btn btn-warning" ng-click="markAbsent()">Absent</button> <button type="button" class="btn btn-default" ng-click="closeAttendanceModel()" aria-label="Close">Cancel</button>
+                                    <button class="btn btn-success" ng-click="markPresent()">{{translation.Present}} </button> <button class="btn btn-warning" ng-click="markAbsent()"> {{translation.Absent}}</button> <button type="button" class="btn btn-default" ng-click="closeAttendanceModel()" aria-label="Close">{{translation.Cancel}}</button>
                                 </div>
                             </div>
                         </div>
@@ -639,7 +639,7 @@
         <div class="modal-dialog modal-dialog-slideout" role="document">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title" id="exampleModalLabel">Event Details</h5>
+                    <h5 class="modal-title" id="exampleModalLabel">{{translation.Event_Details}} </h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
@@ -689,11 +689,11 @@
                                 <input id="newtag-input{{tag.name}}" type="text" value="{{selectEventDetails[tag.name]}}" placeholder="Add tags">
                             </div>
 
-                            <label ng-if="selectEventDetails.description != null && selectEventDetails.description != ''">Event Description:</label>
+                            <label ng-if="selectEventDetails.description != null && selectEventDetails.description != ''"> {{translation.Event_Description}}:</label>
                             <label class="pr-2" style="font-weight: 400;" ng-bind-html="selectEventDetails.description | safeHtml"></label>
 
                             <div class="form-group mt-2 p-0" ng-if="selectEventDetails.DOWNLOADABLE_ATTACHMENT && selectEventDetails.DOWNLOADABLE_ATTACHMENT!='' && selectEventDetails.DOWNLOADABLE_ATTACHMENT!='null'">
-                                <label>Document download</label>
+                                <label>{{translation.Document_download}}</label>
                                 <ul style="list-style-type:none;margin:0;padding:0;margin-top:10px;">
                                     <li ng-repeat="item in selectEventDetails.DOWNLOADABLE_ATTACHMENT_FILES" ng-if="item.type=='public'"><a ng-href="{{item.url}}" target="_blank"><i class="fa fa-file"></i> {{item.name}}</a></li>
                                     <li ng-repeat="item in selectEventDetails.DOWNLOADABLE_ATTACHMENT_FILES" ng-if="item.type=='user' && selectEventDetails.IsAlreadyBooked == 'Y'"><a ng-href="{{item.url}}" target="_blank"><i class="fa fa-file"></i> {{item.name}}</a></li>
@@ -707,7 +707,7 @@
                     <div class="form-group mt-2 p-0" ng-if="selectEventDetails.isEnroll && selectEventDetails.IsAlreadyBooked == 'Y' && selectEventDetails.IS_UPLOAD_REQUIRED=='Y'
                          && (selectEventDetails.UPLOAD_TIME=='ANYTIME' || selectEventDetails.UPLOAD_TIME=='AFTER')">
                         <div class="form-group mt-2 p-0">
-                            <label for="SELECT_DOWNLOADABLE_ATTACHMENT">Upload Attachments</label>
+                            <label for="SELECT_DOWNLOADABLE_ATTACHMENT">{{translation.Upload_Attachments}} </label>
                             <input type="file" name="SELECT_DOWNLOADABLE_ATTACHMENT" class="form-control" onchange="angular.element(this).scope().validateForm('SELECT_DOWNLOADABLE_ATTACHMENT',false)" accept="image/*,.pdf,.doc,.docx,.xls,.xlsx" multiple id="SELECT_DOWNLOADABLE_ATTACHMENT" />
                             <span id="fileError2" style="color:red" class="error-message"></span><br>
                             <span id="fileSuccess" class="text-success"></span>
@@ -716,7 +716,7 @@
                         <input type="hidden" ng-model="selectEventDetails.ASSESSMENT_FILES_LIST" value="" id="DOWNLOAD_FILE_LIST" />
 
                         <div class="form-group mt-2 p-0">
-                            <button type="button" onclick="angular.element(this).scope().uploadFiles(true)" id="EventUploadBtn2" class="btn btn-primary disable" disabled>Upload</button>
+                            <button type="button" onclick="angular.element(this).scope().uploadFiles(true)" id="EventUploadBtn2" class="btn btn-primary disable" disabled>{{translation.Upload}} </button>
                         </div>
 
                         <ul>
@@ -731,9 +731,9 @@
                     <br />
 
                     <div class="div-list">
-                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" data-dismiss="modal">Close</button>
-                        <button type="button" class="btn btn-primary public-primary" ng-if="selectEventDetails.isEnroll && selectEventDetails.IsAlreadyBooked == 'Y' && selectEventDetails.IsReviewable == 'N'" ng-click="cancelPublicUserBooking()">Cancel Booking</button>
-                        <button type="button" class="btn btn-primary public-primary" ng-if="!selectEventDetails.isEnroll && selectEventDetails.IsAlreadyBooked == 'Y' && selectEventDetails.IsReviewable == 'Y'" ng-click="reviewSession()">Review</button>
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" data-dismiss="modal">{{translation.Close}} </button>
+                        <button type="button" class="btn btn-primary public-primary" ng-if="selectEventDetails.isEnroll && selectEventDetails.IsAlreadyBooked == 'Y' && selectEventDetails.IsReviewable == 'N'" ng-click="cancelPublicUserBooking()">{{translation.Cancel_Booking}} </button>
+                        <button type="button" class="btn btn-primary public-primary" ng-if="!selectEventDetails.isEnroll && selectEventDetails.IsAlreadyBooked == 'Y' && selectEventDetails.IsReviewable == 'Y'" ng-click="reviewSession()"> {{translation.Review}}</button>
                     </div>
                 </div>
 
@@ -762,8 +762,8 @@
                 <label class="col-sm-4" for="fileType">{{translation.Action}}:</label>
                 <div class="col-sm-8">
 
-                    <label class="me-10"><input type="radio" name="typeOfAction" ng-model="importDataFileParam.typeOfAction" value="Append" checked="checked"> Append</label>
-                    <label class="me-10"><input type="radio" name="typeOfAction" ng-model="importDataFileParam.typeOfAction" value="Overwrite" checked="checked"> Overwrite</label>
+                    <label class="me-10"><input type="radio" name="typeOfAction" ng-model="importDataFileParam.typeOfAction" value="Append" checked="checked">{{translation.Append}} </label>
+                    <label class="me-10"><input type="radio" name="typeOfAction" ng-model="importDataFileParam.typeOfAction" value="Overwrite" checked="checked">{{translation.Overwrite}} </label>
                     <!--<label><input type="radio" ng-model="importDataFileParam.typeOfAction" name="typeOfAction" value="Overwrite"> Overwrite</label>-->
                 </div>
             </div>
@@ -778,7 +778,7 @@
         </div>
         <div class="modal-footer">
             <a href="javascript:void(0)" class="btn btn-primary" ng-click="importDataFile()">{{translation.Upload}}</a>
-            <button type="button" class="btn btn-warning" data-dismiss="modal">Cancel</button>
+            <button type="button" class="btn btn-warning" data-dismiss="modal">{{translation.Cancel}}</button>
         </div>
     </form>
 
@@ -823,9 +823,9 @@
             <form class="form-horizontal">
                 <div class="form-group mb-0 text-center">
                     <div class="col col-sm-12">
-                        <button class="btn btn-danger" data-dismiss="modal" ng-click="deleteMessageClick(1)">Delete For Me</button> &nbsp;
-                        <button class="btn btn-danger" data-dismiss="modal" ng-click="deleteMessageClick(2)">Delete For Everyone</button> &nbsp;
-                        <button class="btn btn-warning" data-dismiss="modal">Cancel</button>
+                        <button class="btn btn-danger" data-dismiss="modal" ng-click="deleteMessageClick(1)">{{translation.Delete_For_Me}} </button> &nbsp;
+                        <button class="btn btn-danger" data-dismiss="modal" ng-click="deleteMessageClick(2)">{{translation.Delete_For_Everyone}}</button> &nbsp;
+                        <button class="btn btn-warning" data-dismiss="modal">{{translation.Cancel}}</button>
                     </div>
                 </div>
             </form>
@@ -837,7 +837,7 @@
     <div class="prompt" style="top: 195.299px; left: 44.3001px;">
         <div class="prompt-header form-group row">
             <div class="col-auto">
-                Invite
+                {{translation.Invite}}
             </div>
             <div class="col">
                 <input type="text" ng-model="invitedPerson.name" class="form-control" />
@@ -853,7 +853,7 @@
             </div>
         </div> -->
         <div class="modal-footer pb-0">
-            <button type="button" id="btnInvite" data-dismiss="modal" class="btn btn-primary" ng-click="inviteToChat(invitedPerson)">Invite</button>
+            <button type="button" id="btnInvite" data-dismiss="modal" class="btn btn-primary" ng-click="inviteToChat(invitedPerson)"> {{translation.Invite}} </button>
             <button data-toggle="decline" type="button" class="btn btn-danger">Cancel</button>
         </div>
     </div>
@@ -868,8 +868,8 @@
                         <textarea class="form-control" ng-model="editMessageData.message"> </textarea>
                     </div>
                     <div class="col-md-12">
-                        <button class="btn btn-primary me-0" data-dismiss="modal" ng-click="editMessageSave()">Update</button> &nbsp;
-                        <button class="btn btn-warning" data-dismiss="modal">Cancel</button>
+                        <button class="btn btn-primary me-0" data-dismiss="modal" ng-click="editMessageSave()"> {{translation.Update}} </button> &nbsp;
+                        <button class="btn btn-warning" data-dismiss="modal">{{translation.Cancel}} </button>
                     </div>
                 </div>
             </form>
@@ -880,14 +880,14 @@
 <script type="text/ng-template" id="AlertStatus.html">
     <div class="prompt" style="top: 195.299px; left: 44.3001px;">
         <div class="prompt-header">
-            <div ng-if="roomInvitationDetails.isInvitationA_R==1">Accepted</div>
-            <div ng-if="roomInvitationDetails.isInvitationA_R==2">Declined</div>
+            <div ng-if="roomInvitationDetails.isInvitationA_R==1">>{{translation.Accepted}} </div>
+            <div ng-if="roomInvitationDetails.isInvitationA_R==2">{{translation.Declined}}</div>
         </div>
         <div class="prompt-header">
             <input type="text" ng-model="roomInvitationDetails.receiver" />
-            <div ng-if="roomInvitationDetails.isInvitationA_R==1">Accepted</div>
-            <div ng-if="roomInvitationDetails.isInvitationA_R==2">Declined</div>
-            your Invitation.
+            <div ng-if="roomInvitationDetails.isInvitationA_R==1">{{translation.Accepted}}</div>
+            <div ng-if="roomInvitationDetails.isInvitationA_R==2">{{translation.Declined}}</div>
+            {{translation.your_Invitation}}.
         </div>
         <div class="prompt-footer"></div>
     </div>
@@ -902,9 +902,9 @@
                 </span>
             </div>
             <div class="swal2-contentwrapper">
-                <h5 class="swal2-title" id="swal2-title">Form Entry</h5>
+                <h5 class="swal2-title" id="swal2-title">{{translation.Form_Entry}}</h5>
                 <div id="swal2-content" class="swal2-content" style="display: block;">
-                    You are not allowed to do this operation. Form Based Roles
+                    {{translation.You_are_not_allowed_to_do_this_operation_Form_Based_Roles}}
                 </div>
             </div>
         </div>

@@ -107,19 +107,16 @@
             perspective: 1000px;
             overflow: hidden;
         }
-            /*.signUp .left .back {
-          position: absolute;
-          top: -50%;
-          left: -50%;
-          width: 200%;
-          height: 200%;
-          background-image: url("../assets/img/logback.png");
-          background-repeat: none;
-          background-size: cover;
-          background-position: center;
-          transform: rotateY(180);
-          z-index: -1;
-        }*/
+        .register-btn button.btn.btn-danger:focus {
+            color: #fff;
+            background-color: #c9302c;
+            border-color: #761c19;
+            border: none;
+            border-radius: 4px;
+            padding: 6px 12px;
+            white-space: nowrap;
+            width: fit-content;
+        }
             .signUp .left.close {
                 transform: rotateY(-180deg);
                 transition: 1s ease-in-out;
@@ -527,15 +524,15 @@
         }
     </style>
     <style>
-    .seperator {
-        text-align: center;
-        width: fit-content;
-        padding: 6px;
-        margin: auto;
-        background: white;
-        margin-top: -17px;
-    }
-</style>
+        .seperator {
+            text-align: center;
+            width: fit-content;
+            padding: 6px;
+            margin: auto;
+            background: white;
+            margin-top: -17px;
+        }
+    </style>
 </head>
 
 <body class="d-flex align-items-center min-h-100" style="background: linear-gradient(to right, #e2476c, #3fbfc7);">
@@ -565,14 +562,30 @@
                                     <div class="tabs">
 
                                         @*<label class="tab active" for="radio-1"><a href="/Account/BusinessLogin">Email</a></label>
-                                            <label class="tab" for="radio-2"><a href="/Account/BusinessPhoneLogin">Phone</a></label>*@
-                                        <a class="tab active" href="#">Email</a>
-                                        <a class="tab" href="/Account/BusinessPhoneLogin">Phone</a>
+                                          <label class="tab" for="radio-2"><a href="/Account/BusinessPhoneLogin">Phone</a></label>*@
+                                        <a class="tab active" href="#">@Resource.Email</a>
+                                        <a class="tab" href="/Account/BusinessPhoneLogin">@Resource.Phone</a>
                                     </div>
                                 </div>
 
                                 <div class="register">
                                     <h3>@Resource.Login </h3>
+
+                                    @Html.ValidationMessageFor(model => model.ERROR_MESSAGE, "", new { @class = "invalid-feedback-2" })
+
+                                    @if (!string.IsNullOrEmpty(ViewBag.ResendVerificationLink) && ViewBag.ResendVerificationLink == "Y")
+                                    {
+                                        <form action="/Account/ResendEmailVerificationLink" method="post" novalidate>
+                                            <div style="display:none;">
+                                                @Html.TextBoxFor(model => model.USER_EMAIL, new { @class = "form-control", @placeholder = "Email", @readonly = "true" })
+                                                @Html.PasswordFor(model => model.USER_PASSWORD, new { @class = "form-control", @placeholder = "Email", @readonly = "true" })
+                                            </div>
+                                            <div class="register-btn">
+                                                <button type="submit" class="btn btn-danger">@Resource.Resend_Email_Verification_Link</button>
+                                            </div>
+                                        </form>
+                                        <br /><br />
+                                    }
 
                                     <form class="js-validate needs-validation" method="post" action="/Account/BusinessLogin?returnUrl=@Model.ReturnUrl" novalidate>
                                         @if (@TempData["MobileVerificationSuccessMessage"] != null)
@@ -584,7 +597,7 @@
 
                                         @Html.AntiForgeryToken()
 
-                                        @Html.ValidationMessageFor(model => model.ERROR_MESSAGE, "", new { @class = "invalid-feedback-2" })
+
 
                                         <div class="form-group">
                                             <label for="email">@Resource.Email</label>
@@ -627,7 +640,7 @@
                                     </div>
                                     <br /><br />
                                     <div class="forgot-password-container text-center">
-                                        <a href="@Url.Action("ForgotPassword", "Account")">Forgot password?</a>
+                                        <a href="@Url.Action("ForgotPassword", "Account")">@Resource.Forgot_password</a>
                                     </div>
                                     <div style="margin-top: 16px;">
                                         <div style="height:1px; background:lightgrey; border-radius: 50%;"></div>
@@ -644,7 +657,7 @@
 
 
                                 </div>
-                                
+
                             </div>
                             <div class='left'>
                                 <div class='back'><h1>@Resource.Find_your_service__activity___book_it_in_one_stop</h1></div>
@@ -657,6 +670,33 @@
         </div>
     </section>
 
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/sweetalert/2.1.2/sweetalert.min.js" integrity="sha512-AA1Bzp5Q0K1KanKKmvN/4d3IRKVlv9PYgwFPvm32nPO6QS8yH1HO7LbgB1pgiOxPtfeg5zEn2ba64MUcqJx6CA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+
+    <script>
+    $(document).ready(function () {
+        if ((`@ViewBag.SuccessMessage` != null && `@ViewBag.SuccessMessage` != `` && `@ViewBag.SuccessMessage` != `null`) || (`@ViewBag.ErrorMessage` != null && `@ViewBag.ErrorMessage` != `` && `@ViewBag.ErrorMessage` != `null`)) {
+            swal({
+                icon: (`@ViewBag.SuccessMessage` != `` && `@ViewBag.SuccessMessage` != null) ? `success` : `warning`,
+                title: (`@ViewBag.SuccessMessage` != `` && `@ViewBag.SuccessMessage` != null) ? `Success` : `Info`,
+                text: (`@ViewBag.SuccessMessage` != `` && `@ViewBag.SuccessMessage` != null) ? `@ViewBag.SuccessMessage` : `@ViewBag.ErrorMessage`,
+            }).then(function (check) {
+
+                if (`@ViewBag.CompanyId` != null && `@ViewBag.CompanyId` != `` && `@ViewBag.CompanyId` != `null`) {
+                    localStorage.setItem("COMPANY_ID", '@ViewBag.CompanyId');
+                    setCompanyDetails();
+                    window.location.reload();
+                }
+
+                if (`@ViewBag.ReturnUrl` != `` && `@ViewBag.ReturnUrl` != null) {
+                    window.location.href = `@ViewBag.ReturnUrl`;
+                }
+            })
+        }
+
+
+
+    });
+    </script>
 </body>
 
 <!-- Mirrored from htmlstream.com/preview/front-dashboard-v2.1.1/authentication-login-cover.html by HTTrack Website Copier/3.x [XR&CO'2014], Mon, 20 Feb 2023 07:46:28 GMT -->

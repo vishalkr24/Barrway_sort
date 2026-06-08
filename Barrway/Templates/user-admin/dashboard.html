@@ -132,8 +132,8 @@
             <div class="bred-nav">
                 <span><a href="#" ui-sref="home()">{{translation.User}}</a> / <span> <a href="#" ui-sref="home()">{{translation.Dashboard}}</a> </span></span>
             </div>
-            <div class="ml-content">
-                <h2>My Recently Booked Calendar</h2>
+            <div class="ml-content">              
+                <h2>{{translation.My_Recently_Booked_Calendar}}</h2>
                 <div class="mob-scroll">
                     <div class="wrap" ng-repeat="calendar in CalendarCompanyList">
                         <div class="wrap-im">
@@ -143,7 +143,7 @@
                             <p><b>{{calendar.COMPANY_NAME_ENGLISH}}</b></p>
                             <P class="font-2">{{calendar.CALENDAR_NAME}}</P>
                             <!--<p style="max-height: 40px; overflow:hidden;">{{calendar.ServiceList}}</p>
-                            <p>Balance: {{calendar.COIN_BALANCE}}</p>-->
+                <p>Balance: {{calendar.COIN_BALANCE}}</p>-->
                             <p><button class="book" ng-click="GoToCalendar(calendar.COMPANY_CODE, calendar.CALENDAR_CODE)">{{translation.Book}}</button></p>
                         </div>
                     </div>
@@ -154,8 +154,8 @@
     <div class="col-lg-6 col-xl-7">
         <div class="main-right">
             <div class="top">
-                <span style="position: relative;top: 2px;">My booking reminder</span>
-                <span><button ng-click="">Go</button></span>
+                <span style="position: relative;top: 2px;">{{translation.My_booking_reminder}}</span>
+                <span><button ng-click="">{{translation.Go}}</button></span>
             </div>
 
             <div class="row mob-calen">
@@ -226,7 +226,7 @@
                             <div class="row">
                                 <div class="col-md-12" style="padding:0px 31px; padding-bottom: 16px;">
                                     <div ng-if="event.ATTEND == 'Y'" style="display:flex; justify-content:flex-start;">
-                                        <button class="btn btn-danger" ng-click="AttendSession(event.Id, 'NORMAL')" style="background: #E2476C; padding:6px 16px; border-radius: 50px; margin-right: 8px;">Attend</button>
+                                        <button class="btn btn-danger" ng-click="AttendSession(event.Id, 'NORMAL')" style="background: #E2476C; padding:6px 16px; border-radius: 50px; margin-right: 8px;">{{translation.Attend}} </button>
                                         <img src="../../assets/img/QR_CODE_LOGO.png" ng-click="AttendSession(event.Id, 'QR')" style="height: 40px; width: 40px;" />
                                     </div>
                                 </div>

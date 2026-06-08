@@ -1,0 +1,255 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- 
+    Microsoft ResX Schema 
+    
+    Version 2.0
+    
+    The primary goals of this format is to allow a simple XML format 
+    that is mostly human readable. The generation and parsing of the 
+    various data types are done through the TypeConverter classes 
+    associated with the data types.
+    
+    Example:
+    
+    ... ado.net/XML headers & schema ...
+    <resheader name="resmimetype">text/microsoft-resx</resheader>
+    <resheader name="version">2.0</resheader>
+    <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+    <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+    <data name="Name1"><value>this is my long string</value><comment>this is a comment</comment></data>
+    <data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+    <data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+        <value>[base64 mime encoded serialized .NET Framework object]</value>
+    </data>
+    <data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+        <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
+        <comment>This is a comment</comment>
+    </data>
+                
+    There are any number of "resheader" rows that contain simple 
+    name/value pairs.
+    
+    Each data row contains a name, and value. The row also contains a 
+    type or mimetype. Type corresponds to a .NET class that support 
+    text/value conversion through the TypeConverter architecture. 
+    Classes that don't support this are serialized and stored with the 
+    mimetype set.
+    
+    The mimetype is used for serialized objects, and tells the 
+    ResXResourceReader how to depersist the object. This is currently not 
+    extensible. For a given mimetype the value must be set accordingly:
+    
+    Note - application/x-microsoft.net.object.binary.base64 is the format 
+    that the ResXResourceWriter will generate, however the reader can 
+    read any of the formats listed below.
+    
+    mimetype: application/x-microsoft.net.object.binary.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
+            : and then encoded with base64 encoding.
+    
+    mimetype: application/x-microsoft.net.object.soap.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.bytearray.base64
+    value   : The object must be serialized into a byte array 
+            : using a System.ComponentModel.TypeConverter
+            : and then encoded with base64 encoding.
+    -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="All_records_updated_successfully" xml:space="preserve">
+    <value>All records updated successfully</value>
+  </data>
+  <data name="Calendar_name_is_required" xml:space="preserve">
+    <value>Calendar name is required</value>
+  </data>
+  <data name="Cancel_the_bookings_and_try_again_if_you_want_to_delete_those_slots" xml:space="preserve">
+    <value>Cancel the bookings and try again if you want to delete those slots.</value>
+  </data>
+  <data name="Company_name_in_chinese_is_required" xml:space="preserve">
+    <value>Company name in chinese is required</value>
+  </data>
+  <data name="Company_name_is_required" xml:space="preserve">
+    <value>Company name is required</value>
+  </data>
+  <data name="Confirm_password_does_not_match" xml:space="preserve">
+    <value>Confirm password does not matched</value>
+  </data>
+  <data name="Confirm_your_password" xml:space="preserve">
+    <value>Confirm your password</value>
+  </data>
+  <data name="Confirm_your_password_characters" xml:space="preserve">
+    <value>Confirm your password characters</value>
+  </data>
+  <data name="Email_is_required" xml:space="preserve">
+    <value>Email is required</value>
+  </data>
+  <data name="Enter_a_valid_Email" xml:space="preserve">
+    <value>Enter a valid Email</value>
+  </data>
+  <data name="Everything_went_wrong" xml:space="preserve">
+    <value>Everything went wrong</value>
+  </data>
+  <data name="Failed_to_delete" xml:space="preserve">
+    <value>Failed to delete</value>
+  </data>
+  <data name="First_name_is_required" xml:space="preserve">
+    <value>First name is required.</value>
+  </data>
+  <data name="First_name_max_length_characters" xml:space="preserve">
+    <value>First name max length 30 characters</value>
+  </data>
+  <data name="First_name_must_only_contain_letters" xml:space="preserve">
+    <value>First name must only contain letters.</value>
+  </data>
+  <data name="Invalid_Card_number" xml:space="preserve">
+    <value>Invalid Card number</value>
+  </data>
+  <data name="Invalid_Company_Code" xml:space="preserve">
+    <value>Invalid Company Code</value>
+  </data>
+  <data name="Invalid_Cvv" xml:space="preserve">
+    <value>Invalid Cvv</value>
+  </data>
+  <data name="Invalid_Expiry_date" xml:space="preserve">
+    <value>Invalid Expiry date</value>
+  </data>
+  <data name="Last_name_max_length_characters" xml:space="preserve">
+    <value>Last name max length 30 characters</value>
+  </data>
+  <data name="Last_name_must_only_contain_letters" xml:space="preserve">
+    <value>Last name must only contain letters.</value>
+  </data>
+  <data name="Looks_like_the_card_is_expired" xml:space="preserve">
+    <value>Looks like the card is expired!</value>
+  </data>
+  <data name="No_records_updated" xml:space="preserve">
+    <value>No records updated</value>
+  </data>
+  <data name="Page_url_is_required" xml:space="preserve">
+    <value>Page url is required</value>
+  </data>
+  <data name="Password_is_required" xml:space="preserve">
+    <value>Password is required</value>
+  </data>
+  <data name="Password_length_should_be_greater_than_ characters" xml:space="preserve">
+    <value>Password length should be greater than 8 characters</value>
+  </data>
+  <data name="Password_length_should_be_less_than_16_characters" xml:space="preserve">
+    <value>Password length should be less than 16 characters</value>
+  </data>
+  <data name="Password_length_should_be_less_than_characters" xml:space="preserve">
+    <value>Password length should be less than 16 characters</value>
+  </data>
+  <data name="Password_must_be_at_least_characters_long_contain_both_letters_and_numbers_and_can_include_special_characters" xml:space="preserve">
+    <value>Password must be at least 8 characters long, contain both letters and numbers, and can include special characters (@, _, -, !).</value>
+  </data>
+  <data name="Phone_is_required" xml:space="preserve">
+    <value>Phone is required</value>
+  </data>
+  <data name="Please_check_our_terms_conditions" xml:space="preserve">
+    <value>Please check our terms &amp; conditions</value>
+  </data>
+  <data name="Please_enter_OTP" xml:space="preserve">
+    <value>Please enter OTP</value>
+  </data>
+  <data name="Please_select_an_image" xml:space="preserve">
+    <value>Please select an image</value>
+  </data>
+  <data name="Please_select_a_calendar_category" xml:space="preserve">
+    <value>Please select a calendar category</value>
+  </data>
+  <data name="Please_select_interval_time" xml:space="preserve">
+    <value>Please select interval time</value>
+  </data>
+  <data name="Please_select_your_city" xml:space="preserve">
+    <value>Please select your city</value>
+  </data>
+  <data name="Please_select_your_country" xml:space="preserve">
+    <value>Please select your country</value>
+  </data>
+  <data name="Please_select_your_district" xml:space="preserve">
+    <value>Please select your district</value>
+  </data>
+  <data name="Records_updated_partially" xml:space="preserve">
+    <value>Records updated partially</value>
+  </data>
+  <data name="Schedule_Deleted_Successfully" xml:space="preserve">
+    <value>Schedule Deleted Successfully</value>
+  </data>
+  <data name="slots_deleted_because_all_other_slots_are_already_having_booking" xml:space="preserve">
+    <value>slots deleted because all other slots are already having booking.</value>
+  </data>
+  <data name="Something_went_wrong" xml:space="preserve">
+    <value>Something went wrong</value>
+  </data>
+  <data name="The_Username_field_can_only_contain_alphabets_and_numbers" xml:space="preserve">
+    <value>The Username field can only contain alphabets and numbers.</value>
+  </data>
+  <data name="User_name_is_required" xml:space="preserve">
+    <value>User name is required</value>
+  </data>
+  <data name="User_name_max_length_20_characters" xml:space="preserve">
+    <value>User name max length 20 characters</value>
+  </data>
+</root>

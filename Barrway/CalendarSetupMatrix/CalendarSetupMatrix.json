@@ -21,7 +21,9 @@
           "IS_SERVICE_TYPE": false,
           "SERVICE_DURATION": false,
           "SERVICE_DURATION_DRAG": false,
-          "IS_SHOWING_EVENT_TITLE":true
+          "IS_SHOWING_EVENT_TITLE": true,
+          "IS_EVENT_BOOKING": true,
+          "IS_COURSE_TYPE": true
         },
         "Step2": {
           "Image": "",
@@ -31,7 +33,9 @@
           "IS_SERVICE_TYPE": false,
           "SERVICE_DURATION": false,
           "SERVICE_DURATION_DRAG": false,
-          "IS_SHOWING_EVENT_TITLE": true
+          "IS_SHOWING_EVENT_TITLE": true,
+          "IS_EVENT_BOOKING": true,
+          "IS_COURSE_TYPE": false
         }
       }
     },
@@ -827,6 +831,25 @@
     "Step2": {
       "Has_Next_Step": true,
       "Is_Based_On_Category": false,
+      "View_Name": "MULTI_VIEW",
+      "Heading_Title": "Which one describe your booking the best?",
+      "Is_Skippable": false,
+      "Steps": {
+        "Step1": {
+          "Image": "",
+          "Text": "Set up fixed sessions for people to book",
+          "IS_SLOT_BOOKING": true,
+          "IS_BUSINESS_HOUR_BOOKING": false,
+          "IS_SERVICE_TYPE": true,
+          "SERVICE_DURATION": false,
+          "SERVICE_DURATION_DRAG": false,
+          "IS_SHOWING_EVENT_TITLE": true
+        }
+      }
+    },
+    "Step3": {
+      "Has_Next_Step": true,
+      "Is_Based_On_Category": false,
       "View_Name": "DYNAMIC_FORM",
       "Heading_Title": "Give a name for your event location",
       "Is_Skippable": true,
@@ -838,7 +861,7 @@
         }
       }
     },
-    "Step3": {
+    "Step4": {
       "Has_Next_Step": true,
       "Is_Based_On_Category": false,
       "View_Name": "DYNAMIC_FORM",
@@ -852,7 +875,7 @@
         }
       }
     },
-    "Step4": {
+    "Step5": {
       "Has_Next_Step": true,
       "Is_Based_On_Category": false,
       "View_Name": "DYNAMIC_FORM",
@@ -870,7 +893,7 @@
         }
       }
     },
-    "Step5": {
+    "Step6": {
       "Has_Next_Step": false,
       "View_Name": "FINAL_VIEW",
       "Success_Message": "Congradulation, you have created a calendar!",

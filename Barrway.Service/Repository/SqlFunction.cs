@@ -15,6 +15,7 @@ namespace Barrway.Service.Repository
     public class SqlFunction: ISqlFunction
     {
         private readonly string connectionString;
+        private readonly string[] execludeColumns = new string[] { "current_status", "cycle", "masterformid", "masterformrow", "masterformrow", "formrecordstatus", "approvalstatus" };
         public SqlFunction()
         {
             connectionString = ConfigurationManager.ConnectionStrings["connectionString"].ConnectionString;
@@ -27,16 +28,17 @@ namespace Barrway.Service.Repository
             using (var db = new SqlConnection(connectionString))
             {
                 await db.OpenAsync();
-                affectedRows = await db.ExecuteAsync(sqlQuery);
+                affectedRows = await db.ExecuteAsync(sqlQuery, null, null, 520);
             }
             return affectedRows;
         }
 
-        public async Task<List<IDictionary<string, object>>> ExecuteSqlQuery(string sqlQuery)
+        public async Task<List<IDictionary<string, object>>> ExecuteSqlQuery(string sqlQuery,bool isPasswordInclude=false)
         {
             List<IDictionary<string, object>> rows = new List<IDictionary<string, object>>();
             using (var db = new SqlConnection(connectionString))
             {
+
                 await db.OpenAsync();
                 using (var reader = await db.ExecuteReaderAsync(sqlQuery))
                 {
@@ -45,7 +47,17 @@ namespace Barrway.Service.Repository
                         var dict = new Dictionary<string, object>();
                         for (var i = 0; i < reader.FieldCount; i++)
                         {
-                            dict[reader.GetName(i)] = reader.GetValue(i);
+                            if (!execludeColumns.Contains(reader.GetName(i).ToLower()) && !reader.GetName(i).ToLower().Contains("password"))
+                            {
+                                dict[reader.GetName(i)] = reader.GetValue(i);
+                            }
+                            if (isPasswordInclude)
+                            {
+                                if (reader.GetName(i).ToLower().Contains("password"))
+                                {
+                                    dict[reader.GetName(i)] = reader.GetValue(i);
+                                }
+                            }
                         }
                         rows.Add(dict);
                     }
@@ -53,6 +65,7 @@ namespace Barrway.Service.Repository
             }
             return rows;
         }
+        
 
         public async Task<IEnumerable<T>> ExecuteSqlQuery<T>(string sqlQuery)
         {
@@ -124,7 +137,8 @@ namespace Barrway.Service.Repository
         {
             string customWhere="";
             //if (filtr.field.ToString() == "created_at" || filtr.field.ToString() == "updated_at")
-            if (filtr.field.ToString() == "created_at" || filtr.field.ToString() == "updated_at" || filtr.field.ToString() == "PAYMENT_DATE" || filtr.field.ToString() == "FROM_TIME" || filtr.field.ToString() == "TO_TIME" || filtr.field.ToString() == "start" || filtr.field.ToString() == "end")
+            //if (filtr.field.ToString() == "created_at" || filtr.field.ToString() == "updated_at" || filtr.field.ToString() == "PAYMENT_DATE" || filtr.field.ToString() == "FROM_TIME" || filtr.field.ToString() == "TO_TIME" || filtr.field.ToString() == "start" || filtr.field.ToString() == "end")
+            if (!string.IsNullOrEmpty(filtr.field))
             {
                 if (filtr.value.Length == 7)
                 {

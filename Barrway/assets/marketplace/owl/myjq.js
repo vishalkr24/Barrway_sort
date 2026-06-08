@@ -8,7 +8,7 @@ $(document).ready(function () {
         responsiveClass: true,
         responsive: {
             0: {
-                items: 1,
+                items: 2,
                 nav: false
             },
             600: {
@@ -32,7 +32,7 @@ $(document).ready(function () {
         responsiveClass: true,
         responsive: {
             0: {
-                items: 1,
+                items: 2,
                 nav: false
             },
             600: {
@@ -56,7 +56,7 @@ $(document).ready(function () {
         responsiveClass: true,
         responsive: {
             0: {
-                items: 1,
+                items: 2,
                 nav: false
             },
             600: {
@@ -80,7 +80,7 @@ $(document).ready(function () {
         responsiveClass: true,
         responsive: {
             0: {
-                items: 1,
+                items: 2,
                 nav: false
             },
             600: {
@@ -104,7 +104,7 @@ $(document).ready(function () {
         responsiveClass: true,
         responsive: {
             0: {
-                items: 1,
+                items: 2,
                 nav: true
             },
             600: {
@@ -126,15 +126,15 @@ $(document).ready(function () {
         responsiveClass: true,
         responsive: {
             0: {
-                items: 1,
+                items: 2, // Change this to 3 for mobile view
                 nav: false
             },
             600: {
-                items: 3,
+                items: 3, // Keep this as 3 for tablet view
                 nav: false
             },
             1000: {
-                items: 5,
+                items: 5, // Desktop view
                 nav: true,
                 loop: false,
                 dots: true
@@ -151,7 +151,7 @@ $(document).ready(function () {
         responsiveClass: true,
         responsive: {
             0: {
-                items: 1
+                items: 2
             },
             600: {
                 items: 1

@@ -2,6 +2,37 @@
 @{
     ViewBag.Title = Resource.Order_Details;
     Layout = "~/Views/Shared/_BusinessAdminLayout.cshtml";
+
+    bool isZeroBalance = false;
+    double differenceAmount = 0.00;
+
+    if (Model.Order.IS_MONTHLY == "Y")
+    {
+        if ((Model.Order.ORDER_PRICE * Model.Order.VALIDITY_MONTHS) - Model.Order.UPGRADE_PACKAGE_ADJUSTMENT <= 0)
+        {
+            isZeroBalance = true;
+            differenceAmount = Math.Abs((Model.Order.ORDER_PRICE * Model.Order.VALIDITY_MONTHS) - Model.Order.UPGRADE_PACKAGE_ADJUSTMENT);
+        }
+        else
+        {
+            isZeroBalance = false;
+            differenceAmount = (Model.Order.ORDER_PRICE * Model.Order.VALIDITY_MONTHS) - Model.Order.UPGRADE_PACKAGE_ADJUSTMENT;
+        }
+    }
+    else
+    {
+        if ((Model.Order.ORDER_PRICE) - Model.Order.UPGRADE_PACKAGE_ADJUSTMENT <= 0)
+        {
+            isZeroBalance = true;
+            differenceAmount = Math.Abs((Model.Order.ORDER_PRICE) - Model.Order.UPGRADE_PACKAGE_ADJUSTMENT);
+        }
+        else
+        {
+            isZeroBalance = false;
+            differenceAmount = (Model.Order.ORDER_PRICE) - Model.Order.UPGRADE_PACKAGE_ADJUSTMENT;
+        }
+    }
+
 }
 
 <style>
@@ -9,7 +40,7 @@
 
 
     /* Hide the browser's default radio button */
-    .container input {
+    .container input[type=radio] {
         position: absolute;
         opacity: 0;
         cursor: pointer;
@@ -66,13 +97,13 @@
     .order-details-card {
         border: 1px solid lightgrey;
         border-radius: 8px;
-        margin-top: 40px;
         min-height: 350px;
-        font-size: 16px;
+        font-size: 14px;
+        color: #3b3b3b;
     }
 
-        .order-details-card .col-md-4.custom-col {
-            border-left: 1px solid #ebebeb;
+        .order-details-card .col-md-5.custom-col {
+            border-left: 1px dashed #cbcbcb;
             border-top: none;
             min-height: 350px;
         }
@@ -83,7 +114,7 @@
         }
 
         .order-details-card .total-table td {
-            padding: 8px 0px;
+            padding: 4px 0px;
         }
 
         .order-details-card .primary-order-details-table thead td {
@@ -120,18 +151,122 @@
         }
     }
 </style>
+<style>
+    .math-action-controller {
+        display: flex;
+        width: 96%;
+        min-width: 100px;
+        max-width: 120px;
+        justify-content: space-between;
+        margin: auto;
+        text-align: center;
+        border: 2px solid lightgrey;
+        border-radius: 50px;
+    }
 
+        .math-action-controller input {
+            border: none;
+            outline: none;
+            text-align: center;
+            margin: auto 4px;
+        }
+
+    .math-action-btns-1 {
+        border-radius: 50px;
+        background: white;
+        border: none;
+        margin: 4px;
+        padding: 6px 11px;
+        margin-right: 0px;
+        color: black;
+    }
+
+    .math-action-btns-2 {
+        border-radius: 50px;
+        background: white;
+        border: none;
+        margin: 4px;
+        padding: 6px 11px;
+        margin-left: 0px;
+        color: black;
+    }
+
+        .math-action-btns-2:hover {
+            color: white;
+        }
+
+    .math-action-btns-1:hover {
+        color: white;
+    }
+
+    .gateway-container {
+        border-radius: 10px;
+        padding: 12px 20px;
+        cursor: pointer;
+        transition: all 0.2s ease-in-out;
+    }
+
+    input[name=PAYMENT_TYPE_RAW]:checked + .gateway-container {
+        /*background: #ed4c78;*/
+        color: white;
+        font-weight: 600;
+        border: 1px solid #3c923c;
+        /*border: 1px solid #8a8a8a;*/
+        transition: all 0.2s ease-in-out;
+    }
+
+        input[name=PAYMENT_TYPE_RAW]:checked + .gateway-container:before {
+            color: green;
+            content: "\f058";
+            font: normal normal normal 16px / 1 'FontAwesome';
+            font-weight: 900;
+            position: absolute;
+            background: white;
+            border-radius: 50px;
+            margin-top: -10px;
+            margin-left: -17px;
+        }
+
+    .pack {
+        cursor: pointer;
+    }
+
+    .description {
+        display: none;
+    }
+
+    .float {
+        position: absolute;
+        background: #ffffff;
+        border-radius: 4px;
+        box-shadow: 0px 0px 4px 2px #ddd;
+        padding: 10px;
+        font-size: 14px;
+        width: 238px;
+        display: block !important;
+        z-index: 1;
+    }
+</style>
 <div style="min-height: 100vh;">
-    <div class="container">
+    <input type="number" id="readonly-price-value" readonly disabled class="d-none" value="@Model.Order.ORDER_PRICE" />
+    <input type="number" id="readonly-upgrade-value" readonly disabled class="d-none" value="@Model.Order.UPGRADE_PACKAGE_ADJUSTMENT" />
+    <input type="number" id="readonly-min-mandatory-month-value" readonly disabled class="d-none" value="@ViewBag.mandatoryMinimumMonths" />
+
+    <div class="container" style="margin-top: 3rem;">
+        <div>
+            <h2 style="font-size: 26px; font-weight: 600;">Your Order Summary</h2>
+        </div>
         <div class="order-details-card">
+            @*<form action="/Payment/CreateBusinessCheckoutSession" method="post" id="final-payment-form">*@
+            @*<div>*@
             <div class="row">
 
-                <div class="col-md-8">
+                <div class="col-md-7">
                     <div style="padding:20px;">
                         <div class="order-heading">
                             @Resource.Order #@Model.Order.ORDER_NO
                         </div>
-                        <div style="padding-top: 8px">
+                        <div>
                             <p>
                                 @DateTimeUtility.Now().ToString("dd-MM-yyyy") @*<span style="padding-left: 8px;">Order #@Model.Order.ORDER_NO</span>*@
                             </p>
@@ -142,29 +277,66 @@
                                         <table width="100%" class="primary-order-details-table">
                                             <thead>
                                                 <tr>
-                                                    <td width="80%">
+                                                    <td width="70%">
                                                         <span style="font-weight: 500">@Resource.Package_Details</span><br />
-                                                        <span style="color:crimson; font-size:smaller;">*Package will be activated ONLY on the current Company</span>
+                                                        @*<span style="color:crimson; font-size:smaller;">*Package will be activated ONLY on the current Company</span>*@
                                                     </td>
-
+                                                    @*<td class="text-center" width="20%">
+                                                            <span style="font-weight: 500">Duration</span>
+                                                        </td>*@
                                                     <td class="text-right">
                                                         <span style="font-weight: 500">@Resource.Price</span>
+                                                        @if (Model.Order.IS_MONTHLY == "Y")
+                                                        {
+                                                            <span style="font-size:smaller"> (per month)</span>
+                                                        }
+                                                        else
+                                                        {
+                                                            <span style="font-size:smaller"> (per year)</span>
+                                                        }
                                                     </td>
                                                 </tr>
                                             </thead>
                                             <tbody>
                                                 <tr>
-                                                    <td width="80%">
+                                                    <td width="60%">
                                                         <span>@Model.Order.PLAN_NAME</span><br />
                                                         <span style="color:grey; font-size: smaller;">
                                                             @Model.Order.PLAN_DESCRIPTION<br />
-                                                            @((Model.Order.CALENDAR_AVAILABLE == "-1")? "Unilimited": Model.Order.CALENDAR_AVAILABLE) x Calendars<br />
-                                                            @((Model.Order.SESSION_MONTH_COMPANY == "-1")? "Unilimited": Model.Order.SESSION_MONTH_COMPANY) x Sessions per Month<br />
-                                                            @((Model.Order.BOOKING_SESSION_COMPANY == "-1")? "Unilimited": Model.Order.BOOKING_SESSION_COMPANY) x Bookings per Session
+                                                            @((Model.Order.CALENDAR_AVAILABLE == "-1") ? "Unilimited" : Model.Order.CALENDAR_AVAILABLE) x Calendars<br />
+                                                            @((Model.Order.SESSION_MONTH_COMPANY == "-1") ? "Unilimited" : Model.Order.SESSION_MONTH_COMPANY) x Sessions per Month<br />
+                                                            @((Model.Order.BOOKING_SESSION_COMPANY == "-1") ? "Unilimited" : Model.Order.BOOKING_SESSION_COMPANY) x Bookings per Session
                                                         </span>
                                                     </td>
-                                                    <td class="text-right" style="vertical-align:top;">
-                                                        <span><b>$@Model.Order.ORDER_PRICE.ToString("n2") HKD</b></span>
+                                                    @*<td width="20%" class="text-center" style="vertical-align: bottom;">
+                                                            @if (Model.Order.IS_MONTHLY == "Y")
+                                                                {
+                                                                    <div class="math-action-controller">
+                                                                        <div>
+                                                                            <button class="btn btn-primary math-action-btns math-action-btns-1" type="button" data-action="MINUS"><i class="fa fa-minus" aria-hidden="true"></i></button>
+                                                                        </div>
+
+                                                                        @Html.TextBoxFor(x => x.Order.VALIDITY_MONTHS, new { @class = "form-control quantity-input", @readonly = "true", @required = "true", @min = "1", @style = "padding:0px;" })
+                                                                        <div>
+                                                                            <button class="btn btn-primary math-action-btns math-action-btns-2" type="button" data-action="ADD"><i class="fa fa-plus" aria-hidden="true"></i></button>
+                                                                        </div>
+                                                                    </div>
+                                                                }
+                                                                else
+                                                                {
+                                                                    <div> 1 year </div>
+                                                                }
+                                                        </td>*@
+                                                    <td class="text-right" style="vertical-align:bottom;">
+                                                        <span>$@Model.Order.ORDER_PRICE.ToString("n2") HKD</span>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td>
+                                                        <b>Package Total:</b>
+                                                    </td>
+                                                    <td align="right">
+                                                        <b>$<span class="common-price-value">@Model.Order.ORDER_PRICE.ToString("n2")</span> HKD</b>
                                                     </td>
                                                 </tr>
                                             </tbody>
@@ -175,84 +347,690 @@
 
                             </p>
 
+                            @*@if (Model.Order.ORDER_PRICE - Model.Order.UPGRADE_PACKAGE_ADJUSTMENT > 0)
+                                {*@
                             <p style="padding-top: 8px;">
                                 <div class="order-heading" style="margin-bottom: 12px;">
                                     @Resource.Payment_method
                                 </div>
-                                <input type="radio" checked readonly /> <span class="checkmark"></span><span style="padding-left: 40px; font-weight: 500;">Stripe</span>
+                                <label for="Stripe">
+                                    <input type="radio" id="Stripe" name="PAYMENT_TYPE_RAW" value="STRIPE" checked>
+                                    <div class="gateway-container" style="width: 120px;">
+                                        <img src="~/assets/img/stripe-gateway.png" style="width: 100%; height:30px;" />
+                                    </div>
+                                </label>
+                                <label for="PayPal" style="margin-right: 8px;">
+                                    <input type="radio" id="PayPal" name="PAYMENT_TYPE_RAW" value="PAYPAL">
+                                    <div class="gateway-container" style="width: 160px;">
+                                        <img src="~/assets/img/paypal-gateway.png" style="width: 100%; height:30px;" />
+                                    </div>
+                                </label>
                             </p>
+                            @*}*@
+
+                            @if (TempData["WarningMessage"] != null)
+                            {
+                                <p>@TempData["WarningMessage"] </p>
+                            }
+
+
                         </div>
 
                     </div>
 
                 </div>
-                <div class="col-md-4 custom-col">
+                <div class="col-md-5 custom-col">
                     <div style="padding:20px;">
-                        <div class="order-heading">@Resource.Payment_Details</div>
+                        <div class="order-heading">Checkout Details</div>
                         <div style="padding-top: 16px;">
                             <table width="100%" class="payment-details-table">
-                                <tr style="border-bottom:1px solid lightgrey;">
+                                <tr>
                                     <td width="60%" style="height:116px">
                                         @Resource.Package_Details<br />
+                                        <div style="font-size: smaller; font-weight:bold;">
+                                            Valid for
+                                            @if (Model.Order.IS_MONTHLY == "Y")
+                                            {
+                                                <span>@Model.Order.VALIDITY_MONTHS month(s)</span>
+                                            }
+                                            else
+                                            {
+                                                <span>1 year</span>
+                                            }
+
+                                        </div>
                                         <span style="font-size:smaller">
                                             @Model.Order.PLAN_NAME<br />
-                                            @((Model.Order.CALENDAR_AVAILABLE == "-1")? "Unilimited": Model.Order.CALENDAR_AVAILABLE) x Calendars<br />
-                                            @((Model.Order.SESSION_MONTH_COMPANY == "-1")? "Unilimited": Model.Order.SESSION_MONTH_COMPANY) x Sessions per Month<br />
-                                            @((Model.Order.BOOKING_SESSION_COMPANY == "-1")? "Unilimited": Model.Order.BOOKING_SESSION_COMPANY) x Bookings per Session
+                                            @((Model.Order.CALENDAR_AVAILABLE == "-1") ? "Unilimited" : Model.Order.CALENDAR_AVAILABLE) x Calendars<br />
+                                            @((Model.Order.SESSION_MONTH_COMPANY == "-1") ? "Unilimited" : Model.Order.SESSION_MONTH_COMPANY) x Sessions per Month<br />
+                                            @((Model.Order.BOOKING_SESSION_COMPANY == "-1") ? "Unilimited" : Model.Order.BOOKING_SESSION_COMPANY) x Bookings per Session
                                         </span>
                                     </td>
                                     <td class="text-right">
-                                        $@Model.Order.ORDER_PRICE.ToString("n2") HKD
+                                        $<span class="common-price-value">@Model.Order.ORDER_PRICE.ToString("n2")</span> HKD
                                     </td>
                                 </tr>
                             </table>
-                            <table class="total-table" width="100%">
-                                <tr>
+                            <table class="total-table mt-3" width="100%">
+
+                                <tr style="border-top: 1px dashed #7c7c7c;">
+                                    <td colspan="2" class="pt-3 pb-3">
+                                        <div style="font-size: 12px;">
+                                            Promotion Code
+                                        </div>
+                                        <form class="d-flex form-control p-0" method="post" action="/Payment/ValidatePromotionCode">
+                                            <input class="form-control text-uppercase" style="border: none; outline: none;" type="text" placeholder="Festive20" id="inputPromotionCode" value="@Model.PromotionCode" name="businessPromotionCode" />
+                                            <button class="btn btn-danger" style="border-top-left-radius: 0px; border-bottom-left-radius: 0px;" id="btnPromotionCode">Apply</button>
+                                        </form>
+                                    </td>
+                                </tr>
+
+                                @if (!string.IsNullOrEmpty(Model.Order.PROMOTION_CODE))
+                                {
+                                    <tr style="border-top: 1px dashed #7c7c7c;">
+                                        <td width="60%">
+                                            <i class="fa fa-tag" aria-hidden="true"></i> <span>@Model.PromotionCode.ToUpper()</span>
+                                            <br />
+                                            <div style="color: grey;">
+                                                @Model.PromotionDetails
+                                            </div>
+                                        </td>
+                                        <td class="text-right pt-3">
+                                        </td>
+                                    </tr>
+                                }
+                                <tr style="border-top: 1px dashed #7c7c7c;">
                                     <td width="60%">
                                         @Resource.Sub_Total:
                                     </td>
-                                    <td class="text-right">
-                                        $@Model.Order.ORDER_PRICE.ToString("n2") HKD
+                                    <td class="text-right pt-3">
+                                        @{
+                                            double subTotal = Model.Order.ORDER_PRICE;
+
+                                            if (Model.Order.IS_MONTHLY == "Y")
+                                            {
+                                                subTotal = Model.Order.ORDER_PRICE * Model.Order.VALIDITY_MONTHS;
+                                            }
+
+                                        }
+                                        $<span class="common-price-value">@subTotal.ToString("n2")</span> HKD
                                     </td>
                                 </tr>
-                                <tr>
-                                    <td width="60%" class="pt-0">
-                                        Transaction Fee (@Model.Order.TRANSACTION_FEE%):
-                                    </td>
-                                    <td class="text-right pt-0">
-                                        $@(Convert.ToDouble((Model.Order.ORDER_PRICE * Model.Order.TRANSACTION_FEE)/100).ToString("n2")) HKD
-                                    </td>
-                                </tr>
-                                <tr>
+
+                                @if (Model.Order.UPGRADE_PACKAGE_ADJUSTMENT > 0)
+                                {
+                                    <tr>
+                                        <td width="60%" class="pt-0" style="position:relative;">
+                                            <div class="pack">Current package balance : <i class="fa fa-caret-down" aria-hidden="true"></i> </div>
+                                            <div class="description">
+                                                This amount is calculated on the basis of no. of days remaining in your current package.
+                                            </div>
+                                        </td>
+                                        <td class="text-right">
+                                            (-) $@Model.Order.UPGRADE_PACKAGE_ADJUSTMENT.ToString("n2") HKD
+                                        </td>
+                                    </tr>
+                                }
+
+                                @if (differenceAmount > 0 && isZeroBalance)
+                                {
+                                    <tr>
+                                        <td width="100%" colspan="2" class="pt-0">
+                                            <div class="d-flex align-items-center justify-content-between pt-2 pb-2 mt-1 mb-1" style="border-top: 1px dashed #7c7c7c; border-bottom: 1px dashed #7c7c7c; border-radius: 4px; font-weight: bold; color: #ed4c78;">
+                                                <div><i class="fa fa-exclamation-triangle m-1" aria-hidden="true"></i> You will loose </div>
+                                                <div>$@differenceAmount.ToString("n2") HKD</div>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                }
+
+                                <tr style="font-size: larger;">
                                     <td width="60%">
                                         <b>@Resource.Grand_Total:</b>
                                     </td>
                                     <td class="text-right">
-                                        <b>$@((Model.Order.ORDER_PRICE+ Convert.ToDouble((Model.Order.ORDER_PRICE * Model.Order.TRANSACTION_FEE) / 100)).ToString("n2")) HKD</b>
+                                        <b>$<span class="grand-price-value">@(((Model.Order.ORDER_PRICE - Model.Order.UPGRADE_PACKAGE_ADJUSTMENT < 0) ? 0 : Model.Order.ORDER_PRICE - Model.Order.UPGRADE_PACKAGE_ADJUSTMENT).ToString("n2"))</span> HKD</b>
                                     </td>
                                 </tr>
                             </table>
-                            <br />
-                            <form action="/Payment/CreateBusinessCheckoutSession" method="post">
+
+                            @*@if (Model.Order.ORDER_PRICE - Model.Order.UPGRADE_PACKAGE_ADJUSTMENT > 0)
+                                {
+                                    <div class="payment-methods-container pt-3 mt-3" style=" border-top: 1px dashed lightgrey;">
+
+                                        <div class="stripe-gateway">
+                                            @if (Model.DefaultPayment != null && !string.IsNullOrEmpty(Model.DefaultPayment.Id))
+                                            {
+                                                <form id="final-payment-form" method="post" action="/Payment/CreateSubscription">
+                                                    <input name="PACKAGE_ID" style="display:none;" readonly value="@Model.Order.PACKAGE_ID" />
+                                                    <input name="ORDER_NO" style="display:none;" readonly value="@Model.Order.ORDER_NO" />
+                                                    <input name="COMPANY_ID" style="display:none;" readonly value="@Model.Order.COMPANY_ID" />
+                                                    <input name="IS_MONTHLY" style="display:none;" readonly value="@Model.Order.IS_MONTHLY" />
+                                                    <input name="VALIDITY_MONTHS" style="display:none;" readonly value="@Model.Order.VALIDITY_MONTHS" />
+                                                    <input name="STRIPE_DEFAULT_PAYMENT_METHOD_ID" id="STRIPE_DEFAULT_PAYMENT_METHOD_ID" style="display:none;" readonly value="@Model.DefaultPayment.Id" />
+                                                    <input name="PROMOTION_CODE_ID" style="display:none;" readonly value="@Model.Order.PROMOTION_CODE_ID" />
+                                                    <div class="pf-header">
+                                                        Payment Method
+                                                    </div>
+                                                    <div>
+                                                        <div class="credit-card">
+                                                            <div class="d-flex justify-content-between">
+                                                                <div class="card-logo">
+                                                                    <span class="logo-text">@Model.DefaultPayment.Name</span>
+                                                                </div>
+                                                                <div class="card-chip"></div>
+                                                            </div>
+
+                                                            <div class="card-details">
+
+                                                                <div class="card-info">
+                                                                    <div class="card-number" id="card-number">@Model.DefaultPayment.number</div>
+                                                                    <div class="card-expiration">
+                                                                        <label>Expires</label>
+                                                                        <div id="card-expiration">@Model.DefaultPayment.expiry</div>
+                                                                    </div>
+                                                                </div>
+                                                                <button type="submit" class="btn btn-danger mt-2" style="width: 100%;">Proceed to pay <i class="bi bi-lock-fill"></i></button>
+                                                            </div>
+                                                        </div>
+                                                        <br />
+
+                                                    </div>
+
+                                                </form>
+                                            }
+                                            else
+                                            {
+                                                <form id="final-payment-form" method="post" action="/Payment/CreateSubscription">
+                                                    <input name="PACKAGE_ID" style="display:none;" readonly value="@Model.Order.PACKAGE_ID" />
+                                                    <input name="ORDER_NO" style="display:none;" readonly value="@Model.Order.ORDER_NO" />
+                                                    <input name="COMPANY_ID" style="display:none;" readonly value="@Model.Order.COMPANY_ID" />
+                                                    <input name="IS_MONTHLY" style="display:none;" readonly value="@Model.Order.IS_MONTHLY" />
+                                                    <input name="VALIDITY_MONTHS" style="display:none;" readonly value="@Model.Order.VALIDITY_MONTHS" />
+                                                    <input name="STRIPE_DEFAULT_PAYMENT_METHOD_ID" id="STRIPE_DEFAULT_PAYMENT_METHOD_ID" style="display:none;" readonly value="null" />
+                                                    <input name="PROMOTION_CODE_ID" style="display:none;" readonly value="@Model.Order.PROMOTION_CODE_ID" />
+                                                    <div class="pf-header">
+                                                        Credit Card Details
+                                                    </div>
+                                                    <div>
+                                                        <div id="card-element"><!-- Stripe Elements will create the card input here --></div>
+                                                        <button type="submit" class="btn btn-primary show" style="width: 100%;"><i class="fa fa-plus" aria-hidden="true"></i> Add Card Details</button>
+                                                        <button type="submit" class="btn btn-primary hide" style="width: 100%;">Pay through <span style="text-transform:capitalize;" class="payment-method-display">Stripe</span> <i class="bi bi-lock-fill"></i></button>
+                                                    </div>
+
+                                                </form>
+                                            }
+
+
+
+
+                                        </div>
+
+                                    </div>
+                                }
+                                else
+                                {
+                                    <form action="/Payment/UpdateSubscriptionPackage" method="post" id="final-payment-form" class="pt-3">
+                                        <input name="PACKAGE_ID" style="display:none;" readonly value="@Model.Order.PACKAGE_ID" />
+                                        <input name="ORDER_NO" style="display:none;" readonly value="@Model.Order.ORDER_NO" />
+                                        <input name="COMPANY_ID" style="display:none;" readonly value="@Model.Order.COMPANY_ID" />
+                                        <input name="IS_MONTHLY" style="display:none;" readonly value="@Model.Order.IS_MONTHLY" />
+                                        <input name="VALIDITY_MONTHS" style="display:none;" readonly value="@Model.Order.VALIDITY_MONTHS" />
+                                        <button type="submit" class="btn btn-primary" style="width: 100%;">Change Subscription</button>
+                                    </form>
+                                }*@
+
+                            @*<form action="/Payment/CreateBusinessCheckoutSession" method="post" id="final-payment-form">
+                                    <input name="PACKAGE_ID" style="display:none;" readonly value="@Model.Order.PACKAGE_ID" />
+                                    <input name="ORDER_NO" style="display:none;" readonly value="@Model.Order.ORDER_NO" />
+                                    <input name="COMPANY_ID" style="display:none;" readonly value="@Model.Order.COMPANY_ID" />
+                                    <input name="IS_MONTHLY" style="display:none;" readonly value="@Model.Order.IS_MONTHLY" />
+                                    <input name="VALIDITY_MONTHS" style="display:none;" readonly value="@Model.Order.VALIDITY_MONTHS" />
+                                    <button type="submit" class="btn btn-primary" style="width: 100%;">Proceed to pay <i class="bi bi-lock-fill"></i></button>
+                                </form>*@
+                            <form action="/Payment/CreateBusinessCheckoutSession" method="post" id="final-payment-form" class="pt-3">
                                 <input name="PACKAGE_ID" style="display:none;" readonly value="@Model.Order.PACKAGE_ID" />
                                 <input name="ORDER_NO" style="display:none;" readonly value="@Model.Order.ORDER_NO" />
                                 <input name="COMPANY_ID" style="display:none;" readonly value="@Model.Order.COMPANY_ID" />
                                 <input name="IS_MONTHLY" style="display:none;" readonly value="@Model.Order.IS_MONTHLY" />
-                                <button type="submit" class="btn btn-primary" style="width: 100%;">Proceed to pay <i class="bi bi-lock-fill"></i></button>
+                                <input name="VALIDITY_MONTHS" style="display:none;" readonly value="@Model.Order.VALIDITY_MONTHS" />
+                                <input name="PAYMENT_TYPE" style="display:none;" readonly value="@Model.Order.PAYMENT_TYPE" />
+                                <input name="PROMOTION_CODE" style="display:none;" readonly value="@Model.Order.PROMOTION_CODE" />
+                                <button type="submit" class="btn btn-primary" style="width: 100%;">Pay through <span style="text-transform:capitalize;" class="payment-method-display">Stripe</span> <i class="bi bi-lock-fill"></i></button>
                             </form>
+                            <div class="text-center" style="display:flex; align-items:center; justify-content:center; margin: 24px auto;">
+                                <img src="~/assets/img/stripe-gateway.png" style="width: auto; height: 24px; filter: grayscale(0.9)" />
+                                <img src="~/assets/img/paypal-gateway.png" style="width: auto; height: 24px; filter: grayscale(0.9); margin-left: 16px;" />
+                                <img src="~/assets/img/visa-png-payment.png" style="width: auto; height: 24px; filter: grayscale(0.9); margin-left: 16px;" />
+                            </div>
 
                         </div>
 
                     </div>
 
                 </div>
+
             </div>
+            @*</form>*@
         </div>
 
     </div>
 
 </div>
+
+<style>
+
+    .credit-card {
+        position: relative;
+        width: 100%;
+        max-width: 300px;
+        height: 185px;
+        background: linear-gradient(135deg, #1e5799 0%, #2989d8 50%, #207cca 75%);
+        border-radius: 15px;
+        padding: 20px;
+        color: white;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        font-family: 'Arial', sans-serif;
+    }
+
+    /* Logo of the card */
+    .card-logo {
+        position: absolute;
+        top: 20px;
+        right: 20px;
+        font-size: 18px;
+        font-weight: bold;
+        color: #ffd700;
+    }
+
+    .logo-text {
+        font-family: 'Courier New', Courier, monospace;
+        text-transform: uppercase;
+    }
+
+    /* Chip design */
+    .card-chip {
+        width: 40px;
+        height: 30px;
+        background: gold;
+        border-radius: 4px;
+        margin-top: 10px;
+    }
+
+    /* Card details styling */
+    .card-details {
+        position: absolute;
+        bottom: 20px;
+        left: 20px;
+        right: 20px;
+    }
+
+    .card-number {
+        font-size: 20px;
+        letter-spacing: 2px;
+        margin-bottom: 10px;
+    }
+
+    .card-info {
+        display: flex;
+        justify-content: space-between;
+        background: none !important;
+    }
+
+    .card-holder,
+    .card-expiration {
+        display: flex;
+        flex-direction: column;
+    }
+
+        .card-holder label,
+        .card-expiration label {
+            font-size: 10px;
+            color: #a9c0d7;
+        }
+</style>
+
+<style>
+    /* Basic styles for the card input form */
+    #payment-form {
+        max-width: 600px;
+        margin: 0;
+        /*border: 1px solid #ddd;*/
+        border-radius: 8px;
+        /*box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);*/
+    }
+
+    .pf-header {
+        padding: 4px 0px 4px 0px;
+        font-weight: bold;
+        font-size: 15px;
+    }
+
+    #card-element {
+        padding: 10px 12px;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+        background-color: #f9f9f9;
+        margin-bottom: 10px;
+    }
+</style>
+
 <script>
-    $("#nav-company-package").addClass("active")
+    var isMonthly = $("input[name=IS_MONTHLY]").val();
+    var stripe = null;
+    var elements = null;
+    var cardElement = null;
+
+
+    $(document).ready(function () {
+        stripe = null;
+        elements = null;
+        cardElement = null;
+
+        $("#nav-company-package").addClass("active");
+
+        $("input[name=PAYMENT_TYPE_RAW]").on("click", function () {
+            $(".payment-method-display").text($("input[name=PAYMENT_TYPE_RAW]:checked").val().toLowerCase())
+            $("input[name=PAYMENT_TYPE]").val($("input[name=PAYMENT_TYPE_RAW]:checked").val().toUpperCase())
+        })
+
+        //if (!($("#STRIPE_DEFAULT_PAYMENT_METHOD_ID").val() != "" && $("#STRIPE_DEFAULT_PAYMENT_METHOD_ID").val() != null && $("#STRIPE_DEFAULT_PAYMENT_METHOD_ID").val() != "null")) {
+        //    debugger;
+        //    initStripe();
+        //}
+
+
+        $("#final-payment-form").on("submit", function (evnt) {
+            showLoader();
+
+            let price = parseFloat($("#readonly-price-value").val());
+            let upgradeValue = parseFloat($("#readonly-upgrade-value").val());
+            let value = parseFloat($("input[name=VALIDITY_MONTHS]").val());
+            let mandatoryMinimumMonths = parseInt($("#readonly-min-mandatory-month-value").val());
+
+            evnt.preventDefault();
+
+            if (isMonthly != "Y") {
+                if (upgradeValue > (price)) {
+                    hideLoader();
+                    swal({
+                        icon: 'warning',
+                        title: "Alert",
+                        text: `You will loose ${parseFloat(upgradeValue - (price)).toFixed(2)} HKD. Do you still wish to continue?`,
+                        buttons: {
+                            confirm: "Yes, Continue",
+                            cancel: "No!"
+                        }
+                    }).then(function (check) {
+                        if (check) {
+                            /*createPayment();*/
+                            $('#final-payment-form').off('submit').submit();
+                        }
+                    })
+                    return;
+                } else {
+                    /*createPayment();*/
+                    $('#final-payment-form').off('submit').submit();
+                }
+            } else {
+                if (upgradeValue > (price * value)) {
+                    hideLoader();
+                    swal({
+                        icon: 'warning',
+                        title: "Alert",
+                        text: `You can switch to yearly subscription or you will loose ${parseFloat(upgradeValue - (price * value)).toFixed(2)} HKD. Do you still wish to continue?`,
+                        buttons: {
+                            confirm: "Yes, Continue",
+                            cancel: "No!"
+                        }
+                    }).then(function (check) {
+                        if (check) {
+                            /*createPayment();*/
+                            $('#final-payment-form').off('submit').submit();
+                        }
+                    })
+                } else {
+                    /*createPayment();*/
+                    $('#final-payment-form').off('submit').submit();
+                }
+            }
+
+            //if (parseInt($("input[name=VALIDITY_MONTHS]").val()) < mandatoryMinimumMonths) {
+            //    $("input[name=VALIDITY_MONTHS]").val(mandatoryMinimumMonths);
+
+            //    swal({
+            //        icon: "info",
+            //        title: "Alert",
+            //        text: "You have to purchase this subscription for atleast " + mandatoryMinimumMonths + " months. Are you sure to proceed?",
+            //        buttons: {
+            //            confirm: "Yes, proceed",
+            //            cancel: "No"
+            //        }
+            //    }).then((res) => {
+            //        if (!res) {
+            //            hideLoader();
+            //            return;
+            //        } else {
+            //            if (upgradeValue > (price * value)) {
+            //                hideLoader();
+            //                swal({
+            //                    icon: 'warning',
+            //                    title: "Alert",
+            //                    text: `You can still add more months to your subscription or you will loose ${parseFloat(upgradeValue - (price * value)).toFixed(2)} HKD. Do you still wish to continue?`,
+            //                    buttons: {
+            //                        confirm: "Yes, Continue",
+            //                        cancel: "No!"
+            //                    }
+            //                }).then(function (check) {
+            //                    if (check) {
+            //                        $('#final-payment-form').off('submit').submit();
+            //                    }
+            //                })
+            //            } else {
+            //                $('#final-payment-form').off('submit').submit();
+            //            }
+            //        }
+            //    });
+
+            //    return;
+            //} else {
+
+            //}
+
+        })
+
+        $(".pack").click(function () {
+            $(".description").toggleClass("float");
+        });
+    });
+
+    async function createPayment() {
+        let paymentId = $("input[name=STRIPE_DEFAULT_PAYMENT_METHOD_ID]").val();
+
+        if (paymentId == "" || paymentId == "null" || paymentId == null) {
+            // need to create a payment method
+            // Create a payment method using Stripe Elements
+
+            const { paymentMethod, error } = await stripe.createPaymentMethod({
+                type: 'card',
+                card: cardElement,
+            });
+
+            if (error) {
+
+                swal({
+                    icon: "error",
+                    title: "Invalid Details",
+                    text: "Card details are either incorrect or incomplete"
+                });
+            } else {
+                // Send the payment method ID to your server for validation
+                paymentId = paymentMethod.id;
+                $("input[name=STRIPE_DEFAULT_PAYMENT_METHOD_ID]").val(paymentId);
+
+
+                $.ajax({
+                    url: "/Payment/ValidateCardDetails",
+                    type: "POST",
+                    data: {
+                        paymentMethodId: paymentId,
+                        companyId: localStorage.getItem("COMPANY_ID")
+                    },
+                    success: async function (response) {
+                        if (!response.Status && response.Message == "requires_action") {
+                            debugger;
+                            const { error: confirmError } = await stripe.confirmCardPayment(response.Data);
+
+                            if (confirmError) {
+                                swal({
+                                    icon: "error",
+                                    text: "Payment failed. Please try again!"
+                                });
+                            } else {
+                                swal({
+                                    icon: "success",
+                                    text: "Payment method verified successfully!"
+                                }).then(function (check) {
+                                    $.ajax({
+                                        url: "/Payment/UpdateCompanyPaymentMethod",
+                                        type: "POST",
+                                        data: {
+                                            paymentMethodId: paymentId
+                                        },
+                                        success: function (response) {
+
+                                            if (response.Status) {
+                                                swal({
+                                                    icon: "success",
+                                                    text: "Payment method added successfully!"
+                                                }).then(function (check) {
+                                                    $('#final-payment-form').off('submit').submit();
+                                                })
+                                            } else {
+                                                swal({
+                                                    icon: "error",
+                                                    title: "Info",
+                                                    text: response.Message
+                                                });
+                                            }
+
+                                        },
+                                        error: function (error) {
+
+                                        }
+                                    })
+                                });
+                            }
+
+                        }
+
+                    }
+                });
+            }
+        } else {
+            // need to proceed for card validation and payment
+            $.ajax({
+                url: "/Payment/ValidateCardDetails",
+                type: "POST",
+                data: {
+                    paymentMethodId: paymentId,
+                    companyId: localStorage.getItem("COMPANY_ID")
+                },
+                success: async function (response) {
+                    if (!response.Status && response.Message == "requires_action") {
+                        debugger;
+                        if (stripe == null) {
+                            stripe = Stripe('pk_test_51NR9S5SHwMLetZw5cuZzdcPiMxPdKJIgUDAEiaDPM58A5yGefRpmaqYRWsLvWuoV0aDe4Nf2kDaCbufdxjNtR7pP00XYzCH5kS');
+                        }
+                        try {
+                            const { error, paymentIntent } = await stripe.confirmCardPayment(response.Data);
+
+                            if (error) {
+                                // Handle confirmation error (e.g., failed 3D Secure authentication)
+                                swal({
+                                    icon: "error",
+                                    title: "Payment Authentication Failed",
+                                    text: error.message
+                                });
+                            } else if (paymentIntent.status === "succeeded") {
+                                // Payment succeeded, notify the user
+                                swal({
+                                    icon: "success",
+                                    title: "Payment Method Verified",
+                                    text: "Your card has been successfully verified!"
+                                });
+
+                                $('#final-payment-form').off('submit').submit();
+                            } else if (paymentIntent.status === "requires_capture") {
+                                // Handle cases where capture is still required
+                                swal({
+                                    icon: "info",
+                                    title: "Card Verified",
+                                    text: "Card has been verified and payment is authorized."
+                                });
+                            }
+                        } catch (ex) {
+
+                        }
+
+
+                        //if (confirmError) {
+                        //    swal({
+                        //        icon: "error",
+                        //        text: "Payment failed. Please try again!"
+                        //    });
+                        //} else {
+                        //    swal({
+                        //        icon: "success",
+                        //        text: "Payment method verified successfully!"
+                        //    }).then(function (check) {
+
+                        //    });
+                        //}
+
+                    }
+
+                }
+            });
+
+        }
+    }
+
+    function ActivatePromotionCode() {
+
+        const inputElement = document.getElementById("inputPromotionCode");
+        const btnElement = document.getElementById("btnPromotionCode");
+
+        const code = $(inputElement).val();
+
+
+    }
+
+    function initStripe() {
+        const style = {
+            base: {
+                color: "#32325d",
+                fontFamily: '"Helvetica Neue", Helvetica, sans-serif',
+                fontSmoothing: "antialiased",
+                fontSize: "16px",
+                "::placeholder": {
+                    color: "#aab7c4"
+                }
+            },
+            invalid: {
+                color: "#fa755a",
+                iconColor: "#fa755a"
+            }
+        };
+
+        stripe = Stripe('pk_test_51NR9S5SHwMLetZw5cuZzdcPiMxPdKJIgUDAEiaDPM58A5yGefRpmaqYRWsLvWuoV0aDe4Nf2kDaCbufdxjNtR7pP00XYzCH5kS');
+        elements = stripe.elements();
+        cardElement = elements.create('card', { style: style });
+
+        cardElement.mount('#card-element');
+    }
+
+
+
 </script>
 

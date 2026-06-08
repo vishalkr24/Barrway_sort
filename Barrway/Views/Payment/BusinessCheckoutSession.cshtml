@@ -1,0 +1,166 @@
+﻿
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+
+<html>
+<head>
+    <meta name="viewport" content="width=device-width" />
+    <title>Barrway - Checkout</title>
+
+
+    <!-- CSS Implementing Plugins -->
+    <link rel="stylesheet" href="../assets/css/vendor.min.css">
+
+    <!-- CSS Front Template -->
+    <link rel="stylesheet" href="../assets/css/theme.minc619.css?v=1.0">
+
+    <link rel="preload" href="../assets/css/theme.min.css" data-hs-appearance="default" as="style">
+    <link rel="preload" href="../assets/css/theme-dark.min.css" data-hs-appearance="dark" as="style">
+
+    <link href="~/assets/css/custom-styles.css" rel="stylesheet" />
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.4/jquery.min.js" integrity="sha512-pumBsjNRGGqkPzKHndZMaAG+bir374sORyzM3uulLV14lN5LyykqNk8eEeUlUkB3U0M4FApyaHraT65ihJhDpQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyD0Se9E-JSIw1_QOfwDUuVAmYQSsNfJO98"></script>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/sweetalert/2.1.2/sweetalert.min.js" integrity="sha512-AA1Bzp5Q0K1KanKKmvN/4d3IRKVlv9PYgwFPvm32nPO6QS8yH1HO7LbgB1pgiOxPtfeg5zEn2ba64MUcqJx6CA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+
+    <style>
+        /* Basic styles for the card input form */
+        #payment-form {
+            max-width: 400px;
+            margin: 0 auto;
+            margin-top: 160px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .pf-header {
+            background: #377dff;
+            color: white;
+            border-top-left-radius: 8px;
+            border-top-right-radius: 8px;
+            font-weight: 600;
+            font-size: 16px;
+            border: 1px solid #377dff;
+        }
+
+        #card-element {
+            padding: 10px 12px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            background-color: #f9f9f9;
+            margin-bottom: 10px;
+        }
+
+        button {
+            background-color: #4CAF50;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+            button:hover {
+                background-color: #45a049;
+            }
+    </style>
+
+</head>
+<body>
+    <!-- Payment form -->
+    <form id="payment-form">
+        <div class="pf-header p-3">
+            Credit Card Details
+        </div>
+        <div class="p-3">
+            <div id="card-element"><!-- Stripe Elements will create the card input here --></div>
+            <button type="submit" class="btn btn-primary">Subscribe</button>
+        </div>
+
+    </form>
+
+    <script src="https://js.stripe.com/v3/"></script>
+    <script>
+
+        const style = {
+            base: {
+                color: "#32325d",
+                fontFamily: '"Helvetica Neue", Helvetica, sans-serif',
+                fontSmoothing: "antialiased",
+                fontSize: "16px",
+                "::placeholder": {
+                    color: "#aab7c4"
+                }
+            },
+            invalid: {
+                color: "#fa755a",
+                iconColor: "#fa755a"
+            }
+        };
+
+        const stripe = Stripe('pk_test_51NR9S5SHwMLetZw5cuZzdcPiMxPdKJIgUDAEiaDPM58A5yGefRpmaqYRWsLvWuoV0aDe4Nf2kDaCbufdxjNtR7pP00XYzCH5kS');
+        const elements = stripe.elements();
+        const cardElement = elements.create('card', { style: style });
+
+        cardElement.mount('#card-element');
+
+        const form = document.getElementById('payment-form');
+        form.addEventListener('submit', async (event) => {
+
+            debugger;
+
+            event.preventDefault();
+
+            // Create a payment method using Stripe Elements
+            const { paymentMethod, error } = await stripe.createPaymentMethod({
+                type: 'card',
+                card: cardElement,
+            });
+
+            if (error) {
+                console.error(error);
+                alert('Card validation failed. Please try again.');
+            } else {
+                // Send the payment method ID to your server for validation
+
+                $.ajax({
+                    url: "/Payment/ValidateCardDetails",
+                    method: "POST",
+                    data: {
+                        paymentMethodId: paymentMethod.id,
+                        companyId: localStorage.getItem("COMPANY_ID")
+                    },
+                    success: function (response) {
+                        debugger;
+                    },
+                    error: function (error) {
+                        debugger;
+                    }
+                })
+
+                //fetch('/Payment/ValidateCardDetails', {
+                //    method: 'POST',
+                //    headers: {
+                //        'Content-Type': 'application/json',
+                //    },
+                //    body: JSON.stringify({ paymentMethodId: paymentMethod.id }),
+                //})
+                //    .then(response => response.json())
+                //    .then(result => {
+                //        if (result.error) {
+                //            alert(result.error);
+                //        } else {
+                //            alert('Card validated successfully!');
+                //        }
+                //    });
+            }
+        });
+    </script>
+
+</body>
+</html>

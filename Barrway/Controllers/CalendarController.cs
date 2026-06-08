@@ -1,10 +1,12 @@
 ﻿using Barrway.DTO.BusinessModels;
 using Barrway.DTO.Common;
+using Barrway.DTO.UserAdminModels;
 using Barrway.Models;
 using Barrway.Security;
 using Barrway.Service.IRepository;
 using Barrway.Service.Repository;
 using Barrway.Utility.Common;
+using ClosedXML.Excel;
 using FormGeneratorDTOs.DTOs;
 using Newtonsoft.Json;
 using QRCoder;
@@ -23,6 +25,7 @@ using System.Web;
 using System.Web.Cors;
 using System.Web.Mvc;
 using System.Web.WebSockets;
+using Barrway.Resources;
 using static QRCoder.PayloadGenerator;
 
 namespace Barrway.Controllers
@@ -932,27 +935,27 @@ namespace Barrway.Controllers
 
                         if (createNewSchedule)
                         {
-                            var calendarCountCheckData = await businessUserService.GetSessionsForThisMonth(data.COMPANY_CODE, data.CALENDAR_CODE);
-                            var package = await businessUserService.GetCompanyActiveSubscriptionDetails(data.COMPANY_CODE, true);
+                            //var calendarCountCheckData = await businessUserService.GetSessionsForThisMonth(data.COMPANY_CODE, data.CALENDAR_CODE);
+                            var package = await businessUserService.GetCompanyActiveSubscriptionDetails(data.COMPANY_CODE, User.Identity.Name);
 
-                            if (!calendarCountCheckData.Status)
-                            {
-                                return Json(calendarCountCheckData);
-                            }
-                            else
-                            {
-                                DateTime PackageValidity = Convert.ToDateTime(calendarCountCheckData.Data["VALID_TILL"]?.ToString());
+                            //if (!calendarCountCheckData.Status)
+                            //{
+                            //    return Json(calendarCountCheckData);
+                            //}
+                            //else
+                            //{
+                            //    DateTime PackageValidity = Convert.ToDateTime(calendarCountCheckData.Data["VALID_TILL"]?.ToString());
 
-                                if (PackageValidity < Convert.ToDateTime(data.SCH_TO_DATE))
-                                {
-                                    data.SCH_TO_DATE = PackageValidity.ToString("yyyy-MM-dd");
-                                }
+                            //    if (PackageValidity < Convert.ToDateTime(data.SCH_TO_DATE))
+                            //    {
+                            //        data.SCH_TO_DATE = PackageValidity.ToString("yyyy-MM-dd");
+                            //    }
 
-                                if (Convert.ToInt32(calendarCountCheckData.Data["AVAILABLE_SESSIONS"]?.ToString()) < eventList.Count)
-                                {
-                                    return Json(new AddUpdateDelete() { Status = false, Message = $"You can only create {calendarCountCheckData.Data["AVAILABLE_SESSIONS"]?.ToString()} sessions for this month. Upgrade your plan to create all the sessions." });
-                                }
-                            }
+                            //    if (Convert.ToInt32(calendarCountCheckData.Data["AVAILABLE_SESSIONS"]?.ToString()) < eventList.Count && Convert.ToInt32(calendarCountCheckData.Data["ASSIGNED_SESSIONS"]?.ToString()) != -1)
+                            //    {
+                            //        return Json(new AddUpdateDelete() { Status = false, Message = $"You can only create {calendarCountCheckData.Data["AVAILABLE_SESSIONS"]?.ToString()} sessions for this month. Upgrade your plan to create all the sessions.", Code = (int)CodeList.REDIRECT_TO_SUBSCRIPTION });
+                            //    }
+                            //}
 
                             string formGroupKey = CustomMethods.CreateUUID();
 
@@ -970,7 +973,7 @@ namespace Barrway.Controllers
 
                         if (slotCheck.Status)
                         {
-                            return Json(new AddUpdateDelete() { Status = false, Data = slotCheck, Message = "Slots Overlaping!" });
+                            return Json(new AddUpdateDelete() { Status = false, Data = slotCheck, Message =Resource.Slots_overlapping });
                         }
 
                         data.SCH_SCHEDULE_TABLE = JsonConvert.SerializeObject(data.table).ToString();
@@ -999,27 +1002,27 @@ namespace Barrway.Controllers
 
                         if (createNewSchedule)
                         {
-                            var calendarCountCheckData = await businessUserService.GetSessionsForThisMonth(data.COMPANY_CODE, data.CALENDAR_CODE);
-                            var package = await businessUserService.GetCompanyActiveSubscriptionDetails(data.COMPANY_CODE, true);
+                            //var calendarCountCheckData = await businessUserService.GetSessionsForThisMonth(data.COMPANY_CODE, data.CALENDAR_CODE);
+                            var package = await businessUserService.GetCompanyActiveSubscriptionDetails(data.COMPANY_CODE, User.Identity.Name);
 
-                            if (!calendarCountCheckData.Status)
-                            {
-                                return Json(calendarCountCheckData);
-                            }
-                            else
-                            {
-                                DateTime PackageValidity = Convert.ToDateTime(calendarCountCheckData.Data["VALID_TILL"]?.ToString());
+                            //if (!calendarCountCheckData.Status)
+                            //{
+                            //    return Json(calendarCountCheckData);
+                            //}
+                            //else
+                            //{
+                            //    DateTime PackageValidity = Convert.ToDateTime(calendarCountCheckData.Data["VALID_TILL"]?.ToString());
 
-                                if (PackageValidity < Convert.ToDateTime(data.SCH_TO_DATE))
-                                {
-                                    data.SCH_TO_DATE = PackageValidity.ToString("yyyy-MM-dd");
-                                }
+                            //    if (PackageValidity < Convert.ToDateTime(data.SCH_TO_DATE))
+                            //    {
+                            //        data.SCH_TO_DATE = PackageValidity.ToString("yyyy-MM-dd");
+                            //    }
 
-                                if (Convert.ToInt32(calendarCountCheckData.Data["AVAILABLE_SESSIONS"]?.ToString()) == 0)
-                                {
-                                    return Json(new AddUpdateDelete() { Status = false, Message = "You have reached maximum limit of creating sessions for this month. Upgrade you plan to create more sessions." });
-                                }
-                            }
+                            //    if (Convert.ToInt32(calendarCountCheckData.Data["AVAILABLE_SESSIONS"]?.ToString()) == 0 && Convert.ToInt32(calendarCountCheckData.Data["ASSIGNED_SESSIONS"]?.ToString()) != -1)
+                            //    {
+                            //        return Json(new AddUpdateDelete() { Status = false, Message = "You have reached maximum limit of creating sessions for this month. Upgrade you plan to create more sessions.", Code = (int)CodeList.REDIRECT_TO_SUBSCRIPTION });
+                            //    }
+                            //}
 
                             string formGroupKey = CustomMethods.CreateUUID();
 
@@ -1041,6 +1044,119 @@ namespace Barrway.Controllers
             }
 
             return Json("Failed", JsonRequestBehavior.DenyGet);
+        }
+
+
+        [HttpPost]
+        public async Task<ActionResult> UploadScheduleAsync(HttpPostedFileBase file, string COMPANY_CODE, string CALENDAR_CODE)
+        {
+            if (file != null && file.ContentLength > 0)
+            {
+                if (file.FileName.EndsWith(".xlsx"))
+                {
+                    List<xlsEventModel> eventList = new List<xlsEventModel>();
+                    string SCH_FROM_DATE = "";
+                    string SCH_TO_DATE = "";
+                    using (var stream = new MemoryStream())
+                    {
+                        file.InputStream.CopyTo(stream);
+                        using (var workbook = new XLWorkbook(stream))
+                        {
+                            var worksheet = workbook.Worksheet(1); // Assuming the data is in the first worksheet
+                            var rows = worksheet.RowsUsed().Skip(1); // Skip header row
+                            int count = 0;
+                            foreach (var row in rows)
+                            {
+                                var excelData = new xlsEventModel
+                                {
+                                    SCH_ACTIVITY = row.Cell(1).GetValue<string>(),
+                                    SCH_RESOURCE = row.Cell(2).GetValue<string>(),
+                                    SCH_LOCATION = row.Cell(3).GetValue<string>(),
+                                    SCH_FROM_DATE = row.Cell(4).GetValue<string>(),
+                                    SCH_TO_DATE = row.Cell(5).GetValue<string>(),
+                                    SCH_DESCRIPTION = row.Cell(6).GetValue<string>()
+                                };
+                                if (count == 0)
+                                {
+                                    SCH_FROM_DATE = row.Cell(4).GetValue<string>();
+                                }
+                                SCH_TO_DATE = row.Cell(5).GetValue<string>();
+                                count++;
+                                eventList.Add(excelData);
+                            }
+
+                        }
+                    }
+                    var data = new SchedularFormModel
+                    {
+                        COMPANY_CODE = COMPANY_CODE,
+                        CALENDAR_CODE = CALENDAR_CODE,
+                        SCH_FROM_DATE = SCH_FROM_DATE,
+                        SCH_TO_DATE = SCH_TO_DATE,
+                        SCHEDULAR_TYPE = "INDIVIDUAL",
+                        SCH__NAME = "",
+                        SCH_LOCATION = "",
+                        SCH_ACTIVITY = "",
+                        SCH_RESOURCE = "",
+                        SCH_MEDIUM = "ZOOM",
+                        DURATION_FIELD = "",
+                        REST_PERIOD_BETWEEN_SESSION = "",
+                        MAXIMUM_NO_OF_PARTICIPANTS = "",
+                        SCH_DESCRIPTION = "",
+                        SCH_ALTERNATIVE_WEEK = "EVERY-WEEK",
+                        IF_SLOT_EXIST = "SKIP",
+                        IF_SLOT_DOES_NOT_EXIST = "INSERT",
+                        table = null,
+                        CREATION_TYPE = "AUTOMATIC"
+                    };
+
+                    if (data.SCH_FROM_DATE.Contains("/"))
+                    {
+                        var startObject = data.SCH_FROM_DATE.ToString().Split('/');
+                        data.SCH_FROM_DATE = Convert.ToDateTime(startObject[2] + "-" + startObject[1] + "-" + startObject[0]).ToString("yyyy-MM-dd");
+                    }
+
+                    if (data.SCH_TO_DATE.Contains("/"))
+                    {
+                        var endObject = data.SCH_TO_DATE.ToString().Split('/');
+                        data.SCH_TO_DATE = Convert.ToDateTime(endObject[2] + "-" + endObject[1] + "-" + endObject[0]).ToString("yyyy-MM-dd");
+                    }
+
+                    var calendarCountCheckData = await businessUserService.GetSessionsForThisMonth(data.COMPANY_CODE, data.CALENDAR_CODE);
+                    var package = await businessUserService.GetCompanyActiveSubscriptionDetails(data.COMPANY_CODE, User.Identity.Name);
+
+                    if (!calendarCountCheckData.Status)
+                    {
+                        return Json(calendarCountCheckData);
+                    }
+                    else
+                    {
+                        DateTime PackageValidity = Convert.ToDateTime(calendarCountCheckData.Data["VALID_TILL"]?.ToString());
+
+                        if (PackageValidity < Convert.ToDateTime(data.SCH_TO_DATE))
+                        {
+                            data.SCH_TO_DATE = PackageValidity.ToString("yyyy-MM-dd");
+                        }
+
+                        if (Convert.ToInt32(calendarCountCheckData.Data["AVAILABLE_SESSIONS"]?.ToString()) < eventList.Count && Convert.ToInt32(calendarCountCheckData.Data["ASSIGNED_SESSIONS"]?.ToString()) != -1)
+                        {
+                            return Json(new AddUpdateDelete() { Status = false, Message = $"{Resource.You_can_only_create}  {calendarCountCheckData.Data["AVAILABLE_SESSIONS"]?.ToString()} {Resource.sessions_for_this_month_Upgrade_your_plan_to_create_all_the_sessions}", Code = (int)CodeList.REDIRECT_TO_SUBSCRIPTION });
+                        }
+                    }
+                    string formGroupKey = CustomMethods.CreateUUID();
+                    var response = await businessUserService.AddSchedularForm(data, formGroupKey, UserIdentity.UserName);
+                    var executeResponse = await ExecuteSchedularForm(response.Data.Id.ToString(), response.Data.formGroupKey.ToString());
+                    return executeResponse;
+                }
+                else
+                {
+                    return Json(new { success = false, message = Resource.Please_upload_a_valid_Excel_file });
+                }
+            }
+            else
+            {
+                return Json(new { success = false, message = Resource.Please_upload_a_file });
+            }
         }
 
         [HttpPost]
@@ -1074,7 +1190,7 @@ namespace Barrway.Controllers
                 }
                 else
                 {
-                    return Json(new AddUpdateDelete() { Status = false, Message = "Can not copy this schedule" });
+                    return Json(new AddUpdateDelete() { Status = false, Message = Resource.Can_not_copy_this_schedule });
                 }
             }
             catch (Exception ex)
@@ -1106,6 +1222,17 @@ namespace Barrway.Controllers
                         }
 
                         SchedularFormModel data = JsonConvert.DeserializeObject<SchedularFormModel>(JsonConvert.SerializeObject(rawData));
+
+                        var sessionValidationCheck = await businessUserService.CheckSessionValidationForSchedular(data, chopIntoSessions);
+
+                        if (!sessionValidationCheck.Status)
+                        {
+                            string query = $@"delete from SCHEDULAR_FORM_1941 where Id = '{Id}'";
+
+                            var executeResponse = await sqlFunction.ExecuteSqlCommandQuery(query);
+
+                            return Json(sessionValidationCheck);
+                        }
 
                         if (data.SCHEDULAR_TYPE == "QUEUE_1")
                         {
@@ -1236,14 +1363,14 @@ namespace Barrway.Controllers
                             }
                             else
                             {
-                                return Json(new AddUpdateDelete() { Status = false, Message = "No Sessions Created. Session limit reached as per your plan. Upgrade your plan to create more sessions." }, JsonRequestBehavior.AllowGet);
+                                return Json(new AddUpdateDelete() { Status = false, Message = Resource.No_Sessions_Created_Session_limit_reached_as_per_your_plan_Upgrade_your_plan_to_create_more_sessions, Code = (int)CodeList.REDIRECT_TO_SUBSCRIPTION }, JsonRequestBehavior.AllowGet);
                             }
 
                         }
                         else if (data.SCHEDULAR_TYPE == "CALENDAR")
                         {
-                            var calendarCountCheckData = await businessUserService.GetSessionsForThisMonth(data.COMPANY_CODE, data.CALENDAR_CODE);
-                            var package = await businessUserService.GetCompanyActiveSubscriptionDetails(data.COMPANY_CODE, true);
+                            //var calendarCountCheckData = await businessUserService.GetSessionsForThisMonth(data.COMPANY_CODE, data.CALENDAR_CODE);
+                            var package = await businessUserService.GetCompanyActiveSubscriptionDetails(data.COMPANY_CODE, User.Identity.Name);
 
                             List<IDictionary<string, object>> serviceListRaw = (await businessUserService.GetServiceList(data.CALENDAR_CODE, data.COMPANY_CODE)).Data;
 
@@ -1255,6 +1382,13 @@ namespace Barrway.Controllers
                                 IsCourseEvent = ((!string.IsNullOrEmpty(serviceData["SERVICE_PAY_PER"]?.ToString()) && serviceData["SERVICE_PAY_PER"]?.ToString() == "COURSE") ? "Y" : "N");
                             }
 
+                            string max_cap = "";
+
+                            if (!string.IsNullOrEmpty(data.MAXIMUM_NO_OF_PARTICIPANTS))
+                            {
+                                max_cap = (Convert.ToDouble(data.MAXIMUM_NO_OF_PARTICIPANTS) == 0) ? "": data.MAXIMUM_NO_OF_PARTICIPANTS?.ToString();
+                            }
+                            
                             string script = "";
                             int eventCounter = 0;
                             bool caseBreak = false;
@@ -1268,12 +1402,6 @@ namespace Barrway.Controllers
 
                             while (dateTracker <= end)
                             {
-                                if (Convert.ToInt32(calendarCountCheckData.Data["AVAILABLE_SESSIONS"]?.ToString()) <= eventCounter)
-                                {
-                                    caseBreak = true;
-                                    break;
-                                }
-
                                 string SchedularFormId = Id;
                                 DateTime SlotStartTime = DateTimeUtility.Now();
                                 DateTime SlotEndTime = DateTimeUtility.Now();
@@ -1303,12 +1431,6 @@ namespace Barrway.Controllers
                                         var tempEndTime = SlotStartTime.AddMinutes(Duration);
                                         while (tempEndTime <= SlotEndTime)
                                         {
-                                            if (Convert.ToInt32(calendarCountCheckData.Data["AVAILABLE_SESSIONS"]?.ToString()) <= eventCounter)
-                                            {
-                                                caseBreak = true;
-                                                break;
-                                            }
-
                                             // Code to insert the slot
                                             CalendarFormModel eventData = new CalendarFormModel()
                                             {
@@ -1344,7 +1466,7 @@ namespace Barrway.Controllers
                                             string resourceId = data.SCH_RESOURCE;
 
                                             eventCounter++;
-                                            script += $@"declare @insertedEventId{slotCounter} int;  insert into CALENDAR_FORM_1935([IS_COURSE_EVENT]
+                                            script += $@"insert into CALENDAR_FORM_1935([IS_COURSE_EVENT]
                                                               ,[SCHEDULAR_FORM_ID]
                                                               ,[formGroupKey]
                                                               ,[formID]
@@ -1365,10 +1487,8 @@ namespace Barrway.Controllers
                                                               ,[activities]
                                                               ,[COMPANY_SUBSCRIPTION_ID]
                                                               ,[description]
-                                                              ,[created_at], [updated_at],[EVENT_TYPE])
-	                                                          values('{IsCourseEvent}', '{SchedularFormId}', '{formGroupKey}', {(int)FormSetting.CALENDAR_FORM}, 30314, '0', 0, 0, '0', (select (Max(formRecordOrder)+1) from CALENDAR_FORM_1935), '0', '{data.COMPANY_CODE}', '{data.CALENDAR_CODE}', 'Slot {slotCounter}', '{tempStartTime.ToString("yyyy-MM-ddTHH:mm:ss")}', '{tempEndTime.ToString("yyyy-MM-ddTHH:mm:ss")}', 'false', '{SQLUtility.TreatSingleQuoteForQuery(data.SCH_RESOURCE)}', '{SQLUtility.TreatSingleQuoteForQuery(data.SCH_ACTIVITY)}', '{package.Data["SUBS_ID"]?.ToString()}', '{SQLUtility.TreatSingleQuoteForQuery(data.SCH_DESCRIPTION)}', getDate(), getDate(),'SCHEDULE');
-
-                                                            SET @insertedEventId{slotCounter} = SCOPE_IDENTITY();
+                                                              ,[created_at], [updated_at], [EVENT_TYPE], [MAXIMUM_CAPACITY])
+	                                                          values('{IsCourseEvent}', '{SchedularFormId}', '{formGroupKey}', {(int)FormSetting.CALENDAR_FORM}, 30314, '0', 0, 0, '0', (select ISNULL(Max(formRecordOrder), 0) + 1 from CALENDAR_FORM_1935), '0', '{data.COMPANY_CODE}', '{data.CALENDAR_CODE}', 'Slot {slotCounter}', '{tempStartTime.ToString("yyyy-MM-ddTHH:mm:ss")}', '{tempEndTime.ToString("yyyy-MM-ddTHH:mm:ss")}', 'false', '{SQLUtility.TreatSingleQuoteForQuery(data.SCH_RESOURCE)}', '{SQLUtility.TreatSingleQuoteForQuery(data.SCH_ACTIVITY)}', '{package.Data["SUBS_ID"]?.ToString()}', '{SQLUtility.TreatSingleQuoteForQuery(data.SCH_DESCRIPTION)}', getDate(), getDate(),'SCHEDULE', '{max_cap}');
 
                                                             {referenceResourceEntry}                                                                    
 
@@ -1377,109 +1497,7 @@ namespace Barrway.Controllers
                                                             insert into form_calenderreferrence(formId, formgroupkey, currentFormType, referrenceFormId, referrenceId, referrenceFormTable, referrenceColumnName, resourceFormId, resourceId, created_by, created_at, updated_by, updated_at)
                                                             values({(int)FormSetting.CALENDAR_FORM}, '{formGroupKey}', 0, {(int)FormSetting.LOCATION_MASTER}, '{SQLUtility.TreatSingleQuoteForQuery(data.SCH_LOCATION)}', 'LOCATION_MASTER_1936', 'LOCATION_ADDRESS', {(int)FormSetting.CALENDAR_FORM}, '{SQLUtility.TreatSingleQuoteForQuery(data.SCH_LOCATION)}', '{(int)FormSetting.CreatedUser}', getDate(), '{(int)FormSetting.CreatedUser}', getDate())
                                                             
-
-                                                            declare @SlotId{slotCounter} int = (select top 1 cf.Id from CALENDAR_FORM_1935 cf
-                                                                join TRANSACTION_MASTER_1942 t on t.SLOT = cf.Id
-                                                                where cf.IS_COURSE_EVENT = 'Y' and activities = '{serviceId}'
-                                                                order by cf.created_at desc);
-
-                                                            if (@SlotId{slotCounter} is not null and @SlotId{slotCounter} != '')
-                                                            begin
-                                                                INSERT INTO [dbo].[TRANSACTION_MASTER_1942]
-                                                                           ([formGroupKey]
-                                                                           ,[formID]
-                                                                           ,[userID]
-                                                                           ,[Current_Status]
-                                                                           ,[cycle]
-                                                                           ,[MasterFormID]
-                                                                           ,[MasterFormRow]
-                                                                           ,[formRecordOrder]
-                                                                           ,[formRecordStatus]
-                                                                           ,[ApprovalStatus]
-                                                                           ,[text_1683717657815]
-                                                                           ,[created_at]
-                                                                           ,[updated_at]
-                                                                           ,[created_by]
-                                                                           ,[updated_by]
-                                                                           ,[SLOT]
-                                                                           ,[RESOURCE]
-                                                                           ,[ACTIVITY]
-                                                                           ,[STUDENT]
-                                                                           ,[REMARKS]
-                                                                           ,[FEES]
-                                                                           ,[FEES_1]
-                                                                           ,[FEES_2]
-                                                                           ,[FEES_LIST]
-                                                                           ,[ATTENDANCE]
-                                                                           ,[hidden_1683717028956]
-                                                                           ,[COMPANY_CODE]
-                                                                           ,[CALENDAR_CODE]
-                                                                           ,[resForm_2304]
-                                                                           ,[actFormID]
-                                                                           ,[parentID]
-                                                                           ,[seperatedFormIDs]
-                                                                           ,[seperatedTitles]
-                                                                           ,[seperatedIds]
-                                                                           ,[seperatedResFormIDs]
-                                                                           ,[seperatedResEntryIDs]
-                                                                           ,[seperatedResColValues]
-                                                                           ,[seperatedColorValues]
-                                                                           ,[USERTOKEN]
-                                                                           ,[ATTACHMENT_FROM_PARTICIPANTS]
-                                                                           ,[COMMENTS_FROM_PARTICIPANT]
-                                                                           ,[ATTACHMENT_FROM_STAFF]
-                                                                           ,[COMMENTS_FROM_STAFF]
-                                                                           ,[transaction_fees]
-                                                                           ,[ASSESSMENT_FILES]
-                                                                           ,[ASSESSMENT_FILES_LIST])
-                                                                     select '{formGroupKey}'
-                                                                      ,[formID]
-                                                                      ,[userID]
-                                                                      ,[Current_Status]
-                                                                      ,[cycle]
-                                                                      ,[MasterFormID]
-                                                                      ,[MasterFormRow]
-                                                                      ,[formRecordOrder]
-                                                                      ,[formRecordStatus]
-                                                                      ,[ApprovalStatus]
-                                                                      ,[text_1683717657815]
-                                                                      ,'{DateTimeUtility.Now().ToString("yyyy-MM-dd HH:mm")}'
-                                                                      ,'{DateTimeUtility.Now().ToString("yyyy-MM-dd HH:mm")}'
-                                                                      ,[created_by]
-                                                                      ,[updated_by]
-                                                                      ,(select @insertedEventId{slotCounter})
-                                                                      ,'{resourceId}'
-                                                                      ,[ACTIVITY]
-                                                                      ,[STUDENT]
-                                                                      ,[REMARKS]
-                                                                      ,[FEES]
-                                                                      ,[FEES_1]
-                                                                      ,[FEES_2]
-                                                                      ,[FEES_LIST]
-                                                                      ,'NOT-MARKED'
-                                                                      ,[hidden_1683717028956]
-                                                                      ,[COMPANY_CODE]
-                                                                      ,[CALENDAR_CODE]
-                                                                      ,[resForm_2304]
-                                                                      ,[actFormID]
-                                                                      ,[parentID]
-                                                                      ,[seperatedFormIDs]
-                                                                      ,[seperatedTitles]
-                                                                      ,[seperatedIds]
-                                                                      ,[seperatedResFormIDs]
-                                                                      ,[seperatedResEntryIDs]
-                                                                      ,[seperatedResColValues]
-                                                                      ,[seperatedColorValues]
-                                                                      ,[USERTOKEN]
-                                                                      ,[ATTACHMENT_FROM_PARTICIPANTS]
-                                                                      ,[COMMENTS_FROM_PARTICIPANT]
-                                                                      ,[ATTACHMENT_FROM_STAFF]
-                                                                      ,[COMMENTS_FROM_STAFF]
-                                                                      ,[transaction_fees]
-                                                                      ,[ASSESSMENT_FILES]
-                                                                      ,[ASSESSMENT_FILES_LIST]
-                                                                  FROM [dbo].[TRANSACTION_MASTER_1942] t where t.ACTIVITY = '{serviceId}' and t.SLOT = @SlotId{slotCounter};
-                                                            end";
+";
 
                                             tempStartTime = tempEndTime.AddMinutes(RestPeriod);
                                             tempEndTime = tempStartTime.AddMinutes(Duration);
@@ -1543,8 +1561,8 @@ namespace Barrway.Controllers
                                                               ,[activities]
                                                               ,[COMPANY_SUBSCRIPTION_ID]
                                                               ,[description]
-                                                              ,[created_at], [updated_at],[EVENT_TYPE]) 
-	                                                          values('{IsCourseEvent}', '{SchedularFormId}', '{formGroupKey}', {(int)FormSetting.CALENDAR_FORM}, 30314, '0', 0, 0, '0', (select (Max(formRecordOrder)+1) from CALENDAR_FORM_1935), '0', '{data.COMPANY_CODE}', '{data.CALENDAR_CODE}', 'Slot {slotCounter}', '{SlotStartTime.ToString("yyyy-MM-ddTHH:mm:ss")}', '{SlotEndTime.ToString("yyyy-MM-ddTHH:mm:ss")}', 'false', '{SQLUtility.TreatSingleQuoteForQuery(data.SCH_RESOURCE)}', '{SQLUtility.TreatSingleQuoteForQuery(data.SCH_ACTIVITY)}', '{package.Data["SUBS_ID"]?.ToString()}', '{SQLUtility.TreatSingleQuoteForQuery(data.SCH_DESCRIPTION)}', getDate(), getDate(),'SCHEDULE');
+                                                              ,[created_at], [updated_at],[EVENT_TYPE], [MAXIMUM_CAPACITY]) 
+	                                                          values('{IsCourseEvent}', '{SchedularFormId}', '{formGroupKey}', {(int)FormSetting.CALENDAR_FORM}, 30314, '0', 0, 0, '0', (select ISNULL(Max(formRecordOrder), 0) + 1 from CALENDAR_FORM_1935), '0', '{data.COMPANY_CODE}', '{data.CALENDAR_CODE}', 'Slot {slotCounter}', '{SlotStartTime.ToString("yyyy-MM-ddTHH:mm:ss")}', '{SlotEndTime.ToString("yyyy-MM-ddTHH:mm:ss")}', 'false', '{SQLUtility.TreatSingleQuoteForQuery(data.SCH_RESOURCE)}', '{SQLUtility.TreatSingleQuoteForQuery(data.SCH_ACTIVITY)}', '{package.Data["SUBS_ID"]?.ToString()}', '{SQLUtility.TreatSingleQuoteForQuery(data.SCH_DESCRIPTION)}', getDate(), getDate(),'SCHEDULE','{max_cap}');
 
                                                             {referenceResourceEntry}                                                                    
 
@@ -1602,11 +1620,11 @@ namespace Barrway.Controllers
                                     {
                                         if (eventCounter == 0)
                                         {
-                                            return Json(new AddUpdateDelete() { Status = false, Message = "No Sessions Created. Session limit reached as per your plan. Upgrade your plan to create more sessions." }, JsonRequestBehavior.AllowGet);
+                                            return Json(new AddUpdateDelete() { Status = false, Message = Resource.No_Sessions_Created_Session_limit_reached_as_per_your_plan_Upgrade_your_plan_to_create_more_sessions, Code = (int)CodeList.REDIRECT_TO_SUBSCRIPTION }, JsonRequestBehavior.AllowGet);
                                         }
                                         else
                                         {
-                                            return Json(new AddUpdateDelete() { Status = true, Message = eventCounter + " Sessions Created. Session limit reached as per your plan. Upgrade your plan to create more sessions." }, JsonRequestBehavior.AllowGet);
+                                            return Json(new AddUpdateDelete() { Status = true, Message = eventCounter + " "+ Resource.No_Sessions_Created_Session_limit_reached_as_per_your_plan_Upgrade_your_plan_to_create_more_sessions }, JsonRequestBehavior.AllowGet);
                                         }
                                     }
                                     else
@@ -1617,17 +1635,15 @@ namespace Barrway.Controllers
                             }
                             else
                             {
-                                return Json(new AddUpdateDelete() { Status = false, Message = "No Sessions Created. Session limit reached as per your plan. Upgrade your plan to create more sessions." }, JsonRequestBehavior.AllowGet);
+                                return Json(new AddUpdateDelete() { Status = false, Message = Resource.No_Sessions_Created_Session_limit_reached_as_per_your_plan_Upgrade_your_plan_to_create_more_sessions, Code = (int)CodeList.REDIRECT_TO_SUBSCRIPTION }, JsonRequestBehavior.AllowGet);
                             }
                         }
-                        else
+                        else // Individual
                         {
-                            var calendarCountCheckData = await businessUserService.GetSessionsForThisMonth(data.COMPANY_CODE, data.CALENDAR_CODE);
-                            var package = await businessUserService.GetCompanyActiveSubscriptionDetails(data.COMPANY_CODE, true);
+                            //var calendarCountCheckData = await businessUserService.GetSessionsForThisMonth(data.COMPANY_CODE, data.CALENDAR_CODE);
+                            var package = await businessUserService.GetCompanyActiveSubscriptionDetails(data.COMPANY_CODE, User.Identity.Name);
 
                             List<IDictionary<string, object>> serviceListRaw = (await businessUserService.GetServiceList(data.CALENDAR_CODE, data.COMPANY_CODE)).Data;
-
-                            
 
                             string script = "";
                             int eventCounter = 0;
@@ -1640,6 +1656,14 @@ namespace Barrway.Controllers
                             foreach (var item in eventList)
                             {
                                 var serviceData = serviceListRaw.FirstOrDefault(x => x["Id"]?.ToString() == item.SCH_ACTIVITY);
+                                
+                                string max_cap = "";
+
+                                if (!string.IsNullOrEmpty(data.MAXIMUM_NO_OF_PARTICIPANTS))
+                                {
+                                    max_cap = (Convert.ToDouble(data.MAXIMUM_NO_OF_PARTICIPANTS) == 0) ? "" : data.MAXIMUM_NO_OF_PARTICIPANTS?.ToString();
+                                }
+
                                 string IsCourseEvent = "N";
 
                                 if (!string.IsNullOrEmpty(item.SCH_ACTIVITY) && item.SCH_ACTIVITY != "-1")
@@ -1647,11 +1671,11 @@ namespace Barrway.Controllers
                                     IsCourseEvent = ((!string.IsNullOrEmpty(serviceData["SERVICE_PAY_PER"]?.ToString()) && serviceData["SERVICE_PAY_PER"]?.ToString() == "COURSE") ? "Y" : "N");
                                 }
 
-                                if (Convert.ToInt32(calendarCountCheckData.Data["AVAILABLE_SESSIONS"]?.ToString()) <= eventCounter)
-                                {
-                                    caseBreak = true;
-                                    break;
-                                }
+                                //if (Convert.ToInt32(calendarCountCheckData.Data["AVAILABLE_SESSIONS"]?.ToString()) <= eventCounter && Convert.ToInt32(calendarCountCheckData.Data["ASSIGNED_SESSIONS"]?.ToString()) != -1)
+                                //{
+                                //    caseBreak = true;
+                                //    break;
+                                //}
 
                                 string SchedularFormId = Id;
 
@@ -1710,8 +1734,8 @@ namespace Barrway.Controllers
                                                               ,[activities]
                                                               ,[COMPANY_SUBSCRIPTION_ID]
                                                               ,[description]
-                                                              ,[created_at], [updated_at],[EVENT_TYPE]) 
-	                                                          values('{IsCourseEvent}', '{SchedularFormId}', '{formGroupKey}', {(int)FormSetting.CALENDAR_FORM}, 30314, '0', 0, 0, '0', (select (Max(formRecordOrder)+1) from CALENDAR_FORM_1935), '0', '{data.COMPANY_CODE}', '{data.CALENDAR_CODE}', 'Slot {slotCounter}', '{item.SCH_FROM_DATE.ToString("yyyy-MM-ddTHH:mm:ss")}', '{item.SCH_TO_DATE.ToString("yyyy-MM-ddTHH:mm:ss")}', 'false', '{SQLUtility.TreatSingleQuoteForQuery(item.SCH_RESOURCE)}', '{SQLUtility.TreatSingleQuoteForQuery(data.SCH_ACTIVITY)}', '{package.Data["SUBS_ID"]?.ToString()}', '{SQLUtility.TreatSingleQuoteForQuery(item.SCH_DESCRIPTION)}', getDate(), getDate(),'SCHEDULE');
+                                                              ,[created_at], [updated_at],[EVENT_TYPE], [MAXIMUM_CAPACITY]) 
+	                                                          values('{IsCourseEvent}', '{SchedularFormId}', '{formGroupKey}', {(int)FormSetting.CALENDAR_FORM}, 30314, '0', 0, 0, '0', (select ISNULL(Max(formRecordOrder), 0) + 1 from CALENDAR_FORM_1935), '0', '{data.COMPANY_CODE}', '{data.CALENDAR_CODE}', 'Slot {slotCounter}', '{item.SCH_FROM_DATE.ToString("yyyy-MM-ddTHH:mm:ss")}', '{item.SCH_TO_DATE.ToString("yyyy-MM-ddTHH:mm:ss")}', 'false', '{SQLUtility.TreatSingleQuoteForQuery(item.SCH_RESOURCE)}', '{SQLUtility.TreatSingleQuoteForQuery(item.SCH_ACTIVITY)}', '{package.Data["SUBS_ID"]?.ToString()}', '{SQLUtility.TreatSingleQuoteForQuery(item.SCH_DESCRIPTION)}', getDate(), getDate(),'SCHEDULE', '{max_cap}');
 
                                                             {referenceResourceEntry}                                                                    
 
@@ -1733,29 +1757,29 @@ namespace Barrway.Controllers
                                     {
                                         if (eventCounter == 0)
                                         {
-                                            return Json(new AddUpdateDelete() { Status = false, Message = "No Sessions Created. Session limit reached as per your plan. Upgrade your plan to create more sessions." }, JsonRequestBehavior.AllowGet);
+                                            return Json(new AddUpdateDelete() { Status = false, Message = Resource.No_Sessions_Created_Session_limit_reached_as_per_your_plan_Upgrade_your_plan_to_create_more_sessions, Code = (int)CodeList.REDIRECT_TO_SUBSCRIPTION }, JsonRequestBehavior.AllowGet);
                                         }
                                         else
                                         {
-                                            return Json(new AddUpdateDelete() { Status = true, Message = eventCounter + " Sessions Created. Session limit reached as per your plan. Upgrade your plan to create more sessions." }, JsonRequestBehavior.AllowGet);
+                                            return Json(new AddUpdateDelete() { Status = true, Message = eventCounter + " "+ Resource.Sessions_Created_Session_limit_reached_as_per_your_plan_Upgrade_your_plan_to_create_more_sessions }, JsonRequestBehavior.AllowGet);
                                         }
                                     }
                                     else
                                     {
-                                        return Json(new AddUpdateDelete() { Status = true, Message = "Success" }, JsonRequestBehavior.AllowGet);
+                                        return Json(new AddUpdateDelete() { Status = true, Message = Resource.Success }, JsonRequestBehavior.AllowGet);
                                     }
                                 }
                             }
                             else
                             {
-                                return Json(new AddUpdateDelete() { Status = false, Message = "No Sessions Created. Session limit reached as per your plan. Upgrade your plan to create more sessions." }, JsonRequestBehavior.AllowGet);
+                                return Json(new AddUpdateDelete() { Status = false, Message = Resource.No_Sessions_Created_Session_limit_reached_as_per_your_plan_Upgrade_your_plan_to_create_more_sessions, Code = (int)CodeList.REDIRECT_TO_SUBSCRIPTION }, JsonRequestBehavior.AllowGet);
                             }
                         }
                     }
 
                 }
 
-                return Json(new AddUpdateDelete() { Status = true, Message = "Success" });
+                return Json(new AddUpdateDelete() { Status = true, Message = Resource.Success });
             }
             catch (Exception ex)
             {
@@ -1886,6 +1910,15 @@ namespace Barrway.Controllers
 
             //return View(pdfModel);
         }
+
+
+        #region check calendar event overlap issue in same resource
+        [HttpPost]
+        public async Task<ActionResult> CheckOverlapEventService(CheckOverlapEvent data)
+        {
+            return Json(await calendarService.CheckOverlapEventSameResource(data));
+        }
+        #endregion
 
     }
 
