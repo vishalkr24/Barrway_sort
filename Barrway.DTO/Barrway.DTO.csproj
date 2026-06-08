@@ -71,13 +71,18 @@
     <Compile Include="APIModels\Account\LoginViewModel.cs" />
     <Compile Include="APIModels\Account\UserClaimViewModel.cs" />
     <Compile Include="APIModels\Account\UserProfile.cs" />
+    <Compile Include="APIModels\Booking\CalendarPackageCheckRequestModel.cs" />
     <Compile Include="APIModels\Booking\CancelBookingModel.cs" />
     <Compile Include="APIModels\Booking\PaymentHistoryApiModel.cs" />
     <Compile Include="APIModels\Booking\SessionReview.cs" />
-    <Compile Include="APIModels\Calendar\CalendarFilterModel.cs" />
-    <Compile Include="APIModels\Calendar\CalendarRequestModel.cs" />
     <Compile Include="APIModels\Booking\MyBooking.cs" />
+    <Compile Include="APIModels\Calendar\CalendarFilterModel.cs" />
+    <Compile Include="APIModels\Calendar\CourseRequestModel.cs" />
+    <Compile Include="APIModels\Calendar\CourseEventViewModel.cs" />
+    <Compile Include="APIModels\Calendar\CalendarFormModel.cs" />
+    <Compile Include="APIModels\Calendar\CalendarRequestModel.cs" />
     <Compile Include="APIModels\Calendar\MyWalletClanderApiModel.cs" />
+    <Compile Include="APIModels\ChatModels - Copy\InboxModel.cs" />
     <Compile Include="APIModels\Company\ComapnyDetailsApi.cs" />
     <Compile Include="APIModels\Company\Company.cs" />
     <Compile Include="APIModels\Company\PhotoGalleryModel.cs" />
@@ -105,8 +110,12 @@
     <Compile Include="AuthViewModel\GoogleLoginViewModel.cs" />
     <Compile Include="AuthViewModel\PhoenSignUpViewModel.cs" />
     <Compile Include="AuthViewModel\UserToken.cs" />
+    <Compile Include="APIModels\ChatModels\InboxModel.cs" />
+    <Compile Include="BusinessModels\BusinessSubscriptionDashboardModel.cs" />
     <Compile Include="BusinessModels\CalendaLocationMasterModel.cs" />
+    <Compile Include="BusinessModels\CourseEventViewModel.cs" />
     <Compile Include="BusinessModels\IndividualEventModel.cs" />
+    <Compile Include="BusinessModels\SattlementCompanyModel.cs" />
     <Compile Include="BusinessModels\SessionReviewModel.cs" />
     <Compile Include="BusinessModels\TicketMasterModel.cs" />
     <Compile Include="BusinessModels\QueueSessionMappingModel.cs" />
@@ -175,6 +184,7 @@
     <Compile Include="PublicModels\PublicUserProfileModel.cs" />
     <Compile Include="PublicModels\TransactionMasterModel.cs" />
     <Compile Include="UserAdminModels\CalendarEnrollModel.cs" />
+    <Compile Include="UserAdminModels\CheckOverlapEvent.cs" />
     <Compile Include="UserAdminModels\EventDataListModel.cs" />
   </ItemGroup>
   <ItemGroup>

@@ -253,5 +253,73 @@ namespace Barrway.Utility.Common
             }
         }
 
+
+
+        //string CmpanyName = linkResult.Data["COMPANY_NAME"].Split('|')[0];
+        //string ServiceName = linkResult.Data["ServiceName"];
+        //string serviceProviderName = linkResult.Data["ServiceProviderName"];
+        //string Location = linkResult.Data["ServiceProviderName"];
+        //string statTime = linkResult.Data["start"];
+        //string Endtime = linkResult.Data["end"];
+
+
+
+
+        public static AddUpdateDelete sendBookingConfermationEmail( string prefferedLanguage,string UserEmail,string userName,string CmpanyName,string ServiceName,string serviceProviderName,string Location, string time,string calanderLink)
+        {
+            try
+            {
+                StringBuilder strBody = new StringBuilder();
+                
+                var baseUrl = string.Format("{0}://{1}/{2}", HttpContext.Current.Request.Url.Scheme, HttpContext.Current.Request.Url.Authority, $"/");
+                //string verficationlink = baseUrl + $"Account/VerifiyEmailaddress?username={userToken.USER_ID}&token={userToken.TOKEN}";
+               
+
+                string logourl = baseUrl + "assets/marketplace/image/logo.png";
+
+                string emailTemplate = "";                
+                if (prefferedLanguage =="English")
+                {
+                    using (StreamReader sr = new StreamReader(HttpContext.Current.Server.MapPath("~/EmailTemplates/BookingConfermationEmailTemplate_English.html")))
+                    {
+                        emailTemplate = sr.ReadToEnd();
+                    }
+                }
+                else
+                {
+                    using (StreamReader sr = new StreamReader(HttpContext.Current.Server.MapPath("~/EmailTemplates/BookingConfermationEmailTemplate_Chinese.html")))
+                    {
+                        emailTemplate = sr.ReadToEnd();
+                    }
+                }              
+
+                strBody.Append(emailTemplate);
+                strBody.Replace("<%FIRST_NAME%>", userName ?? "");               
+                strBody.Replace("<%Company_Name%>", CmpanyName ?? "");               
+                strBody.Replace("<%Service_Name%>", ServiceName ?? "");               
+                strBody.Replace("<%Service_Provider_Name%>", serviceProviderName ?? "");               
+                strBody.Replace("<%Location_Name%>", Location ?? "");               
+                strBody.Replace("<%Time%>", time ?? "");               
+                strBody.Replace("<%BASE_URL%>", baseUrl);
+                strBody.Replace("<%calanderLink%>", calanderLink);
+
+
+                var result = EmailNotification.SendEmailAsync(UserEmail, strBody.ToString(), "Booking confermation Mail");
+                if (result)
+                {
+                    return new AddUpdateDelete() { Status = true };
+                }
+                else
+                {
+                    return new AddUpdateDelete() { Status = false, Message = "Email send Failed" };
+                }
+
+            }
+            catch (Exception ex)
+            {
+                logger.Error(ex);
+                return new AddUpdateDelete() { Status = false, Message = ex.Message };
+            }
+        }
     }
 }

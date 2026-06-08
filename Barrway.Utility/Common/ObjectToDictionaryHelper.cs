@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
+using System.Reflection;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -40,4 +41,5 @@ namespace Barrway.Utility.Common
             throw new NullReferenceException("Unable to convert anonymous object to a dictionary. The source anonymous object is null.");
         }
     }
+
 }

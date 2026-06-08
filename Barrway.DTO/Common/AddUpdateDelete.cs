@@ -12,6 +12,7 @@ namespace Barrway.DTO.Common
         public string Message { get; set; }
         public bool Status { get; set; }
         public dynamic Data { get; set; }
+        public int Code { get; set; }
     }
 
     public class AddUpdateDeleteAPI
@@ -45,6 +46,7 @@ namespace Barrway.DTO.Common
         public string Message { get; set; }
         public bool Status { get; set; }
         public T Data { get; set; }
+        public int Code { get; set; }
     }
 
 
@@ -71,6 +73,7 @@ namespace Barrway.DTO.Common
         public string ASC { get; set; }
         public string CategoryId { get; set; }
         public string SubCategoryId { get; set; }
+        public string SubCategoryIds { get; set; }
 
     }
 

@@ -1,6 +1,6 @@
 
 ﻿using Barrway.DTO.APIModels.Calendar;
-
+using Barrway.DTO.APIModels.ChatModels;
 ﻿using Barrway.DTO.APIModels.Booking;
 
 using Barrway.DTO.APIModels.Company;
@@ -39,7 +39,7 @@ namespace Barrway.Service.IRepository
         Task<List<ServiceList>> GetCompanyServiceList(string code);
         Task<List<PhotoGalleryModel>> GetCompanyPhotoGallery(string code);
 
-        Task<List<IDictionary<string, object>>> GetEvents(CalendarRequestModel calendarRequest);
+        Task<List<IDictionary<string, object>>> GetEvents(CalendarRequestModel calendarRequest, string userName);
 
         
         Task<List<ModifiedMyBooking>> GetMyBookings(MyBookingApiModel model,string email, string Type, string EventId = null);
@@ -57,12 +57,20 @@ namespace Barrway.Service.IRepository
         Task<List<MyFavouriteCompany>> GetPaymentCompanyList(string userName);
 
         Task<List<object>> GetPaymentYearList(string userName);
+
+        Task<AddUpdateDelete> MarkPresent(string EventId, string UserName);
+
+        Task<AddUpdateDelete> GetCurrentPackageDetails(string UserId, string CompanyCode, string CalendarCode, string ServiceId, CommonTimeObject TimeRange);
+
+        Task<AddUpdateDelete> GetCompanyActiveSubscriptionDetails(string CompanyCode, bool IsCompanyId = false);
+
         Task<AddUpdateDeleteAPI> AddToFavoriteCalendar(FavoriteCalendarViewModel model, string UserId);
 
         Task<AddUpdateDelete> RemoveFavoriteCalendar(FavoriteCalendarViewModel model, string UserId);
 
         Task<FavouriteCalendarDetails> CalendarDtails(FavoriteCalendarViewModel model, string UserId);
-        Task<EventDetails> GetSingleEventDetails(string EventId);       
+        Task<EventDetails> GetSingleEventDetails(string EventId, string Username = null);
+        Task<AddUpdateDelete> GetCourseEvents(CourseRequestModel model, string userName);
         Task<ModifiedMyBooking> GetMyBookingsDetails(string email, string EventId = null);
 
         Task<UserProfile> GetUserProfileDetails(string UserId);
@@ -77,9 +85,10 @@ namespace Barrway.Service.IRepository
 
         Task<AddUpdateDelete> GetBookingsForThisMonth(string CompanyCode, string SlotId);
 
-        Task<List<IDictionary<string, object>>> GetUserEvents(UserEventsViewmodel model, string userEmail);
+        Task<List<IDictionary<string, object>>> GetUserEvents(UserEventsViewmodel model, string userName);
 
-        Task<AddUpdateDelete> GetCalendarFilters(int FilterType, string CompanyCode, string CalendarCode);
+        Task<AddUpdateDelete> GetCalendarFilters(string CompanyCode, string CalendarCode);
+        Task<AddUpdateDelete> getCalendarList(string CompanyCode);
 
         Task<AddUpdateDelete<BlogDetailModel>> GetBlogdetail(int BlogId);
 
@@ -92,9 +101,16 @@ namespace Barrway.Service.IRepository
 
         Task<AddUpdateDelete> UpdatePublicUserProfilePic(PublicAccountModel model);
 
-        Task<List<EventLIst>> GetCalnderEvents(CalendarEvents Request);
-
+        Task<List<EventList>> GetCalnderEvents(CalendarEvents Request);
         Task<AddUpdateDelete> GetcalanderDetails(FavoriteCalendarViewModel model);
+
+
+        #region course booking 
+        Task<AddUpdateDelete> GetLatestEventByServiceId(string ServiceId);
+        Task<AddUpdateDelete> EnrollCourse(CalendarEnrollModel model, bool isServiceType = false, string PaymentId = null);
+        Task<AddUpdateDelete> EnrollPublicUserForCalendar(CalendarEnrollModel model, bool isServiceType = false, string PaymentId = null);
+        #endregion
+
         #region
 
         Task<AddUpdateDelete> GetSingleCalendarPackage(string PackageId);
@@ -103,8 +119,23 @@ namespace Barrway.Service.IRepository
 
         Task<AddUpdateDelete> CreatePaymentHistory(PaymentHistoryModel model);
 
+        Task<AddUpdateDelete> GetSingleOrderDetails(string OrderNo);
+
         Task<AddUpdateDelete> CreateLedgerEntry(LedgerModel model);
         Task<AddUpdateDelete> CreateOrder(OrderModel model);
+
+        #endregion
+
+        Task<AddUpdateDelete> GetUserActiveSubscriptionDetails(string Username);
+        Task<AddUpdateDelete> GetCompanySuperUserByCompanyCode(string CompanyCode);
+        Task<AddUpdateDelete> GetBarrwayAdminAccount();
+
+
+        #region chat & Messaging
+
+        Task<AddUpdateDelete> CreateInbox(InboxModel model);
+
+        Task<AddUpdateDelete> GetInboxList(string Username);
 
         #endregion
 

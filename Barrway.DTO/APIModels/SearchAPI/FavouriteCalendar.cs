@@ -70,6 +70,8 @@ namespace Barrway.DTO.APIModels.SearchAPI
         public object SERVICE_CHARGE_BY { get; set; }
         public string IsFavourite { get; set; }
         public string ALLOW_OVERLAP { get; set; }
+        public Dictionary<string,object> SETUP_JSON { get; set; }
+        public string CALENDAR_CONFIG_CATEGORY { get; set; }
     }
 
 
@@ -173,6 +175,25 @@ namespace Barrway.DTO.APIModels.SearchAPI
         public string referrences_2 { get; set; }
         public string referrences_3 { get; set; }
         public int fees_1 { get; set; }
+
+        public string IsAlreadyBooked { get; set; }
+        public string OverlapBookingFlag { get; set; }
+        public string IsReviewable { get; set; }
+        public string ATTEND { get; set; }
+        public string TransactionId { get; set; }
+        public string NEED_ONLINE_PAYMENT { get; set; }
+        public string BOOKING_DEADLINE { get; set; }
+        public string DEADLINE_CROSSED { get; set; }
+
+        public string ServiceId { get; set; }
+        public string ServiceName { get; set; }
+        public string ServiceFormId { get; set; }
+        public string LocationId { get; set; }
+        public string LocationName { get; set; }
+        public string LocationFormId { get; set; }
+        public string ServiceProviderId { get; set; }
+        public string ServiceProviderName { get; set; }
+        public string ServiceProviderFormId { get; set; }
 
         public List<EventFormData> eventFormDatas { get; set; }
 

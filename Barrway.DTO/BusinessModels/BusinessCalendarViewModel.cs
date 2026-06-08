@@ -68,6 +68,7 @@ namespace Barrway.DTO.BusinessModels
         
         public string SLOT_DURATION_IN_MINS { get; set; }
         public string CALENDAR_USE_TYPE { get; set; }
+        public string CALENDAR_Image { get; set; }
 
     }
 
