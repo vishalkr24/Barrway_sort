@@ -3,7 +3,7 @@
 
     FormGeneratorApp.controller('NewSchedularFormController', function ($scope, $rootScope, $filter, $http, $location, $window, mainService, adminService, $state, $stateParams, DataService, $timeout, notifierService, CookiesPersistenceService, $ngBootbox, translationService) {
         checkLogin();
-
+        //alert("hh");
         var queueList = [];
         var sessionList = [];
         var createdCalendarCode = localStorage.getItem("CALENDAR_CODE");
@@ -23,7 +23,12 @@
         };
 
         $scope.init = function () {
-
+            $scope.isCopyOperation = false;
+            if ($stateParams.operation && $stateParams.operation.toString() == "copy") {
+               
+                $scope.isCopyOperation = true;
+                
+            }
             $scope.scheduleList = {
                 "Mon": [],
                 "Tue": [],
@@ -33,7 +38,7 @@
                 "Sat": [],
                 "Sun": []
             };
-            
+
             $scope.scheduleEventsList = [];
 
             $scope.serviceDetails = null;
@@ -98,9 +103,15 @@
                         $("#SCH_LOCATION").val($scope.ScheduleData.SCH_LOCATION)
                         $("#SCH_ACTIVITY").val($scope.ScheduleData.SCH_ACTIVITY)
                         $("#SCH_RESOURCE").val($scope.ScheduleData.SCH_RESOURCE)
-
-                        $("#SCH_FROM_DATE").val($scope.ScheduleData.SCH_FROM_DATE)
-                        $("#SCH_TO_DATE").val($scope.ScheduleData.SCH_TO_DATE)
+                        if (!$scope.isCopyOperation) {
+                            $("#SCH_FROM_DATE").val($scope.ScheduleData.SCH_FROM_DATE);
+                           
+                            $("#SCH_TO_DATE").val($scope.ScheduleData.SCH_TO_DATE);
+                        } else {
+                            $('#SCH_FROM_DATE').focus();
+                            $scope.validateSchedularForm();
+                        }
+                        
 
                         $("#SCH_SESSION_DURATION").val($scope.ScheduleData.DURATION_FIELD)
                         $("#SCH_REST_PERIOD").val($scope.ScheduleData.REST_PERIOD_BETWEEN_SESSION)
@@ -238,12 +249,12 @@
             $("#elements-row-" + abbr).append(`<div class="schedular-element form-element"  data-element-id="SCH_${id}">
                                         <div>
                                             ${(abbr == "Mon") ? "<b>From</b>" : ""}
-                                            <input type="time" class="form-control" name="form-time-input" data-input-day="${abbr}" value="${startTime}" data-input-type="start" data-input-id="${id}" />
+                                            <input type="time" class="form-control" id="schedular_From_${abbr}"  onchange="angular.element(this).scope().SetFromtime('${abbr}')"   name="form-time-input" data-input-day="${abbr}" value="${startTime}" data-input-type="start" data-input-id="${id}" />
                                         </div>
                                         <div> <b>--</b> </div>
                                         <div>
                                             ${(abbr == "Mon") ? "<b>To</b>" : ""}
-                                            <input type="time" class="form-control" name="form-time-input" data-input-day="${abbr}" value="${endTime}" data-input-type="end" data-input-id="${id}" />
+                                            <input type="time" class="form-control" id="schedular_To_${abbr}" name="form-time-input" data-input-day="${abbr}" value="${endTime}" data-input-type="end" data-input-id="${id}" />
                                         </div>
                                         <div class="delete-element">
                                             <button class="btn btn-primary" onclick="angular.element(this).scope().deleteFormElement('${abbr}', ${id})"><i class="fa fa-times" aria-hidden="true"></i></button>
@@ -252,15 +263,13 @@
         }
 
         $scope.executeScheduleList = function () {
-
             let dayList = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-
             dayList.forEach(abbr => {
                 $scope.scheduleList[abbr].forEach(evt => {
                     $("#elements-row-" + abbr).append(`<div class="schedular-element form-element"  data-element-id="SCH_${evt.Id}">
                                         <div>
                                             ${(abbr == "Mon") ? "<b>From</b>" : ""}
-                                            <input type="time" class="form-control" name="form-time-input" data-input-day="${abbr}" value="${evt.start}" data-input-type="start" data-input-id="${evt.Id}" />
+                                            <input type="time" class="form-control" name="form-time-input"  data-input-day="${abbr}" value="${evt.start}" data-input-type="start" data-input-id="${evt.Id}" />
                                         </div>
                                         <div> <b>--</b> </div>
                                         <div>
@@ -290,7 +299,27 @@
             $("#elements-row-" + abbr + " .form-element[data-element-id=SCH_" + id + "]").remove();
 
         }
-        
+
+        $scope.SetFromtime = function (abbr) {
+
+            if ($scope.serviceDetails != null) {
+                var fromTime = $("#schedular_From_" + abbr).val();
+                var min = $scope.serviceDetails.DURATION_FIELD;
+                let endTime = moment(fromTime, "HH:mm").add(min, 'minutes').format("HH:mm");
+                $("#schedular_To_" + abbr).val(endTime);
+                $scope.scheduleList[abbr].find(x => x.Id == 1)['end'] = endTime;
+                $scope.scheduleList[abbr].find(x => x.Id == 1).IsOverlapped = false;
+
+            }
+            else {
+                alert("Please select Course / Service !");
+
+            }
+
+        }
+
+
+
         function getMaxId(abbr) {
             $scope.scheduleList[abbr];
 
@@ -304,7 +333,9 @@
 
             return parseInt(maxValue) + 1;
         }
-        
+
+
+
         $scope.validateSchedularForm = function () {
             let finalStatus = true;
 
@@ -355,8 +386,7 @@
             return finalStatus
         }
 
-        $(document).on("change", "input[name=form-time-input]", function () {
-            debugger;
+        $(document).on("change", "input[name=form-time-input]", function () {           
             let type = $(this).attr("data-input-type");
             let id = $(this).attr("data-input-id");
             let day = $(this).attr("data-input-day");
@@ -411,15 +441,25 @@
                 } else {
                     data.SCHEDULAR_TYPE = "CALENDAR";
                 }
-
-                adminService.postAsync(((isCopy) ? '/Calendar/CopyToNewSchedule' : '/Calendar/AddSchedule/' ), { dataList: [data] }).then(function (res) {
+                $rootScope.$emit("ShowLoading");
+                $('#final-submit-button').prop('disabled', true);
+             
+               
+                adminService.postAsync(((isCopy) ? '/Calendar/CopyToNewSchedule' : '/Calendar/AddSchedule/'), { dataList: [data] }).then(function (res) {
                     if (!res.data.Status) {
+                        $rootScope.$emit("HideLoading");
+                        $('#final-submit-button').prop('disabled', false);
                         swal({
                             icon: "error",
                             title: "Error",
                             text: res.data.Message
                         }).then(function () {
                             debugger;
+
+                            if (res.data.Code == 1001) {
+                                window.location.href = '/BusinessAdmin/SubscriptionPlan';
+                            }
+
                             if (res.data.Message == "Slots Overlaping!") {
                                 let arr = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
@@ -446,14 +486,19 @@
                             $scope.SchedularId = 0;
                             window.location.replace("/calendar/index#/calender/2305");
                         })
-                        
+                        $rootScope.$emit("HideLoading");
+                        $('#final-submit-button').prop('disabled', false);
                         //window.location.reload();
                     }
 
                 }, function (err) {
+                    $rootScope.$emit("HideLoading");
+                    $('#final-submit-button').prop('disabled', false);
                     alert("something went wrong!!");
                 });
             } else {
+                $rootScope.$emit("HideLoading");
+                $('#final-submit-button').prop('disabled', false);
                 alert("Please recheck the form");
             }
 
@@ -478,7 +523,7 @@
                                 title: "Error",
                                 text: res.data.Message
                             }).then(function () {
-                                
+
                             });
 
                         } else {
@@ -497,7 +542,7 @@
                 }
             })
 
-            
+
         }
 
         $scope.copyToNewSchedule = function () {
@@ -511,12 +556,18 @@
                 }
             }).then(function (check) {
                 if (check) {
-                    $scope.saveSchedularForm(true);
+                    $state.go("schedular_form_copy", { Id: $stateParams.Id, operation:"copy" });
                 }
             })
 
 
         }
+
+
+
+        //
+
+
 
         $(document).on("change", "#exampleFormControlSelect1", function () {
             addQueueRow();
@@ -580,6 +631,9 @@
         function bindSessionSchedule() {
 
         }
+
+
+
 
         $scope.AddQueueSession = function () {
             debugger;
@@ -864,6 +918,7 @@
 
         $scope.createSessions = function (day = null) {
 
+            debugger;
             if ($scope.serviceDetails != null && !(localStorage.getItem("CALENDAR_CATEGORY_ID") == "2" && localStorage.getItem("CALENDAR_TYPE") == "3") && !(localStorage.getItem("CALENDAR_CATEGORY_ID") == "2" && localStorage.getItem("CALENDAR_TYPE") == "1")) {
                 let tempList = $scope.scheduleList[day];
 
@@ -873,11 +928,11 @@
                         let endTime = moment(startTime, "HH:mm").add($scope.serviceDetails.DURATION_FIELD, 'minutes').format("HH:mm");
                         $scope.addFormElement(day, startTime, endTime);
                     } else {
-                        notifierService.notifyMessage("error", "Limit Reached!", "Can not add more than 5 slots.")
+                        notifierService.notifyMessage("error", "Limit Reached!", "Can not add more than 5 slots.");
                         return false;
                     }
                 } else {
-                    notifierService.notifyMessage("error", "Warning", "Add start and end time of previous slot.")
+                    notifierService.notifyMessage("error", "Warning", "Add start and end time of previous slot.");
                     return false;
                 }
             } else {
@@ -1058,6 +1113,8 @@
 
         }
 
+
+
         $scope.removeFiles = function (index) {
 
             if (!confirm("Are you sure delete this file?")) {
@@ -1091,6 +1148,7 @@
         }
 
         $scope.init();
+
     });
 
     FormGeneratorApp.controller('NewIndividualSchedularFormController', function ($scope, $rootScope, $filter, $http, $location, $window, mainService, adminService, $state, $stateParams, DataService, $timeout, notifierService, CookiesPersistenceService, $ngBootbox, translationService) {
@@ -1116,7 +1174,7 @@
         };
 
         $scope.init = function () {
-            
+
 
             $scope.scheduleEventsList = [];
 
@@ -1150,7 +1208,7 @@
                 $scope.CalendarData = getSingleCalendar(localStorage.getItem("CALENDAR_CODE"));
                 $scope.ConfigData = JSON.parse(getScheduleTypeJson());
                 $scope.BindView();
-                
+
                 $scope.isEdit = false;
                 debugger;
                 if ($stateParams.Id != null && $stateParams.Id != "" && $stateParams.Id != 0) {
@@ -1207,17 +1265,17 @@
         };
 
         $scope.AddScheduleEvent = function () {
-
+            debugger;
             let Id = getMaxIdScheduleEventsList();
-            
-            let dataModel = angular.copy ($scope.scheduleEventModel);
+
+            let dataModel = angular.copy($scope.scheduleEventModel);
 
             dataModel.Id = Id;
 
             $scope.scheduleEventsList.push(dataModel);
 
             $scope.BindView();
-            
+
         }
 
         $scope.scheduleEventModel = {
@@ -1291,7 +1349,7 @@
             $scope.$apply();
 
         }
-        
+
         $scope.executeScheduleList = function () {
 
             let dayList = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
@@ -1318,7 +1376,7 @@
 
 
         }
-        
+
         $scope.validateSchedularForm = function () {
             let finalStatus = true;
 
@@ -1352,15 +1410,15 @@
                 } else {
                     $("#SCH_TO_DATE_ERROR-" + sch_event.Id).hide();
                 }
-                
+
             });
-            
+
 
             return finalStatus
         }
-        
+
         $scope.saveSchedularForm = function (isCopy = false) {
-            
+
             var temp = angular.copy($scope.scheduleEventsList);
 
             temp.forEach(x => {
@@ -1382,7 +1440,7 @@
                 MAXIMUM_NO_OF_PARTICIPANTS: "",
                 SCH_DESCRIPTION: "",
                 SCH_FROM_DATE: moment($scope.scheduleEventsList[0].SCH_FROM_DATE).format("YYYY-MM-DD HH:mm"),
-                SCH_TO_DATE: moment($scope.scheduleEventsList[$scope.scheduleEventsList.length-1].SCH_TO_DATE).format("YYYY-MM-DD HH:mm"),
+                SCH_TO_DATE: moment($scope.scheduleEventsList[$scope.scheduleEventsList.length - 1].SCH_TO_DATE).format("YYYY-MM-DD HH:mm"),
                 SCH_ALTERNATIVE_WEEK: "EVERY-WEEK",
                 IF_SLOT_EXIST: "SKIP",
                 IF_SLOT_DOES_NOT_EXIST: "INSERT",
@@ -1447,9 +1505,31 @@
 
 
         }
-        
-        
-        
+
+
+        $scope.UploadSchedular = function () {
+
+            var formData = new FormData();
+            formData.append('file', $('#ScheduleUpload')[0].files[0]);
+            formData.append('COMPANY_CODE', localStorage.getItem("COMPANY_CODE"));
+            formData.append('CALENDAR_CODE', localStorage.getItem("CALENDAR_CODE"));
+            $.ajax({
+                url: 'Calendar/UploadSchedule',
+                type: 'POST',
+                data: formData,
+                processData: false,
+                contentType: false,
+                success: function (response) {
+
+                },
+                error: function (xhr, status, error) {
+                    $('#uploadStatus').text('Error: ' + error);
+                }
+            });
+
+        }
+
+
         // add file upload code 02-04-24 developer deepak
 
         $scope.validateForm = function (_fileInput, isrequired = false, isEvent = false) {
@@ -1487,7 +1567,7 @@
             fileError.textContent = '';
             return true;
         }
-        
+
         $scope.init();
     });
 

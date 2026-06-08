@@ -272,46 +272,78 @@ function setCalendarCommonCategory() {
 
 function setCountryData() {
     var data = getCountryMaster();
-
-    console.log(data);
-
     $("#COUNTRY_ID").empty();
     $("#COUNTRY_ID").append(`<option value="-1" selected disabled>Select a Country</option>`);
-
+    var defaultValue=0;
     if (data.Status == "true" || data.Status == true) {
         for (var i = 0; i < data.Data.length; i++) {
 
+            if (data.Data[i].Is_default_co == "Y") {
+                defaultValue = data.Data[i].Id;
+            }
+
             $("#COUNTRY_ID").append(`<option value="${data.Data[i].Id}">${data.Data[i].COUNTRY_NAME}</option>`);
         }
+
+        if (defaultValue > 0) {
+
+            $("#COUNTRY_ID").val(defaultValue);
+            bindCityData(defaultValue);
+        }
+
     }
 }
 
 function bindCityData(countryId) {
     var data = getCityMaster(countryId);
 
-    console.log(data);
+    console.log(data, "bindCityData");
 
     $("#CITY_ID").empty();
     $("#CITY_ID").append(`<option value="-1" selected disabled>Select a City</option>`);
-
+    var defaultValue = 0;
     if (data.Status == "true" || data.Status == true) {
         for (var i = 0; i < data.Data.length; i++) {
+
+            //
+            if (data.Data[i].Is_default_city == "Y") {
+                defaultValue = data.Data[i].Id;
+            }
+
+
             $("#CITY_ID").append(`<option value="${data.Data[i].Id}">${data.Data[i].CITY_NAME}</option>`);
         }
+
+        if (defaultValue > 0) {
+            $("#CITY_ID").val(defaultValue);
+            bindDistrictData(defaultValue);
+        }
+
     }
 }
 
 function bindDistrictData(cityId) {
     var data = getDistrictMaster(cityId);
 
-    console.log(data);
+    console.log(data,"bindDistrictData");
 
     $("#DISTRICT_ID").empty();
     $("#DISTRICT_ID").append(`<option value="-1" selected disabled>Select a District</option>`);
-
+    var defaultValue = 0;
     if (data.Status == "true" || data.Status == true) {
         for (var i = 0; i < data.Data.length; i++) {
+
+            //Is_default_dist
+            if (data.Data[i].Is_default_dist == "Y") {
+                defaultValue = data.Data[i].Id;
+            }
+
             $("#DISTRICT_ID").append(`<option value="${data.Data[i].Id}">${data.Data[i].DISTRICT_NAME}</option>`);
+        }
+
+        if (defaultValue > 0) {
+            $("#DISTRICT_ID").val(defaultValue);
+           
         }
     }
 }

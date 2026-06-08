@@ -14,6 +14,7 @@ namespace Barrway.Service.IRepository
 {
     public interface IBusinessUserService
     {
+        Task<AddUpdateDelete> GetBarrwayAdminAccount();
 
         #region Business Webiste
         Task<AddUpdateDelete> AddBusinessAssignedUser(BusinessAssignedUsersModel model);
@@ -109,26 +110,33 @@ namespace Barrway.Service.IRepository
 
         #region Company Suscription
 
-        Task<AddUpdateDelete> GetAllSubscriptionPlansForBusiness();
+        Task<AddUpdateDelete> GetAllSubscriptionPlansForBusiness(string Username);
 
         Task<AddUpdateDelete> GetCompanyPaymentHistory(GenerateDynamicFormData data, string CompanyId);
 
-        Task<AddUpdateDelete> GetCompanyFreeSubscriptionDetails(string CompanyId);
+        //Task<AddUpdateDelete> GetCompanyFreeSubscriptionDetails(string CompanyId);
 
         Task<AddUpdateDelete> GetFreeCompanyPackage();
 
-        Task<AddUpdateDelete> GetCompanyActiveSubscriptionDetails(string Id, bool isCompanyCode = false);
+        Task<AddUpdateDelete> GetCompanySuperUserByCompanyCode(string CompanyCode);
+
+        Task<AddUpdateDelete> GetUserActiveSubscriptionDetails(string Username);
+
+        Task<AddUpdateDelete> GetCompanyActiveSubscriptionDetails(string CompanyCode, bool IsCompanyId = false);
 
         Task<AddUpdateDelete> GetSessionsForThisMonth(string CompanyCode, string CalendarCode);
+        
+        Task<AddUpdateDelete> GetSessionsForAllSubscriptionMonth(string CompanyCode, string CalendarCode);
+
+        Task<AddUpdateDelete> CheckSessionValidationForSchedular(SchedularFormModel model, bool chopIntoSessions = false);
 
         Task<AddUpdateDelete> GetSessionsForThisMonthCalendarWise(string CompanyCode);
 
-        Task<AddUpdateDelete> CheckCreditLimit(string CompanyCode);
-
         Task<AddUpdateDelete> GetBookingsForThisMonth(string CompanyCode, string SlotId);
 
+        Task<AddUpdateDelete> CheckValidationsForSubscription(string packageId, string Username, string UserId);
 
-        Task<AddUpdateDelete> AddCompanySubscriptionDetails(CompanySubscriptionDetailsModel model);
+        Task<AddUpdateDelete> GetSingleBusinessOrder(string OrderNo);
 
         #endregion
 
@@ -160,5 +168,8 @@ namespace Barrway.Service.IRepository
 
         Task<AddUpdateDelete> GetCompanyServiceList(string CompanyCode);
         Task<bool> CheckAddtionalFormUserEntry(int formId, int createdId, string companyCode);
+
+        Task<bool> IsDuplicateCompanyNameEnglish(string companyName);
+        Task<bool> IsDuplicateCompanyNameChines(string companyName);
     }
 }

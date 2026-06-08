@@ -9865,24 +9865,46 @@
             var service = $scope.createEventDetails.dropdownList.find(x => x.formId == formid);
             var current_tab = $('#tabs .ui-tabs-panel:eq(' + $("#tabs").tabs("option", "active") + ')').attr('id');
             if (current_tab == "vertical-resource-view") {
-                if (service.formTitle && service.formTitle.toLowerCase().contains("service")) {
+                if (service.formTitle && service.formTitle.toLowerCase().trim() == "service") {
                     var value = $(`[data-id="dropdwn_${formid}"]`).val();
                     if (value && isNumber(value)) {
                         var data = service.dropdownListData.formDataList.find(x => x.id == value);
-                        if (data['DURATION_FIELD'] && isNumber(data['DURATION_FIELD'])) {
+                        
+                        if (data['DURATION_FIELD'] && data["REST_PERIOD_BETWEEN_SESSION"] && isNumber(data['DURATION_FIELD']) && isNumber(data['REST_PERIOD_BETWEEN_SESSION'])) {
+                            $scope.sduration = data['DURATION_FIELD'];
+                            $scope.rest_period = data['REST_PERIOD_BETWEEN_SESSION'];
+                            var duration = data['DURATION_FIELD'];
+                            var rest_period = data['REST_PERIOD_BETWEEN_SESSION'];
+                            //duration = (parseInt(duration) + parseInt(rest_period)).toString();
+
+
+                            $scope.createEventDetails.start = moment($scope.createEventDetails.start, "YYYY/MM/DD HH:mm").add(rest_period, 'minutes').format("YYYY/MM/DD HH:mm");
+                            $scope.createEventDetails.startTime = moment($scope.createEventDetails.start).format("HH:mm");
+                            $scope.createEventDetails.startTimeFormat = moment($scope.createEventDetails.start).format("hh:mm A");
+                            $('#createEventDetails_startTime').val(moment($scope.createEventDetails.start).format("HH:mm"));
+
+                            $scope.createEventDetails.end = moment($scope.createEventDetails.start, "YYYY/MM/DD HH:mm").add(duration, 'minutes').format("YYYY/MM/DD HH:mm");
+                            $scope.createEventDetails.endTime = moment($scope.createEventDetails.end).format("HH:mm");
+                            $scope.createEventDetails.endTimeFormat = moment($scope.createEventDetails.end).format("hh:mm A");
+                            $('#createEventDetails_endTime').val(moment($scope.createEventDetails.end).format("HH:mm"));
+
+                        }
+                        else if (data['DURATION_FIELD'] && isNumber(data['DURATION_FIELD'])) {
+                            $scope.rest_period = "";
                             $scope.sduration = data['DURATION_FIELD'];
                             var duration = data['DURATION_FIELD'];
                             $scope.createEventDetails.end = moment($scope.createEventDetails.start, "YYYY/MM/DD HH:mm").add(duration, 'minutes').format("YYYY/MM/DD HH:mm");
                             $scope.createEventDetails.endTime = moment($scope.createEventDetails.end).format("HH:mm");
-                            $scope.createEventDetails.endTimeFormat = moment($scope.createEventDetails.end).format("HH:mm A");
+                            $scope.createEventDetails.endTimeFormat = moment($scope.createEventDetails.end).format("hh:mm A");
                             $('#createEventDetails_endTime').val(moment($scope.createEventDetails.end).format("HH:mm"));
                             
                         } else {
-                            $scope.sduration ="";
+                            $scope.sduration = "";
+                            $scope.rest_period = "";
                         }
                     } else {
                         $scope.sduration = "";
-
+                        $scope.rest_period = "";
                     }
                 }
             }
@@ -18426,12 +18448,12 @@
                 $("#USER_ID_ERROR").hide();
             }
 
-            if (data.USER_PASSWORD.length < 6 || data.USER_PASSWORD.length > 12) {
-                check = false;
-                $("#USER_PASSWORD_ERROR").show();
-            } else {
-                $("#USER_PASSWORD_ERROR").hide();
-            }
+            //if (data.USER_PASSWORD.length < 6 || data.USER_PASSWORD.length > 12) {
+            //    check = false;
+            //    $("#USER_PASSWORD_ERROR").show();
+            //} else {
+            //    $("#USER_PASSWORD_ERROR").hide();
+            //}
 
             if (data.NICK_NAME == "") {
                 check = false;

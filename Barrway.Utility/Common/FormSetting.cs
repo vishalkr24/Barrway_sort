@@ -71,6 +71,7 @@ namespace Barrway.Utility.Common
         BUSINESS_USER = 1,
         PUBLIC_USER = 2,
         SUPERADMIN_USER = 3,
-        GENERAL_USER = 4
+        GENERAL_USER = 4,
+        GUEST_USER= 5
     }
 }
