@@ -1,7 +1,7 @@
 ﻿function getSingleUserDetailsByUserId() {
     var data;
     $.ajax({
-        url: "/UserAdmin/GetSingleUserByUserId/",
+        url: "/BusinessAdmin/GetSingleUserByCustomUserId/",
         data: {
             UserId: $("#userIdHidden").val()
         },
@@ -72,9 +72,9 @@ function getUserCoinBalanceByCalendar(companyCode, calendarCode) {
 function getSingleUserDetailsByParticipantId(participantId) {
     var data;
     $.ajax({
-        url: "/BusinessAdmin/GetBusinessAccountWebsite/",
+        url: "/BusinessAdmin/GetSingleUserByUserId/",
         data: {
-            ParticipantId: participantId
+            UserId: participantId
         },
         async: false,
         type: "GET",
@@ -84,6 +84,6 @@ function getSingleUserDetailsByParticipantId(participantId) {
         error: function (errorResponse) {
             data = null;
         }
-    })
+    });
     return data;
 }

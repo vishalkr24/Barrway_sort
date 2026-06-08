@@ -1,0 +1,50 @@
+﻿@model Barrway.DTO.BusinessModels.BusinessCompanyViewModel
+<style>
+    .card-pakage {
+        width: 100%;
+        float: left;
+        padding: 15px;
+        border: 2px solid #3FBFC7;
+        border-radius: 10px;
+        margin-bottom: 24px;
+    }
+</style>
+<div class="py-5">
+    <div class="container">
+
+        @if (Model.CompanyPackage != null && Model.CompanyPackage.Count() > 0)
+        {
+            foreach (var item in Model.CompanyPackage.GroupBy(x => x.CALENDAR_CODE))
+            {
+                <div class="row hidden-md-up">
+                    @foreach (var item2 in item)
+                    {
+                        <div class="col-md-4">
+                            <div class="card card-pakage">
+                                <div class="card-block">
+                                    <h4 class="card-title">Calander : @item2.CALENDAR_NAME</h4>
+                                    @*<h4 class="card-title">Calander : @item.CALENDAR_CODE</h4>*@
+                                    <h4 class="card-title">Packange name: @item2.PACKAGE_NAME</h4>
+                                    <h6 class="card-subtitle text-muted">Price : @item2.PACKAGE_PRICE</h6>
+                                    <p class="card-text p-y-1">Description: @item2.PACKAGE_DESCRIPTION</p>
+                                    <p class="card-text p-y-1">Price per slot :@item2.PRICE_PER_SLOT</p>
+                                    <p class="card-text p-y-1">Package coin: @item2.PACKAGE_COIN</p>
+                                    <p class="card-text p-y-1">Validity in months :@item2.VALIDITY_IN_MONTHS</p>
+                                    <p class="card-text p-y-1">Credit expairy date :@item2.CREDIT_EXPIRE_DATE</p>
+                                    @*<a href="#" class="card-link">link</a>
+                                    <a href="#" class="card-link">Second link</a>*@
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        }
+        else
+        {
+            <h2>You do not have any package for your customers. <a href="/calendar/index#/calendar/calendar-package/2322" class="btn btn-link">Set up</a></h2>
+        }
+    </div>
+</div>
+
+
