@@ -1,4 +1,6 @@
-﻿FormGeneratorApp.controller('SuperAdminController', function ($scope, $http, $timeout, $state, DataService, $ngBootbox, $location, $window, $rootScope, mainService, adminService, CookiesPersistenceService, notifierService, translationService) {
+﻿(function () {
+    'use strict';
+FormGeneratorApp.controller('SuperAdminController', function ($scope, $http, $timeout, $state, DataService, $ngBootbox, $location, $window, $rootScope, mainService, adminService, CookiesPersistenceService, notifierService, translationService) {
     var breadCrumb;
     if (localStorage.getItem("globalLang") == null || localStorage.getItem("globalLang") == "") {
         localStorage.setItem('globalLang', '1');
@@ -89,7 +91,6 @@
         $scope.setSpecialAccess(mainService.loginDetails());
         loadText(mainService.loginDetails());
         $scope.getLanguage();
-        
 
         /*Theme List*/
         $scope.allFormsList = [];
@@ -345,7 +346,7 @@ FormGeneratorApp.controller('SuperAdminBusinessUsersController', function ($scop
             { title: 'User Id', field: 'USER_ID', headerFilter: "input" },
             { title: 'Email', field: 'USER_EMAIL', headerFilter: "input" },
             
-            { title: 'Password', field: 'USER_PASSWORD', headerFilter: "input" },
+            /*{ title: 'Password', field: 'USER_PASSWORD', headerFilter: "input" },*/
             { title: 'Signup Type', field: 'SIGNUP_TYPE', headerFilter: "input" },
             {
                 title: 'Status', field: 'IS_ACTIVE', headerFilter: "input", formatter: function (cell, formatter) {
@@ -436,7 +437,7 @@ FormGeneratorApp.controller('SuperAdminBusinessUsersController', function ($scop
                 ajaxConfig: "POST", //ajax HTTP request type
                 ajaxContentType: "json",
                 ajaxParams: {
-                    role: 1
+                    role: 4
                 },
                 ajaxProgressiveLoad: "scroll",
                 ajaxProgressiveLoadScrollMargin: 75,
@@ -752,6 +753,118 @@ FormGeneratorApp.controller('SuperAdminPublicUsersController', function ($scope,
     $scope.CalendarMasterList();
 });
 
+
+FormGeneratorApp.controller('SettlementController', function ($scope, $http, $timeout, $state, DataService, $ngBootbox, $location, $window, $rootScope, mainService, adminService, CookiesPersistenceService, notifierService, translationService) {
+    $scope.userForm = { fromdate: '', todate: '' };
+    var tabulator;
+    $scope.filterDate = function (myform) {
+        if (myform.$valid) {
+            $scope.invalid = false;
+            var filter = { start: moment($scope.userForm.fromdate, 'DD-MM-YYYY').format("YYYY-MM-DD"), end: moment($scope.userForm.todate, 'DD-MM-YYYY').format("YYYY-MM-DD") };
+            $scope.ClientBookingActivity(filter);
+        } else {
+            $scope.invalid = true;
+        }
+    };
+    $scope.ClientBookingActivity = function (dateFilter) {
+        var columns = [
+            { title: 'CLIENT NAME', field: 'STUDENT_NAME', headerFilter: "input" },
+            { title: 'ATTENDANCE', field: 'ATTENDANCE', headerFilter: "input" },
+            { title: 'CALENDAR', field: 'CALENDAR_NAME', headerFilter: "input" },
+            { title: 'SERVICE', field: 'SERVICE_NAME' },
+            { title: 'SERVICE PROVIDER', field: 'SERVICE_PROVIDER' },
+            { title: 'LOCATION', field: 'LOCATION_NAME' },
+            {
+                title: 'FROM TIME', field: 'start', formatter: function (cell, formatter) {
+                    return moment(cell.getData().start).format("DD-MM-YYYY HH:mm:ss")
+                }, headerFilter: "input", headerFilterPlaceholder: "yyyy-mm-dd"
+            },
+            {
+                title: 'TO TIME', field: 'end', formatter: function (cell, formatter) {
+                    return moment(cell.getData().end).format("DD-MM-YYYY HH:mm:ss")
+                }, headerFilter: "input", headerFilterPlaceholder: "yyyy-mm-dd"
+            }
+        ];
+
+        $timeout(function () {
+            var options = {
+                placeholder: "No Data.",
+                tooltips: function (cell) {
+                    return cell.getValue();
+                },
+                height: "530px",
+                layout: "fitDataFill",
+                // layout: "fitColumns",
+                responsiveLayout: false,
+                initialSort: [
+                    { column: "created_at", dir: "desc" }
+                ],
+                columns: columns,
+                footerElement: "<div style='text-align:left' id='no-of-forms'></div>",
+                dataLoaded: function (data) {
+                    //data - all data loaded into the table                        
+                    var count = 0;
+                    if (data.length > 0)
+                        count = data[0].total_records;
+                    $('#form-records .tabulator-footer #no-of-forms').text("Total: " + count + " Entries");
+                },
+                /// pagination: "local",              
+                ajaxFiltering: true,
+                ajaxSorting: true,
+                ajaxLoader: true,
+                ajaxURL: BASE_URL + "report/GetClientBookingActivity",
+                ajaxConfig: "POST", //ajax HTTP request type
+                ajaxContentType: "json",
+                ajaxParams: { COMPANY_CODE: localStorage.getItem("COMPANY_CODE") }, //ajax parameters
+                ajaxProgressiveLoad: "scroll",
+                ajaxProgressiveLoadScrollMargin: 75,
+                ajaxRequesting: function (url, params) {
+                    if (dateFilter) {
+                        params.start = dateFilter.start;
+                        params.end = dateFilter.end;
+                    }
+                    var called = true;
+                    if (params.sorters.length == 0) {
+                        params.sorters.push({ field: "created_at", dir: "desc" });
+                    }
+                    if (called)
+                        $('#form-records').block({ message: '<h4>Getting Form Records...</h4>' });
+                    return called; //abort ajax request
+                },
+                ajaxResponse: function (url, params, response) {
+                    //url - the URL of the request
+                    //params - the parameters passed with the request
+                    //response - the JSON object returned in the body of the response.
+                    $('#form-records').unblock();
+                    $.unblockUI();
+
+                    if (!DataService.isEmpty(response.data)) {
+                        return response;
+                    }
+                    else {
+                        return response;
+                    }
+                },
+                paginationSize: $scope.paginationSizeFormRecords,
+
+            };
+            tabulator = initTabulator('form-records', options);
+            $('.form-builder-loader').hide();
+        }, 150);
+
+    };
+    $scope.ClientBookingActivity(null);
+
+    $scope.groupbychange = function (value) {
+        if (value && value != '') {
+            tabulator.setGroupBy(value);
+        } else {
+            tabulator.setGroupBy(false);
+        }
+    }
+});
+
+}(FormGeneratorApp));
 
 function ShowBusinessCompanies(userId) {
     alert(userId);

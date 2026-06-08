@@ -11,5 +11,6 @@ namespace Barrway.Service.IRepository
     public interface ICommonService
     {
         Task ModifyEventsData(Form_DataTable data, ReferalFormDataResponseModel result,string userEmail);
+        Task<GetFormRecordListResponseModel> CheckAlreadyEnrolledEvents(GenerateDynamicFormData data, GetFormRecordListResponseModel result, string userName);
     }
 }

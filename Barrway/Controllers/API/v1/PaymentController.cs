@@ -4,7 +4,9 @@ using Barrway.DTO.APIModels.Payment;
 using Barrway.DTO.Common;
 using Barrway.Security;
 using Barrway.Service.IRepository;
+using Barrway.Service.Repository;
 using Barrway.Utility.Common;
+using DocumentFormat.OpenXml.Features;
 using Newtonsoft.Json;
 using Stripe;
 using Stripe.Checkout;
@@ -151,7 +153,7 @@ namespace Barrway.Controllers.API.v1
                 var session = service.Get(SessionId);
                 var PackageData = JsonConvert.DeserializeObject<IDictionary<string, object>>(session.Metadata["Data"]);
 
-                string query = $@"update ORDER_MASTER_1969 set PAYMENT_STATUS = '{session.Status}',PAYMENT_ID = '{session.Id}' where ORDER_NO = '{PackageData["OrderNo"].ToString()}' ";
+                string query = $@"update ORDER_MASTER_1969 set PAYMENT_STATUS = '{((session.Status == "succeeded") ? "complete" : session.Status)}',PAYMENT_ID = '{session.Id}' where ORDER_NO = '{PackageData["OrderNo"].ToString()}' ";
                 var updateResult = await sqlFunction.ExecuteSqlCommandQuery(query);
 
                 PaymentTrackerModel tracker = new PaymentTrackerModel()
@@ -259,35 +261,68 @@ namespace Barrway.Controllers.API.v1
         // Id = Event Id
         [HttpPost]
         [Route("api/payment/CreateEventOrder")]
-        public async Task<IHttpActionResult> EventOrderDetails(string Id)
+        public async Task<IHttpActionResult> EventOrderDetails(string Id, int EventType)
         {
-            AddUpdateDelete EventData = await publicUserService.GetSingleEventDetails(Id);
+            AddUpdateDelete EventData; string start = string.Empty; string end = string.Empty;
 
-            if (EventData.Status)
+            if (EventType == 3)
             {
-                OrderModel order = new OrderModel()
+                EventData = await publicUserService.GetSingleServiceDetails(Id);
+            }
+            else
+            {
+                EventData = await publicUserService.GetSingleEventDetails(Id);
+            }
+
+            OrderModel order = new OrderModel()
+            {
+                ORDER_COIN = 0,
+                CALENDAR_CODE = EventData.Data["CALENDAR_CODE"].ToString(),
+                PAYMENT_TYPE = "STRIPE",
+                ORDER_PRICE = Convert.ToDouble(EventData.Data["fees_1"]),
+                ORDER_QTY = 1,
+                SLOT_ID = (EventType == 1 || (EventType == 2)) ? Id : null,
+                SERVICE_ID = (EventType == 3) ? Id : null,
+                ORDER_TYPE = (EventType == 1) ? "SLOT1" : (EventType == 2) ? "SLOT2" : "COURSE",
+                USER_ID = APIUserIdentity.UserName,
+                PAYMENT_ID = "",
+                PAYMENT_STATUS = ""
+            };
+
+            var result = await mobileAPIService.CreateOrder(order);
+
+            order.ORDER_NO = result.Data;
+
+            if (EventType == 1)
+            {
+                start = EventData.Data["start"]?.ToString();
+                end = EventData.Data["end"]?.ToString();
+            }
+
+            OrderDetailsViewModel orderDetailsViewModel = new OrderDetailsViewModel();
+
+            if (EventType == 3)
+            {
+                orderDetailsViewModel = new OrderDetailsViewModel()
                 {
-                    ORDER_COIN = 0,
-                    CALENDAR_CODE = EventData.Data["CALENDAR_CODE"].ToString(),
-                    PAYMENT_TYPE = "STRIPE",
-                    ORDER_PRICE = Convert.ToDouble(EventData.Data["fees_1"]),
-                    ORDER_QTY = 1,
-                    SLOT_ID = Id,
-                    SERVICE_ID = null,
-                    ORDER_TYPE = "SLOT1",
-                    USER_ID = User.Identity.Name,
-                    PAYMENT_ID = "",
-                    PAYMENT_STATUS = ""
+                    Order = order,
+                    CalendarPackageModel = new CalendarPackageModel()
+                    {
+                        CALENDAR_CODE = order.CALENDAR_CODE,
+                        COMPANY_CODE = EventData.Data["COMPANY_CODE"].ToString(),
+                        PACKAGE_COIN = 0,
+                        PACKAGE_DESCRIPTION = "Single Course Purchase",
+                        PACKAGE_NAME = EventData.Data["ACTIVITY_NAME"].ToString(),
+                        PACKAGE_PRICE = Convert.ToDouble(EventData.Data["fees_1"]),
+                        PACKAGE_SEQUENCE = 1
+                    },
+                    start = start,
+                    end = end
                 };
-
-
-                var result = await mobileAPIService.CreateOrder(order);
-
-                order.ORDER_NO = result.Data;
-                string start = EventData.Data["start"]?.ToString();
-                string end = EventData.Data["end"]?.ToString();
-
-                OrderDetailsViewModel orderDetailsViewModel = new OrderDetailsViewModel()
+            }
+            else
+            {
+                orderDetailsViewModel = new OrderDetailsViewModel()
                 {
                     Order = order,
                     CalendarPackageModel = new CalendarPackageModel()
@@ -303,21 +338,17 @@ namespace Barrway.Controllers.API.v1
                     start = start,
                     end = end
                 };
+            }
 
-                if (result.Status)
-                {
-                    return Ok(new AddUpdateDelete() { Status = true, Data = orderDetailsViewModel, Message = "Success" });
-                }
-                else
-                {
-                    return BadRequest();
-                }
+            if (result.Status)
+            {
+                return Ok(new AddUpdateDelete() { Status = true, Data = orderDetailsViewModel, Message = "Success" });
             }
             else
             {
-                return BadRequest("Event not found");
+                return BadRequest();
             }
-            
+
         }
 
         [HttpPost]
@@ -327,10 +358,30 @@ namespace Barrway.Controllers.API.v1
             string UserId = User.Identity.Name;
             string OrderNo = model.ORDER_NO;
 
-            AddUpdateDelete EventData = await publicUserService.GetSingleEventDetails(model.Id);
+            var orderResult = await mobileAPIService.GetSingleOrderDetails(model.ORDER_NO);
+
+            var currentOrder = orderResult.Data as IDictionary<string, object>;
+
+            string ORDER_TYPE = "SLOT1";
+
+            if (currentOrder != null)
+            {
+                ORDER_TYPE = currentOrder["ORDER_TYPE"]?.ToString();
+            }
+
+            AddUpdateDelete EventData;
+
+            if (ORDER_TYPE == "COURSE")
+            {
+                EventData = await publicUserService.GetSingleServiceDetails(model.Id);
+            }
+            else
+            {
+                EventData = await publicUserService.GetSingleEventDetails(model.Id);
+            }
 
             EventData.Data.Add("OrderNo", OrderNo);
-            EventData.Data.Add("OrderType", "SLOT1");
+            EventData.Data.Add("OrderType", ORDER_TYPE);
 
             var EventDataFinal = new Dictionary<string, object>();
 
@@ -397,8 +448,19 @@ namespace Barrway.Controllers.API.v1
 
                 eventData = JsonConvert.DeserializeObject<IDictionary<string, object>>(session.Metadata["Data"]);
 
-                var PackageData = (await publicUserService.GetSingleEventDetails(eventData["Id"]?.ToString())).Data;
-                
+                dynamic PackageData;
+                if (eventData["OrderType"].ToString() == "COURSE")
+                {
+                    PackageData = (await publicUserService.GetSingleServiceDetails(eventData["Id"]?.ToString())).Data;
+                }
+                else
+                {
+                    PackageData = (await publicUserService.GetSingleEventDetails(eventData["Id"]?.ToString())).Data;
+                }
+
+                //var PackageData = (await publicUserService.GetSingleEventDetails(eventData["Id"]?.ToString())).Data;
+
+
                 string query = $@"update ORDER_MASTER_1969 set PAYMENT_STATUS = '{session.Status}', PAYMENT_ID = '{session.Id}' where ORDER_NO = '{eventData["OrderNo"].ToString()}' ";
                 var updateResult = await sqlFunction.ExecuteSqlCommandQuery(query);
 
@@ -423,56 +485,201 @@ namespace Barrway.Controllers.API.v1
                     PAYMENT_ID = eventData["OrderNo"].ToString(),
                     PLAN_ID = "0",
                     STATUS = session.Status,
-                    CREDIT_EXPIRE_DATE = Convert.ToDateTime(eventData["end"]?.ToString()).ToString("yyyy-MM-dd HH:mm"),
+                    CREDIT_EXPIRE_DATE = (eventData["OrderType"].ToString() == "COURSE") ? DateTimeUtility.Now().ToString("yyyy-MM-dd HH:mm") : Convert.ToDateTime(eventData["end"].ToString()).ToString("yyyy-MM-dd HH:mm"),
                     USER_ID = User.Identity.Name
                 };
 
                 var resultPaymentHistory = await mobileAPIService.CreatePaymentHistory(paymentHistoryModel);
 
-                LedgerModel ledgerModel = new LedgerModel()
-                {
-                    CALENDAR_CODE = PackageData["CALENDAR_CODE"].ToString(),
-                    COMPANY_CODE = PackageData["COMPANY_CODE"].ToString(),
-                    CREDIT_COIN = Convert.ToDouble(PackageData["fees_1"]),
-                    DEBIT_COIN = 0,
-                    ORDER_NO = tracker.ORDER_NO,
-                    USER_ID = User.Identity.Name,
-                    TRANSACTION_TYPE = "Purchase"
-                };
+                var currentSubscription = await mobileAPIService.GetUserActiveSubscriptionDetails(APIUserIdentity.UserName);
+                var companySuperUser = await mobileAPIService.GetCompanySuperUserByCompanyCode(PackageData["COMPANY_CODE"].ToString());
+                var barrwayAdminUser = await mobileAPIService.GetBarrwayAdminAccount();
 
-                var resultLedger = await mobileAPIService.CreateLedgerEntry(ledgerModel);
+                //LedgerModel ledgerModel = new LedgerModel()
+                //{
+                //    CALENDAR_CODE = PackageData["CALENDAR_CODE"].ToString(),
+                //    COMPANY_CODE = PackageData["COMPANY_CODE"].ToString(),
+                //    CREDIT_COIN = Convert.ToDouble(PackageData["fees_1"]),
+                //    DEBIT_COIN = 0,
+                //    ORDER_NO = tracker.ORDER_NO,
+                //    USER_ID = User.Identity.Name,
+                //    TRANSACTION_TYPE = "Purchase"
+                //};
 
-                var EnrollResult = await publicUserService.EnrollPublicUserForCalendar(new DTO.UserAdminModels.CalendarEnrollModel()
+                //var resultLedger = await mobileAPIService.CreateLedgerEntry(ledgerModel);
+
+                // -------- Ledger entries ----------- //
                 {
-                    ACTIVITY_NAME = "",
-                    RESOURCE_NAME = "",
-                    USER_EMAIL = UserIdentity.UserEmail,
-                    FormGroupKey = PackageData["formGroupKey"].ToString(),
-                    USER_ID = UserIdentity.UserName,
-                    participant = new DTO.PublicModels.CalendarParticipantModel()
+                    LedgerModel ledgerModel;
+                    AddUpdateDelete resultLedger;
+
+                    if (currentSubscription.Data != null && companySuperUser.Data != null)
                     {
-                        COMPANY_CODE = paymentHistoryModel.COMPANY_CODE,
-                        CALENDAR_CODE = paymentHistoryModel.CALENDAR_CODE,
-                        DESCRIPTION = ""
-                    },
-                    transaction = new DTO.PublicModels.TransactionMasterModel()
-                    {
-                        TRAN_USER_ID = UserIdentity.UserName,
-                        SLOT = PackageData["Id"].ToString(),
-                        RESOURCE = PackageData["resources"].ToString(),
-                        ACTIVITY = PackageData["activities"].ToString(),
-                        STUDENT = "",
-                        REMARKS = "",
-                        FEES = "",
-                        ATTENDANCE = "NOT-MARKED",
-                        COMPANY_CODE = PackageData["COMPANY_CODE"].ToString(),
-                        CALENDAR_CODE = PackageData["CALENDAR_CODE"].ToString()
+                        // amount deducted from user entry
+                        ledgerModel = new LedgerModel()
+                        {
+                            CALENDAR_CODE = PackageData["CALENDAR_CODE"].ToString(),
+                            COMPANY_CODE = PackageData["COMPANY_CODE"].ToString(),
+                            CREDIT_COIN = 0,
+                            DEBIT_COIN = Convert.ToDouble(PackageData["fees_1"]),
+                            ORDER_NO = tracker.ORDER_NO,
+                            USER_ID = User.Identity.Name,
+                            TRANSACTION_TYPE = "Purchase",
+                            LEDGER_TYPE = "PRICE",
+                            REFERENCE_ORDER_NO = tracker.ORDER_NO,
+                            TRANSACTION_USER_TYPE = "USER"
+                        };
+
+                        resultLedger = await mobileAPIService.CreateLedgerEntry(ledgerModel);
+
+
+                        // payment adjustment: transaction fee transferred to barrway admin
+
+                        double paidAmount = Convert.ToDouble(PackageData["fees_1"]);
+
+                        double transactionFee = 0;
+                        // Convert.ToDouble(currentSubscription.Data["TRANSACTION_FEE"]?.ToString())
+                        if (double.TryParse(currentSubscription.Data["TRANSACTION_FEE"]?.ToString(), out transactionFee))
+                        {
+
+                        }
+                        double feeAmount = (double)((paidAmount * transactionFee) / 100);
+                        double balanceAmount = paidAmount - feeAmount;
+
+                        ledgerModel = new LedgerModel()
+                        {
+                            CALENDAR_CODE = PackageData["CALENDAR_CODE"].ToString(),
+                            COMPANY_CODE = PackageData["COMPANY_CODE"].ToString(),
+                            CREDIT_COIN = feeAmount,
+                            DEBIT_COIN = 0,
+                            ORDER_NO = tracker.ORDER_NO,
+                            USER_ID = "BarrwayAdmin",
+                            TRANSACTION_TYPE = "Purchase",
+                            LEDGER_TYPE = "PRICE",
+                            REFERENCE_ORDER_NO = tracker.ORDER_NO,
+                            TRANSACTION_USER_TYPE = "BARRWAY_ADMIN"
+                        };
+
+                        resultLedger = await mobileAPIService.CreateLedgerEntry(ledgerModel);
+
+
+                        // payment adjustment: Balance amount transferred to Company Admin
+                        ledgerModel = new LedgerModel()
+                        {
+                            CALENDAR_CODE = PackageData["CALENDAR_CODE"].ToString(),
+                            COMPANY_CODE = PackageData["COMPANY_CODE"].ToString(),
+                            CREDIT_COIN = balanceAmount,
+                            DEBIT_COIN = 0,
+                            ORDER_NO = tracker.ORDER_NO,
+                            USER_ID = companySuperUser.Data["USER_ID"]?.ToString(),
+                            TRANSACTION_TYPE = "Purchase",
+                            LEDGER_TYPE = "PRICE",
+                            REFERENCE_ORDER_NO = tracker.ORDER_NO,
+                            TRANSACTION_USER_TYPE = "COMPANY_ADMIN"
+                        };
+
+                        resultLedger = await mobileAPIService.CreateLedgerEntry(ledgerModel);
                     }
-                }, false, tracker.ORDER_NO);
+
+                    // Coins entry: Coins credited to user entry
+                    ledgerModel = new LedgerModel()
+                    {
+                        CALENDAR_CODE = PackageData["CALENDAR_CODE"].ToString(),
+                        COMPANY_CODE = PackageData["COMPANY_CODE"].ToString(),
+                        CREDIT_COIN = Convert.ToDouble(PackageData["fees_1"]),
+                        DEBIT_COIN = 0,
+                        ORDER_NO = tracker.ORDER_NO,
+                        USER_ID = User.Identity.Name,
+                        TRANSACTION_TYPE = "Purchase",
+                        LEDGER_TYPE = "COIN",
+                        REFERENCE_ORDER_NO = tracker.ORDER_NO,
+                        TRANSACTION_USER_TYPE = "USER"
+                    };
+
+                    resultLedger = await mobileAPIService.CreateLedgerEntry(ledgerModel);
+
+                }
+
+                if (eventData["OrderType"].ToString() == "SLOT1")
+                {
+                    var EnrollResult = await mobileAPIService.EnrollPublicUserForCalendar(new CalendarEnrollModel()
+                    {
+                        ACTIVITY_NAME = "",
+                        RESOURCE_NAME = "",
+                        USER_EMAIL = UserIdentity.UserEmail,
+                        FormGroupKey = PackageData["formGroupKey"].ToString(),
+                        USER_ID = UserIdentity.UserName,
+                        participant = new CalendarParticipantModel()
+                        {
+                            DESCRIPTION = ""
+                        },
+                        transaction = new TransactionMasterModel()
+                        {
+                            TRAN_USER_ID = UserIdentity.UserName,
+                            SLOT = PackageData["Id"].ToString(),
+                            RESOURCE = PackageData["resources"].ToString(),
+                            ACTIVITY = PackageData["activities"].ToString(),
+                            STUDENT = "",
+                            REMARKS = "",
+                            FEES = "",
+                            ATTENDANCE = "NOT-MARKED",
+                            COMPANY_CODE = PackageData["COMPANY_CODE"].ToString(),
+                            CALENDAR_CODE = PackageData["CALENDAR_CODE"].ToString()
+                        }
+                    }, false, tracker.ORDER_NO);
+
+                    if (EnrollResult.Status)
+                    {
+                        return Ok(new AddUpdateDelete() { Status = true, Data = eventData["OrderNo"].ToString(), Message = "Payment successfull!" });
+                    }
+                    else
+                    {
+                        return Ok(new AddUpdateDelete() { Status = false, Message = "Your payment was successfull but event is not booked. Your money will be refunded within 5-7 working days." });
+                    }
+
+                }
+                else if (eventData["OrderType"].ToString() == "COURSE")
+                {
+                    var EnrollResult = await mobileAPIService.EnrollCourse(new CalendarEnrollModel()
+                    {
+                        ACTIVITY_NAME = "",
+                        RESOURCE_NAME = "",
+                        USER_EMAIL = UserIdentity.UserEmail,
+                        FormGroupKey = Guid.NewGuid().ToString(),
+                        USER_ID = UserIdentity.UserName,
+                        participant = new CalendarParticipantModel()
+                        {
+                            DESCRIPTION = ""
+                        },
+                        transaction = new TransactionMasterModel()
+                        {
+                            TRAN_USER_ID = UserIdentity.UserName,
+                            SLOT = "",
+                            RESOURCE = "",
+                            ACTIVITY = PackageData["Id"].ToString(),
+                            STUDENT = "",
+                            REMARKS = "",
+                            FEES = "",
+                            ATTENDANCE = "NOT-MARKED",
+                            COMPANY_CODE = PackageData["COMPANY_CODE"].ToString(),
+                            CALENDAR_CODE = PackageData["CALENDAR_CODE"].ToString()
+                        }
+                    }, false, tracker.ORDER_NO);
+
+                    if (EnrollResult.Status)
+                    {
+                        return Ok(new AddUpdateDelete() { Status = true, Data = eventData["OrderNo"].ToString(), Message = "Payment successfull!" });
+                    }
+                    else
+                    {
+                        return Ok(new AddUpdateDelete() { Status = false, Message = "Your payment was successfull but course is not enrolled. Your money will be refunded within 5-7 working days." });
+                    }
+
+                }
 
                 string PaymentId = eventData["OrderNo"].ToString();
 
-                return Ok(new AddUpdateDelete() { Status = true, Data = PaymentId, Message = "Payment successfull!" });
+                return Ok(new AddUpdateDelete() { Status = false, Data = PaymentId, Message = "Your payment was successfull but course is not enrolled. Your money will be refunded within 5-7 working days." });
             }
             else
             {

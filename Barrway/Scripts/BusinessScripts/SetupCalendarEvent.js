@@ -58,7 +58,7 @@ function readyPage() {
 }
 
 function checkRegistrationStep() {
-    var data = getCompanyWebsite().Data;
+    var data = getCompanyWebsite(localStorage.getItem("COMPANY_CODE")).Data;
 
     if (data.COMPANY_PROFILE_STATUS == "N") {
         lockCalendarSetup();
@@ -1454,11 +1454,10 @@ function addMoreRow(dataItem, isRemovable, isNew) {
 
                 if (b == 'N') {
                     $("input[name^=fees_1" + a + "]").val("0");
-                    $("input[name^=fees_1" + a + "]").attr("disabled", true)
+                    $("input[name^=fees_1" + a + "]").trigger("change");
                     $("input[name^=fees_1" + a + "]").attr("readonly", true)
                     $("input[name^=fees_1" + a + "]").addClass("disabled")
                 } else {
-                    $("input[name^=fees_1" + a + "]").attr("disabled", false)
                     $("input[name^=fees_1" + a + "]").attr("readonly", false)
                     $("input[name^=fees_1" + a + "]").removeClass("disabled")
                 }
@@ -1484,7 +1483,7 @@ function removeRow(Id) {
 
 function validateDynamicForm() {
     let check = true;
-
+    debugger;
     dataList.forEach(x => {
         for (const key in x) {
             let inputValue = x[key];
