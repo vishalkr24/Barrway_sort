@@ -79,10 +79,13 @@ function setCompanyData(pageNumber, SearchText) {
             $(".pagination").append(`<button class="btn" id="next-page-nav" onclick="setCompanyData(${nextPage},${SearchText})"><img src="../assets/marketplace/image/p11.png" /></button>`);
             $(".pagination").append(`<button class="btn" id="last-page-nav" onclick="setCompanyData(${response.last_page},${SearchText})"><img src="../assets/marketplace/image/p2.png" /></button>`);
 
+            console.log(response.data,"data");
             $("#ComapanyList").empty();
             for (var i = 0; i < response.data.length; i++) {                
                 var tagQuery = "";  
-                if (response.data[i].TAGS != '') {
+                
+                if (response.data[i].TAGS && response.data[i].TAGS != '' && isJsonString(response.data[i].TAGS)) {
+                    debugger;
                     var tags = JSON.parse(response.data[i].TAGS);
                     for (var k = 0; k < tags.length; k++) {
                         if (k > 0) {
@@ -114,6 +117,15 @@ function setCompanyData(pageNumber, SearchText) {
         }
     })
 
+}
+
+function isJsonString(str) {
+    try {
+        JSON.parse(str);
+    } catch (e) {
+        return false;
+    }
+    return true;
 }
 
 

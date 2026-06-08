@@ -4477,7 +4477,8 @@ function loadCalendarWithEventFunction(calenderType, calenderData, resourceData,
           
             var listActivities = _.filter($scopeVar.xaxisFormList, function (item) { return item.activitiesForm != $scopeVar.ySelection; });
             $scopeVar.createEventDetails.dropdownList = [];
-                _.each(listActivities, function (item, key) {
+            _.each(listActivities, function (item, key) {
+                debugger;
                     var tempDrop = {};                
                         tempDrop.formId = item.activitiesForm.toString();
                         tempDrop.Id = "0";
@@ -4521,20 +4522,25 @@ function loadCalendarWithEventFunction(calenderType, calenderData, resourceData,
                         });
                     }
                 });
-                $(".serchselectChossen").chosen();
-            }, 250);
+                /* $('.chosen-select').chosen();*/
+                $('.chosen-select').chosen().change(function () {
+                    // Safe to manipulate now
+                    $(this).find('option[value="someValue"]').prop('selected', true);
+                    $(this).trigger('chosen:updated');
+                });
+            }, 500);
 
 
             var monthsEvents = window["eventListTempAgenda"];
             if (monthsEvents.length > 0) {
                 var lastMonthEvents = monthsEvents[monthsEvents.length - 1];
-                $.each($scopeVar.createEventDetails.dropdownList, function (i, dropdwn) {
-                    var idIndex = lastMonthEvents.customFormsSplit.findIndex(x => x == dropdwn.formId);
-                    if (idIndex != -1) {
-                        $scopeVar.createEventDetails.dropdownList[i].selectionDropdown = lastMonthEvents.customFormIdsSplit[idIndex];
-                        $('[data-id="dropdwn_' + dropdwn.formId + '"]').val(lastMonthEvents.customFormIdsSplit[idIndex]);
-                    }
-                });
+                //$.each($scopeVar.createEventDetails.dropdownList, function (i, dropdwn) {
+                //    var idIndex = lastMonthEvents.customFormsSplit.findIndex(x => x == dropdwn.formId);
+                //    if (idIndex != -1) {
+                //        $scopeVar.createEventDetails.dropdownList[i].selectionDropdown = lastMonthEvents.customFormIdsSplit[idIndex];
+                //        $('[data-id="dropdwn_' + dropdwn.formId + '"]').val(lastMonthEvents.customFormIdsSplit[idIndex]);
+                //    }
+                //});
 
                 if ($scopeVar.formDetailsDataInfo.otherformid && $scopeVar.formDetailsDataInfo.otherformid != 0) {
                     if (lastMonthEvents.customFourthTitle && lastMonthEvents.customFourthTitle != "") {
@@ -4723,6 +4729,7 @@ function loadCalendarWithEventFunction(calenderType, calenderData, resourceData,
             var listActivities = _.filter($scopeVar.xaxisFormList, function (item) { return item.activitiesForm != $scopeVar.ySelection; });
             $scopeVar.createEventDetails.dropdownList = [];
             _.each(listActivities, function (item, key) {
+                debugger;
                 var tempDrop = {};
                 tempDrop.formId = item.activitiesForm.toString();
                 tempDrop.Id = "0";
@@ -4766,19 +4773,25 @@ function loadCalendarWithEventFunction(calenderType, calenderData, resourceData,
                         });
                     }
                 });
-                $(".serchselectChossen").chosen();
-            }, 250);
+                //$('.chosen-select').val('');
+                //$('.chosen-select').chosen();
+                $('.chosen-select').chosen().change(function () {
+                    // Safe to manipulate now
+                    $(this).find('option[value="someValue"]').prop('selected', true);
+                    $(this).trigger('chosen:updated');
+                });
+            }, 500);
 
             var monthsEvents = window["eventListTempAgenda"];
-            if (monthsEvents.length > 0) {
+            if (monthsEvents && monthsEvents.length > 0) {
                 var lastMonthEvents = monthsEvents[monthsEvents.length - 1];
-                $.each($scopeVar.createEventDetails.dropdownList, function (i, dropdwn) {
-                    var idIndex = lastMonthEvents.customFormsSplit.findIndex(x => x == dropdwn.formId);
-                    if (idIndex != -1) {
-                        $scopeVar.createEventDetails.dropdownList[i].selectionDropdown = lastMonthEvents.customFormIdsSplit[idIndex];
-                        $('[data-id="dropdwn_' + dropdwn.formId + '"]').val(lastMonthEvents.customFormIdsSplit[idIndex]);
-                    }
-                });
+                //$.each($scopeVar.createEventDetails.dropdownList, function (i, dropdwn) {
+                //    var idIndex = lastMonthEvents.customFormsSplit.findIndex(x => x == dropdwn.formId);
+                //    if (idIndex != -1) {
+                //        $scopeVar.createEventDetails.dropdownList[i].selectionDropdown = lastMonthEvents.customFormIdsSplit[idIndex];
+                //        $('[data-id="dropdwn_' + dropdwn.formId + '"]').val(lastMonthEvents.customFormIdsSplit[idIndex]);
+                //    }
+                //});
 
                 //if ($scopeVar.formDetailsDataInfo.otherformid && $scopeVar.formDetailsDataInfo.otherformid != 0) {
                 if (false) {
@@ -15493,6 +15506,8 @@ function removeColumns(formid,columns) {
 
     var removeColumnName = ['COMPANY CODE', 'CALENDAR CODE', 'COMPANY_CODE', 'CALENDAR_CODE'];
 
+    columns = columns.filter(x => x.title && !x.title.toLowerCase().includes("password"));
+
     if (formid != 2295 && formid != 2296 && formid != 2322) {
         columns = columns.filter(x => !removeColumnName.find(y => x.title && x.title.split('|').find(z => z == y)));
     }
@@ -15533,7 +15548,6 @@ function addNewColumns(formid, columns) {
     formid = parseInt(formid);
     formidList = [2295, 2296, 2303, 2304, 2306, 2305, 2311];
     //columns.find(x => x.title == "Edit").frozen = true;
-
     switch (formid) {
         case 2240: {
             columns.unshift({
@@ -15616,7 +15630,7 @@ function addNewColumns(formid, columns) {
     }
 
 
-    if (formidList.find(x => x == formid && x != 2305) != null) {
+    if (formidList.find(x => x == formid && x != 2305 && x != 2295 && x != 2296) != null) {
         columns.unshift({
             title: "COMPANY NAME", formatter: function (cell, formatter) {
                 return cell.getData().COMPANY_NAME_ENGLISH
@@ -15664,11 +15678,9 @@ function NewformEntryfunctionality(formid, isEdit) {
 
             if (b == 'N') {
                 $("input[name^=fees_1]").val("0");
-                $("input[name^=fees_1]").attr("disabled", true)
                 $("input[name^=fees_1]").addClass("disabled")
                 $("input[name^=fees_1]").attr("readonly", true)
             } else {
-                $("input[name^=fees_1]").attr("disabled", false)
                 $("input[name^=fees_1]").removeClass("disabled")
                 $("input[name^=fees_1]").attr("readonly", false)
             }
@@ -15710,11 +15722,9 @@ function NewformEntryfunctionality(formid, isEdit) {
         setTimeout(function () {
             if ($("input[name^=IS_SERVICE_PAID]:checked").val() == 'N') {
                 $("input[name^=fees_1]").val("0");
-                $("input[name^=fees_1]").attr("disabled", true)
                 $("input[name^=fees_1]").attr("readonly", true)
                 $("input[name^=fees_1]").addClass("disabled")
             } else {
-                $("input[name^=fees_1]").attr("disabled", false)
                 $("input[name^=fees_1]").attr("readonly", false)
                 $("input[name^=fees_1]").removeClass("disabled")
             }

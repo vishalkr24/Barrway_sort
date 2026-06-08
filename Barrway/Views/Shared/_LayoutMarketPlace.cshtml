@@ -65,7 +65,6 @@
 </head>
 <body>
     <style>
-
         .sparcle-div {
             position: absolute;
             border-radius: 50%;
@@ -75,9 +74,129 @@
         .social-links a img {
             width: 35px;
         }
+        ul.dropdown-menu.subcatageory {
+            height: 300px;
+            overflow-y: auto;
+            overflow-x: hidden;
+        }
+
+        /*.megamenu {
+            left: -45vw;
+            width: 70vw;
+        }*/
+        .megamenu {
+            left: -45vw;
+            width: 70vw;
+            position: absolute;
+            top: 95%;
+            z-index: 1000;
+            display: none;
+            float: left;
+            padding: 5px 0;
+            margin: 2px 0 0;
+            font-size: 14px;
+            text-align: left;
+            list-style: none;
+            background-color: #fff;
+            background-clip: padding-box;
+            border: 1px solid rgba(0, 0, 0, .15);
+            border-radius: 4px;
+            -webkit-box-shadow: 0 6px 12px rgba(0, 0, 0, .175);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, .175);
+        }
+        ul.megamenu.active {
+            display: block;
+        }
+        .megamenu_wrapper {
+            display: flex;
+            justify-content: flex-start;
+            flex-wrap: wrap;
+            gap:22px;
+        }
+        .cata-list {
+            width: 25vh;
+        }
+        li.parent-list-item {
+            padding: 15px;
+            max-width: 97%;
+            margin: 0 auto;
+        }
+        li.parent-list-item {
+            padding: 15px;
+        }
+        .cata-list p {
+            color: #e3476c;
+            font-size: 14px;
+            font-weight: 700;
+        }
+        .cata-list ul {
+            padding-left: 0px;
+        }
+        .cata-list ul li {
+            list-style-type: none;
+        }
+        .cata-list ul li a {
+            font-size: 14px !important;
+        }
+        .cata-list ul li a:hover {
+            text-decoration:none;
+        }
+        .mobile {
+            display: none !important;
+        }
+        .mobile ul.dropdown-menu li.dropdown a {
+            font-weight: 600 !important;
+        }
+        .mobile ul.dropdown-menu li.dropdown ul.dropdown-menu li a {
+            font-weight: 400 !important;
+        }
+        @@media screen and (max-width:1365px) {
+            .cata-list {
+                width: 19vh;
+            }
+        }        
+        @@media screen and (max-width:1024px) {
+            .cata-list {
+                width: 21vh;
+            }
+        }
+        @@media screen and (max-width:767px) {
+            .desktop {
+                display: none !important;
+            }
+            .mobile {
+            display:block !important;
+            }
+
+            .mobile span.caret {
+                float: right;
+                margin-top: 10px;
+            }
+
+            /*li.dropdown.mobile ul.dropdown-menu a {
+                border-bottom: 1px solid #ddd;
+            }*/
+
+            li.dropdown.mobile ul li:last-child {
+                border-bottom: none !important;
+            }
+
+            /*  li.dropdown.mobile ul.dropdown-menu li.dropdown:last-child > a,  {
+                border-bottom: none;
+            }*/
+
+            a.dropdown-toggle[aria-expanded="true"] span, a.dropdown-toggle.active span {
+                transform: rotate(180deg);
+                transition: transform 0.3s ease;
+            }
+        }
+        ul.dropdown-menu.megamenu.active {
+            display: block !important;
+        }
     </style>
     <script>
         function changeLanguage() {
+
             localStorage.setItem("globalLang", $("select[name=langId] option:selected").val())
             localStorage.setItem("globalLangForm", $("select[name=langId] option:selected").val())
 
@@ -85,6 +204,26 @@
 
             document.getElementById('langForm').submit()
         }
+
+        //$(document).on('click', '.desktop .dropdown-toggle', function() {
+        //    $(this).closest('.desktop').find('.megamenu').toggleClass('active');
+        //});
+        // Toggle 'active' class on mega menu when .dropdown-toggle is clicked
+        $(document).on('click', '.desktop .dropdown-toggle', function (event) {
+            const $megaMenu = $(this).closest('.desktop').find('.megamenu');
+            $megaMenu.toggleClass('active');
+
+            // Stop the event from propagating to the document
+            event.stopPropagation();
+        });
+
+        // Remove 'active' class when clicking outside the mega menu
+        $(document).on('click', function (event) {
+            // Check if the clicked element is not inside the .megamenu or .dropdown-toggle
+            if (!$(event.target).closest('.megamenu, .dropdown-toggle').length) {
+                $('.desktop .megamenu').removeClass('active');
+            }
+        });
     </script>
     <section class="main-header">
         <div class="container">
@@ -141,28 +280,134 @@
                                     <ul class="nav navbar-nav">
                                         @if (!User.Identity.IsAuthenticated)
                                         {
-                                        <li class="rl ds-none">
-                                            <a class="dropdown-toggle" href="/Account/BusinessLogin">@Resource.Register / @Resource.Login </a>
-                                        </li>
+                                            <li class="rl ds-none">
+                                                <a class="dropdown-toggle" href="/Account/BusinessLogin">@Resource.Register / @Resource.Login </a>
+                                            </li>
                                         }
 
                                         <li id="nv-home"><a href="/Marketplace">Market Place Home</a></li>
                                         @*<li class="dropdown">
-          <a class="dropdown-toggle" data-toggle="dropdown" href="javascript:void(0)">Page 1 <span class="caret"></span></a>
-          <ul class="dropdown-menu">
-            <li><a href="javascript:void(0)">Page 1-1</a></li>
-            <li><a href="javascript:void(0)">Page 1-2</a></li>
-            <li><a href="javascript:void(0)">Page 1-3</a></li>
-          </ul>
-        </li>*@
+                                          <a class="dropdown-toggle" data-toggle="dropdown" href="javascript:void(0)">Page 1 <span class="caret"></span></a>
+                                          <ul class="dropdown-menu">
+                                            <li><a href="javascript:void(0)">Page 1-1</a></li>
+                                            <li><a href="javascript:void(0)">Page 1-2</a></li>
+                                            <li><a href="javascript:void(0)">Page 1-3</a></li>
+                                          </ul>
+                                        </li>*@
                                         <li id="nv-business"><a href="/Marketplace/BusinessSite">@Resource.Business</a></li>
                                         @*<li id="nv-Pricing"><a href="/Marketplace/Subcategory">@Resource.Subcategory</a></li>*@
 
-                                        <li class="dropdown">
+                                        <li class="dropdown desktop">
+                                            <a class="dropdown-toggle" data-toggle="dropdown" href="/Marketplace/Subcategory">@Resource.Subcategory<span class="caret"></span></a>
+                                            <ul class="megamenu">
+                                                @*<li><a href="javascript:void(0)">Page 1-1</a></li>*@
+                                                <li class="parent-list-item">
+                                                    <div class="megamenu_wrapper">
+                                                        <div class="cata-list">
+                                                            <p class="cata-head">Clinics</p>
+                                                            <ul class="chil_megamenu">
+                                                                <li><a href="#">Acupuncture</a></li>
+                                                                <li><a href="#">Chinese Medical</a> </li>
+                                                                <li><a href="#">Chiropractic</a> </li>
+                                                                <li><a href="#">Dental</a> </li>
+                                                                <li><a href="#">Dermatology </a> </li>
+                                                                <li><a href="#">General Practice</a></li>
+                                                                <li><a href="#">Gynecology </a></li>
+                                                                <li><a href="#">Mental Health  </a></li>
+                                                                <li><a href="#">Ophthalmology </a></li>
+                                                                <li><a href="#">Orthopedics </a></li>
+                                                                <li><a href="#">Pediatrics </a></li>
+                                                                <li><a href="#">Physiotherapy</a></li>
+                                                            </ul>
+                                                        </div>
+                                                        <div class="cata-list">
+                                                            <p class="cata-head">Health & Wellness</p>
+                                                            <ul class="chil_megamenu">
+                                                                <li><a href="#">Massage Therapy</a> </li>
+                                                                <li><a href="#">Meditation Centers </a></li>
+                                                                <li><a href="#">Nutrition Counseling </a></li>
+                                                                <li><a href="#">Wellness Retreats </a></li>
+                                                            </ul>
+                                                        </div>
+                                                        <div class="cata-list">
+                                                            <p class="cata-head">Sports & Recreation</p>
+                                                            <ul class="chil_megamenu">
+                                                                <li><a href="#">Adventure sports</a></li>
+                                                                <li><a href="#">Ball games</a></li>
+                                                                <li><a href="#">Cycling</a></li>
+                                                                <li><a href="#">Dance</a></li>
+                                                                <li><a href="#">Gymnastics</a></li>
+                                                                <li><a href="#">Hiking & outdoor activities</a></li>
+                                                                <li><a href="#">Martial Arts</a></li>
+                                                                <li><a href="#">Personal Training</a></li>
+                                                                <li><a href="#">Running</a></li>
+                                                                <li><a href="#">Swimming</a></li>
+                                                                <li><a href="#">Yoga & Pilates</a></li>
+                                                            </ul>
+                                                        </div>
+                                                        <div class="cata-list">
+                                                            <p class="cata-head">Clinics</p>
+                                                            <ul class="chil_megamenu">
+                                                                <li><a href="#">Acupuncture</a></li>
+                                                                <li><a href="#">Chinese Medical</a> </li>
+                                                                <li><a href="#">Chiropractic</a> </li>
+                                                                <li><a href="#">Dental </a></li>
+                                                                <li><a href="#">Dermatology </a> </li>
+                                                                <li><a href="#">General Practice</a></li>
+                                                                <li><a href="#">Gynecology </a></li>
+                                                                <li><a href="#">Mental Health </a> </li>
+                                                                <li><a href="#">Ophthalmology</a> </li>
+                                                                <li><a href="#">Orthopedics </a></li>
+                                                                <li><a href="#">Pediatrics</a> </li>
+                                                                <li><a href="#">Physiotherapy</a></li>
+                                                            </ul>
+                                                        </div>
+                                                        <div class="cata-list">
+                                                            <p class="cata-head">Clinics</p>
+                                                            <ul class="chil_megamenu">
+                                                                <li><a href="#">Acupuncture</a></li>
+                                                                <li><a href="#">Chinese Medical</a> </li>
+                                                                <li><a href="#">Chiropractic</a> </li>
+                                                                <li><a href="#">Dental</a> </li>
+                                                                <li><a href="#">Dermatology </a> </li>
+                                                                <li><a href="#">General Practice</a></li>
+                                                                <li><a href="#">Gynecology </a></li>
+                                                                <li><a href="#">Mental Health  </a></li>
+                                                                <li><a href="#">Ophthalmology </a></li>
+                                                                <li><a href="#">Orthopedics </a></li>
+                                                                <li><a href="#">Pediatrics </a></li>
+                                                                <li><a href="#">Physiotherapy</a></li>
+                                                            </ul>
+                                                        </div>
+                                                    </div>
+                                                </li>
+                                            </ul>
+                                        </li>
+                                        @*<li class="dropdown mobile">
                                             <a class="dropdown-toggle" data-toggle="dropdown" href="/Marketplace/Subcategory">@Resource.Subcategory<span class="caret"></span></a>
                                             <ul class="dropdown-menu subcatageory">
-                                                <li><a href="javascript:void(0)">Page 1-1</a></li>
-
+                                                <li><a href="javascript:void(0)">Page 1-1</a></li>                                                
+                                            </ul>
+                                        </li>*@
+                                        <li class="dropdown mobile">
+                                            <a class="dropdown-toggle" data-toggle="dropdown" href="/Marketplace/Subcategory">@Resource.Subcategory<span class="caret"></span></a>
+                                            <ul class="dropdown-menu" id="sub_cat_mobile">
+                                                <li class="dropdown">
+                                                    <a class="dropdown-toggle" data-toggle="dropdown" href="javascript:void(0)">Clinics <span class="caret"></span></a>
+                                                    <ul class="dropdown-menu">
+                                                        <li><a href="javascript:void(0)">Page 1-1</a></li>
+                                                        <li><a href="javascript:void(0)">Page 1-2</a></li>
+                                                        <li><a href="javascript:void(0)">Page 1-3</a></li>
+                                                    </ul>
+                                                </li>
+                                                <li class="dropdown">
+                                                    <a class="dropdown-toggle" data-toggle="dropdown" href="javascript:void(0)">Health & Wellness <span class="caret"></span></a>
+                                                    <ul class="dropdown-menu">
+                                                        <li><a href="javascript:void(0)">Page 1-1</a></li>
+                                                        <li><a href="javascript:void(0)">Page 1-2</a></li>
+                                                        <li><a href="javascript:void(0)">Page 1-3</a></li>
+                                                    </ul>
+                                                </li>
                                             </ul>
                                         </li>
 
@@ -377,6 +622,10 @@
         </script>*@
 
     <script>
+       
+
+
+
         $(document).ready(function () {
             fetch('https://api.geoapify.com/v1/ipinfo?apiKey=4006c325508045ae973962551e377999')
                 .then(response => response.json())
@@ -402,7 +651,7 @@
                     // Handle successful response
 
                     // Access the returned data, for example:
-                    var subcategories = response.data.Data;
+                    var subcategories = response.Data;
                     //console.log(subcategories, "subcategories");
                     populateDropdownMenu(subcategories);
 
@@ -417,18 +666,48 @@
 
 
         function populateDropdownMenu(data) {
-            var dropdownMenu = $('.dropdown-menu.subcatageory');
-            dropdownMenu.empty(); // Clear existing items
+            var dropdownMenu = $('.megamenu_wrapper');
+            var dropdownMenu2 = $('#sub_cat_mobile');
 
+            dropdownMenu.empty(); // Clear existing items
+            dropdownMenu2.empty(); // Clear existing items
             // Loop through the JSON data and create dropdown menu items
             $.each(data, function (index, item) {
-                var listItem = $('<li>');
-                var anchor = $('<a>').attr('href', '/Marketplace/AllCalanders?subcategory=' + item.Id +'').text(item.CALENDAR_SUB_CATEGORY_NAME);
-                listItem.append(anchor);
-                dropdownMenu.append(listItem);
+                let tmp = `<div class="cata-list">
+                                    <p class="cata-head">${item.CMN_CATEGORY_NAME}</p>
+                                    <ul class="chil_megamenu">`;
+                let tmp2 = `<li class="dropdown">
+                            <a class="dropdown-toggle" data-toggle="dropdown" href="javascript:void(0)">${item.CMN_CATEGORY_NAME} <span class="caret"></span></a>
+                            <ul class="dropdown-menu">`;
+                $.each(item.SUB_CATEGORY_LIST, function (index2, item2) {
+                    tmp += `<li><a href="/Marketplace/AllCalanders?subcategory=${item2.Id}">${item2.CALENDAR_SUB_CATEGORY_NAME}</a></li>`;
+                    tmp2 += `<li><a href="/Marketplace/AllCalanders?subcategory=${item2.Id}">${item2.CALENDAR_SUB_CATEGORY_NAME}</a></li>`;
+                });
+                tmp += `</ul></div>`;
+                tmp2 += `</ul></li>`;
+                dropdownMenu.append(tmp);
+                dropdownMenu2.append(tmp2);
+            });
+
+            $('.dropdown-menu .dropdown .dropdown-toggle').on('click', function (event) {
+                if ($(this).next('.dropdown-menu').length) {
+                    $(this).next('.dropdown-menu').toggle();
+                    $(this).toggleClass('active');
+                }
+                event.stopPropagation();
             });
         }
-       
+
+
+        //menu code
+        $('.dropdown-menu .dropdown .dropdown-toggle').on('click', function (event) {
+            if ($(this).next('.dropdown-menu').length) {
+                $(this).next('.dropdown-menu').toggle();
+                $(this).toggleClass('active');
+            }
+            event.stopPropagation();
+        });
+      
     </script>
 </body>
 </html>

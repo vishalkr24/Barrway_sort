@@ -14,8 +14,8 @@
         top: -45px;
     }
     .pro-im img, .pro-im {
-        min-height: 200px;
-        max-height: 200px;
+        min-height: 120px;
+        max-height: 120px;
     }
     .top-bar {
         display: none;

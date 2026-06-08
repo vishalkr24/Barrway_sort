@@ -23,6 +23,9 @@
         if ((_href.includes("/useradmin") ||  _href.includes("useradmin/index")) && !_href.includes("#/")) {
             $urlRouterProvider.otherwise('/userdashboard');
         }
+        else if ((_href.includes("/superadmin") || _href.includes("superadmin/index")) && !_href.includes("#/")) {
+            $urlRouterProvider.otherwise('/Superadmin/dashboard/');
+        }
         
         $stateProvider.state('login', {
             url: '/login',
@@ -1943,6 +1946,20 @@
                     parent: 'home'
                 }
             })
+            .state('schedular_form_copy', {
+                url: '/calendar/schedular-form/:Id?operation=',
+                onEnter: function ($window) { $window.document.title = "Schedular Form"; },
+                views: {
+                    'content': {
+                        templateUrl: '/Templates/calendar-master/schedular-form.html?token=' + uuid,
+                        controller: 'NewSchedularFormController'
+                    }
+                },
+                ncyBreadcrumb: {
+                    label: 'admin-users',
+                    parent: 'home'
+                }
+            })
             .state('individual_schedular_form', {
                 url: '/calendar/individual-schedular-form/:Id',
                 onEnter: function ($window) { $window.document.title = "Schedular Form"; },
@@ -2198,6 +2215,66 @@
                     parent: 'home'
                 }
             })
+
+            .state('company_inbox', {
+                url: '/company/inbox',
+                onEnter: function ($window) { $window.document.title = "Company Inbox"; },
+                views: {
+                    'content': {
+                        templateUrl: '/Templates/inbox/inbox-view-page.html?token=' + uuid,
+                        controller: 'BusinessChatController'
+                    }
+                },
+                ncyBreadcrumb: {
+                    label: 'admin-users',
+                    parent: 'home'
+                }
+            })
+            .state('company_inbox_chat', {
+                url: '/company/inbox/:Username',
+                onEnter: function ($window) { $window.document.title = "Company Inbox"; },
+                views: {
+                    'content': {
+                        templateUrl: '/Templates/inbox/inbox-view-page.html?token=' + uuid,
+                        controller: 'BusinessChatController'
+                    }
+                },
+                ncyBreadcrumb: {
+                    label: 'admin-users',
+                    parent: 'home'
+                }
+            })
+
+            .state('user_inbox', {
+                url: '/user/inbox',
+                onEnter: function ($window) { $window.document.title = "User Inbox"; },
+                views: {
+                    'content': {
+                        templateUrl: '/Templates/inbox/public-inbox-view-page.html?token=' + uuid,
+                        controller: 'UserChatController'
+                    }
+                },
+                ncyBreadcrumb: {
+                    label: 'admin-users',
+                    parent: 'home'
+                }
+            })
+
+            .state('user_inbox_chat', {
+                url: '/user/inbox/:CompanyCode',
+                onEnter: function ($window) { $window.document.title = "User Inbox"; },
+                views: {
+                    'content': {
+                        templateUrl: '/Templates/inbox/public-inbox-view-page.html?token=' + uuid,
+                        controller: 'UserChatController'
+                    }
+                },
+                ncyBreadcrumb: {
+                    label: 'admin-users',
+                    parent: 'home'
+                }
+            })
+
             .state('client_payment_history', {
                 url: '/calendar/client-payment-history/',
                 onEnter: function ($window) { $window.document.title = "Client payment history"; },
@@ -2296,6 +2373,77 @@
                     parent: 'home'
                 }
             })
+            .state('settlementfromcompany', {
+                url: '/admin/report/settlementfromcompany',
+                onEnter: function ($window) { $window.document.title = "Settlement from company"; },
+                views: {
+                    'content': {
+                        templateUrl: '/Templates/admin/settlementfromcompany.html?token=' + uuid,
+                        controller: 'SettlementFromCompanyController'
+                    }
+                },
+                ncyBreadcrumb: {
+                    label: 'admin-users',
+                    parent: 'home'
+                }
+            })
+            .state('serviceproworkrecord', {
+                url: '/admin/report/serviceproworkrecord',
+                onEnter: function ($window) { $window.document.title = "Service provider work record"; },
+                views: {
+                    'content': {
+                        templateUrl: '/Templates/admin/serviceproworkrecord.html?token=' + uuid,
+                        controller: 'ServiceProWorkRecordController'
+                    }
+                },
+                ncyBreadcrumb: {
+                    label: 'admin-users',
+                    parent: 'home'
+                }
+            })
+            .state('clientbookingactivity', {
+                url: '/admin/report/clientbookingactivity',
+                onEnter: function ($window) { $window.document.title = "Client booking activity"; },
+                views: {
+                    'content': {
+                        templateUrl: '/Templates/admin/clientbookingactivity.html?token=' + uuid,
+                        controller: 'ClientBookingActivityController'
+                    }
+                },
+                ncyBreadcrumb: {
+                    label: 'admin-users',
+                    parent: 'home'
+                }
+            })
+            .state('clientpaymenthistory', {
+                url: '/admin/report/clientpaymenthistory',
+                onEnter: function ($window) { $window.document.title = "Client payment history"; },
+                views: {
+                    'content': {
+                        templateUrl: '/Templates/admin/clientpaymenthistory.html?token=' + uuid,
+                        controller: 'ClientPaymentHistoryController'
+                    }
+                },
+                ncyBreadcrumb: {
+                    label: 'admin-users',
+                    parent: 'home'
+                }
+            })
+            .state('superadmin_settlement', {
+                url: '/superadmin/settlement',
+                onEnter: function ($window) { $window.document.title = "Settlement from company"; },
+                views: {
+                    'content': {
+                        templateUrl: '/Templates/superadmin/settlement.html?token=' + uuid,
+                        controller: 'SettlementController'
+                    }
+                },
+                ncyBreadcrumb: {
+                    label: 'admin-users',
+                    parent: 'home'
+                }
+            })
+
     }]);
 }(FormGeneratorApp));
 
