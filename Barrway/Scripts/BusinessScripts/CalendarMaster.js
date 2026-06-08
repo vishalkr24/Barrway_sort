@@ -16,6 +16,33 @@ function setCalendarMaster() {
                     return `<a href='/BusinessAdmin/SetupCompanyCalendar?CompanyId=${cell.getRow().getData().COMPANY_ID}&IsPartial=false&CalendarCode=${cell.getRow().getData().CALENDAR_CODE}' class="btn btn-primary text-light" style="border-radius:300px;">Edit</a>`;
                 }, headerSort: false
             },
+            //{
+            //    title: 'Status', field: 'Status', formatter: function (cell, formatter) {
+            //        console.log(cell.getRow().getData());
+            //        return `<div class="content-cust">
+            //              <label class="switch">
+            //                <input type="checkbox" id="on" name="on/off"  value="on" >
+            //                <span class="slider round"></span>                           
+            //              </label>
+            //            </div>`;
+            //    }, headerSort: false
+            //},
+            {
+                title: 'Status', field: 'Status', formatter: function (cell, formatter) {
+                    console.log(cell.getRow().getData().Id);
+                    console.log(cell.getRow().getData().STATUS, "STATUS");
+
+                    //var id = cell.getRow().getData().Id;
+                    if (cell.getRow().getData().STATUS == 'DRAFT') {
+                        return `<button class="btn btn-info" onclick="PublishCalander(` + cell.getRow().getData().Id+`)" style="border-radius:300px;">Publish</button>`;
+                    }
+                    if (cell.getRow().getData().STATUS == 'PUBLISH') {
+                        return `<button class="btn btn-danger" onclick="DtaftCalander(` + cell.getRow().getData().Id +`)" style="border-radius:300px;">Un publish</button>`;
+                    }
+
+                    
+                }, headerSort: false },
+            { title: 'Status', field: 'STATUS', headerFilter: "input" },
             { title: 'Company Code', field: 'COMPANY_CODE', headerFilter: "input" },
             { title: 'Company Name', field: 'COMPANY_NAME_ENGLISH', headerFilter: "input" },
             { title: 'Calendar Name', field: 'CALENDAR_NAME', headerFilter: "input" },
@@ -187,4 +214,57 @@ function initTabulator(elementID, options) {
 
     //$("#" + elementID).tabulator(config);
     return new Tabulator("#" + elementID, config);
+}
+
+
+
+function PublishCalander(id) {
+        $.ajax({
+            url: "/BusinessAdmin/PublishCalander",
+            method: "POST",
+            data: {
+                Id: id
+            },
+            success: function (response) {
+                if (response != null) {
+                    swal({
+                        icon: (response.Status) ? "success" : "error",
+                        title: (response.Status) ? "Success" : "Error",
+                        text: (response.Status) ? "Calander published" : "Something went wong",
+                    }).then(function (check) {
+                        if (response.Status == true) {
+                            setCalendarMaster();
+                        }
+                    });
+                }
+
+            }
+        })
+    
+}
+
+
+function DtaftCalander(id) {
+    $.ajax({
+        url: "/BusinessAdmin/DraftCalander",
+        method: "POST",
+        data: {
+            Id: id
+        },
+        success: function (response) {
+            if (response != null) {
+                swal({
+                    icon: (response.Status) ? "success" : "error",
+                    title: (response.Status) ? "Success" : "Error",
+                    text: (response.Status) ? "Calander un published" : "Something went wong",
+                }).then(function (check) {
+                    if (response.Status == true) {
+                        setCalendarMaster();
+                    }
+                });
+            }
+
+        }
+    })
+
 }

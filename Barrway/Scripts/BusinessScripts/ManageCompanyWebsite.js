@@ -3,6 +3,20 @@
 
     renderPage($("#pageCheckId").val());
 
+    $("input[name=Is_Monthly_Check]").on("change", function () {
+        if ($("input[name=Is_Monthly_Check]").is(":checked")) {
+            $(".slider label[data-check-value=month]").addClass("active");
+            $(".slider label[data-check-value=year]").removeClass("active");
+            setSubscriptionPlans();
+        } else {
+            $(".slider label[data-check-value=year]").addClass("active");
+            $(".slider label[data-check-value=month]").removeClass("active");
+            setSubscriptionPlans();
+        }
+    })
+
+    $("input[name=Is_Monthly_Check]").trigger("change");
+
     var companyId = localStorage.getItem("COMPANY_ID");
 
     setTimeout(function () {
@@ -109,6 +123,47 @@ function submitTemplate() {
         alert("Please choose and template and color palette.");
     }
 }
+
+function Unpublish() {
+    let PaletteId = String($("input[name=color-palette]:checked").val());
+    let TemplateId = String($("input[name=site-template]:checked").val());
+    TemplateId = TemplateId.substring(1, TemplateId.length);
+    PaletteId = PaletteId.substring(1, PaletteId.length);
+    if (PaletteId != null && PaletteId != "" && TemplateId != null && TemplateId != "") {
+        $.ajax({
+            url: "/BusinessAdmin/UnpublishCompany",
+            method: "POST",
+            data: {
+                model: {
+                    Id: localStorage.getItem("COMPANY_ID"),
+                    TEMPLATE_ID: TemplateId,
+                    PALETTE_ID: PaletteId
+                }
+            },
+            success: function (response) {
+                if (response != null) {
+                    swal({
+                        icon: (response.Status) ? "success" : "error",
+                        title: (response.Status) ? "Success" : "Error",
+                        text: (response.Status) ? "Unpublished" : "Something went wong",
+                    }).then(function (check) {
+                        if (response.Status == true) {
+                            showComapanyWebsiteDetails(1);
+                        }
+                    });
+                }
+
+            }
+        })
+    } else {
+        alert("Please choose and template and color palette.");
+    }
+}
+
+
+
+
+
 
 $(document).on("change", "input[name=color-palette]", function () {
     

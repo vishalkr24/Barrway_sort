@@ -1,6 +1,25 @@
 ﻿FormGeneratorApp.controller('IndexController', function ($scope, $http, $timeout, $state, DataService, $ngBootbox, $location, $window, $rootScope, mainService, adminService, CookiesPersistenceService, notifierService, translationService) {
     var breadCrumb;
     $scope.calendarList = [];
+    $scope.onScreenNotifcationList = [];
+    $rootScope.onScreenNotifcationApply = function () {
+        if ($scope.onScreenNotifcationList.length > 0) {
+            $('#header-noti').show();
+            $('#header-noti').removeClass("hide");
+        } else {
+            $('#header-noti').hide();
+        }
+    }
+   
+
+    
+    
+    $scope.onScreenNotifcationModel = {
+        type: "danger", // danger, general, warning
+        text: null,
+        link: null,
+        linkText: null
+    }
     $scope.selectedCalendarCode = '';
     if (localStorage.getItem("globalLang") == null || localStorage.getItem("globalLang") == "") {
         localStorage.setItem('globalLang', '1');
@@ -91,7 +110,7 @@
         $scope.specialAccess = {};
         $scope.setSpecialAccess(mainService.loginDetails());
         loadText(mainService.loginDetails());
-        
+
         var a = $scope.userDetail
         $scope.getLanguage();
         $scope.bindCalendarDropdown();
@@ -300,7 +319,7 @@
     $scope.bindCalendarDropdown = function () {
         if (localStorage.getItem("COMPANY_ID") != null && localStorage.getItem("COMPANY_ID") != undefined) {
             adminService.postAsync('/BusinessAdmin/GetAllCompanyCalendars/', { companyId: localStorage.getItem("COMPANY_ID") }).then(function (res) {
-                
+
                 $scope.calendarList = res.data;
 
                 if (isEmptyLocalStorageValue("CALENDAR_CODE")) {
@@ -326,16 +345,16 @@
                     window.location.replace("/BusinessAdmin/Dashboard");
                 })
             }
-            
+
         }
-        
+
     }
 
     $scope.ManageCalendarMaster = function () {
         console.log($scope.calendarList);
         if ($scope.calendarList != null) {
             if ($scope.calendarList.length > 0) {
-                
+
                 if (isEmptyLocalStorageValue("CALENDAR_CODE")) {
                     //$("#ddlMasterCalendar option[value='']").remove();
                     localStorage.setItem("CALENDAR_CODE", $("#ddlMasterCalendar option:selected").val());
@@ -346,7 +365,7 @@
                 if ($scope.calendarList.find(x => x.CALENDAR_CODE == localStorage.getItem("CALENDAR_CODE")).CALENDAR_FUNCTION_TYPE == "QUEUE") {
                     $("#nav-calendar-master").attr("href", "/calendar/index#/queue-manager")
                     /*$("#nav-schedular-form").attr("href", "/calendar/index#/calendar/queue-schedular-form/2311");*/
-                    
+
                     /*$("#nav-schedular-form").attr("href", "/BusinessAdmin/SetupCalendarEvent?CompanyId=" + localStorage.getItem("COMPANY_ID") + "&&CalendarCode=" + localStorage.getItem("CALENDAR_CODE") + "&&Step=3");*/
                     if (window.location.href.includes("/calender/2305")) {
                         window.location.href = "/calendar/index#/queue-manager";
@@ -356,7 +375,7 @@
                     /*$("#nav-schedular-form").attr("href", "/calendar/index#/calendar/queue-schedular-form/2311");*/
                     /*$("#nav-schedular-form").attr("href", "/calendar/index#/calendar/schedular-form-table/2311")*/
                 };
-                
+
                 localStorage.setItem("CALENDAR_FUNCTION_TYPE", $scope.calendarList.find(x => x.CALENDAR_CODE == localStorage.getItem("CALENDAR_CODE")).CALENDAR_FUNCTION_TYPE);
                 localStorage.setItem("CALENDAR_TYPE", $scope.calendarList.find(x => x.CALENDAR_CODE == localStorage.getItem("CALENDAR_CODE")).CALENDAR_TYPE);
                 localStorage.setItem("CALENDAR_STATUS", $scope.calendarList.find(x => x.CALENDAR_CODE == localStorage.getItem("CALENDAR_CODE")).STATUS);
@@ -373,7 +392,7 @@
                     hideElementById("nav-schedular-form-parent");
                 } else if (localStorage.getItem("CALENDAR_CATEGORY_ID") == 6) {
                     hideElementById("nav-schedular-form-parent");
-                }else {
+                } else {
                     showElementById("nav-schedular-form-parent");
                 }
 
@@ -381,7 +400,7 @@
                     showElementById("nav-register-form-master-parent");
                 }
 
-
+                debugger;
                 $(".lbl-company-name").text(localStorage.getItem("COMPANY_NAME_ENGLISH"));
                 $(".lbl-calendar-name").text($("#ddlMasterCalendar option:selected").text());
 
@@ -412,10 +431,10 @@
                         window.location.replace("/BusinessAdmin/CalendarMaster");
                     });
                 }
-                
+
             }
         }
-        
+
     }
 
     $scope.ChangeCalendarDropDown = function () {
@@ -425,13 +444,61 @@
     };
 
     $scope.getCalendarDetails = function (id) {
+        
+  
         adminService.postAsync('/MarketPlace/GetCalendarDetails/' + id, {}).then(function (res) {
             if (res.data.Status) {
                 $scope.calendarMaster = res.data.Data;
+
+                if (window.location.href.includes('calendar/index')) {
+                    if ($scope.calendarMaster.CALENDAR_TYPE == 'null' || $scope.calendarMaster.CALENDAR_TYPE == null) {
+                        swal({
+                            icon: "warning",
+                            title: "Alert",
+                            text: "Calendar setup is not completed.",
+                            buttons: {
+                                confirm: "Setup now!",
+                                cancel: "Setup later"
+                            }
+                        }).then((res) => {
+                            if (res) {
+                                window.location.href = `/BusinessAdmin/SetupCalendarEvent?CompanyId=${localStorage.getItem("COMPANY_ID")}&CalendarCode=${id}&Step=2`
+                            } else {
+                                window.location.href = `/BusinessAdmin/Dashboard`;
+                            }
+                        })
+                    }
+                }
+
+                // create on screen notifications //
+                if (!window.location.href.includes("BusinessAdmin/SetupCalendarEvent")) {
+                    debugger;
+                    if ($scope.calendarMaster.CALENDAR_TYPE == 'null' || $scope.calendarMaster.CALENDAR_TYPE == null) {
+                        let temp = angular.copy($scope.onScreenNotifcationModel);
+                        temp.type = "danger";
+                        temp.text = "Calendar setup is not completed.";
+                        temp.link = `/BusinessAdmin/SetupCalendarEvent?CompanyId=${localStorage.getItem("COMPANY_ID")}&CalendarCode=${id}&Step=2`;
+                        temp.linkText = "Complete Now!";
+                        $scope.onScreenNotifcationList.push(temp);
+                        $rootScope.onScreenNotifcationApply();
+                    } else {
+                        if ($scope.calendarMaster.STATUS == "DRAFT" && !window.location.href.includes("BusinessAdmin/CalendarMaster")) {
+                            let temp = angular.copy($scope.onScreenNotifcationModel);
+                            temp.type = "danger";
+                            temp.text = "Your calendar is not yet published. Please publish it to allow your customers to view your services.";
+                            temp.link = `/BusinessAdmin/CalendarMaster`;
+                            temp.linkText = "Go";
+                            $scope.onScreenNotifcationList.push(temp);
+                            $rootScope.onScreenNotifcationApply();
+                        }
+                    }
+                }
+
+
             } else {
                 alert('Please choose/create a calendar');
             }
-            
+
 
         }, function (err) {
 

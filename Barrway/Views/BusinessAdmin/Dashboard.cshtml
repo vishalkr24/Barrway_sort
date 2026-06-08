@@ -5,12 +5,22 @@
 }
 
 <style>
-    .setup-card{
+    .setup-card {
         min-width: max-content;
         max-width: 320px;
     }
 
+    .card-icon {
+        font-size: 2rem;
+    }
 
+    .card-text {
+        margin-top: 1rem;
+    }
+
+    .bg-colo-grey {
+        background-color: #f7f4ff;
+    }
 </style>
 
 <main id="content" role="main" class="main" style="display:none;">
@@ -26,7 +36,7 @@
         <div class="row">
             <div class="col-lg-12">
                 <div class="row">
-                    
+
                     <div class="startbusiness row" style="margin-left:0px; max-width:100%;">
                         <div class="col-md-12">
                             <div class="hed-til">
@@ -50,7 +60,7 @@
                                 <br />
                                 <h3>@Resource.Set_up_calendar</h3>
 
-                                <span id="CalendarSetupBtn" onclick="location.href = '/BusinessAdmin/SetupCompanyCalendar?IsPartial=true'">
+                                <span id="CalendarSetupBtn" onclick="location.href = `/BusinessAdmin/SetupCompanyCalendar?IsPartial=true&CompanyId=${localStorage.getItem('COMPANY_ID')}`">
                                     <a href="javascript:void(0)" class="purple">@Resource.Go</a>
                                 </span>
                             </div>
@@ -77,7 +87,7 @@
                                 </span>
                             </div>
                         </div>
-                        <div class="setup-card">
+                        @*<div class="setup-card">
                             <div class="setup d-flex align-items-center" style="height: 139.05px; cursor:pointer;" onclick="window.location.href = 'https://youtube.com'">
                                 <div style="width:40%" class="text-center">
                                     <img src="~/assets/img/setup_demo.png" style="width: 100%; max-width: 75px; height: 80px;" />
@@ -86,12 +96,12 @@
                                     Quick start guide
                                 </div>
 
-                            </div>
+                            </div>*@
                         </div>
                     </div>
                 </div>
             </div>
-            
+
         </div>
         <!-- End Content -->
     </div>
@@ -424,7 +434,7 @@
                                                 </tr>
                                             </tbody>
                                         </table>
-                                    </div>                                    
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -436,6 +446,8 @@
     </div>
 
 </main>
+
+
 
 
 @section scripts{
