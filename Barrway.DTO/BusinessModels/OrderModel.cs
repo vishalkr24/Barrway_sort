@@ -18,7 +18,8 @@ namespace Barrway.DTO.BusinessModels
         public double ORDER_COIN { get; set; }
         public string PAYMENT_ID { get; set; }
         public string PAYMENT_STATUS { get; set; }
-        public string PAYMENT_TYPE { get; set; } = "STRIPE";
+        //public string PAYMENT_TYPE { get; set; } = "STRIPE";
+        public string PAYMENT_TYPE { get; set; }
         public double ORDER_QTY { get; set; }
         public string SERVICE_ID { get; set; }
         public DateTime PAYMENT_DATE { get; set; }

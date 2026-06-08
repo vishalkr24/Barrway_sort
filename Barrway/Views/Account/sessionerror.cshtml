@@ -1,0 +1,76 @@
+﻿@{
+    ViewData["Title"] = "Validation Error";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewData["Title"]</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f4;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        .container {
+            text-align: center;
+            background: #fff;
+            padding: 30px;
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.1);
+            border-radius: 10px;
+            max-width: 500px;
+            width: 100%;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        p {
+            color: #555;
+            margin-bottom: 20px;
+            font-size: 16px;
+        }
+
+        .button {
+            display: inline-block;
+            padding: 12px 25px;
+            color: #fff;
+            background-color: #007BFF;
+            border: none;
+            border-radius: 5px;
+            text-decoration: none;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+            .button:hover {
+                background-color: #0056b3;
+            }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Validation Error</h1>
+        <p>We encountered a validation error while processing your request. This is usually due to a mismatch or missing anti-forgery token.</p>
+        <p>Please try the following steps:</p>
+        <ul>
+            <li>Refresh the page and try again.</li>
+            <li>If you have multiple tabs open, try closing other tabs and retrying.</li>
+            <li>Clear your browser cookies and cache, then retry.</li>
+            <li>If the issue persists, please contact support for assistance.</li>
+        </ul>
+        <a href="/" class="button">Return to Home</a>
+    </div>
+</body>
+</html>

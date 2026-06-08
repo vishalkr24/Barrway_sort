@@ -1,4 +1,5 @@
 ﻿using Barrway.DTO.APIModels.Calendar;
+using Barrway.DTO.APIModels.SearchAPI;
 using Barrway.Service.IRepository;
 using System;
 using System.Collections.Generic;
@@ -22,7 +23,7 @@ namespace Barrway.Controllers.API.v1
 
 
         [AllowAnonymous]
-        [Route("api/calendar/CalanderDetails")]
+        [Route("api/calendar/calanderdetails")]
         [HttpPost]
         [ResponseType(typeof(List<IDictionary<string, object>>))]
         public async Task<IHttpActionResult> CalanderDetails(FavoriteCalendarViewModel model)
@@ -38,11 +39,8 @@ namespace Barrway.Controllers.API.v1
             }
         }
 
-
-
-
         [AllowAnonymous]
-        [Route("api/calendar/CalanderEvents")]
+        [Route("api/calendar/calanderevents")]
         [HttpPost]
         [ResponseType(typeof(List<IDictionary<string, object>>))]
         public async Task<IHttpActionResult> GetCalanderEvents(CalendarEventsViewModel model)
@@ -62,5 +60,19 @@ namespace Barrway.Controllers.API.v1
             }
         }
 
+        [Route("api/event/geteventdetails")]
+        [HttpPost]
+        [ResponseType(typeof(EventDetails))]
+        public async Task<IHttpActionResult> GetEventDetails(string EventId)
+        {
+            try
+            {
+                return Ok(await mobileAPIService.GetSingleEventDetails(EventId));
+            }
+            catch (Exception ex)
+            {
+                return InternalServerError();
+            }
+        }
     }
 }

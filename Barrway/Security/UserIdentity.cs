@@ -83,6 +83,25 @@ namespace Barrway.Security
             }
         }
 
+        public static string UserProfilePic
+        {
+            get
+            {
+                if (HttpContext.Current != null && HttpContext.Current.User != null && HttpContext.Current.User.Identity != null && !string.IsNullOrEmpty(HttpContext.Current.User.Identity.Name))
+                {
+                    var identity = (System.Security.Claims.ClaimsIdentity)HttpContext.Current.User.Identity;
+                    IEnumerable<System.Security.Claims.Claim> claims = identity.Claims;
+                    if(claims.Any(x => x.Type == "ProfilePhoto"))
+                    {
+                        string UID = claims.Where(x => x.Type == "ProfilePhoto").FirstOrDefault()?.Value;
+                        return UID;
+                    }
+                    return "";
+                }
+                return "";
+            }
+        }
+
 
         public static string UpdateClaim(string ClaimType, string newValue)
         {

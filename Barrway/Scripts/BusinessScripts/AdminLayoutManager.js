@@ -21,6 +21,10 @@
     });
 });
 
+function checkCalendarStatus() {
+
+}
+
 function ajaxStart() {
     $(".favicon-loader-overlay").removeClass("ng-hide");
 }
@@ -497,7 +501,7 @@ function setCompanyDetails() {
     
     var allCompanies = getAllCompanies();
     var user = getSingleUser();
-    
+    //debugger;
     if (allCompanies.Status) {
         var data = allCompanies.Data;
         $("#navbar-company-selector").empty();
@@ -528,7 +532,7 @@ function setCompanyDetails() {
             }
 
             if (localStorage.getItem("COMPANY_ID") == data[i].Id) {
-
+                
                 localStorage.setItem("COMPANY_CODE", data[i].COMPANY_CODE);
 
                 localStorage.setItem("COMPANY_NAME_ENGLISH", data[i].COMPANY_NAME_ENGLISH);
@@ -593,7 +597,7 @@ function setCompanyDetails() {
     }
 
     $("#disp-navbar-company-selector").append(`<div class="add-company">
-                                            <a href="/BusinessAdmin/CompanyMaster"><button>+ Add new company</button></a>
+                                            <a href="/BusinessAdmin/SetupCompanyProfile?&IsNew=true"><button>+ Add new company</button></a>
                                         </div>`);
 }
 
@@ -602,6 +606,7 @@ function showComapanyWebsiteDetails(pageId = 1) {
 }
 
 function setTop5Calendars() {
+    
     var data = GetCompanyCalendars(localStorage.getItem("COMPANY_ID"));
 
     if (data.data != null) {
@@ -616,11 +621,13 @@ function setTop5Calendars() {
         //} else {
         //    len = 5;
         //}
-        
+
         for (var i = 0; i < calendars.length; i++) {
             $("#calendarsSubMenu").append(`<a class="dropdown-item" onclick="GoToCalendarLayout(${calendars[i].Id}, '${calendars[i].CALENDAR_CODE}')" href="#" data-placement="left">${calendars[i].CALENDAR_NAME}</a>`);
         }
 
+    } else {
+       
     }
 
 }
