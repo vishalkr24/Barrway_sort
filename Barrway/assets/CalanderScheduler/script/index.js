@@ -1,6 +1,9 @@
 
 
+
+
 const container = document.querySelector('.Barrwaycalendy');
+let Base_Url = container.getAttribute('base-Url');
 const tempContainer = document.createElement('div');
 tempContainer.innerHTML = `<div  id="loader" class="Cal_loader-wrap cal_loader_hide"><div class="Cal_spinner"></div></div>
     <div class="BarrwayCalenderHome">
@@ -10,8 +13,8 @@ tempContainer.innerHTML = `<div  id="loader" class="Cal_loader-wrap cal_loader_h
                     <h4 id="scheduler"></h4>
                     <h2 id="event"></h2>
                     <div class="icon-text-div">
-                        <img src="https://localhost:44360/assets/CalanderScheduler/icons/clock.png" alt="clock-icon">
-                        <h4 id="duration"></h4>
+                       <svg data-id="details-item-icon" style='height:15px;width:15px' viewBox="0 0 10 10" xmlns="http://www.w3.org/2000/svg" role="img"><path d="M.5 5a4.5 4.5 0 1 0 9 0 4.5 4.5 0 1 0-9 0Z" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></path><path d="M5 3.269V5l1.759 2.052" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+                        &nbsp;&nbsp;<h4 id="duration"></h4>
                     </div>
                 </hgroup>
                 <p id="description"></p>
@@ -29,24 +32,27 @@ tempContainer.innerHTML = `<div  id="loader" class="Cal_loader-wrap cal_loader_h
     <div class="BarrwayCalenderRegister">
         <div class="container Schedular_container">
             <section class="description-section">
-                <button class="back-btn" onclick="goBack()"><img class="arrow-icon" src="https://localhost:44360/assets/CalanderScheduler/icons/arrow (1).svg" alt="back-arrow"></button>
+                <button class="back-btn" onclick="goBack()">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" id="back-arrow"><g><g><rect width="24" height="24" opacity="0" transform="rotate(90 12 12)"></rect><path d="M19 11H7.14l3.63-4.36a1 1 0 1 0-1.54-1.28l-5 6a1.19 1.19 0 0 0-.09.15c0 .05 0 .08-.07.13A1 1 0 0 0 4 12a1 1 0 0 0 .07.36c0 .05 0 .08.07.13a1.19 1.19 0 0 0 .09.15l5 6A1 1 0 0 0 10 19a1 1 0 0 0 .64-.23 1 1 0 0 0 .13-1.41L7.14 13H19a1 1 0 0 0 0-2z"></path></g></g></svg>
+                </button>
                 <hgroup>
                     <h4 id="Register_scheduler">ACME Sales</h4>
                     <h2 id="Register_event">Pricing Review</h2>
                     <div class="icon-text-div">
-                        <img src="https://localhost:44360/assets/CalanderScheduler/icons/clock.svg" alt="clock-icon">
-                        <h4 id="duration">15 min</h4>
+                       <svg data-id="details-item-icon" style='height:15px;width:15px' viewBox="0 0 10 10" xmlns="http://www.w3.org/2000/svg" role="img"><path d="M.5 5a4.5 4.5 0 1 0 9 0 4.5 4.5 0 1 0-9 0Z" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></path><path d="M5 3.269V5l1.759 2.052" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+                        &nbsp;&nbsp;<h4 id="duration">15 min</h4>
                     </div>
                     <br>
                     <div class="icon-text-div">
-                        <img src="https://localhost:44360/assets/CalanderScheduler/icons/calendar (1).svg" alt="calendar-icon">
-                        <h4 id="Register_event-time-stamp">9:00am - 9:15am, Monday, July 13, 2020</h4>
+                        <svg data-id="details-item-icon" style='height:15px;width:15px' viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg" role="img"><path fill-rule="evenodd" clip-rule="evenodd" d="M6 0.999512C6 0.447227 5.55229 -0.000488281 5 -0.000488281C4.44772 -0.000488281 4 0.447227 4 0.999512V1.99951H3C2.20435 1.99951 1.44129 2.31558 0.87868 2.87819C0.316071 3.4408 0 4.20386 0 4.99951V7.99951V16.9995C0 17.7952 0.316071 18.5582 0.87868 19.1208C1.44129 19.6834 2.20435 19.9995 3 19.9995H17C17.7957 19.9995 18.5587 19.6834 19.1213 19.1208C19.6839 18.5582 20 17.7952 20 16.9995V7.99951V4.99951C20 4.20386 19.6839 3.4408 19.1213 2.87819C18.5587 2.31558 17.7957 1.99951 17 1.99951H16V0.999512C16 0.447227 15.5523 -0.000488281 15 -0.000488281C14.4477 -0.000488281 14 0.447227 14 0.999512V1.99951H6V0.999512ZM18 6.99951V4.99951C18 4.7343 17.8946 4.47994 17.7071 4.29241C17.5196 4.10487 17.2652 3.99951 17 3.99951H15.001L15 3.99951L14.999 3.99951H5.00099L5 3.99951L4.99901 3.99951H3C2.73478 3.99951 2.48043 4.10487 2.29289 4.29241C2.10536 4.47994 2 4.7343 2 4.99951V6.99951H18ZM2 8.99951H18V16.9995C18 17.2647 17.8946 17.5191 17.7071 17.7066C17.5196 17.8942 17.2652 17.9995 17 17.9995H3C2.73478 17.9995 2.48043 17.8942 2.29289 17.7066C2.10536 17.5191 2 17.2647 2 16.9995V8.99951Z" fill="currentColor"></path></svg>
+                        &nbsp;&nbsp;<h4 id="Register_event-time-stamp" style='position: relative;top: 10px;line-height: 1.2;'>
+                        </h4>
                     </div>
                 </hgroup>
             </section>
             <div class="divider"></div>
             <section id="register-section" class="body-section">
-                <form action="confirm.html">
+                <form id='myForm'>
                     <h3>Enter Details</h3>
                     <label for="name">Name</label>
                     <input type="text" name="" id="name" required>
@@ -65,8 +71,6 @@ tempContainer.innerHTML = `<div  id="loader" class="Cal_loader-wrap cal_loader_h
                     <input type="text" name="Website" id="Website" required>
                     <label for="meeting_shaire">Please share anything that will help prepare for our meeting.</label>
                     <textarea name="meeting_shaire" id="meeting_shaire" rows="4" cols="50"></textarea>
-                    <label for="Job_Title">Job Title</label>
-                    <input type="text" name="Job_Title" id="Job_Title" required>
                     <button id="submit-btn" type="submit" style="margin-bottom:20px;">Schedule Event</button>
                 </form>
             </section>
@@ -1073,7 +1077,6 @@ document.addEventListener('DOMContentLoaded', function () {
         showNonCurrentDates: false,
         selectable: true,
         select: function (info) {
-
             var currentDay = new Date();
             var daySelected = info.start;
 
@@ -1082,7 +1085,6 @@ document.addEventListener('DOMContentLoaded', function () {
             // Convert JSON string back to JavaScript object
             const storedEventData = JSON.parse(storedEventDataJSON);
 
-            debugger;
 
             const isDateHighlighted = isDateAvailable(info.startStr, storedEventData);
 
@@ -1117,43 +1119,57 @@ document.addEventListener('DOMContentLoaded', function () {
 
                     var btnNode = document.createTextNode(eventTimes[i].Timeing);
                     timeBtn.classList.add("time-btn");
-
+                    timeBtn.setAttribute("data-date", info.startStr);
                     timeBtn.appendChild(btnNode);
                     timeSlot.appendChild(timeBtn);
-
                     timeDiv.appendChild(timeSlot);
 
                     // When time is selected
                     var last = null;
+                    var timeSlots = [];
                     timeBtn.addEventListener("click", function () {
                         if (last != null) {
-                            console.log(last);
-                            last.parentNode.removeChild(last.parentNode.lastChild);
+                            const elements = document.querySelectorAll('.confirm-btn');
+                            elements.forEach(element => {
+                                if (element) {
+                                    element.remove();
+                                }
+                            });
+                            //last.parentNode.removeChild(last.parentNode.last);
                         }
-                        var confirmBtn = document.createElement("button");
-                        var confirmTxt = document.createTextNode("Next");
-                        confirmBtn.classList.add("confirm-btn");
-                        confirmBtn.appendChild(confirmTxt);
-                        this.parentNode.appendChild(confirmBtn);
-                        event.time = this.textContent;
-                        confirmBtn.addEventListener("click", function () {
-                            event.date =
-                                days[daySelected.getDay()] + ", " +
-                                months[daySelected.getMonth()] + " " +
-                                daySelected.getDate();
-                            //sessionStorage.setItem("eventObj", JSON.stringify(event));
-                            //console.log(event);
-                            //window.location.href = "register.html";
+                        let _storedEventData = JSON.parse(storedEventDataJSON);
+                        let _startStr = this.getAttribute("data-date");
+                        const _eventTimes = getEventTimes(_startStr, _storedEventData);
+                        let _events = _eventTimes.find(x => x.Timeing == this.textContent).eventData;
 
-                            const Clandercontent = document.querySelector(".BarrwayCalenderHome");
-                            Clandercontent.classList.toggle("hidden");
-                            Clandercontent.classList.remove("visible");
-                            const Registercontent = document.querySelector(".BarrwayCalenderRegister");
-                            Registercontent.classList.remove("hidden");
-                            Registercontent.classList.add("visible");
+                        for (let j = 0; j < _events.length; j++) {
+                            var confirmBtn = document.createElement("button");
+                            var confirmTxt = document.createTextNode(_events[j].CustomTitle);
+                            confirmBtn.classList.add("confirm-btn");
+                            confirmBtn.setAttribute("data-event", _events[j].Id);
+                            confirmBtn.appendChild(confirmTxt);
+                            this.parentNode.appendChild(confirmBtn);
+                            timeSlots.push(confirmBtn);
+                            //event.time = this.textContent;
+                            confirmBtn.addEventListener("click", function () {
+                                let eventId = this.getAttribute("data-event");
+                                let _event = _events.find(x => x.Id == eventId);
 
-                        });
-                        last = this;
+                                event.date =
+                                    days[daySelected.getDay()] + ", " +
+                                    months[daySelected.getMonth()] + " " +
+                                    daySelected.getDate();
+                                document.getElementById('Register_event-time-stamp').innerHTML = formatDateRange(_event.Start, _event.End);
+                                const Clandercontent = document.querySelector(".BarrwayCalenderHome");
+                                Clandercontent.classList.toggle("hidden");
+                                Clandercontent.classList.remove("visible");
+                                const Registercontent = document.querySelector(".BarrwayCalenderRegister");
+                                Registercontent.classList.remove("hidden");
+                                Registercontent.classList.add("visible");
+
+                            });
+                            last = this;
+                        }
                     });
                 }
 
@@ -1169,12 +1185,89 @@ document.addEventListener('DOMContentLoaded', function () {
         },
     });
     calendar.render();
+
+
+    document.getElementById('myForm').addEventListener('submit', function (event) {
+        event.preventDefault(); // Prevent form submission
+
+        // Validate form inputs
+        var name = document.getElementById('name').value;
+        var email = document.getElementById('email').value;
+        var CountryCode = document.getElementById('CountryCode').value;
+        var Phone = document.getElementById('Phone').value;
+        var Job_title = document.getElementById('Job_title').value;
+        var Company = document.getElementById('Company').value;
+        var Website = document.getElementById('Website').value;
+        var meeting_shaire = document.getElementById('meeting_shaire').value;
+
+        if (name === '' || email === '' || CountryCode === '' || Phone === '' || Job_title === ''
+            || Company === '' || Website === '' || meeting_shaire==='') {
+            alert('All fields are required.');
+            return;
+        }
+
+        // Prepare data to send
+        var formData = new FormData();
+        formData.append('name', name);
+        formData.append('email', email);
+        formData.append('CountryCode', CountryCode);
+        formData.append('Phone', Phone);
+        formData.append('Job_title', Job_title);
+        formData.append('Company', Company);
+        formData.append('Website', Website);
+        formData.append('meeting_shaire', meeting_shaire);
+
+        // Create AJAX request
+        //var xhr = new XMLHttpRequest();
+        //xhr.open('POST', 'your-server-endpoint-url', true);
+        //xhr.onload = function () {
+        //    if (xhr.status === 200) {
+        //        alert('Form submitted successfully!');
+        //    } else {
+        //        alert('An error occurred. Please try again.');
+        //    }
+        //};
+        //xhr.send(formData);
+        alert('submit successfull.');
+
+    });
+
 });
 
 
 
 
+function formatDateRange(start, end) {
+    const daysOfWeek = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+    const monthsOfYear = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
+    // Convert the start and end times to Date objects
+    const startDate = new Date(start);
+    const endDate = new Date(end);
+
+    // Format the times
+    const formatTime = (date) => {
+        let hours = date.getHours();
+        let minutes = date.getMinutes();
+        const ampm = hours >= 12 ? 'pm' : 'am';
+        hours = hours % 12;
+        hours = hours ? hours : 12; // the hour '0' should be '12'
+        minutes = minutes < 10 ? '0' + minutes : minutes;
+        return hours + ':' + minutes + ampm;
+    };
+
+    // Format the start and end times
+    const startTime = formatTime(startDate);
+    const endTime = formatTime(endDate);
+
+    // Format the full date and day of the week
+    const dayOfWeek = daysOfWeek[startDate.getDay()];
+    const month = monthsOfYear[startDate.getMonth()];
+    const day = startDate.getDate();
+    const year = startDate.getFullYear();
+
+    return `${startTime} - ${endTime}, ${dayOfWeek}, ${month} ${day}, ${year}`;
+}
 
 
 
@@ -1204,10 +1297,10 @@ window.addEventListener('load', function () {
         COMPANY_CODE: Conmpany_code,
         CALENDAR_CODE: calendar_Code
     };
-   
+
     getCalendarEventDetails(data)
         .then(data => {
-           
+
             var EventDetails = data.Data;
             console.log(EventDetails, "EventDetails");
             document.getElementById("scheduler").textContent = EventDetails.COMPANY_NAME_ENGLISH;
@@ -1216,7 +1309,7 @@ window.addEventListener('load', function () {
             document.getElementById("Register_scheduler").textContent = EventDetails.COMPANY_NAME_ENGLISH;
             document.getElementById("Register_event").textContent = EventDetails.CALENDAR_NAME;
 
-           //Register_
+            //Register_
 
 
         })
@@ -1307,8 +1400,8 @@ function handlePrevButtonClick() {
     const currentMonth = today.getMonth() + 1;
     const formattedMonth = currentMonth.toString().padStart(2, '0');
     const month = GetMonthYear().month;
-  
-   
+
+
     if (parseFloat(month) >= parseFloat(formattedMonth)) {
 
         let _startDate = GetMonthYear().year + '-' + GetMonthYear().month + '-01';
@@ -1352,7 +1445,7 @@ function handlePrevButtonClick() {
 
 //next month events data
 function handleNextButtonClick() {
-    showloader();   
+    showloader();
     const today = new Date();
     const year = today.getFullYear();
     const currentMonth = today.getMonth() + 1;
@@ -1389,7 +1482,7 @@ function handleNextButtonClick() {
         removeLoader();
     }
 
-    
+
 }
 
 
@@ -1437,7 +1530,7 @@ function isDateAvailable(dateToCheck, storedEventData) {
 
 async function getCalendarEvents(Data) {
     try {
-        const url = 'https://localhost:44360/api/calendar/CalanderEvents'; // Replace with your actual API URL
+        const url = Base_Url + '/api/calendar/CalanderEvents'; // Replace with your actual API URL
 
         // Format dates as ISO strings for transmission
         //Data.start = Data.start.toISOString();
@@ -1470,7 +1563,7 @@ async function getCalendarEvents(Data) {
 
 async function getCalendarEventDetails(Data) {
     try {
-        const url = 'https://localhost:44360/api/calendar/CalanderDetails';
+        const url = Base_Url + '/api/calendar/CalanderDetails';
         const response = await fetch(url, {
             method: 'POST',
             headers: {

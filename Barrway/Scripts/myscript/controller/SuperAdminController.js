@@ -89,7 +89,6 @@
         $scope.setSpecialAccess(mainService.loginDetails());
         loadText(mainService.loginDetails());
         $scope.getLanguage();
-        
 
         /*Theme List*/
         $scope.allFormsList = [];
@@ -345,7 +344,7 @@ FormGeneratorApp.controller('SuperAdminBusinessUsersController', function ($scop
             { title: 'User Id', field: 'USER_ID', headerFilter: "input" },
             { title: 'Email', field: 'USER_EMAIL', headerFilter: "input" },
             
-            { title: 'Password', field: 'USER_PASSWORD', headerFilter: "input" },
+            /*{ title: 'Password', field: 'USER_PASSWORD', headerFilter: "input" },*/
             { title: 'Signup Type', field: 'SIGNUP_TYPE', headerFilter: "input" },
             {
                 title: 'Status', field: 'IS_ACTIVE', headerFilter: "input", formatter: function (cell, formatter) {
@@ -436,7 +435,7 @@ FormGeneratorApp.controller('SuperAdminBusinessUsersController', function ($scop
                 ajaxConfig: "POST", //ajax HTTP request type
                 ajaxContentType: "json",
                 ajaxParams: {
-                    role: 1
+                    role: 4
                 },
                 ajaxProgressiveLoad: "scroll",
                 ajaxProgressiveLoadScrollMargin: 75,

@@ -134,6 +134,8 @@
     <Compile Include="IRepository\IMessageRepository.cs" />
     <Compile Include="IRepository\IMobileAPIService.cs" />
     <Compile Include="IRepository\IQueueService.cs" />
+    <Compile Include="IRepository\IReportService.cs" />
+    <Compile Include="IRepository\ISqlFunction.cs" />
     <Compile Include="IRepository\ISuperAdminUserService.cs" />
     <Compile Include="IRepository\IPublicUserService.cs" />
     <Compile Include="IRepository\ICalendarService.cs" />
@@ -141,6 +143,7 @@
     <Compile Include="Repository\MessageRepository.cs" />
     <Compile Include="Repository\MobileAPIService.cs" />
     <Compile Include="Repository\QueueService.cs" />
+    <Compile Include="Repository\ReportService.cs" />
     <Compile Include="Repository\SuperAdminUserService.cs" />
     <Compile Include="Repository\PublicUserService.cs" />
     <Compile Include="Repository\CalendarService.cs" />
@@ -150,7 +153,6 @@
     <Compile Include="IRepository\IMasterService.cs" />
     <Compile Include="IRepository\ISignupService.cs" />
     <Compile Include="IRepository\IBusinessUserService.cs" />
-    <Compile Include="IRepository\ISqlFunction.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Repository\AuthService.cs" />
     <Compile Include="Repository\GlobalMasterService.cs" />

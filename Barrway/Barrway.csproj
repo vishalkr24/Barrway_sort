@@ -61,6 +61,30 @@
     <Reference Include="ExcelNumberFormat, Version=1.1.0.0, Culture=neutral, PublicKeyToken=23c6f5d73be07eca, processorArchitecture=MSIL">
       <HintPath>..\packages\ExcelNumberFormat.1.1.0\lib\net20\ExcelNumberFormat.dll</HintPath>
     </Reference>
+    <Reference Include="Firebase.Auth, Version=1.0.0.0, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Firebase.Auth.1.0.0\lib\netstandard1.1\Firebase.Auth.dll</HintPath>
+    </Reference>
+    <Reference Include="Firebase.Database, Version=1.0.0.0, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Firebase.Database.1.0.0\lib\portable45-net45+win8+wpa81\Firebase.Database.dll</HintPath>
+    </Reference>
+    <Reference Include="Firebase.Storage, Version=1.0.0.0, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\FirebaseStorage.net.1.0.3\lib\netstandard1.1\Firebase.Storage.dll</HintPath>
+    </Reference>
+    <Reference Include="Google.Api.Gax, Version=4.8.0.0, Culture=neutral, PublicKeyToken=3ec5ea7f18953e47, processorArchitecture=MSIL">
+      <HintPath>..\packages\Google.Api.Gax.4.8.0\lib\net462\Google.Api.Gax.dll</HintPath>
+    </Reference>
+    <Reference Include="Google.Api.Gax.Rest, Version=4.8.0.0, Culture=neutral, PublicKeyToken=3ec5ea7f18953e47, processorArchitecture=MSIL">
+      <HintPath>..\packages\Google.Api.Gax.Rest.4.8.0\lib\net462\Google.Api.Gax.Rest.dll</HintPath>
+    </Reference>
+    <Reference Include="Google.Apis, Version=1.67.0.0, Culture=neutral, PublicKeyToken=4b01fa6e34db77ab, processorArchitecture=MSIL">
+      <HintPath>..\packages\Google.Apis.1.67.0\lib\net462\Google.Apis.dll</HintPath>
+    </Reference>
+    <Reference Include="Google.Apis.Auth, Version=1.67.0.0, Culture=neutral, PublicKeyToken=4b01fa6e34db77ab, processorArchitecture=MSIL">
+      <HintPath>..\packages\Google.Apis.Auth.1.67.0\lib\net462\Google.Apis.Auth.dll</HintPath>
+    </Reference>
+    <Reference Include="Google.Apis.Core, Version=1.67.0.0, Culture=neutral, PublicKeyToken=4b01fa6e34db77ab, processorArchitecture=MSIL">
+      <HintPath>..\packages\Google.Apis.Core.1.67.0\lib\net462\Google.Apis.Core.dll</HintPath>
+    </Reference>
     <Reference Include="Microsoft.AspNet.Authentication, Version=1.0.0.0, Culture=neutral, PublicKeyToken=adb9793829ddae60, processorArchitecture=MSIL">
       <HintPath>..\packages\Microsoft.AspNet.Authentication.1.0.0-rc1-final\lib\net451\Microsoft.AspNet.Authentication.dll</HintPath>
     </Reference>
@@ -131,8 +155,8 @@
     <Reference Include="Microsoft.Extensions.Configuration.Binder, Version=1.0.0.0, Culture=neutral, PublicKeyToken=adb9793829ddae60, processorArchitecture=MSIL">
       <HintPath>..\packages\Microsoft.Extensions.Configuration.Binder.1.0.0-rc1-final\lib\net451\Microsoft.Extensions.Configuration.Binder.dll</HintPath>
     </Reference>
-    <Reference Include="Microsoft.Extensions.DependencyInjection.Abstractions, Version=1.0.0.0, Culture=neutral, PublicKeyToken=adb9793829ddae60, processorArchitecture=MSIL">
-      <HintPath>..\packages\Microsoft.Extensions.DependencyInjection.Abstractions.1.0.0-rc1-final\lib\net451\Microsoft.Extensions.DependencyInjection.Abstractions.dll</HintPath>
+    <Reference Include="Microsoft.Extensions.DependencyInjection.Abstractions, Version=6.0.0.0, Culture=neutral, PublicKeyToken=adb9793829ddae60, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.Extensions.DependencyInjection.Abstractions.6.0.0\lib\net461\Microsoft.Extensions.DependencyInjection.Abstractions.dll</HintPath>
     </Reference>
     <Reference Include="Microsoft.Extensions.Logging.Abstractions, Version=1.0.0.0, Culture=neutral, PublicKeyToken=adb9793829ddae60, processorArchitecture=MSIL">
       <HintPath>..\packages\Microsoft.Extensions.Logging.Abstractions.1.0.0-rc1-final\lib\net451\Microsoft.Extensions.Logging.Abstractions.dll</HintPath>
@@ -197,13 +221,16 @@
       <Private>True</Private>
     </Reference>
     <Reference Include="Newtonsoft.Json, Version=13.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL">
-      <HintPath>..\packages\Newtonsoft.Json.13.0.1\lib\net45\Newtonsoft.Json.dll</HintPath>
+      <HintPath>..\packages\Newtonsoft.Json.13.0.3\lib\net45\Newtonsoft.Json.dll</HintPath>
     </Reference>
     <Reference Include="NLog, Version=5.0.0.0, Culture=neutral, PublicKeyToken=5120e14c03d0593c, processorArchitecture=MSIL">
       <HintPath>..\packages\NLog.5.1.3\lib\net46\NLog.dll</HintPath>
     </Reference>
     <Reference Include="Owin, Version=1.0.0.0, Culture=neutral, PublicKeyToken=f0ebd12fd5e55cc5, processorArchitecture=MSIL">
       <HintPath>..\packages\Owin.1.0\lib\net40\Owin.dll</HintPath>
+    </Reference>
+    <Reference Include="PayPal, Version=1.9.1.0, Culture=neutral, PublicKeyToken=5b4afc1ccaef40fb, processorArchitecture=MSIL">
+      <HintPath>..\packages\PayPal.1.9.1\lib\net451\PayPal.dll</HintPath>
     </Reference>
     <Reference Include="PresentationCore" />
     <Reference Include="PresentationFramework" />
@@ -236,6 +263,12 @@
     </Reference>
     <Reference Include="System.Buffers, Version=4.0.3.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
       <HintPath>..\packages\System.Buffers.4.5.1\lib\net461\System.Buffers.dll</HintPath>
+    </Reference>
+    <Reference Include="System.CodeDom, Version=7.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.CodeDom.7.0.0\lib\net462\System.CodeDom.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Collections.Immutable, Version=8.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Collections.Immutable.8.0.0\lib\net462\System.Collections.Immutable.dll</HintPath>
     </Reference>
     <Reference Include="System.ComponentModel.Composition" />
     <Reference Include="System.Console, Version=4.0.1.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
@@ -297,6 +330,7 @@
       <Private>True</Private>
       <Private>True</Private>
     </Reference>
+    <Reference Include="System.Management" />
     <Reference Include="System.Memory, Version=4.0.1.2, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
       <HintPath>..\packages\System.Memory.4.5.5\lib\net461\System.Memory.dll</HintPath>
     </Reference>
@@ -316,6 +350,18 @@
     <Reference Include="System.Numerics" />
     <Reference Include="System.Numerics.Vectors, Version=4.1.4.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
       <HintPath>..\packages\System.Numerics.Vectors.4.5.0\lib\net46\System.Numerics.Vectors.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Reactive.Core, Version=2.2.5.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\Rx-Core.2.2.5\lib\net45\System.Reactive.Core.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Reactive.Interfaces, Version=2.2.5.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\Rx-Interfaces.2.2.5\lib\net45\System.Reactive.Interfaces.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Reactive.Linq, Version=2.2.5.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\Rx-Linq.2.2.5\lib\net45\System.Reactive.Linq.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Reactive.PlatformServices, Version=2.2.5.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\Rx-PlatformServices.2.2.5\lib\net45\System.Reactive.PlatformServices.dll</HintPath>
     </Reference>
     <Reference Include="System.Reflection, Version=4.1.1.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
       <HintPath>..\packages\System.Reflection.4.3.0\lib\net462\System.Reflection.dll</HintPath>
@@ -481,6 +527,7 @@
     <Compile Include="App_Start\WebApiConfig.cs" />
     <Compile Include="Controllers\AccountController.cs" />
     <Compile Include="Controllers\API\v1\AccountController.cs" />
+    <Compile Include="Controllers\API\v1\ChatController.cs" />
     <Compile Include="Controllers\API\v1\EventCalanderController.cs" />
     <Compile Include="Controllers\API\v1\UserProfileController.cs" />
     <Compile Include="Controllers\API\v1\CalendarController.cs" />
@@ -490,6 +537,7 @@
     <Compile Include="Controllers\API\v1\PaymentController.cs" />
     <Compile Include="Controllers\API\v1\SearchAPIController.cs" />
     <Compile Include="Controllers\BaseController.cs" />
+    <Compile Include="Controllers\ChatController.cs" />
     <Compile Include="Controllers\BusinessMarketplaceController.cs" />
     <Compile Include="Controllers\PaymentController.cs" />
     <Compile Include="Controllers\PublicCalendarController.cs" />
@@ -500,6 +548,7 @@
     <Compile Include="Controllers\FormAPIController.cs" />
     <Compile Include="Controllers\HomeController.cs" />
     <Compile Include="Controllers\MarketPlaceController.cs" />
+    <Compile Include="Controllers\ReportController.cs" />
     <Compile Include="Controllers\SuperAdminController.cs" />
     <Compile Include="Controllers\UserAdminController.cs" />
     <Compile Include="Global.asax.cs">
@@ -528,6 +577,7 @@
     <Compile Include="Security\ApiKeyAuthorizationFilterAttribute.cs" />
     <Compile Include="Security\ApplicationAuthProvider.cs" />
     <Compile Include="Security\AuthenticationFailureResult.cs" />
+    <Compile Include="Security\CustomValidateAntiForgeryTokenAttribute.cs" />
     <Compile Include="Security\HttpAuthenticationChallengeContextExtensions.cs" />
     <Compile Include="Security\JwtAuthenticationAttribute.cs" />
     <Compile Include="Security\MyAuthorize.cs" />
@@ -547,10 +597,6 @@
   <ItemGroup>
     <Content Include="assets\CalanderScheduler\fullcalendar\main.css" />
     <Content Include="assets\CalanderScheduler\fullcalendar\main.js" />
-    <Content Include="assets\CalanderScheduler\icons\arrow %281%29.svg" />
-    <Content Include="assets\CalanderScheduler\icons\calendar %281%29.svg" />
-    <Content Include="assets\CalanderScheduler\icons\clock.png" />
-    <Content Include="assets\CalanderScheduler\icons\clock.svg" />
     <Content Include="assets\CalanderScheduler\script\index.js" />
     <Content Include="assets\css\custom-styles.css" />
     <Content Include="assets\css\docs.css" />
@@ -650,7 +696,14 @@
     <Content Include="assets\img\barway_latest.svg" />
     <Content Include="assets\img\blocks.svg" />
     <Content Include="assets\img\bmarketplace.png" />
+    <Content Include="assets\img\card-illustration.png" />
+    <Content Include="assets\img\paypal-gateway.png" />
+    <Content Include="assets\img\send-btn.svg" />
+    <Content Include="assets\img\stripe-gateway.png" />
+    <Content Include="assets\img\visa-png-payment.png" />
+    <Content Include="assets\marketplace\image\cal-navw.png" />
     <Content Include="assets\img\calender.svg" />
+    <Content Include="assets\marketplace\image\cal_navp.png" />
     <Content Include="assets\img\cha.png" />
     <Content Include="assets\img\chat.png" />
     <Content Include="assets\img\cridcard.png" />
@@ -851,6 +904,7 @@
     <Content Include="assets\marketplace\image\facebook.png" />
     <Content Include="assets\marketplace\image\facebooknew.png" />
     <Content Include="assets\marketplace\image\filter.png" />
+    <Content Include="assets\marketplace\image\filter2.png" />
     <Content Include="assets\marketplace\image\glo.png" />
     <Content Include="assets\marketplace\image\graph.png" />
     <Content Include="assets\marketplace\image\graph1.png" />
@@ -908,6 +962,7 @@
     <Content Include="assets\marketplace\image\trans1.png" />
     <Content Include="assets\marketplace\image\user.png" />
     <Content Include="assets\marketplace\image\user1.png" />
+    <Content Include="assets\marketplace\image\venue-card-placeholder.png" />
     <Content Include="assets\marketplace\image\web.png" />
     <Content Include="assets\marketplace\image\web1.png" />
     <Content Include="assets\marketplace\image\whatsapp.png" />
@@ -2310,6 +2365,8 @@
     <Content Include="Content\underscore.js\underscore-umd.min.js" />
     <Content Include="Content\underscore.js\underscore.js" />
     <Content Include="Content\underscore.js\underscore.min.js" />
+    <Content Include="EmailTemplates\BookingConfermationEmailTemplate_Chinese.html" />
+    <Content Include="EmailTemplates\BookingConfermationEmailTemplate_English.html" />
     <Content Include="EmailTemplates\InvitationTemplate.html" />
     <Content Include="EmailTemplates\ResetPasswordTemplate.html" />
     <Content Include="EmailTemplates\EmailVerificationTemplate.html" />
@@ -3074,6 +3131,7 @@
     <Content Include="fg-newAssets\js\tabulator.js" />
     <Content Include="fg-newAssets\js\ui-scroll.js" />
     <Content Include="fg-newAssets\queue.html" />
+    <Content Include="firebase-messaging-sw.js" />
     <Content Include="fonts\glyphicons-halflings-regular.svg" />
     <Content Include="Global.asax" />
     <Content Include="Content\Site.css" />
@@ -3369,6 +3427,7 @@
     <Content Include="Scripts\jquery.validate.min.js" />
     <Content Include="Scripts\jquery.validate.unobtrusive.js" />
     <Content Include="Scripts\jquery.validate.unobtrusive.min.js" />
+    <Content Include="Scripts\MarketplaceScripts\SubcategorywiseCalanders.js" />
     <Content Include="Scripts\MarketplaceScripts\AllCalanders.js" />
     <Content Include="Scripts\MarketplaceScripts\BusinessSite.js" />
     <Content Include="Scripts\MarketplaceScripts\BussinessMarketPlace.js" />
@@ -3397,6 +3456,8 @@
     <Content Include="Scripts\myscript\controller\allController_bk.js" />
     <Content Include="Scripts\myscript\controller\ApplicationListController.js" />
     <Content Include="Scripts\myscript\controller\approvalController.js" />
+    <Content Include="Scripts\myscript\controller\BarrwayChatController.js" />
+    <Content Include="Scripts\myscript\controller\reportController.js" />
     <Content Include="Scripts\myscript\controller\userBookEventController.js" />
     <Content Include="Scripts\myscript\controller\SessionSchedularFormController.js" />
     <Content Include="Scripts\myscript\controller\NewSchedularFormController.js" />
@@ -3439,6 +3500,8 @@
     <Content Include="Scripts\UserAdminScripts\myCalendar.js" />
     <Content Include="Templates\admin\admin-users.html" />
     <Content Include="Templates\admin\article-details.html" />
+    <Content Include="Templates\admin\clientbookingactivity.html" />
+    <Content Include="Templates\admin\clientpaymenthistory.html" />
     <Content Include="Templates\admin\cllractivity.html" />
     <Content Include="Templates\admin\counsellor.html" />
     <Content Include="Templates\admin\forum-details.html" />
@@ -3446,6 +3509,8 @@
     <Content Include="Templates\admin\general-user.html" />
     <Content Include="Templates\admin\payment-history.html" />
     <Content Include="Templates\admin\schedule.html" />
+    <Content Include="Templates\admin\serviceproworkrecord.html" />
+    <Content Include="Templates\admin\settlementfromcompany.html" />
     <Content Include="Templates\admin\transaction.html" />
     <Content Include="Templates\breadcrumbs.html" />
     <Content Include="Templates\calendar-master\queue-manager.html" />
@@ -3489,6 +3554,7 @@
     <Content Include="Templates\formgenerator\quick-edit.html" />
     <Content Include="Templates\formgenerator\ssssssssssss.html" />
     <Content Include="Templates\formgenerator\summary.html" />
+    <Content Include="Templates\Inbox\inbox-view-page.html" />
     <Content Include="Templates\Index.html" />
     <Content Include="Templates\superadmin\BusinessCompanyMaster.html" />
     <Content Include="Templates\superadmin\PublicUserList.html" />
@@ -3613,9 +3679,28 @@
     <Content Include="Views\Account\ChangePassword.cshtml" />
     <Content Include="Views\PublicCalendar\Index.cshtml" />
     <Content Include="Views\PublicCalendar\SchortCodetoembade.cshtml" />
+    <Content Include="Views\Account\sessionerror.cshtml" />
+    <Content Include="Views\Payment\paymentfailed.cshtml" />
+    <Content Include="Views\Payment\PayPalcancel.cshtml" />
+    <Content Include="Views\Payment\PayPalsuccess.cshtml" />
+    <Content Include="Views\Payment\SessionPaypalsuccess.cshtml" />
+    <Content Include="Views\Payment\SessionPaypalcancel.cshtml" />
+    <Content Include="Views\Payment\EventSuccess.cshtml" />
+    <Content Include="Views\Payment\EventCancel.cshtml" />
+    <Content Include="Views\Payment\PayPalEventSuccess.cshtml" />
+    <Content Include="Views\Payment\PayPalEventCancel.cshtml" />
+    <Content Include="Views\BusinessAdmin\QuickStartGuide.cshtml" />
+    <Content Include="Views\BusinessAdmin\CompanyPreview.cshtml" />
+    <Content Include="Views\Shared\_BusinessCommonHeader.cshtml" />
+    <Content Include="Views\Account\ResendvarificationCode.cshtml" />
+    <Content Include="Views\BusinessAdmin\ChangePaymentMethodView.cshtml" />
+    <Content Include="Views\MarketPlace\SubcategorywiseCalanders.cshtml" />
+    <Content Include="Views\BusinessAdmin\Inbox.cshtml" />
+    <Content Include="Views\BusinessAdmin\_CompanyPcakage.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\TempFileUploads\" />
+    <Folder Include="assets\CalanderScheduler\icons\" />
     <Folder Include="fg-assets\fullcalendar\dist\locale\" />
     <Folder Include="fg-newAssets\icons\" />
     <Folder Include="Logs\" />
@@ -3629,6 +3714,7 @@
     <Folder Include="UploadPublicUser\ProfilePhoto\" />
     <Folder Include="Views\Base\" />
     <Folder Include="Views\BusinessCalendar\" />
+    <Folder Include="Views\Report\" />
   </ItemGroup>
   <ItemGroup>
     <Content Include="fonts\glyphicons-halflings-regular.woff2" />
