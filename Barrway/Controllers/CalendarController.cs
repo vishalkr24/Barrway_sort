@@ -933,7 +933,7 @@ namespace Barrway.Controllers
                         if (createNewSchedule)
                         {
                             var calendarCountCheckData = await businessUserService.GetSessionsForThisMonth(data.COMPANY_CODE, data.CALENDAR_CODE);
-                            var package = await businessUserService.GetCompanyActiveSubscriptionDetails(data.COMPANY_CODE, true);
+                            var package = await businessUserService.GetCompanyActiveSubscriptionDetails(data.COMPANY_CODE);
 
                             if (!calendarCountCheckData.Status)
                             {
@@ -948,7 +948,7 @@ namespace Barrway.Controllers
                                     data.SCH_TO_DATE = PackageValidity.ToString("yyyy-MM-dd");
                                 }
 
-                                if (Convert.ToInt32(calendarCountCheckData.Data["AVAILABLE_SESSIONS"]?.ToString()) < eventList.Count)
+                                if (Convert.ToInt32(calendarCountCheckData.Data["AVAILABLE_SESSIONS"]?.ToString()) < eventList.Count && Convert.ToInt32(calendarCountCheckData.Data["ASSIGNED_SESSIONS"]?.ToString()) != -1)
                                 {
                                     return Json(new AddUpdateDelete() { Status = false, Message = $"You can only create {calendarCountCheckData.Data["AVAILABLE_SESSIONS"]?.ToString()} sessions for this month. Upgrade your plan to create all the sessions." });
                                 }
@@ -1000,7 +1000,7 @@ namespace Barrway.Controllers
                         if (createNewSchedule)
                         {
                             var calendarCountCheckData = await businessUserService.GetSessionsForThisMonth(data.COMPANY_CODE, data.CALENDAR_CODE);
-                            var package = await businessUserService.GetCompanyActiveSubscriptionDetails(data.COMPANY_CODE, true);
+                            var package = await businessUserService.GetCompanyActiveSubscriptionDetails(data.COMPANY_CODE);
 
                             if (!calendarCountCheckData.Status)
                             {
@@ -1015,7 +1015,7 @@ namespace Barrway.Controllers
                                     data.SCH_TO_DATE = PackageValidity.ToString("yyyy-MM-dd");
                                 }
 
-                                if (Convert.ToInt32(calendarCountCheckData.Data["AVAILABLE_SESSIONS"]?.ToString()) == 0)
+                                if (Convert.ToInt32(calendarCountCheckData.Data["AVAILABLE_SESSIONS"]?.ToString()) == 0 && Convert.ToInt32(calendarCountCheckData.Data["ASSIGNED_SESSIONS"]?.ToString()) != -1)
                                 {
                                     return Json(new AddUpdateDelete() { Status = false, Message = "You have reached maximum limit of creating sessions for this month. Upgrade you plan to create more sessions." });
                                 }
@@ -1243,7 +1243,7 @@ namespace Barrway.Controllers
                         else if (data.SCHEDULAR_TYPE == "CALENDAR")
                         {
                             var calendarCountCheckData = await businessUserService.GetSessionsForThisMonth(data.COMPANY_CODE, data.CALENDAR_CODE);
-                            var package = await businessUserService.GetCompanyActiveSubscriptionDetails(data.COMPANY_CODE, true);
+                            var package = await businessUserService.GetCompanyActiveSubscriptionDetails(data.COMPANY_CODE);
 
                             List<IDictionary<string, object>> serviceListRaw = (await businessUserService.GetServiceList(data.CALENDAR_CODE, data.COMPANY_CODE)).Data;
 
@@ -1268,7 +1268,7 @@ namespace Barrway.Controllers
 
                             while (dateTracker <= end)
                             {
-                                if (Convert.ToInt32(calendarCountCheckData.Data["AVAILABLE_SESSIONS"]?.ToString()) <= eventCounter)
+                                if (Convert.ToInt32(calendarCountCheckData.Data["AVAILABLE_SESSIONS"]?.ToString()) <= eventCounter && Convert.ToInt32(calendarCountCheckData.Data["ASSIGNED_SESSIONS"]?.ToString()) != -1)
                                 {
                                     caseBreak = true;
                                     break;
@@ -1344,7 +1344,7 @@ namespace Barrway.Controllers
                                             string resourceId = data.SCH_RESOURCE;
 
                                             eventCounter++;
-                                            script += $@"declare @insertedEventId{slotCounter} int;  insert into CALENDAR_FORM_1935([IS_COURSE_EVENT]
+                                            script += $@"insert into CALENDAR_FORM_1935([IS_COURSE_EVENT]
                                                               ,[SCHEDULAR_FORM_ID]
                                                               ,[formGroupKey]
                                                               ,[formID]
@@ -1368,8 +1368,6 @@ namespace Barrway.Controllers
                                                               ,[created_at], [updated_at],[EVENT_TYPE])
 	                                                          values('{IsCourseEvent}', '{SchedularFormId}', '{formGroupKey}', {(int)FormSetting.CALENDAR_FORM}, 30314, '0', 0, 0, '0', (select (Max(formRecordOrder)+1) from CALENDAR_FORM_1935), '0', '{data.COMPANY_CODE}', '{data.CALENDAR_CODE}', 'Slot {slotCounter}', '{tempStartTime.ToString("yyyy-MM-ddTHH:mm:ss")}', '{tempEndTime.ToString("yyyy-MM-ddTHH:mm:ss")}', 'false', '{SQLUtility.TreatSingleQuoteForQuery(data.SCH_RESOURCE)}', '{SQLUtility.TreatSingleQuoteForQuery(data.SCH_ACTIVITY)}', '{package.Data["SUBS_ID"]?.ToString()}', '{SQLUtility.TreatSingleQuoteForQuery(data.SCH_DESCRIPTION)}', getDate(), getDate(),'SCHEDULE');
 
-                                                            SET @insertedEventId{slotCounter} = SCOPE_IDENTITY();
-
                                                             {referenceResourceEntry}                                                                    
 
                                                             {referenceActivityEntry}
@@ -1377,109 +1375,7 @@ namespace Barrway.Controllers
                                                             insert into form_calenderreferrence(formId, formgroupkey, currentFormType, referrenceFormId, referrenceId, referrenceFormTable, referrenceColumnName, resourceFormId, resourceId, created_by, created_at, updated_by, updated_at)
                                                             values({(int)FormSetting.CALENDAR_FORM}, '{formGroupKey}', 0, {(int)FormSetting.LOCATION_MASTER}, '{SQLUtility.TreatSingleQuoteForQuery(data.SCH_LOCATION)}', 'LOCATION_MASTER_1936', 'LOCATION_ADDRESS', {(int)FormSetting.CALENDAR_FORM}, '{SQLUtility.TreatSingleQuoteForQuery(data.SCH_LOCATION)}', '{(int)FormSetting.CreatedUser}', getDate(), '{(int)FormSetting.CreatedUser}', getDate())
                                                             
-
-                                                            declare @SlotId{slotCounter} int = (select top 1 cf.Id from CALENDAR_FORM_1935 cf
-                                                                join TRANSACTION_MASTER_1942 t on t.SLOT = cf.Id
-                                                                where cf.IS_COURSE_EVENT = 'Y' and activities = '{serviceId}'
-                                                                order by cf.created_at desc);
-
-                                                            if (@SlotId{slotCounter} is not null and @SlotId{slotCounter} != '')
-                                                            begin
-                                                                INSERT INTO [dbo].[TRANSACTION_MASTER_1942]
-                                                                           ([formGroupKey]
-                                                                           ,[formID]
-                                                                           ,[userID]
-                                                                           ,[Current_Status]
-                                                                           ,[cycle]
-                                                                           ,[MasterFormID]
-                                                                           ,[MasterFormRow]
-                                                                           ,[formRecordOrder]
-                                                                           ,[formRecordStatus]
-                                                                           ,[ApprovalStatus]
-                                                                           ,[text_1683717657815]
-                                                                           ,[created_at]
-                                                                           ,[updated_at]
-                                                                           ,[created_by]
-                                                                           ,[updated_by]
-                                                                           ,[SLOT]
-                                                                           ,[RESOURCE]
-                                                                           ,[ACTIVITY]
-                                                                           ,[STUDENT]
-                                                                           ,[REMARKS]
-                                                                           ,[FEES]
-                                                                           ,[FEES_1]
-                                                                           ,[FEES_2]
-                                                                           ,[FEES_LIST]
-                                                                           ,[ATTENDANCE]
-                                                                           ,[hidden_1683717028956]
-                                                                           ,[COMPANY_CODE]
-                                                                           ,[CALENDAR_CODE]
-                                                                           ,[resForm_2304]
-                                                                           ,[actFormID]
-                                                                           ,[parentID]
-                                                                           ,[seperatedFormIDs]
-                                                                           ,[seperatedTitles]
-                                                                           ,[seperatedIds]
-                                                                           ,[seperatedResFormIDs]
-                                                                           ,[seperatedResEntryIDs]
-                                                                           ,[seperatedResColValues]
-                                                                           ,[seperatedColorValues]
-                                                                           ,[USERTOKEN]
-                                                                           ,[ATTACHMENT_FROM_PARTICIPANTS]
-                                                                           ,[COMMENTS_FROM_PARTICIPANT]
-                                                                           ,[ATTACHMENT_FROM_STAFF]
-                                                                           ,[COMMENTS_FROM_STAFF]
-                                                                           ,[transaction_fees]
-                                                                           ,[ASSESSMENT_FILES]
-                                                                           ,[ASSESSMENT_FILES_LIST])
-                                                                     select '{formGroupKey}'
-                                                                      ,[formID]
-                                                                      ,[userID]
-                                                                      ,[Current_Status]
-                                                                      ,[cycle]
-                                                                      ,[MasterFormID]
-                                                                      ,[MasterFormRow]
-                                                                      ,[formRecordOrder]
-                                                                      ,[formRecordStatus]
-                                                                      ,[ApprovalStatus]
-                                                                      ,[text_1683717657815]
-                                                                      ,'{DateTimeUtility.Now().ToString("yyyy-MM-dd HH:mm")}'
-                                                                      ,'{DateTimeUtility.Now().ToString("yyyy-MM-dd HH:mm")}'
-                                                                      ,[created_by]
-                                                                      ,[updated_by]
-                                                                      ,(select @insertedEventId{slotCounter})
-                                                                      ,'{resourceId}'
-                                                                      ,[ACTIVITY]
-                                                                      ,[STUDENT]
-                                                                      ,[REMARKS]
-                                                                      ,[FEES]
-                                                                      ,[FEES_1]
-                                                                      ,[FEES_2]
-                                                                      ,[FEES_LIST]
-                                                                      ,'NOT-MARKED'
-                                                                      ,[hidden_1683717028956]
-                                                                      ,[COMPANY_CODE]
-                                                                      ,[CALENDAR_CODE]
-                                                                      ,[resForm_2304]
-                                                                      ,[actFormID]
-                                                                      ,[parentID]
-                                                                      ,[seperatedFormIDs]
-                                                                      ,[seperatedTitles]
-                                                                      ,[seperatedIds]
-                                                                      ,[seperatedResFormIDs]
-                                                                      ,[seperatedResEntryIDs]
-                                                                      ,[seperatedResColValues]
-                                                                      ,[seperatedColorValues]
-                                                                      ,[USERTOKEN]
-                                                                      ,[ATTACHMENT_FROM_PARTICIPANTS]
-                                                                      ,[COMMENTS_FROM_PARTICIPANT]
-                                                                      ,[ATTACHMENT_FROM_STAFF]
-                                                                      ,[COMMENTS_FROM_STAFF]
-                                                                      ,[transaction_fees]
-                                                                      ,[ASSESSMENT_FILES]
-                                                                      ,[ASSESSMENT_FILES_LIST]
-                                                                  FROM [dbo].[TRANSACTION_MASTER_1942] t where t.ACTIVITY = '{serviceId}' and t.SLOT = @SlotId{slotCounter};
-                                                            end";
+";
 
                                             tempStartTime = tempEndTime.AddMinutes(RestPeriod);
                                             tempEndTime = tempStartTime.AddMinutes(Duration);
@@ -1623,7 +1519,7 @@ namespace Barrway.Controllers
                         else
                         {
                             var calendarCountCheckData = await businessUserService.GetSessionsForThisMonth(data.COMPANY_CODE, data.CALENDAR_CODE);
-                            var package = await businessUserService.GetCompanyActiveSubscriptionDetails(data.COMPANY_CODE, true);
+                            var package = await businessUserService.GetCompanyActiveSubscriptionDetails(data.COMPANY_CODE);
 
                             List<IDictionary<string, object>> serviceListRaw = (await businessUserService.GetServiceList(data.CALENDAR_CODE, data.COMPANY_CODE)).Data;
 
@@ -1647,7 +1543,7 @@ namespace Barrway.Controllers
                                     IsCourseEvent = ((!string.IsNullOrEmpty(serviceData["SERVICE_PAY_PER"]?.ToString()) && serviceData["SERVICE_PAY_PER"]?.ToString() == "COURSE") ? "Y" : "N");
                                 }
 
-                                if (Convert.ToInt32(calendarCountCheckData.Data["AVAILABLE_SESSIONS"]?.ToString()) <= eventCounter)
+                                if (Convert.ToInt32(calendarCountCheckData.Data["AVAILABLE_SESSIONS"]?.ToString()) <= eventCounter && Convert.ToInt32(calendarCountCheckData.Data["ASSIGNED_SESSIONS"]?.ToString()) != -1)
                                 {
                                     caseBreak = true;
                                     break;
