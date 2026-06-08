@@ -1187,7 +1187,9 @@
                             </div>
                         </div>
                         <div class="" style="margin:3px 0px;" ng-if="sduration && sduration!=''">
-                            <ul><li class="text-info">Service Duration Applied: {{sduration}} minutes</li></ul>
+                            <ul><li class="text-info" ng-if="sduration && sduration!=''">Service Duration Applied: {{sduration}} minutes</li>
+                                <li class="text-info" ng-if="rest_period && rest_period!=''">Service Rest Period Applied: {{rest_period}} minutes</li>
+                            </ul>
                         </div>
 
                         <div class="{{createEventDetails.customDate}}">{{createEventDetails.customDate}}</div>

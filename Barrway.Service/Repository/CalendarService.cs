@@ -1,4 +1,5 @@
 ﻿using Barrway.DTO.Common;
+using Barrway.DTO.UserAdminModels;
 using Barrway.Service.IRepository;
 using Barrway.Utility.Common;
 using FormGeneratorDTOs.DTOs;
@@ -105,6 +106,16 @@ namespace Barrway.Service.Repository
             var result = await sqlFunction.ExecuteSqlQuery(sqlString);
             return result;
 
+        }
+
+        public async Task<AddUpdateDelete> CheckOverlapEventSameResource(CheckOverlapEvent data)
+        {
+            string sqlQuery = $@"select *from CALENDAR_FORM_1935 clr
+	                              join form_calenderreferrence clr_ref on clr_ref.formgroupkey=clr.formGroupKey
+	                              where '{data.START_TIME}'< CAST(clr.[end] as datetime) and '{data.TO_TIME}'> CAST(clr.[start] as datetime)
+	                              and clr_ref.referrenceFormId={data.RESOURCE_FORMID} and clr_ref.referrenceId={data.RESOURCE_ID}";
+            var result = await sqlFunction.ExecuteSqlQuery(sqlQuery);
+            return new AddUpdateDelete() {Status=result.Count()>0 };
         }
     }
 }

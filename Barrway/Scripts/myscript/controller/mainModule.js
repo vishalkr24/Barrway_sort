@@ -151,7 +151,7 @@ FormGeneratorApp.controller('DashboardController', function ($scope, $http, $tim
         setTimeout(function () {
             setCompanyDetails();
             setSelectedCalendar();
-            $scope.ManageCalendarMaster();
+            /*$scope.ManageCalendarMaster();*/
             setCalendarDashboardData();
         }, 800);
         $scope.SortUp = true;
