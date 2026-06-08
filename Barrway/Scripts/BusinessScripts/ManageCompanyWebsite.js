@@ -110,6 +110,47 @@ function submitTemplate() {
     }
 }
 
+function Unpublish() {
+    let PaletteId = String($("input[name=color-palette]:checked").val());
+    let TemplateId = String($("input[name=site-template]:checked").val());
+    TemplateId = TemplateId.substring(1, TemplateId.length);
+    PaletteId = PaletteId.substring(1, PaletteId.length);
+    if (PaletteId != null && PaletteId != "" && TemplateId != null && TemplateId != "") {
+        $.ajax({
+            url: "/BusinessAdmin/UnpublishCompany",
+            method: "POST",
+            data: {
+                model: {
+                    Id: localStorage.getItem("COMPANY_ID"),
+                    TEMPLATE_ID: TemplateId,
+                    PALETTE_ID: PaletteId
+                }
+            },
+            success: function (response) {
+                if (response != null) {
+                    swal({
+                        icon: (response.Status) ? "success" : "error",
+                        title: (response.Status) ? "Success" : "Error",
+                        text: (response.Status) ? "Unpublished" : "Something went wong",
+                    }).then(function (check) {
+                        if (response.Status == true) {
+                            showComapanyWebsiteDetails(1);
+                        }
+                    });
+                }
+
+            }
+        })
+    } else {
+        alert("Please choose and template and color palette.");
+    }
+}
+
+
+
+
+
+
 $(document).on("change", "input[name=color-palette]", function () {
     
     var colorId = $(this).attr("id");

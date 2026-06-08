@@ -541,13 +541,16 @@
                         <div class="dropdown">
                             <a class="navbar-dropdown-account-wrapper" href="javascript:;" id="accountNavbarDropdown" data-bs-toggle="dropdown" aria-expanded="false" data-bs-auto-close="outside" data-bs-dropdown-animation="">
                                 <div class="avatar avatar-sm avatar-circle" style="background-color: #ed4c78; color: white; font-size: 18px; font-weight: 600; text-align: center;">
-                                    @if (string.IsNullOrEmpty(ViewBag.ProfilePic))
+                                    @if (string.IsNullOrEmpty(UserIdentity.UserProfilePic))
                                     {
                                         <label style="margin-top: 6px;">@userabbr</label>
                                     }
                                     else
                                     {
-                                        <img class="avatar-img layout-user-image" style="min-width:40px;" onerror="$(this).hide()" alt="TL">
+                                        @*<img class="avatar-img layout-user-image" style="min-width:40px;" onerror="$(this).hide()" alt="B">*@
+                                        string profile = UserIdentity.UserProfilePic.Replace("~/", "");
+                                        <label style="margin-top: 6px;display:none" class="lblabbr" id="lblAbbrName1">@userabbr</label>
+                                        <img class="avatar-img" style="min-width:40px;" src="@profile" onerror="$('#lblAbbrName1').show(); $(this).hide();" alt="B">
                                     }
                                     <span class="avatar-status avatar-sm-status avatar-status-success"></span>
                                 </div>
@@ -558,19 +561,21 @@
                                     <div class="d-flex align-items-center">
                                         <div class="avatar avatar-sm avatar-circle" style="background-color: #ed4c78; color: white; font-size: 18px; font-weight: 600; text-align: center;">
 
-                                            @if (string.IsNullOrEmpty(ViewBag.ProfilePic))
+                                            @if (string.IsNullOrEmpty(UserIdentity.UserProfilePic))
                                             {
                                                 <label style="margin-top: 6px;">@userabbr</label>
                                             }
                                             else
                                             {
-                                                <img class="avatar-img layout-user-image" style="min-width:40px;" onerror="$(this).hide()" alt="TL">
+                                                string profile = UserIdentity.UserProfilePic.Replace("~/", "");
+                                                <label style="margin-top: 6px;display:none" class="lblabbr" id="lblAbbrName2">@userabbr</label>
+                                                <img class="avatar-img" style="min-width:40px;" src="@profile" onerror="$('#lblAbbrName2').show(); $(this).hide();" alt="B">
                                             }
 
                                         </div>
                                         <div class="flex-grow-1 ms-3" style="overflow-wrap: break-word;">
                                             <h5 class="mb-0"><span class="layout-first-name"></span> <span class="layout-last-name"></span></h5>
-                                            <p class="card-text text-body layout-email">mark@site.com</p>
+                                            <p class="card-text text-body layout-email">@Barrway.Security.UserIdentity.UserEmail</p>
                                         </div>
                                     </div>
                                 </div>
@@ -704,13 +709,16 @@
                         <div class="dropdown">
                             <a class="navbar-dropdown-account-wrapper" href="javascript:;" id="accountNavbarDropdown" data-bs-toggle="dropdown" aria-expanded="false" data-bs-auto-close="outside" data-bs-dropdown-animation="">
                                 <div class="avatar avatar-sm avatar-circle" style="background-color: #ed4c78; color: white; font-size: 18px; font-weight: 600; text-align: center;">
-                                    @if (string.IsNullOrEmpty(ViewBag.ProfilePic))
+                                    @if (string.IsNullOrEmpty(UserIdentity.UserProfilePic))
                                     {
                                         <label style="margin-top: 6px;">@userabbr</label>
                                     }
                                     else
                                     {
-                                        <img class="avatar-img layout-user-image" style="min-width:40px;" onerror="$(this).hide()" alt="TL">
+                                        @*<img class="avatar-img layout-user-image" style="min-width:40px;" onerror="$(this).hide()" alt="B">*@
+                                        string profile = UserIdentity.UserProfilePic.Replace("~/", "");
+                                        <label style="margin-top: 6px;display:none" class="lblabbr" id="lblAbbrName1">@userabbr</label>
+                                        <img class="avatar-img" style="min-width:40px;" src="@profile" onerror="$('#lblAbbrName1').show(); $(this).hide();" alt="B">
                                     }
                                     <span class="avatar-status avatar-sm-status avatar-status-success"></span>
                                 </div>
@@ -720,18 +728,20 @@
                                 <div class="dropdown-item-text">
                                     <div class="d-flex align-items-center">
                                         <div class="avatar avatar-sm avatar-circle" style="background-color: #ed4c78; color: white; font-size: 18px; font-weight: 600; text-align: center;">
-                                            @if (string.IsNullOrEmpty(ViewBag.ProfilePic))
+                                            @if (string.IsNullOrEmpty(UserIdentity.UserProfilePic))
                                             {
                                                 <label style="margin-top: 6px;">@userabbr</label>
                                             }
                                             else
                                             {
-                                                <img class="avatar-img layout-user-image" style="min-width:40px;" onerror="$(this).hide()" alt="TL">
+                                                string profile = UserIdentity.UserProfilePic.Replace("~/", "");
+                                                <label style="margin-top: 6px;display:none" class="lblabbr" id="lblAbbrName2">@userabbr</label>
+                                                <img class="avatar-img" style="min-width:40px;" src="@profile" onerror="$('#lblAbbrName2').show(); $(this).hide();" alt="B">
                                             }
                                         </div>
                                         <div class="flex-grow-1 ms-3" style="overflow-wrap: break-word;">
                                             <h5 class="mb-0"><span class="layout-first-name"></span> <span class="layout-last-name"></span></h5>
-                                            <p class="card-text text-body layout-email">mark@site.com</p>
+                                            <p class="card-text text-body layout-email">@Barrway.Security.UserIdentity.UserEmail</p>
                                         </div>
                                     </div>
                                 </div>
@@ -936,9 +946,8 @@
 
                         <div class="mycompany">
                             <p><b>My company</b></p>
-                            @*<button class="create-company" onclick="window.location.href = '/BusinessAdmin/CompanyMaster'"> + <span>create a company</span></button>*@
+                            <button class="create-company" onclick="window.location.href = '/BusinessAdmin/SetupCompanyProfile?&IsNew=true'"> + <span>create a company</span></button>
                             <div class="all-company" id="user-admin-layout-all-company">
-
                             </div>
                         </div>
 
