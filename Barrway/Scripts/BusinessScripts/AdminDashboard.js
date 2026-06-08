@@ -28,7 +28,7 @@ function setDashboardData() {
             
             $(".valid-till").text(moment(data[6].VALID_TILL).format("YYYY-MM-DD"));
             $(".valid-till").append(`<span style="margin-left: 4px; font-size:smaller;">${((data[6].IS_MONTHLY == "Y") ? "(1 Month)" : "(1 Year)")}</span>`);
-            $(".plan-name-and-price").text(capitalizeFirstLetter(data[6].PLAN_NAME) + " HK$" + ((data[6].IS_MONTHLY == "Y") ? parseFloat(priceBeforeFee).toFixed(2) : (parseFloat(priceBeforeFee) / parseInt((parseInt(data[6].VALIDITY_DAYS) / 30))).toFixed(2)) + "/month");
+            $(".plan-name-and-price").text(capitalizeFirstLetter(data[6].PLAN_NAME) + " HK$" + (parseFloat(priceBeforeFee).toFixed(2)) + "/month");
             $(".booking-available").text(data[6].ASSIGNED_CALENDARS);
         }
 
@@ -41,17 +41,28 @@ function setDashboardData() {
                 let len = sessionData.length;
 
                 for (var i = 0; i < len; i++) {
-                    if (((parseInt(sessionData[i].ASSIGNED_SESSIONS) * 20) / 100) <= sessionData[i].SESSIONS_CREATED) {
+                    if (sessionData[i].ASSIGNED_SESSIONS == "-1") {
                         tr += `<tr>
+                                                    <td>${sessionData[i].CALENDAR_NAME}</td>
+                                                    <td class=""><span class="">${sessionData[i].SESSIONS_CREATED}/Unlimited</span></td>
+                                                </tr>`;
+                    } else {
+
+                        let session20perc = (parseInt(sessionData[i].ASSIGNED_SESSIONS) * 20) / 100;
+
+                        if (parseInt(session20perc) <= parseInt(sessionData[i].SESSIONS_CREATED)) {
+                            tr += `<tr>
                                                     <td>${sessionData[i].CALENDAR_NAME}</td>
                                                     <td class=""><span class="warning">${sessionData[i].SESSIONS_CREATED}/${sessionData[i].ASSIGNED_SESSIONS}</span></td>
                                                 </tr>`;
-                    } else {
-                        tr += `<tr>
+                        } else {
+                            tr += `<tr>
                                                     <td>${sessionData[i].CALENDAR_NAME}</td>
                                                     <td class=""><span class="">${sessionData[i].SESSIONS_CREATED}/${sessionData[i].ASSIGNED_SESSIONS}</span></td>
                                                 </tr>`;
+                        }
                     }
+                    
 
                 }
 

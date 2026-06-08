@@ -382,14 +382,49 @@ function GetAllSubscriptionPlansForBusiness() {
 }
 
 
+//function CoptoClipboard(inputId) {
+//    // Get the text field
+//    var copyText = document.getElementById(inputId);
+//    var baseUrl = $(".baseUrl").html();
+//    // Select the text field
+//    copyText.select();
+//    copyText.setSelectionRange(0, 99999); // For mobile devices
+//    // Copy the text inside the text field
+//    navigator.clipboard.writeText(baseUrl+copyText.value);
+
+//}
+
+
 function CoptoClipboard(inputId) {
-    // Get the text field
     var copyText = document.getElementById(inputId);
     var baseUrl = $(".baseUrl").html();
-    // Select the text field
-    copyText.select();
-    copyText.setSelectionRange(0, 99999); // For mobile devices
-    // Copy the text inside the text field
-    navigator.clipboard.writeText(baseUrl+copyText.value);
+    var text = baseUrl + copyText.value;
 
+    // Check if the Clipboard API is available
+    if (navigator.clipboard) {
+        navigator.clipboard.writeText(text).then(function () {
+            console.log('Text copied to clipboard successfully!');
+        }).catch(function (err) {
+            console.error('Could not copy text: ', err);
+        });
+    } else {
+        // Fallback for older browsers
+        const textArea = document.createElement('textarea');
+        textArea.value = text;
+        // Avoid scrolling to bottom
+        textArea.style.top = '0';
+        textArea.style.left = '0';
+        textArea.style.position = 'fixed';
+        document.body.appendChild(textArea);
+        textArea.focus();
+        textArea.select();
+        try {
+            const successful = document.execCommand('copy');
+            const msg = successful ? 'successful' : 'unsuccessful';
+            console.log('Fallback: Copying text command was ' + msg);
+        } catch (err) {
+            console.error('Fallback: Oops, unable to copy', err);
+        }
+        document.body.removeChild(textArea);
+    }
 }

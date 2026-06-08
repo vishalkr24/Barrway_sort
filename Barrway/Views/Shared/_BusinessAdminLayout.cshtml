@@ -1294,13 +1294,39 @@
 
         function checkLogin() {
 
+            
+
             $.ajax({
                 url: "/public/GetRole",
                 type: "get",
                 success: function (response) {
-                    if (response != "BUSINESS_USER" && response != "SUPERADMIN_USER" && response != "GENERAL_USER") {
+                    if (response != "GENERAL_USER") {
                         window.location.href = "/Account/BusinessLogin"
                     }
+
+                    $.ajax({
+                        url: "/BusinessAdmin/GetUserActiveSubscriptionPlan",
+                        type: "get",
+                        success: function (response) {
+                            debugger;
+                            if (!response.Status) {
+                                if (!window.location.href.includes('/BusinessAdmin/SubscriptionPlan') && !window.location.href.includes('/Payment')) {
+                                    swal({
+                                        icon: "warning",
+                                        title: "Oops!",
+                                        text: response.Message
+                                    }).then(function (check) {
+                                        if (moment(response.Data.BUFFER_EXPIRY_DATE) < moment()) {
+                                            window.location.href = '/BusinessAdmin/SubscriptionPlan';
+                                        }
+                                        
+                                    })
+                                }
+                                
+                            }
+                        }
+                    })
+
                 }
             })
 
@@ -1360,11 +1386,11 @@
     </script>
     <script>
         $(document).ready(function () {
-            if (("@ViewBag.SuccessMessage" != null && "@ViewBag.SuccessMessage" != "" && "@ViewBag.SuccessMessage" != "null") || ("@ViewBag.ErrorMessage" != null && "@ViewBag.ErrorMessage" != "" && "@ViewBag.ErrorMessage" != "null")) {
+            if ((`@ViewBag.SuccessMessage` != null && `@ViewBag.SuccessMessage` != `` && `@ViewBag.SuccessMessage` != `null`) || (`@ViewBag.ErrorMessage` != null && `@ViewBag.ErrorMessage` != `` && `@ViewBag.ErrorMessage` != `null`)) {
                 swal({
-                    icon: ("@ViewBag.SuccessMessage" != "" && "@ViewBag.SuccessMessage" != null) ? "success" : "error",
-                    title: ("@ViewBag.SuccessMessage" != "" && "@ViewBag.SuccessMessage" != null) ? "Success" : "Error",
-                    text: ("@ViewBag.SuccessMessage" != "" && "@ViewBag.SuccessMessage" != null) ? "@ViewBag.SuccessMessage" : "@ViewBag.ErrorMessage",
+                    icon: (`@ViewBag.SuccessMessage` != `` && `@ViewBag.SuccessMessage` != null) ? `success` : `error`,
+                    title: (`@ViewBag.SuccessMessage` != `` && `@ViewBag.SuccessMessage` != null) ? `Success` : `Error`,
+                    text: (`@ViewBag.SuccessMessage` != `` && `@ViewBag.SuccessMessage` != null) ? `@ViewBag.SuccessMessage` : `@ViewBag.ErrorMessage`,
                 })
             }
         });
