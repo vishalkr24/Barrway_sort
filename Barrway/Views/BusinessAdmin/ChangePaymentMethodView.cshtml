@@ -1,0 +1,96 @@
+﻿@model Barrway.DTO.BusinessModels.BusinessCompanyModel
+
+<style>
+    .card-ill-container {
+        width: 100%;
+        padding: 24px 0px;
+    }
+
+        .card-ill-container img {
+            width: 100%;
+            max-width: 400px;
+            height: auto;
+        }
+
+    .btn-card-setup {
+        background: #72328A;
+        color: white;
+        border-radius: 50px;
+    }
+
+        .btn-card-setup:hover {
+            background: #4a215a;
+            color: white;
+        }
+
+    .lbl-card-form {
+        padding-bottom: 6px;
+        font-weight: bold;
+    }
+</style>
+
+<div class="form-horizontal">
+    <h3 style="font-size: 24px; color: #4b4b4b;">Update your Card details</h3>
+    <div class="card-ill-container">
+        <img src="~/assets/img/card-illustration.png" />
+    </div>
+
+    <div class="row" style="max-width: 430px;">
+        <div class="col-md-12">
+            <label class="lbl-card-form">Card Number</label>
+            <div class="d-flex justify-content-between">
+                <input type="number" class="form-control" name="CARD_NUMBER-1" style="max-width: 120px" maxlength="4" id="CARD_NUMBER" placeholder="XXXX" value="@Model.CARD_NUMBER" />
+                <input type="number" class="form-control" name="CARD_NUMBER-2" style="max-width: 120px" maxlength="4" id="CARD_NUMBER" placeholder="XXXX" value="@Model.CARD_NUMBER" />
+                <input type="number" class="form-control" name="CARD_NUMBER-3" style="max-width: 120px" maxlength="4" id="CARD_NUMBER" placeholder="XXXX" value="@Model.CARD_NUMBER" />
+            </div>
+
+        </div>
+
+        <div class="col-md-6 mt-3">
+            <label class="lbl-card-form">Card Type</label>
+            <select class="form-control" name="CARD_TYPE" id="CARD_TYPE">
+                <option>Master Card</option>
+                <option>Visa</option>
+                <option>Rupay</option>
+            </select>
+
+        </div>
+
+        <div class="col-md-6 mt-3">
+            <label class="lbl-card-form">Cvv</label>
+            <input type="password" maxlength="3" class="form-control" style="max-width: 90px" name="CARD_CVV" id="CARD_CVV" placeholder="***" value="@Model.CARD_CVV" />
+
+        </div>
+
+        <div class="col-md-12 mt-4">
+            <button type="button" onclick="updateCardDetails()" class="btn btn-card-setup">Save information</button>
+        </div>
+    </div>
+
+
+</div>
+
+    <script>
+
+        $(document).ready(function () {
+            
+            $("input[name^=CARD_NUMBER]").on("keyup", function () {
+                
+                var $ele = $(this);
+                var ele_id = $ele.attr("name").split("-")[1];
+
+                if ($ele.val().length == 4) {
+                    if (ele_id < 3) {
+                        $("input[name=CARD_NUMBER-" + (ele_id + 1) + "]").focus();
+                    } else {
+
+                    }
+
+                }
+
+            })
+        });
+
+
+    </script>
+

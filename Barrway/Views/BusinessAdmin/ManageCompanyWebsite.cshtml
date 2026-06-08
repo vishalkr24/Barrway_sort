@@ -4,7 +4,13 @@
 @{
     ViewBag.Title = "Manage Company Website";
     Layout = "~/Views/Shared/_BusinessAdminLayout.cshtml";
+
 }
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+<script>
+    var IsPulished = "@Model.IS_SEARCHABLE_IN_MARKETPLACE";
+</script>
 <input type="text" value="@ViewBag.PageId" id="pageCheckId" style="display:none;" readonly />
 
 <style>
@@ -23,6 +29,11 @@
     .form-inner input, .form-inner select, textarea {
         border: 1px solid #8171B0 !important;
         box-shadow: none;
+    }
+
+    .disabledDiv {
+        pointer-events: none;
+        opacity: 0.4;
     }
 </style>
 <div class="content container-fluid">
@@ -53,6 +64,30 @@
         box-shadow: none;
         border: none;
     }
+
+    .slider {
+        list-style: none;
+        border-radius: 50px;
+        border: 1px solid lightgrey;
+        display: flex;
+        width: max-content;
+        padding: 0px;
+        margin-left: auto;
+    }
+
+        .slider label {
+            padding: 10px 24px;
+            border-radius: 50px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+            .slider label.active {
+                padding: 10px 24px;
+                border-radius: 50px;
+                background: rgba(226, 71, 108, 1);
+                color: white;
+            }
 </style>
 
 <div class="container">
@@ -61,10 +96,32 @@
     </div>
     <section id="main-forms">
         <div class="template-div">
+
             <b>Select a template for your website</b>
             <button class="btn btn-primary" style="margin-left:2em;" onclick="renderPage(5)">See Templates</button>
-            <button class="btn btn-danger" onclick="submitTemplate()">Publish</button>
+            <a class="btn btn-danger" href="BusinessAdmin/CompanyPreview/@Model.COMPANY_CODE" target="_blank" id="btn_preview" style="background-color: #5181d9;display:none">Preview</a>
+
+            @*@if (Model.IS_SEARCHABLE_IN_MARKETPLACE == "N")
+                {
+                    <button class="btn btn-danger" onclick="submitTemplate()">Publish</button>
+                }
+                @if (Model.IS_SEARCHABLE_IN_MARKETPLACE == "Y")
+                {
+                    <button class="btn btn-danger" onclick="Unpublish()">Unpublish</button>
+                }*@
+
+
+
+            <div class="heading">
+                <label class="slider" id="publish_slider">
+                    <input type="checkbox" class="d-none" name="Is_Published" id="Is_Published">
+                    <label data-check-value="N" for="Is_Published" class="">Draft</label>
+                    <label class="active" data-check-value="Y" for="Is_Published">Publish</label>
+                </label>
+            </div>
+
         </div>
+
 
         <div class="js-nav-scroller hs-nav-scroller-horizontal mb-5 form-navigation" style="position:sticky; top:0px; background:white;">
             <span class="hs-nav-scroller-arrow-prev" style="display: none;">
@@ -94,7 +151,7 @@
                 </li>
             </ul>
         </div>
-               
+
         <div class="form-inner" id="main-forms" style="max-width:unset;">
 
             <div id="div1" style="display:none;">
@@ -102,14 +159,16 @@
             </div>
 
             <div id="div2" style="display:none;">
+                <h2>Please feel free to include any details about your company, services, and more, both in text and through images.</h2>
                 @RenderPage("~/Views/BusinessAdmin/_EditCompanyService.cshtml", Model)
             </div>
 
             <div id="div3" style="display:none;">
-
+                @RenderPage("~/Views/BusinessAdmin/_CompanyPcakage.cshtml", Model)
             </div>
 
             <div id="div4" style="display:none;">
+                <h2>Please feel free to include any details about your company, services, and more, both in text and through images. "You're welcome to upload any photos you'd like to showcase to your customers.</h2>
                 @RenderPage("~/Views/BusinessAdmin/_CompanyPhotoAlbum.cshtml", Model)
             </div>
 
@@ -117,7 +176,7 @@
             <br /><br />
         </div>
     </section>
-    
+
     <div class="modal" id="uploadPhotoModal" role="dialog">
         <div class="modal-dialog" role="document">
             <div class="modal-content">
@@ -161,5 +220,7 @@
 
 @section scripts{
     <script src="~/Scripts/BusinessScripts/ManageCompanyWebsite.js"></script>
+    <script src="~/Scripts/jquery.validate.js"></script>
+    <script src="~/Scripts/jquery.validate.unobtrusive.js"></script>
 }
 

@@ -1,7 +1,18 @@
 ﻿$(document).ready(function () {
     showNavbarNavigation('calendarsMegaMenu');
     setCalendarMaster();
-    
+
+    $("input[name=Is_Published]").on("change", function () {
+        if ($("input[name=Is_Published]").is(":checked") == true) {
+            $(".slider label[data-check-value=N]").addClass("active");
+            $(".slider label[data-check-value=Y]").removeClass("active");
+
+        } else {
+            $(".slider label[data-check-value=Y]").addClass("active");
+            $(".slider label[data-check-value=N]").removeClass("active");
+        }
+    })
+
 })
 
 function setCalendarMaster() {
@@ -13,13 +24,65 @@ function setCalendarMaster() {
             {
                 title: '', field: 'ACTION', formatter: function (cell, formatter) {
                     console.log(cell.getRow().getData());
-                    return `<a href='/BusinessAdmin/SetupCompanyCalendar?CompanyId=${cell.getRow().getData().COMPANY_ID}&IsPartial=false&CalendarCode=${cell.getRow().getData().CALENDAR_CODE}' class="btn btn-primary text-light" style="border-radius:300px;">Edit</a>`;
+                    if (cell.getRow().getData().STATUS == 'DELETED') {
+                        return "";
+                    }
+
+                    return `<a href='javascript:void(0)' onclick="DeleteCalendar('${cell.getData().CALENDAR_CODE}')" class="btn btn-danger text-light" style="border-radius:300px;">Delete</a>
+                    <a href='/BusinessAdmin/SetupCompanyCalendar?CompanyId=${cell.getRow().getData().COMPANY_ID}&IsPartial=false&CalendarCode=${cell.getRow().getData().CALENDAR_CODE}' class="btn btn-primary text-light" style="border-radius:300px;">Edit</a>`;
                 }, headerSort: false
             },
+            //{
+            //    title: 'Status', field: 'Status', formatter: function (cell, formatter) {
+            //        console.log(cell.getRow().getData());
+            //        return `<div class="content-cust">
+            //              <label class="switch">
+            //                <input type="checkbox" id="on" name="on/off"  value="on" >
+            //                <span class="slider round"></span>                           
+            //              </label>
+            //            </div>`;
+            //    }, headerSort: false
+            //},
+            {
+                title: 'Status', field: 'Status', formatter: function (cell, formatter) {
+                    console.log(cell.getRow().getData().Id);
+                    console.log(cell.getRow().getData().STATUS, "STATUS");
+
+                    //var id = cell.getRow().getData().Id;
+                    //if (cell.getRow().getData().STATUS == 'DRAFT') {
+                    //    return `<button class="btn btn-info" onclick="PublishCalander(` + cell.getRow().getData().Id+`)" style="border-radius:300px;">Publish</button>`;
+                    //}
+                    //if (cell.getRow().getData().STATUS == 'PUBLISH') {
+                    //    return `<button class="btn btn-danger" onclick="DtaftCalander(` + cell.getRow().getData().Id +`)" style="border-radius:300px;">Un publish</button>`;
+                    //}
+
+                    if (cell.getRow().getData().STATUS == 'DRAFT') {
+                        return `<label class="slider slider` + cell.getRow().getData().Id + `">
+                                    <input type="checkbox" class="d-none" name="Is_Published`+ cell.getRow().getData().Id + `" id="Is_Published` + cell.getRow().getData().Id + `" identityId="` + cell.getRow().getData().Id + `" checked>
+                                    <label data-check-value="DRAFT" for="Is_Published`+ cell.getRow().getData().Id + `" class="active">Draft</label>
+                                    <label class="" data-check-value="PUBLISH" for="Is_Published`+ cell.getRow().getData().Id + `">Publish</label>
+                                </label>`;
+                    }
+                    if (cell.getRow().getData().STATUS == 'PUBLISH') {
+                        return `<label class="slider slider` + cell.getRow().getData().Id + `">
+                                    <input type="checkbox" class="d-none" name="Is_Published`+ cell.getRow().getData().Id + `" id="Is_Published` + cell.getRow().getData().Id + `" identityId="` + cell.getRow().getData().Id + `" >
+                                    <label data-check-value="DRAFT" for="Is_Published`+ cell.getRow().getData().Id + `" class="">Draft</label>
+                                    <label class="active" data-check-value="PUBLISH" for="Is_Published`+ cell.getRow().getData().Id + `">Publish</label>
+                                </label>`;
+                    }
+
+                    if (cell.getRow().getData().STATUS == 'DELETED') {
+                        return `<div style="color: crimson; text-align: center;">Deleted</label>`;
+                    }
+
+
+                }, headerSort: false
+            },
+            { title: 'Status', field: 'STATUS', headerFilter: "input" },
             { title: 'Company Code', field: 'COMPANY_CODE', headerFilter: "input" },
             { title: 'Company Name', field: 'COMPANY_NAME_ENGLISH', headerFilter: "input" },
             { title: 'Calendar Name', field: 'CALENDAR_NAME', headerFilter: "input" },
-            { title: 'Calendar Type', field: 'CALENDAR_CATEGORY_NAME', headerFilter: "input"},
+            { title: 'Calendar Type', field: 'CALENDAR_CATEGORY_NAME', headerFilter: "input" },
             {
                 title: 'Created Date', field: 'created_at', headerFilter: "input", formatter: function (cell, formatter) {
                     return moment(cell.getData().created_at).format("DD-MM-YYYY HH:mm:ss")
@@ -94,7 +157,7 @@ function setCalendarMaster() {
                 ajaxContentType: "json",
                 ajaxParams: { //ajax parameters
                     CompanyId: companyId
-                }, 
+                },
                 ajaxProgressiveLoad: "scroll",
                 ajaxProgressiveLoadScrollMargin: 75,
                 ajaxRequesting: function (url, params) {
@@ -103,8 +166,8 @@ function setCalendarMaster() {
                     if (params.sorters.length == 0) {
                         params.sorters.push({ field: "created_at", dir: "desc" });
                     }
-                        //if (called)
-                        //$('#form-records').block({ message: '<h4>Getting Form Records...</h4>' });
+                    //if (called)
+                    //$('#form-records').block({ message: '<h4>Getting Form Records...</h4>' });
                     return called; //abort ajax request
                 },
                 ajaxResponse: function (url, params, response) {
@@ -113,7 +176,7 @@ function setCalendarMaster() {
                     //response - the JSON object returned in the body of the response.
                     //$('#form-records').unblock();
                     //$.unblockUI();
-                    
+
                     if (response.data) {
                         return response;
                     }
@@ -133,6 +196,49 @@ function setCalendarMaster() {
 
     CalendarMasterList();
 
+}
+
+function DeleteCalendar(calendarCode) {
+    swal({
+        icon: "warning",
+        title: "Delete Calendar",
+        text: "Are you sure to delete the calendar?",
+        buttons: {
+            confirm: "Yes",
+            cancel: "No"
+        }
+    }).then(function (check) {
+        if (check) {
+            $.ajax({
+                url: "/BusinessAdmin/DeleteCalendar",
+                type: "POST",
+                data: {
+                    CalendarCode: calendarCode
+                },
+                success: function (response) {
+                    if (response.Status) {
+                        localStorage.removeItem("CALENDAR_CODE");
+                        swal({
+                            icon: "success",
+                            title: "Calendar Deleted",
+                            text: "Calendar deleted successfully!"
+                        }).then(function (check) {
+                            window.location.reload();
+                        });
+                        
+                        /*setCalendarMaster();*/
+                    } else {
+                        swal({
+                            icon: "info",
+                            title: "Can not delete Calendar",
+                            text: response.Message
+                        });
+                    }
+                }
+            })
+        }
+    });
+    
 }
 
 
@@ -188,3 +294,71 @@ function initTabulator(elementID, options) {
     //$("#" + elementID).tabulator(config);
     return new Tabulator("#" + elementID, config);
 }
+
+
+
+function PublishCalander(id) {
+    $.ajax({
+        url: "/BusinessAdmin/PublishCalander",
+        method: "POST",
+        data: {
+            Id: id
+        },
+        success: function (response) {
+            if (response != null) {
+                swal({
+                    icon: (response.Status) ? "success" : "error",
+                    title: (response.Status) ? "Success" : "Error",
+                    text: (response.Status) ? "Calander published" : "Something went wong",
+                }).then(function (check) {
+                    if (response.Status == true) {
+                        setCalendarMaster();
+                    }
+                });
+            }
+
+        }
+    })
+
+}
+
+
+function DtaftCalander(id) {
+    $.ajax({
+        url: "/BusinessAdmin/DraftCalander",
+        method: "POST",
+        data: {
+            Id: id
+        },
+        success: function (response) {
+            if (response != null) {
+                swal({
+                    icon: (response.Status) ? "success" : "error",
+                    title: (response.Status) ? "Success" : "Error",
+                    text: (response.Status) ? "Calander un published" : "Something went wong",
+                }).then(function (check) {
+                    if (response.Status == true) {
+                        setCalendarMaster();
+                    }
+                });
+            }
+
+        }
+    })
+
+}
+
+
+$(document).on("click", ".d-none", function () {
+    var identityId = this.getAttribute("identityId");
+    if ($("input[name=Is_Published" + identityId + "]").is(":checked") == true) {
+        $(".slider" + identityId + " label[data-check-value=DRAFT]").addClass("active");
+        $(".slider" + identityId + " label[data-check-value=PUBLISH]").removeClass("active");
+        DtaftCalander(identityId);
+    } else {
+        $(".slider" + identityId + " label[data-check-value=PUBLISH]").addClass("active");
+        $(".slider" + identityId + " label[data-check-value=DRAFT]").removeClass("active");
+        PublishCalander(identityId);
+    }
+
+});

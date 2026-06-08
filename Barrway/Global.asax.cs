@@ -20,10 +20,10 @@ namespace Barrway
 {
     public class MvcApplication : System.Web.HttpApplication
     {
+        private static readonly Logger logger = LogManager.GetCurrentClassLogger();
         protected void Application_Start(object sender, EventArgs e)
         {
             GlobalHost.Configuration.ConnectionTimeout = TimeSpan.FromSeconds(50);
-
             AreaRegistration.RegisterAllAreas();
             FilterConfig.RegisterGlobalFilters(GlobalFilters.Filters);
             GlobalConfiguration.Configure(WebApiConfig.Register);
@@ -99,6 +99,19 @@ namespace Barrway
                 System.Threading.Thread.CurrentThread.CurrentCulture = cultureInfo;
                 System.Threading.Thread.CurrentThread.CurrentUICulture = cultureInfo;
             }
+        }
+
+        protected void Application_Error(object sender, EventArgs e)
+        {
+            Exception exception = Server.GetLastError();
+            // Log the exception (optional)
+            logger.Error(exception);
+
+            Response.Clear();
+            Server.ClearError();
+
+            // Redirect to an error page
+            Response.Redirect("~/Home/Error");
         }
 
 

@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Welcome to Barrway!</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: "Poppins", sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f5f5f5;
+        }
+
+        a {
+            color: #E2476C;
+        }
+
+        .email-container {
+            width: 100%;
+            max-width: 600px;
+            margin: auto;
+            background-color: #ffffff;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .header {
+            background-color: #f44368;
+            color: white;
+            text-align: center;
+            padding: 40px 0px;
+        }
+
+        .content {
+            padding: 20px;
+            text-align: left;
+        }
+
+        .verification {
+            width: 100%;
+            text-align: center;
+        }
+
+            .verification .button {
+                display: inline-block;
+                background-color: #f44368;
+                color: white;
+                padding: 21px 25px;
+                text-decoration: none;
+                border-radius: 36px;
+                margin-top: 20px;
+            }
+
+        .footer {
+            background-color: #ffffff;
+            text-align: center;
+            padding: 35px 20px 20px;
+            border-top: 1px solid #E2476C;
+            margin-top: 25px;
+        }
+
+            .footer img {
+                margin: 0 5px;
+                /*width: 24px;
+        height: 24px;*/
+            }
+
+        .header-logo {
+            text-align: center;
+            width: 100%;
+            padding: 20px 0px;
+        }
+
+        .content p {
+            font-weight: 500;
+        }
+
+        .email-container-inner {
+            width: 100%;
+            float: left;
+            background-color: #ffffff;
+        }
+        ul {
+/*            padding: 0;*/
+/*            list-style: none;*/
+            margin-bottom: 45px;
+        }
+        ul li {
+            padding: 4px 0;
+        }
+        .email-footer {
+            margin-top: 45px;
+        }
+        .greet{
+          font-weight: 400 !important;
+        }
+
+        @media screen and (max-width:767px) {
+            .email-container {
+                max-width: 100%;
+            }
+
+            .header h1 {
+                font-size: 22px;
+            }
+        }
+    </style>
+</head>
+<body>    
+    <div class="email-container chinees">
+        <div class="email-container-inner" style="background-color:#fff;">
+		    <div class="header-logo">
+                <img src="<%BASE_URL%>/EmailTemplates/logo.png" alt="Barrway Logo" style="width: 250px;">
+
+            </div>
+		
+            <!-- <div class="header">
+                <h1>Welcome to Barrway!</h1>
+            </div> -->
+            <div class="content">
+                <p class="greet">你好 <b><%FIRST_NAME%></b>,</p>
+                <p style="margin-bottom: 0px;">您有一個即將到來的活動</p>
+                <ul style="margin-top: 5px;">
+                    <li><strong>公司 :</strong> <%Company_Name%></li>
+                    <li><strong>服務 :</strong> <%Service_Name%></li>
+                    <li><strong>服務提供者 :</strong> <%Service_Provider_Name%></li>
+                    <li><strong>地點 :</strong> <%Location_Name%></li>
+                    <li><strong>時間 :</strong> <%Time%></li>
+                </ul>
+                
+                <p>要查看有關該活動的更多詳細信息，請點擊此 <a href="<%BASE_URL%><%calanderLink%>">連結</a>.</p>
+                <p><a href="#">將此添加到您的日曆</a></p>
+                <div class="email-footer">
+                    <p>謝謝,<br>
+                    <%Company_Name%><br>
+                    Barrway.com</p>
+                </div>
+                
+            </div>
+            <div class="footer">
+                <a href="https://www.linkedin.com/company/barrway"><img src="<%BASE_URL%>/EmailTemplates/link.png" alt="LinkedIn"></a>
+                <a href="https://www.facebook.com/barrway.biz"><img src="<%BASE_URL%>/EmailTemplates/fac.png" alt="Facebook"></a>
+                <a href="https://www.instagram.com/barrway_biz/"><img src="<%BASE_URL%>/EmailTemplates/ins.png" alt="Instagram"></a>
+                <p><a href="mailto:info@barrway.com">info@barrway.com</a></p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,174 @@
+﻿using Barrway.DTO.Common;
+using Barrway.DTO.Notification;
+using Barrway.Service.IRepository;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace Barrway.Service.Repository
+{
+    public class NotificationService : INotificationService
+    {
+        private readonly ISqlFunction sqlFunction;
+
+        public NotificationService(ISqlFunction sqlFunction)
+        {
+            this.sqlFunction = sqlFunction;
+        }
+
+
+
+
+        public async Task<FbToken> GetuserFBtoken(string userId)
+        {
+            string query = $@"select FB_MESSAGE_TOKEN from USER_MASTER_1915 where USER_ID='{userId}'";
+            var result = (await sqlFunction.ExecuteSqlQuery<FbToken>(query)).FirstOrDefault();
+            return result;
+        }
+
+        public async Task<AddUpdateDelete> UpdateFBtoken(string userId, string token)
+        {
+            string query = $@"update USER_MASTER_1915 set FB_MESSAGE_TOKEN='{token}' where USER_ID='{userId}'";
+
+            var result = await sqlFunction.ExecuteSqlCommandQuery(query);
+
+            if (result > 0)
+            {
+                return new AddUpdateDelete() { Status = true, Message = "success!" };
+            }
+            else
+            {
+                return new AddUpdateDelete() { Status = false, Message = "Some thing went wrong!" };
+            }
+
+        }
+
+
+
+        
+
+
+
+
+
+
+        public async Task<List<IDictionary<string, object>>> ParticiepentPerCalendar(string CalanderCode)
+        {
+
+            //string sqlString = $@"SELECT DISTINCT um.USER_ID,um.USER_EMAIL,um.FB_MESSAGE_TOKEN  FROM USER_MASTER_1915  um
+            //                inner join PARTICIPANT_MASTER_1940 PM on PM.STUDENT_ID=um.USER_ID 
+            //                inner join TRANSACTION_MASTER_1942 tm ON TM.STUDENT=PM.Id
+            //                where tm.CALENDAR_CODE='{CalanderCode}'";
+
+            //string sqlString = $@"SELECT um.USER_ID, 
+            //                       MAX(um.USER_EMAIL) AS USER_EMAIL, 
+            //                       MAX(um.FB_MESSAGE_TOKEN) AS FB_MESSAGE_TOKEN
+            //                            FROM USER_MASTER_1915 um
+            //                    INNER JOIN PARTICIPANT_MASTER_1940 PM ON PM.STUDENT_ID = um.USER_ID
+            //                    INNER JOIN TRANSACTION_MASTER_1942 tm ON tm.STUDENT = PM.Id
+            //                    WHERE tm.CALENDAR_CODE = '{CalanderCode}'
+            //                    GROUP BY um.USER_ID";
+
+            string sqlString = $@"select DISTINCT UM.USER_ID,UM.FB_MESSAGE_TOKEN from TRANSACTION_MASTER_1942 TM         
+                                     inner join PARTICIPANT_MASTER_1940 PM ON   TM.STUDENT=PM.Id
+		                             INNER JOIN CALENDAR_FORM_1935  CF on CF.formGroupKey=TM.formGroupKey
+		                             INNER JOIN USER_MASTER_1915 UM ON   UM.USER_ID=PM.STUDENT_ID
+		                             WHERE TM.CALENDAR_CODE='{CalanderCode}'";
+
+
+
+
+            var result = await sqlFunction.ExecuteSqlQuery(sqlString);
+            return result;
+        }
+
+
+
+
+
+        public async Task<List<IDictionary<string, object>>> ParticiepentPerService(string ActivityId)
+        {
+
+            //string sqlString = $@"select distinct um.USER_ID, um.FB_MESSAGE_TOKEN from SERVICE_MASTER_1933 s
+            //                    join TRANSACTION_MASTER_1942 t on t.ACTIVITY = s.Id
+            //                    join PARTICIPANT_MASTER_1940 p on p.Id = t.STUDENT
+            //                    join USER_MASTER_1915 um on um.USER_ID = p.STUDENT_ID
+            //                    where s.Id = '{ActivityId}'";
+
+            string sqlString = $@"SELECT DISTINCT UM.USER_ID,UM.FB_MESSAGE_TOKEN FROM TRANSACTION_MASTER_1942 TM 
+                                 INNER JOIN PARTICIPANT_MASTER_1940 PM ON PM.Id=TM.STUDENT
+		                         INNER JOIN CALENDAR_FORM_1935 CF ON  CF.formGroupKey=TM.formGroupKey
+		                         INNER JOIN form_calenderreferrence  CLR ON CF.formGroupKey =CLR.formGroupKey  AND CLR.referrenceFormId=2303
+		                         INNER JOIN SERVICE_MASTER_1933 SM ON SM.Id=CLR.referrenceId
+		                         INNER JOIN USER_MASTER_1915 UM ON UM.USER_ID=PM.STUDENT_ID WHERE  SM.Id='{ActivityId}'";
+
+            var result = await sqlFunction.ExecuteSqlQuery(sqlString);
+            return result;
+        }
+
+        public async Task<List<IDictionary<string, object>>> ParticiepenPerSession(string EventID)
+        {
+
+         
+
+            //string sqlString = $@"select distinct um.USER_ID, um.FB_MESSAGE_TOKEN 
+            //                        from CALENDAR_FORM_1935 cf
+            //                        join TRANSACTION_MASTER_1942 t on t.SLOT = cf.Id
+            //                        join PARTICIPANT_MASTER_1940 p on p.Id = t.STUDENT
+            //                        join USER_MASTER_1915 um on um.USER_ID = p.STUDENT_ID
+            //                        where cf.Id= '{EventID}'";//2845
+
+            string sqlString = $@"	select UM.USER_ID,UM.FB_MESSAGE_TOKEN from TRANSACTION_MASTER_1942  TM
+		                             INNER JOIN PARTICIPANT_MASTER_1940  PM ON PM.Id=TM.STUDENT
+				                     INNER JOIN CALENDAR_FORM_1935  CF ON CF.formGroupKey =TM.formGroupKey
+				                     INNER JOIN USER_MASTER_1915  UM ON UM.USER_ID=PM.STUDENT_ID 
+				                     WHERE CF.Id='{EventID}'";
+
+            var result = await sqlFunction.ExecuteSqlQuery(sqlString);
+            return result;
+        }
+
+
+        public async Task<List<IDictionary<string, object>>> ParticiepenPerPerson()
+        {        
+
+            string sqlString = $@"select * from  USER_MASTER_1915";//2845
+
+
+
+            var result = await sqlFunction.ExecuteSqlQuery(sqlString);
+            return result;
+        }
+
+
+
+        public void GetNotification()
+        {
+            try
+            {
+
+            }
+            catch (Exception ex)
+            {
+                ex.ToString();
+            }
+        }
+
+
+        public void SendNotification(string SentTo)
+        {
+            try
+            {
+
+            }
+            catch (Exception ex)
+            {
+                ex.ToString();
+            }
+        }
+
+
+    }
+}

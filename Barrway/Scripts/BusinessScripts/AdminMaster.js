@@ -3,7 +3,13 @@ var tabulator2 = [];
 
 $(document).ready(function () {
     showNavbarNavigation('companyUsersMegaMenu');
-    setCalendarMaster();
+
+    if (localStorage.getItem("COMPANY_ROLE") == "ADMIN") {
+        window.location.href = '/BusinessAdmin/Dashboard';
+    } else {
+        setCalendarMaster();
+    }
+
 })
 
 function AssignSuperUser(Id) {
@@ -199,8 +205,13 @@ function setCalendarMaster(groupBy = "ROLE_TYPE") {
             {
                 title: '', field: 'ACTION', formatter: function (cell, formatter) {
                     if (cell.getData().ROLE_TYPE == "ADMIN") {
-                        return `<button onclick="ShowAssignModal(${cell.getData().Id})" class="btn btn-primary text-light">Edit</button>
+                        if (localStorage.getItem("COMPANY_ROLE") == "ADMIN") {
+                            return ``;
+                        } else {
+                            return `<button onclick="ShowAssignModal(${cell.getData().Id})" class="btn btn-primary text-light">Edit</button>
                                 <button onclick="DeleteAdmin(${cell.getData().Id})" class="btn btn-danger text-light"><i class="fa fa-trash-o" style="font-size: larger;" aria-hidden="true"></i></button>`;
+                        }
+                        
                     } else {
                         return ``;
                     }
