@@ -506,12 +506,12 @@
                                     <span class="nav-link-title">@Resource.Business_Users</span>
                                 </a>
                             </div>
-                            <div class="nav-item">
+                            @*<div class="nav-item">
                                 <a class="nav-link" id="nav-super-public-users" href="#navbarVerticalMenuDashboards" ui-sref="SuperadminPublicUsers()" role="button" data-bs-target="#navbarVerticalMenuDashboards" aria-expanded="false" aria-controls="navbarVerticalMenuDashboards">
                                     <i class="bi-people nav-icon"></i>
                                     <span class="nav-link-title">@Resource.Public_Users</span>
                                 </a>
-                            </div>
+                            </div>*@
 
                             <div class="nav-item">
                                 <a class="nav-link" id="nav-super-users" href="javascript:void(0)" ui-sref="SuperAdminUserMaster({formId:2287})" data-placement="left">
@@ -533,9 +533,9 @@
                                 </a>
                             </div>
                             <div class="nav-item">
-                                <a class="nav-link" id="nav-super-public-users" href="/BusinessAdmin/Dashboard" role="button" data-bs-target="#navbarVerticalMenuDashboards" aria-expanded="false" aria-controls="navbarVerticalMenuDashboards">
+                                <a class="nav-link" id="nav-super-public-users" href="#navbarVerticalMenuDashboards" ui-sref="superadmin_settlement()" role="button" data-bs-target="#navbarVerticalMenuDashboards" aria-expanded="false" aria-controls="navbarVerticalMenuDashboards">
                                     <i class="bi-calendar nav-icon"></i>
-                                    <span class="nav-link-title">Calendar Templates</span>
+                                    <span class="nav-link-title">Company Settlement</span>
                                 </a>
                             </div>
                         </div>
@@ -1214,7 +1214,9 @@
         });
 
 
-
+        function Logout() {
+            $('#mySignOutForm').submit();
+        }
     </script>
 
     @RenderSection("scripts", required: false)

@@ -58,6 +58,7 @@ namespace Barrway.DTO.MarketplaceModels
         public List<ServicesList> ServicesList { get; set; }
         public string DEFAULT_CALENDAR_ID { get; set; }
         public List<BusinessCompanyCategoryModel> services { get; set; }
+        public string CREATED_USER_ID { get; set; }
 
     }
 

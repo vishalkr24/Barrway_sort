@@ -14,10 +14,6 @@ namespace Barrway.Controllers
         {
             return View();
         }
-
-
-
-
         public ActionResult SchortCodetoembade()
         {
             ViewBag.url = ConfigurationManager.AppSettings["baseurl"];

@@ -14,13 +14,14 @@ namespace Barrway.Service.IRepository
 {
     public interface IBusinessUserService
     {
+        Task<AddUpdateDelete> GetBarrwayAdminAccount();
 
         #region Business Webiste
         Task<AddUpdateDelete> AddBusinessAssignedUser(BusinessAssignedUsersModel model);
         Task<AddUpdateDelete> UpdateAdmin(string NewSuperUserId, string oldSuperUserId, string BusinessAccountId);
         Task<AddUpdateDelete> UpdateAssignedCompany(UserAssignedCompanyModel data, string UserId);
         Task<AddUpdateDelete> DeleteAdmin(string Id);
-        Task<AddUpdateDelete> GetSingleBusinessWebsite(string UserId);
+        Task<AddUpdateDelete> GetSingleBusinessWebsite(string UserId, string CompanyCode, bool IsCompanyId = false);
         Task<AddUpdateDelete> GetAllAssignedBusinessList(string UserId);
         Task<AddUpdateDelete> GetSuperAssignedBusinessList(string UserId);
         Task<AddUpdateDelete> SendEmailInvite(BusinessUserInvitationModel inviteModel, IDictionary<string, object> userDetails);
@@ -44,12 +45,15 @@ namespace Barrway.Service.IRepository
         #region Business Company
         Task<AddUpdateDelete> GetSingleCompanyById(string Id);
         Task<AddUpdateDelete> GetAllCompaniesByUserId(string UserId);
+        Task<AddUpdateDelete> GetAllActiveCompanies();
         Task<AddUpdateDelete> GetAllCompaniesMasterByUserId(GenerateDynamicFormData data, string UserId);
         Task<AddUpdateDelete> GetAllBusinessAssignedUsers(GenerateDynamicFormData data, string CompanyId);
         Task<AddUpdateDelete> GetSingleBusinessUserMaster(GenerateDynamicFormData data, string UserId);
         Task<AddUpdateDelete> AddCompany(BusinessCompanyModel model, string UserName, string UserId, bool IsDefault = false);
         Task<AddUpdateDelete> UpdateCompanyService(BusinessCompanyModel model);
         Task<AddUpdateDelete> UpdateTemplatePalette(BusinessCompanyModel model);
+        Task<AddUpdateDelete> UpdatePaymentDetails(BusinessCompanyModel model);
+        
         Task<AddUpdateDelete> GetSingleCompanyByCompanyCode(string CompanyCode);
         Task<AddUpdateDelete> GetDefaultCompanyByUserId(string UserId);
         Task<AddUpdateDelete> UpdateBusinessCompanyProfileStatusByUserId(string userId, bool isActive);
@@ -68,8 +72,9 @@ namespace Barrway.Service.IRepository
 
         Task<AddUpdateDelete> GetSingleCalendarById(string Id);
         Task<AddUpdateDelete> UpdateCalendarType(string CalendarCode, string CalendarType);
-
+        
         Task<AddUpdateDelete> PublishCalendar(string CalendarCode, string UserId);
+        Task<AddUpdateDelete> DeleteCalendar(string CalendarCode);
         Task<AddUpdateDelete> UpdateStaffServiceMapping(List<StaffServiceMappingModel> model);
         Task<AddUpdateDelete> GetStaffServiceMappingData(string CalendarCode);
         Task<AddUpdateDelete> GetCompanyCalendarByCompanyId(string CompanyId);
@@ -107,28 +112,38 @@ namespace Barrway.Service.IRepository
         #endregion
 
 
+
         #region Company Suscription
 
-        Task<AddUpdateDelete> GetAllSubscriptionPlansForBusiness();
+        Task<AddUpdateDelete> GetAllSubscriptionPlansForBusiness(string Username);
 
-        Task<AddUpdateDelete> GetCompanyPaymentHistory(GenerateDynamicFormData data, string CompanyId);
+        Task<AddUpdateDelete> GetSubscriptionDashboardData(string Username, string CompanyId);
 
-        Task<AddUpdateDelete> GetCompanyFreeSubscriptionDetails(string CompanyId);
+        Task<AddUpdateDelete> GetCompanyPaymentHistory(GenerateDynamicFormData data, string Username, DateTime? StartDate, DateTime? EndDate);
+
+        //Task<AddUpdateDelete> GetCompanyFreeSubscriptionDetails(string CompanyId);
 
         Task<AddUpdateDelete> GetFreeCompanyPackage();
 
-        Task<AddUpdateDelete> GetCompanyActiveSubscriptionDetails(string Id, bool isCompanyCode = false);
+        Task<AddUpdateDelete> GetCompanySuperUserByCompanyCode(string CompanyCode);
+
+        Task<AddUpdateDelete> GetUserActiveSubscriptionDetails(string Username);
+
+        Task<AddUpdateDelete> GetCompanyActiveSubscriptionDetails(string CompanyCode, bool IsCompanyId = false);
 
         Task<AddUpdateDelete> GetSessionsForThisMonth(string CompanyCode, string CalendarCode);
+        
+        Task<AddUpdateDelete> GetSessionsForAllSubscriptionMonth(string CompanyCode, string CalendarCode);
+
+        Task<AddUpdateDelete> CheckSessionValidationForSchedular(SchedularFormModel model, bool chopIntoSessions = false);
 
         Task<AddUpdateDelete> GetSessionsForThisMonthCalendarWise(string CompanyCode);
 
-        Task<AddUpdateDelete> CheckCreditLimit(string CompanyCode);
-
         Task<AddUpdateDelete> GetBookingsForThisMonth(string CompanyCode, string SlotId);
 
+        Task<AddUpdateDelete> CheckValidationsForSubscription(string packageId, string Username, string UserId);
 
-        Task<AddUpdateDelete> AddCompanySubscriptionDetails(CompanySubscriptionDetailsModel model);
+        Task<AddUpdateDelete> GetSingleBusinessOrder(string OrderNo);
 
         #endregion
 
@@ -160,5 +175,27 @@ namespace Barrway.Service.IRepository
 
         Task<AddUpdateDelete> GetCompanyServiceList(string CompanyCode);
         Task<bool> CheckAddtionalFormUserEntry(int formId, int createdId, string companyCode);
+
+        Task<bool> IsDuplicateCompanyNameEnglish(string companyName);
+        Task<bool> IsDuplicateCompanyNameChines(string companyName);
+
+        Task<AddUpdateDelete> UnpublishCompay(BusinessCompanyModel model);
+
+        Task<AddUpdateDelete> DraftCalander(string Id);
+        Task<AddUpdateDelete> PublishCalander(string Id);
+
+
+        #region chat & Messaging
+
+        Task<AddUpdateDelete> CreateInbox(InboxModel model);
+
+        Task<AddUpdateDelete> GetInboxList(string CompanyCode);
+
+        #endregion
+
+        Task<AddUpdateDelete> GetCompanyPackages(string Id);
+
+        Task<List<IDictionary<string, object>>> SplitResourceValues(List<IDictionary<string, object>> result);
+
     }
 }

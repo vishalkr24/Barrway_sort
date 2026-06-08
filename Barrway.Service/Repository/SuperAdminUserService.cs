@@ -65,7 +65,6 @@ namespace Barrway.Service.Repository
                 Dictionary<string, string> filters = new Dictionary<string, string>() {
                     { "USER_ID","f.USER_ID"},
                     { "USER_EMAIL","f.USER_EMAIL"},
-                    { "USER_PASSWORD","F.USER_PASSWORD"},
                     { "SIGNUP_TYPE","F.SIGNUP_TYPE"},
                     { "IS_ACTIVE","f.IS_ACTIVE"},
                 };
@@ -306,10 +305,11 @@ namespace Barrway.Service.Repository
                                               ,[SLOT_DURATION_IN_MINS]
 	                                          ,BUSINESS_ACCOUNT_ID
                                           from BUSINESS_COMPANY_MASTER_1924 f
+                                          join USER_MASTER_1915 um on um.Id=f.CREATED_USER_ID
                                           left join BUSINESS_CALENDAR_MASTER_1925 cal on cal.COMPANY_CODE = f.COMPANY_CODE
                                           left join CALENDAR_CATEGORY_MASTER_1929 cat on cat.Id = cal.CALENDAR_CATEGORY_ID
                                           left join  CALENDAR_SUB_CATEGORY_MASTER_1930  subCategory on EXISTS(SELECT * FROM split_string(cal.[CALENDAR_SUB_CATEGORY_ID] , ',') where tuple=subCategory.[Id]) 
-                                          where BUSINESS_ACCOUNT_ID = (select Id from BUSINESS_ACCOUNT_WEBSITE_1918 where USER_ID = N'{UserId}') {(!string.IsNullOrEmpty(applyFilterQuery) ? " and " + applyFilterQuery : "")}
+                                          where um.USER_ID =N'{UserId}' {(!string.IsNullOrEmpty(applyFilterQuery) ? " and " + applyFilterQuery : "")}
                                     )
                                     Select COUNT(*) OVER() total_records,@PageSize size, @PageNumber as 'page',* from formdata  ORDER BY {column} {dir} OFFSET @PageSize * (@PageNumber - 1) ROWS   FETCH NEXT @PageSize ROWS ONLY OPTION(RECOMPILE);";
 

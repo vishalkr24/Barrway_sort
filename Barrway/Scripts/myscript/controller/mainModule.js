@@ -22,12 +22,15 @@ FormGeneratorApp.run(function ($rootScope, $templateCache, notifierService, $q, 
         if (transition.from().name == "queue_view") {
             $.connection.hub.stop();
         }
-
     });
 
     $transitions.onSuccess({}, function (transition) {
         $(".lbl-calendar-name").text($(".dropdown-me-2 .lbl-calendar-name").text())
         $(".lbl-company-name").text(localStorage.getItem("COMPANY_NAME_ENGLISH"));
+    });
+
+    $transitions.onError({}, function (transition) {
+        $rootScope.$emit("HideLoading");
     });
 
 
@@ -151,7 +154,7 @@ FormGeneratorApp.controller('DashboardController', function ($scope, $http, $tim
         setTimeout(function () {
             setCompanyDetails();
             setSelectedCalendar();
-            $scope.ManageCalendarMaster();
+            /*$scope.ManageCalendarMaster();*/
             setCalendarDashboardData();
         }, 800);
         $scope.SortUp = true;

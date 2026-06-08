@@ -34,7 +34,7 @@ namespace Barrway
                         // hold additional metadata for an API. Version and title are required but you can also provide
                         // additional fields by chaining methods off SingleApiVersion.
                         //
-                        c.SingleApiVersion("v1", "MOODIES_CARE");
+                        c.SingleApiVersion("v1", "Barrway Booking SaaS");
                         //c.DocumentFilter<AuthTokenOperation>();
                         c.OperationFilter<AddAuthorizationHeaderParameterOperationFilter>();
 
