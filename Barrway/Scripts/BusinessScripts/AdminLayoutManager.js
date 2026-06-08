@@ -21,6 +21,10 @@
     });
 });
 
+function checkCalendarStatus() {
+
+}
+
 function ajaxStart() {
     $(".favicon-loader-overlay").removeClass("ng-hide");
 }
@@ -494,10 +498,9 @@ function showNavbarNavigation(divId) {
 }
 
 function setCompanyDetails() {
-    
     var allCompanies = getAllCompanies();
     var user = getSingleUser();
-    
+    //debugger;
     if (allCompanies.Status) {
         var data = allCompanies.Data;
         $("#navbar-company-selector").empty();
@@ -528,7 +531,7 @@ function setCompanyDetails() {
             }
 
             if (localStorage.getItem("COMPANY_ID") == data[i].Id) {
-
+                
                 localStorage.setItem("COMPANY_CODE", data[i].COMPANY_CODE);
 
                 localStorage.setItem("COMPANY_NAME_ENGLISH", data[i].COMPANY_NAME_ENGLISH);
@@ -538,18 +541,16 @@ function setCompanyDetails() {
 
                 $("#navbar-company-selector").val(localStorage.getItem("COMPANY_ID"));
                 localStorage.setItem("COMPANY_ROLE", data[i].ROLE_TYPE);
-
                 $(".company-name").text(data[i].COMPANY_NAME_ENGLISH);
                 $(".company-image").attr("src", data[i].COMPANY_LOGO_PATH.replace("~", ".."));
                 
                 let logopath = (data[i].COMPANY_LOGO_PATH != null && data[i].COMPANY_LOGO_PATH != "") ? data[i].COMPANY_LOGO_PATH?.replace("~", "..") : "../assets/svg/logos/favicon.png";
                 $(".company-image-brand").attr("src", logopath);
-
                 $(".company-email").text(data[i].COMPANY_EMAIL);
 
                 $(".user-name").text(user.Data.USER_ID);
                 $(".user-email").text(user.Data.USER_EMAIL);
-                $(".company-email").text(user.Data.USER_EMAIL);
+                //$(".company-email").text(user.Data.USER_EMAIL);
 
                 var splitData = data[i].COMPANY_NAME_ENGLISH.split(' ');
                 if (splitData.length >= 2) {
@@ -591,9 +592,10 @@ function setCompanyDetails() {
     } else {
         $("#subscription-master-nav").hide();
     }
-
+    
+    $("#disp-navbar-company-selector").append(`<a href="/BusinessAdmin/CompanyMaster" style="padding-right: 8px;" class="selectable-calendar-item">See all companies</a>`);
     $("#disp-navbar-company-selector").append(`<div class="add-company">
-                                            <a href="/BusinessAdmin/CompanyMaster"><button>+ Add new company</button></a>
+                                            <a href="/BusinessAdmin/SetupCompanyProfile?&IsNew=true"><button>+ Add new company</button></a>
                                         </div>`);
 }
 
@@ -602,6 +604,7 @@ function showComapanyWebsiteDetails(pageId = 1) {
 }
 
 function setTop5Calendars() {
+    
     var data = GetCompanyCalendars(localStorage.getItem("COMPANY_ID"));
 
     if (data.data != null) {
@@ -616,11 +619,13 @@ function setTop5Calendars() {
         //} else {
         //    len = 5;
         //}
-        
+
         for (var i = 0; i < calendars.length; i++) {
             $("#calendarsSubMenu").append(`<a class="dropdown-item" onclick="GoToCalendarLayout(${calendars[i].Id}, '${calendars[i].CALENDAR_CODE}')" href="#" data-placement="left">${calendars[i].CALENDAR_NAME}</a>`);
         }
 
+    } else {
+       
     }
 
 }

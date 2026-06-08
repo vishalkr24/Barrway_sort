@@ -18,7 +18,7 @@
     }
 }
 
-@using (Html.BeginForm("SaveCompanyWebsiteDetails", "BusinessAdmin", FormMethod.Post, new { enctype = "multipart/form-data" }))
+@using (Html.BeginForm("SaveCompanyWebsiteDetails", "BusinessAdmin", FormMethod.Post, new { enctype = "multipart/form-data",Id="CompanyWebsite" }))
 {
     <div style="text-align:right; width:100%;">
 
@@ -74,6 +74,54 @@
 
             </div>
             @Html.ValidationMessageFor(model => model.COMPANY_BANNER_PATH, "", new { @class = "invalid-feedback-2" })
+
+        </div>
+    </div>
+
+    <div class="row form-group">
+        <div class="col-md-5 mt-5">
+            <label>@Resource.Searchable_in_Market_Place? (@Resource.This_profile_page_will_be_visible_by_public_if_you_choose_yes)</label>
+            <div>
+                @Html.RadioButtonFor(model => model.IS_SEARCHABLE_IN_MARKETPLACE, "Y", new { @selected = true }) @Resource.Yes
+                @Html.RadioButtonFor(model => model.IS_SEARCHABLE_IN_MARKETPLACE, "N") @Resource.No
+            </div>
+
+        </div>
+
+
+        <div class="col-md-5 mt-5" id="basic">
+            <label for="basic-url" class="form-label">Page url</label>
+            <div class="input-group">
+                <span class="input-group-text baseUrl" id="basic-addon3" style="border: 1px solid #72328a; color: #1e2022;">@(baseUrl+ "company")/</span>
+                @{
+                    string disabledAttribute = Model.PAGE_URL != "" ? "disabled" : "Enable";
+
+                    if (disabledAttribute == "disabled")
+                    {
+                        if (TempData["CompanyWeurlMessage"] != null)
+                        {
+                            @Html.TextBoxFor(model => model.PAGE_URL, new { @class = "form-control pageUrl", @placeholder = "page url", @onkeypress = @"return /[0-9a-zA-Z\s]/i.test(event.key)", @oncut = "return false", @onpaste = "return false", @onchange = "isUrlavailable()", @required = "true" })
+
+                        }
+                        else
+                        {
+                            @*@Html.TextBoxFor(model => model.PAGE_URL, new { @class = "form-control", @placeholder = "page url", @readonly = "readonly" })*@
+                            @Html.TextBoxFor(model => model.PAGE_URL, new { @class = "form-control", @placeholder = "page url", @required = "true" })
+
+                        }
+                    }
+                    else
+                    {
+                        @Html.TextBoxFor(model => model.PAGE_URL, new { @class = "form-control pageUrl", @placeholder = "page url", @onkeypress = @"return /[0-9a-zA-Z\s]/i.test(event.key)", @oncut = "return false", @onpaste = "return false", @onchange = "isUrlavailable()", @required = "true" })
+
+                    }
+                }
+                <button type="button" class="btn" data-toggle="tooltip" data-placement="top" title="Copy to clipboard" onclick="CoptoClipboard('PAGE_URL')"><i class="fa fa-copy"></i></button>
+                @Html.ValidationMessageFor(model => model.PAGE_URL, "", new { @class = "invalid-feedback-2" })
+                @*@Html.TextBoxFor(model => model.PAGE_URL, new { @class = "form-control", @placeholder = "page url", @disabled = disabledAttribute })*@
+
+                @*@Html.TextBoxFor(model => model.PAGE_URL, new { @class = "form-control", @placeholder = "page url" })*@
+            </div>
 
         </div>
     </div>
@@ -201,48 +249,7 @@
 
     <div class="row form-group">
 
-        <div class="col-md-5 mt-5">
-            <label>@Resource.Searchable_in_Market_Place? (@Resource.This_profile_page_will_be_visible_by_public_if_you_choose_yes)</label>
-            <div>
-                @Html.RadioButtonFor(model => model.IS_SEARCHABLE_IN_MARKETPLACE, "Y", new { @selected = true }) @Resource.Yes
-                @Html.RadioButtonFor(model => model.IS_SEARCHABLE_IN_MARKETPLACE, "N") @Resource.No
-            </div>
-
-        </div>
-
-
-        <div class="col-md-5 mt-5" id="basic">
-            <label for="basic-url" class="form-label">Page url</label>
-            <div class="input-group">
-                <span class="input-group-text baseUrl" id="basic-addon3" style="border: 1px solid #72328a; color: #1e2022;">@(baseUrl+ "company")/</span>
-                @{
-                    string disabledAttribute = Model.PAGE_URL != "" ? "disabled" : "Enable";
-
-                    if (disabledAttribute == "disabled")
-                    {
-                        if (TempData["CompanyWeurlMessage"] != null)
-                        {
-                            @Html.TextBoxFor(model => model.PAGE_URL, new { @class = "form-control pageUrl", @placeholder = "page url", @onkeypress = @"return /[0-9a-zA-Z\s]/i.test(event.key)", @oncut = "return false", @onpaste = "return false", @onchange = "isUrlavailable()" })
-                        }
-                        else
-                        {
-                            @Html.TextBoxFor(model => model.PAGE_URL, new { @class = "form-control", @placeholder = "page url", @readonly = "readonly" })
-                        }
-                    }
-                    else
-                    {
-                        @Html.TextBoxFor(model => model.PAGE_URL, new { @class = "form-control pageUrl", @placeholder = "page url", @onkeypress = @"return /[0-9a-zA-Z\s]/i.test(event.key)", @oncut = "return false", @onpaste = "return false", @onchange = "isUrlavailable()" })
-
-                    }
-                }
-                <button type="button" class="btn" data-toggle="tooltip" data-placement="top" title="Copy to clipboard" onclick="CoptoClipboard('PAGE_URL')"><i class="fa fa-copy"></i></button>
-
-                @*@Html.TextBoxFor(model => model.PAGE_URL, new { @class = "form-control", @placeholder = "page url", @disabled = disabledAttribute })*@
-
-                @*@Html.TextBoxFor(model => model.PAGE_URL, new { @class = "form-control", @placeholder = "page url" })*@
-            </div>
-
-        </div>
+        
 
         <div class="col-md-12 mt-5">
 

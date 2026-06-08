@@ -3,6 +3,11 @@
     margin-bottom: 11px;
     display: block !important;
 }
+.Required {
+    color: red;
+    font-weight: bold;
+    padding: 5px;
+}
 
 .photo-album{
     height:150px;
@@ -84,9 +89,7 @@
         visibility: visible;
     }
 .business-logo {
-    width: 100%;
-    /*min-width: 3rem;
-    max-width: 3rem;*/
+    width: 100%;    
 }
 
 /*new drop*/
@@ -127,6 +130,9 @@
         border-radius: 4px;
         width: fit-content;
         max-width: 300px;
+        max-height: 362px;
+        overflow: hidden;
+        overflow-y: auto;
     }
 
 .dropdown-me .dropdown-men a {
@@ -162,9 +168,21 @@
         color: #72328a;
     }
 
-div#navbarContainerNavDropdown .nav-link.active {
+div#navbarContainerNavDropdown .nav-link.active, 
+div#navbarContainerNavDropdown .nav-link:hover, 
+div#navbarContainerNavDropdown ul.navbar-nav li.nav-item:hover a {
     background-color: #72328a;
     width: 100%;
+}
+div#navbarContainerNavDropdown ul.navbar-nav li.nav-item:hover .dropdown-me a {
+    background-color: transparent;
+}
+
+div#navbarContainerNavDropdown .nav-link.active, div#navbarContainerNavDropdown .nav-link:hover {
+    padding: 0px;
+}
+div#navbarContainerNavDropdown .nav-link{
+    border-radius: 41px;
 }
 
     div#navbarContainerNavDropdown .nav-link.active button.cus-button img.hns, button.cus-button:hover img.hns {
@@ -210,9 +228,9 @@ span.notification-num {
 div#navbarDoubleLineContainerNavDropdown button.cus-button:hover {
     background-color: #f38592;
 }
-div#navbarContainerNavDropdown ul li .nav-link, div#navbarDoubleLineContainerNavDropdown ul li a {
+/*div#navbarContainerNavDropdown ul li .nav-link, div#navbarDoubleLineContainerNavDropdown ul li a {
     padding-right: 0px;
-}
+}*/
 /*div#navbarDoubleLineContainerNavDropdown ul.navbar-nav li.nav-item a.active {
     background-color: #f38592;
 }*/
@@ -452,3 +470,204 @@ span.warning {
 .dropdown-me {
     background: #ffffff00 !important;
 }*/
+
+/*====================================================================*/
+/*=============================*/
+.tooltip_cust {
+    position: relative;
+    display: inline-block;
+    /*padding: 8px 9px 2px 8px;*/
+}
+
+    .tooltip_cust .tooltiptext {
+        visibility: hidden;
+        position: absolute;
+        width: 136px;
+        background-color: #72328a;
+        color: #fff;
+        text-align: center;
+        padding: 5px 3px;
+        border-radius: 6px;
+        z-index: 99;
+        opacity: 0;
+        transition: opacity 0.3s;
+    }
+
+/*.tooltip-bottom {
+    top: 145%;
+    left: 28%;
+    margin-left: -60px;
+}*/
+.tooltip-bottom {
+    top: 183%;
+    left: 7%;
+    margin-left: -60px;
+}
+
+.tooltip_cust img {
+    width: 20px;
+    height: 20px;
+}
+
+.tooltip_cust .tooltip-bottom::after {
+    content: "";
+    position: absolute;
+    bottom: 100%;
+    left: 50%;
+    margin-left: -5px;
+    border-width: 5px;
+    border-style: solid;
+    border-color: transparent transparent #72328a transparent;
+}
+
+li.nav-item:hover .nav-link .tooltip_cust .tooltiptext {
+    visibility: visible;
+    opacity: 1;
+}
+
+div#navbarContainerNavDropdown li.nav-item .nav-link.active .tooltip_cust img.hns,
+div#navbarContainerNavDropdown li.nav-item:hover .nav-link .tooltip_cust img.hns,
+div#navbarDoubleLineContainerNavDropdown li.nav-item a.active .tooltip_cust img.hns,
+div#navbarDoubleLineContainerNavDropdown li.nav-item:hover a .tooltip_cust img.hns {
+    display: none;
+}
+
+div#navbarContainerNavDropdown li.nav-item:hover .nav-link .tooltip_cust img.hs,
+div#navbarContainerNavDropdown li.nav-item .nav-link.active .tooltip_cust img.hs,
+div#navbarDoubleLineContainerNavDropdown li.nav-item a.active .tooltip_cust img.hs,
+div#navbarDoubleLineContainerNavDropdown li.nav-item:hover a .tooltip_cust img.hs {
+    display: block;
+}
+div#navbarDoubleLineContainerNavDropdown li.nav-item a.active
+
+div#navbarContainerNavDropdown li.nav-item:hover .nav-link {
+    background-color: #72328a;
+    width: 100%;
+}
+
+.tooltip_cust img.hs {
+    display: none;
+}
+
+div#navbarDoubleLineContainerNavDropdown .tooltip_cust .tooltiptext {
+    background-color: #e2476c;
+    box-shadow: 0px 1px 3px #626262a6;
+}
+
+div#navbarDoubleLineContainerNavDropdown .tooltip_cust .tooltip-bottom::after {
+    border-color: transparent transparent #e2476c transparent;
+}
+
+div#navbarDoubleLineContainerNavDropdown li.nav-item:hover a, div#navbarDoubleLineContainerNavDropdown li.nav-item a.active {
+    background-color: #e2476c;
+    border-radius: 40px;
+}
+
+    div#navbarDoubleLineContainerNavDropdown li.nav-item:hover a .tooltip_cust img.hns {
+        display: none;
+    }
+
+    div#navbarDoubleLineContainerNavDropdown li.nav-item:hover a .tooltip_cust img.hs {
+        display: block;
+    }
+
+div#navbarDoubleLineContainerNavDropdown {
+    margin-left: 5px;
+}
+
+.navbar:not(.splitted-content-navbar) .navbar-nav .nav-link {
+    padding: 7px 9px 5px 9px !important;
+}
+
+div#navbarContainerNavDropdown ul.navbar-nav li.nav-item {
+    padding: 10px 0px;
+}
+
+/*div#navbarDoubleLineContainerNavDropdown ul.navbar-nav li.nav-item {
+    padding: 10px 0px;
+}*/
+.sec-head {
+    padding-top: 10px;
+    padding-bottom: 10px;
+}
+a.qucik_tour {
+    color: #fff;
+    background-color: #9986ae;
+    padding: 7px 10px;
+    border-radius: 40px;
+}
+a.qucik_tour:hover {
+    background-color: #72328a;
+    color:#fff;
+}
+@media screen and (max-width:767px) {
+    .qucik_tour > span {
+        display: none;
+    }
+    a.qucik_tour {
+        padding: 10px 10px;
+        margin-right: 25px;
+    }
+    .tooltip_cust {
+        display: flex;
+    }
+
+    li.nav-item .tooltip_cust .tooltiptext {
+        color: #72328a;
+    }
+
+    li.nav-item.active .tooltip_cust .tooltiptext {
+        color: #fff;
+    }
+
+    .tooltip_cust .tooltiptext {
+        visibility: visible;
+        position: relative;
+        width: auto;
+        background-color: transparent;
+        text-align: center;
+        padding: 0;
+        border-radius: 6px;
+        z-index: 99;
+        opacity: 1;
+        transition: opacity 0.3s;
+        padding-left: 10px;
+    }
+
+    .tooltip-bottom {
+        top: inherit;
+        left: inherit;
+        margin-left: 0;
+    }
+
+    .tooltip_cust .tooltip-bottom::after {
+        display: none;
+    }
+
+    div#navbarDoubleLineContainerNavDropdown .tooltip_cust .tooltiptext {
+        color: #e2476c;
+        background-color: transparent;
+    }
+    div#navbarDoubleLineContainerNavDropdown li.nav-item:hover a, div#navbarDoubleLineContainerNavDropdown li.nav-item a.active {
+        background-color: transparent;
+        
+    }
+        div#navbarContainerNavDropdown li.nav-item .nav-link.active .tooltip_cust img.hns,
+        div#navbarContainerNavDropdown li.nav-item:hover .nav-link .tooltip_cust img.hns,
+        div#navbarDoubleLineContainerNavDropdown li.nav-item a.active .tooltip_cust img.hns,
+        div#navbarDoubleLineContainerNavDropdown li.nav-item:hover a .tooltip_cust img.hns {
+            display: none;
+        }
+
+        div#navbarContainerNavDropdown li.nav-item:hover .nav-link .tooltip_cust img.hs,
+        div#navbarContainerNavDropdown li.nav-item .nav-link.active .tooltip_cust img.hs,
+        div#navbarDoubleLineContainerNavDropdown li.nav-item a.active .tooltip_cust img.hs,
+        div#navbarDoubleLineContainerNavDropdown li.nav-item:hover a .tooltip_cust img.hs {
+            display: block;
+        }
+    div#navbarContainerNavDropdown .nav-link.active .tooltip_cust span, 
+    div#navbarContainerNavDropdown .nav-link:hover .tooltip_cust span, 
+    div#navbarContainerNavDropdown .nav-link:focus .tooltip_cust span {
+        color: #fff;
+    }
+} 

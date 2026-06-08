@@ -43,6 +43,7 @@ namespace Barrway.DTO.BusinessModels
         public string FACEBOOK_URL { get; set; } = String.Empty;
         public string TWITTER_URL { get; set; } = String.Empty;
         public string INSTAGRAM_URL { get; set; } = String.Empty;
+        [Required(ErrorMessage = "Page url is required")]
         public string PAGE_URL { get; set; } = String.Empty;
         public string Latitude { get; set; } = String.Empty;
         public string Longitude { get; set; } = String.Empty;
@@ -75,6 +76,10 @@ namespace Barrway.DTO.BusinessModels
         public CompanyPhotoAlbumViewModel photoAlbumForm { get; set; }
 
         public List<CompanyPhotoAlbumModel> photoAlbumList { get; set; }
+
+        public string CURRENT_STEP { get; set; }
+        public string COMPANY_PROFILE_STATUS { get; set; }
+        public string COMPANY_CALENDAR_STATUS { get; set; }
 
     }
 

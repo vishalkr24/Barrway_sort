@@ -21,7 +21,9 @@
           "IS_SERVICE_TYPE": false,
           "SERVICE_DURATION": false,
           "SERVICE_DURATION_DRAG": false,
-          "IS_SHOWING_EVENT_TITLE":true
+          "IS_SHOWING_EVENT_TITLE": true,
+          "IS_EVENT_BOOKING": true,
+          "IS_COURSE_TYPE": true
         },
         "Step2": {
           "Image": "",
@@ -31,7 +33,9 @@
           "IS_SERVICE_TYPE": false,
           "SERVICE_DURATION": false,
           "SERVICE_DURATION_DRAG": false,
-          "IS_SHOWING_EVENT_TITLE": true
+          "IS_SHOWING_EVENT_TITLE": true,
+          "IS_EVENT_BOOKING": true,
+          "IS_COURSE_TYPE": false
         }
       }
     },

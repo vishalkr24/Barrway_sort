@@ -23,6 +23,9 @@ using Twilio.TwiML.Voice;
 using Barrway.DTO.APIModels.Account;
 using Barrway.DTO.APIModels.Payment;
 using Barrway.DTO.PublicModels;
+using System.Net.PeerToPeer;
+using System.IO;
+using System.Web.Hosting;
 
 namespace Barrway.Service.Repository
 {
@@ -76,7 +79,7 @@ namespace Barrway.Service.Repository
                               ,publicUser.[IS_ACTIVE]
                               ,publicUser.[PROFILE_STATUS]
                               ,publicUser.[ROLE_ID]
-                              ,publicUser.[SIGNUP_TYPE], publicUser.[Id]      ,publicUser.[created_at]      ,publicUser.[updated_at]      ,publicUser.[created_by]      ,publicUser.[updated_by]      ,publicUser.[USER_ID]      ,[SUBSCRIPTION_PLAN_ID]      ,publicUser.[CURRENT_STEP]     ,[FIRST_NAME]      ,[LAST_NAME]      ,[PROFILE_PHOTO_PATH]      ,[PROFILE_PHOTO_NAME]      ,[CHINESE_NAME]      ,[NICK_NAME]      ,[GENDER]      ,[DATE_OF_BIRTH]  
+                              ,publicUser.[SIGNUP_TYPE], publicUser.[Id]      ,publicUser.[created_at]      ,publicUser.[updated_at]      ,publicUser.[created_by]      ,publicUser.[updated_by]      ,publicUser.[USER_ID]      ,[SUBSCRIPTION_PLAN_ID]     ,[FIRST_NAME]      ,[LAST_NAME]      ,[PROFILE_PHOTO_PATH]      ,[PROFILE_PHOTO_NAME]      ,[CHINESE_NAME]      ,[NICK_NAME]      ,[GENDER]      ,[DATE_OF_BIRTH]  
                         FROM[dbo].[PUBLIC_USER_ACCOUNT_1943] account 
                         join USER_MASTER_1915 publicUser on publicUser.USER_ID = account.USER_ID
                         where publicUser.USER_ID = N'" + UserId + "'";
@@ -427,7 +430,7 @@ namespace Barrway.Service.Repository
                                 company.[created_at]      ,company.[updated_at]     ,[BUSINESS_ACCOUNT_ID]      ,[COMPANY_CODE]      ,[COMPANY_NAME_ENGLISH]      ,
                                 [COMPANY_NAME_CHINESE]      ,[COMPANY_LOGO_NAME]      ,[COMPANY_LOGO_PATH]      ,[COMPANY_BANNER_NAME]      ,[COMPANY_BANNER_PATH]      ,[COMPANY_PHONE]      ,[COMPANY_ADDRESS]      ,
                                 [FACEBOOK_URL]      ,[INSTAGRAM_URL]      ,[WECHAT_URL]      ,[TWITTER_URL]      ,[PAGE_URL]      ,[COMPANY_DESCRIPTION]      ,[COMPANY_SERVICE]      ,[TAGS]      ,[IS_SEARCHABLE_IN_MARKETPLACE]      ,
-                                [COMPANY_EMAIL]      ,company.[COUNTRY_ID]      ,company.[CITY_ID]      ,[DISTRICT_ID]      ,[TOTAL_WEBSITE_VISITS]      ,[IS_DEFAULT],[IS_ACTIVE]  
+                                [COMPANY_EMAIL]      ,company.[COUNTRY_ID]      ,company.[CITY_ID]      ,[DISTRICT_ID]      ,[TOTAL_WEBSITE_VISITS]      ,company.[IS_DEFAULT],[IS_ACTIVE]  
                                 FROM [dbo].[BUSINESS_COMPANY_MASTER_1924] company
                                 left join COUNTRY_MASTER_1926 country on country.Id = company.COUNTRY_ID
                                 left join CITY_MASTER_1927 city on city.Id = company.CITY_ID
@@ -729,7 +732,7 @@ namespace Barrway.Service.Repository
 
             // Check if the user already exist in the participant master
 
-            List<IDictionary<string, object>> participantCheckResult = await sqlFunction.ExecuteSqlQuery($@"select * from PARTICIPANT_MASTER_1940 where STUDENT_ID = N'{model.USER_ID}' and COMPANY_CODE = '{model.participant.COMPANY_CODE}' and CALENDAR_CODE = '{model.participant.CALENDAR_CODE}'");
+            List<IDictionary<string, object>> participantCheckResult = await sqlFunction.ExecuteSqlQuery($@"select * from PARTICIPANT_MASTER_1940 where STUDENT_ID = N'{model.USER_ID}'");
 
             string StudentId = "";
             if (participantCheckResult.Count > 0)
@@ -750,7 +753,7 @@ namespace Barrway.Service.Repository
                 var bookingsCheckData = await GetBookingsForThisMonth(model.participant.COMPANY_CODE, model.transaction.SLOT);
                 if (bookingsCheckData.Status)
                 {
-                    if (Convert.ToInt32(bookingsCheckData.Data["AVAILABLE_BOOKINGS"]?.ToString()) == 0)
+                    if (Convert.ToInt32(bookingsCheckData.Data["AVAILABLE_BOOKINGS"]?.ToString()) == 0 && Convert.ToInt32(bookingsCheckData.Data["ASSIGNED_BOOKINGS"]?.ToString()) != -1)
                     {
                         return new AddUpdateDelete() { Status = false, Message = "Unable to book this event" };
                     }
@@ -875,7 +878,7 @@ namespace Barrway.Service.Repository
                 {
                     string orderNoQuery = $@"select *,
                                                     (
-                                                    select case when (sum(CREDIT_COIN) - sum(DEBIT_COIN) <= 0) then 0 else sum(CREDIT_COIN) - sum(DEBIT_COIN) end from LEDGER_MASTER_1957 where ORDER_NO = PAYMENT_ID
+                                                    select case when (sum(CREDIT_COIN) - sum(DEBIT_COIN) <= 0) then 0 else sum(CREDIT_COIN) - sum(DEBIT_COIN) end from LEDGER_MASTER_1957 where LEDGER_TYPE = 'COIN' and REFERENCE_ORDER_NO = PAYMENT_ID
                                                     ) as 'Balance'
                                                     from PAYMENT_HISTORY_MASTER_1956 where COMPANY_CODE = '{model.participant.COMPANY_CODE}' and CALENDAR_CODE = '{model.participant.CALENDAR_CODE.ToString()}' and STATUS = 'complete' and '{DateTimeUtility.Now().ToString("yyyy-MM-dd HH:mm")}' < CREDIT_EXPIRE_DATE and USER_ID = N'{model.USER_ID}'
                                                     order by cast(created_at as datetime)";
@@ -1035,7 +1038,7 @@ namespace Barrway.Service.Repository
                               ,publicUser.[IS_ACTIVE]
                               ,publicUser.[PROFILE_STATUS]
                               ,publicUser.[ROLE_ID]
-                              ,publicUser.[SIGNUP_TYPE], publicUser.[Id]      ,publicUser.[created_at]      ,publicUser.[updated_at]      ,publicUser.[created_by]      ,publicUser.[updated_by]      ,publicUser.[USER_ID]      ,[SUBSCRIPTION_PLAN_ID]      ,publicUser.[CURRENT_STEP]     ,[FIRST_NAME]      ,[LAST_NAME]      ,[PROFILE_PHOTO_PATH]      ,[PROFILE_PHOTO_NAME]      ,[CHINESE_NAME]      ,[NICK_NAME]      ,[GENDER]      ,[DATE_OF_BIRTH]  
+                              ,publicUser.[SIGNUP_TYPE], publicUser.[Id]      ,publicUser.[created_at]      ,publicUser.[updated_at]      ,publicUser.[created_by]      ,publicUser.[updated_by]      ,publicUser.[USER_ID]      ,[SUBSCRIPTION_PLAN_ID]     ,[FIRST_NAME]      ,[LAST_NAME]      ,[PROFILE_PHOTO_PATH]      ,[PROFILE_PHOTO_NAME]      ,[CHINESE_NAME]      ,[NICK_NAME]      ,[GENDER]      ,[DATE_OF_BIRTH]  
                         FROM[dbo].[PUBLIC_USER_ACCOUNT_1943] account 
                         join USER_MASTER_1915 publicUser on publicUser.USER_ID = account.USER_ID
                         where publicUser.USER_ID = N'" + UserId + "'";
@@ -1045,7 +1048,6 @@ namespace Barrway.Service.Repository
             if (businessWebsiteResult.Count > 0)
             {
                 var businessWebsite = businessWebsiteResult.FirstOrDefault();
-                businessWebsite["USER_PASSWORD"] = Aes256CbcEncrypter.Decrypt(businessWebsite["USER_PASSWORD"]?.ToString());
                 return new AddUpdateDelete() { Status = true, Message = AppMessage.Success, Data = businessWebsite };
             }
             else
@@ -1146,11 +1148,23 @@ namespace Barrway.Service.Repository
                 if (result != null)
                 {
                     string categoryId = result["CALENDAR_CATEGORY_ID"]?.ToString() ?? "";
+                    //string clrType = result["CALENDAR_TYPE"]?.ToString() ?? "";
 
                     sqlString = $@"select *from CALENDAR_CATEGORY_MASTER_1929 where Id = {categoryId}";
 
                     var category = (await sqlFunction.ExecuteSqlQuery(sqlString)).FirstOrDefault();
                     result.Add("category", category);
+
+                    //using (StreamReader sr = new StreamReader(HostingEnvironment.MapPath("~/CalendarSetupMatrix/CalendarSetupMatrix.json")))
+                    //{
+                    //    var json = sr.ReadToEnd();
+                    //    dynamic jsonData = JsonConvert.DeserializeObject(json);
+                    //    int _categoryId, _clrType;
+                    //    if(int.TryParse(categoryId,out _categoryId) && int.TryParse(clrType, out _clrType))
+                    //    {
+                    //        result.Add("setup", jsonData["Type" + categoryId]["Step2"]["Steps"]["Step" + clrType].ToString());
+                    //    }
+                    //}
 
                     return new AddUpdateDelete() { Data = result, Message = AppMessage.Success, Status = true };
 
@@ -1180,8 +1194,8 @@ namespace Barrway.Service.Repository
 		                                (select sum(B_COIN_PURCHASE) from PAYMENT_HISTORY_MASTER_1956 f join ORDER_MASTER_1969 ord on ord.ORDER_NO = f.PAYMENT_ID where  f.USER_ID = N'{UserId}' and f.CALENDAR_CODE = '{CalendarCode}' and '{DateTimeUtility.Now().ToString("yyyy-MM-dd HH:mm")}' < CREDIT_EXPIRE_DATE and ord.ORDER_TYPE = 'PACKAGE') - SUM(led.DEBIT_COIN)
 	                                end as 'COIN_BALANCE'
                                 FROM LEDGER_MASTER_1957 led 
-                                join ORDER_MASTER_1969 ord on ord.ORDER_NO = led.ORDER_NO
-                                where led.USER_ID = N'{UserId}' and ord.ORDER_TYPE = 'PACKAGE'  and led.COMPANY_CODE = '{CompanyCode}' and led.CALENDAR_CODE = '{CalendarCode}'";
+                                join ORDER_MASTER_1969 ord on ord.ORDER_NO = led.REFERENCE_ORDER_NO
+                                where led.LEDGER_TYPE = 'COIN' and led.USER_ID = N'{UserId}' and ord.ORDER_TYPE = 'PACKAGE'  and led.COMPANY_CODE = '{CompanyCode}' and led.CALENDAR_CODE = '{CalendarCode}'";
 
                 List<IDictionary<string, object>> result = await sqlFunction.ExecuteSqlQuery(query);
 
@@ -1577,16 +1591,47 @@ namespace Barrway.Service.Repository
 
 
         #region calendar service
+        /// <summary>
+        ///     Form Id: 2303 - Service Master, 2304 - Service Provider Master, 2306 - Location Master
+        /// </summary>
+        /// <param name="calendarRequest"></param>
+        /// <returns></returns>
         public async Task<List<IDictionary<string, object>>> GetEvents(CalendarRequestModel calendarRequest)
         {
+            GenerateDynamicFormData data = new GenerateDynamicFormData()
+            {
+                action = 29,
+                IsMarketplaceRequest = true,
+                formId = 2305,
+                created_by = 30314,
+                updated_by = 30314,
+                formTableName = "CALENDAR_FORM_1935",
+                CALENDAR_CODE = calendarRequest.CALENDAR_CODE,
+                COMPANY_CODE = calendarRequest.COMPANY_CODE,
+                CustomFilters = new List<CustomFilter>()
+                {
+                    new CustomFilter()
+                    {
+                        FieldName = "f.COMPANY_CODE",
+                        Value = calendarRequest.COMPANY_CODE
+                    },
+                    new CustomFilter()
+                    {
+                        FieldName = "f.CALENDAR_CODE",
+                        Value = calendarRequest.CALENDAR_CODE
+                    }
+                },
+                IsCustomFilter = true,
 
-            Form_DataTable data = mapper.Map<Form_DataTable>(calendarRequest);
-            data.action = 1;
-            data.ActivityFormId = (int)FormSetting.SERVICE_MASTER;
-            data.resourceFormId = (int)FormSetting.LOCATION_MASTER;
-            data.isEvent = 1;
-            data.isCalender = 1;
-            data.formId = (int)FormSetting.CALENDAR_FORM;
+            };
+
+            //Form_DataTable data = mapper.Map<Form_DataTable>(calendarRequest);
+            //data.action = 29;
+            //data.ActivityFormId = (int)FormSetting.SERVICE_MASTER;
+            //data.resourceFormId = (int)FormSetting.LOCATION_MASTER;
+            //data.isEvent = 1;
+            //data.isCalender = 1;
+            //data.formId = (int)FormSetting.CALENDAR_FORM;
             string filterQuery = CustomMethods.GetDateQuery(calendarRequest.start, calendarRequest.end);
 
             string fiterstring = "";
@@ -1596,55 +1641,82 @@ namespace Barrway.Service.Repository
                 fiterstring += " and F.COMPANY_CODE=N'" + calendarRequest.COMPANY_CODE + "'";
             }
 
-
-            if (!string.IsNullOrEmpty(calendarRequest.CALENDAR_CODE))
+            if (!calendarRequest.calendarFilters.Any(x => x.FilterFormId == 2304))
             {
-                fiterstring += " and F.CALENDAR_CODE=N'" + calendarRequest.CALENDAR_CODE + "'";
+                if (!string.IsNullOrEmpty(calendarRequest.CALENDAR_CODE))
+                {
+                    fiterstring += " and F.CALENDAR_CODE=N'" + calendarRequest.CALENDAR_CODE + "'";
+                }
             }
+
+            data.formTableColumnData = "";
+            data.formTableColumnName = "";
 
             if (calendarRequest.calendarFilters != null)
             {
                 if (calendarRequest.calendarFilters.Count > 0)
                 {
-                    calendarRequest.calendarFilters.ForEach(x =>
+                    for (int i = 0; i < calendarRequest.calendarFilters.Count; i++)
                     {
-                        // code to apply filter 
+                        var x = calendarRequest.calendarFilters[i];
 
-                        //switch (x.FilterType)
-                        //{
-                        //    case 2:
-                        //        fiterstring += $@" and (SERVICE_MASTER_1933.ACTIVITY_NAME like N'Cycle Repairing')";
-                        //        break;
-                        //    case 3:
-                        //        fiterstring += $@" and (LOCATION_MASTER_1936.LOCATION_ADDRESS like N'{x.FilterValue}')";
-                        //        break;
-                        //    case 4:
-                        //        fiterstring += $@" and (SERVICE_PROVIDER_MASTER_1934.FIRST_NAME like N'{x.FilterValue}')";
-                        //        break;
-                        //}
-                        
-                    });
+                        switch (x.FilterFormId)
+                        {
+                            case 2303:
+                                data.formTableColumnData += $@"  {((i >= 1) ? " and " : "")} ((SERVICE_MASTER_1933.ACTIVITY_CODE like N'{x.FilterValue}))";
+                                data.formTableColumnName += $@" left join SERVICE_MASTER_1933 on SERVICE_MASTER_1933.formId=f1.referrenceFormId and SERVICE_MASTER_1933.Id=f1.referrenceId    ";
+                                break;
+                            case 2304:
+                                data.formTableColumnData += $@"  {((i >= 1) ? " and " : "")} ((SERVICE_PROVIDER_MASTER_1934.RESOURCE_CODE like N'{x.FilterValue}'))";
+                                data.formTableColumnName += $@" left join SERVICE_PROVIDER_MASTER_1934 on SERVICE_PROVIDER_MASTER_1934.formId=f1.referrenceFormId and SERVICE_PROVIDER_MASTER_1934.Id=f1.referrenceId    ";
+                                break;
+                            case 2306:
+                                data.formTableColumnData += $@"  {((i >= 1) ? " and " : "")} ((LOCATION_MASTER_1936.LOCATION_CODE like N'{x.FilterValue}'))";
+                                data.formTableColumnName += $@" left join LOCATION_MASTER_1936 on LOCATION_MASTER_1936.formId=f1.referrenceFormId and LOCATION_MASTER_1936.Id=f1.referrenceId   ";
+                                break;
+                        }
+                    }
+
                 }
             }
 
             data.filter = new FilterDTO() { field = "start", value = filterQuery + fiterstring };
             //data.filter = new FilterDTO() { field = "start", value = filterQuery + " and F.COMPANY_CODE=N'" + calendarRequest.COMPANY_CODE + "' and F.CALENDAR_CODE=N'" + calendarRequest.CALENDAR_CODE + "'" };
 
-            ReferalFormDataResponseModel result = await formAPIRepository.getReferralFormFields(data);
+            //ReferalFormDataResponseModel result = await formAPIRepository.getReferralFormFields(data);
 
-            if (result != null && result.events != null)
+            var result = (await formAPIRepository.GetFormRecordList(data)).Data;
+            if (data.formId == (int)FormSetting.CALENDAR_FORM)
             {
-                return result.events;
+                if (result.data != null && result.data.Count() > 0)
+                {
+                    result.data.ForEach(e =>
+                    {
+                        if (e.ContainsKey("start") && e["start"] != null)
+                        {
+                            e["start"] = Convert.ToDateTime(e["start"]).ToString("yyyy-MM-ddTHH:mm:ss");
+                        }
+                        if (e.ContainsKey("end") && e["end"] != null)
+                        {
+                            e["end"] = Convert.ToDateTime(e["end"]).ToString("yyyy-MM-ddTHH:mm:ss");
+                        }
+                    });
+                }
+            }
+
+            if (result != null && result.data != null)
+            {
+                return result.data;
             }
             return new List<IDictionary<string, object>>();
         }
 
 
-        public async Task<List<EventLIst>> GetCalnderEvents(CalendarEvents Request)
+        public async Task<List<EventList>> GetCalnderEvents(CalendarEvents Request)
         {
             try
             {
-                List<EventLIst> EventData = new List<EventLIst>();
+                List<EventList> EventData = new List<EventList>();
                 Form_DataTable data = new Form_DataTable();
                 data.action = 1;
                 data.ActivityFormId = (int)FormSetting.SERVICE_MASTER;
@@ -1705,15 +1777,14 @@ namespace Barrway.Service.Repository
                     List<Event> events = JsonConvert.DeserializeObject<List<Event>>(JsonConvert.SerializeObject(result.events));
 
                     var groupedEvents = events.GroupBy(e => e.Start.Date)
-                                              .Select(g => new EventLIst
+                                              .Select(g => new EventList
                                               {
                                                   Date = g.Key.ToString("yyyy-MM-dd"),
-                                                  EventTimes = g.Select(e => new EventTiming
+                                                  EventTimes = g.GroupBy(x => x.Start.ToString("hh:mm tt")).Select(e => new EventTiming
                                                   {
-                                                      Timeing = e.Start.ToString("hh:mm tt")
-                                                  })
-                                                                .Distinct()
-                                                                .ToList()
+                                                      Timeing = e.Key,
+                                                      eventData = e.ToList()
+                                                  }).ToList()
                                               })
                                               .ToList();
                     return groupedEvents;
@@ -1725,11 +1796,11 @@ namespace Barrway.Service.Repository
 
 
                 }
-                return new List<EventLIst>();
+                return new List<EventList>();
             }
             catch (Exception ex)
             {
-                return new List<EventLIst>();
+                return new List<EventList>();
             }
         }
 
@@ -1777,7 +1848,7 @@ namespace Barrway.Service.Repository
                          join CALENDAR_COMMON_CATEGORY_1978 category on category.Id = calendar.CALENDAR_COMMON_CATEGORY_ID
                          join DISTRICT_MASTER_1928 district on district.Id = calendar.DISTRICT_ID
                          join BUSINESS_COMPANY_MASTER_1924 company on company.COMPANY_CODE = calendar.COMPANY_CODE
-                         where  calendar.CALENDAR_CODE='CLR00101' and   company.COMPANY_CODE='CMP00079' ) as t ";
+                         where  calendar.CALENDAR_CODE='{model.CALENDAR_CODE}' and   company.COMPANY_CODE='{model.COMPANY_CODE}' ) as t ";
 
                 List<IDictionary<string, object>> result = await sqlFunction.ExecuteSqlQuery(query);
 
@@ -1802,67 +1873,7 @@ namespace Barrway.Service.Repository
 
 
 
-        public class Event
-        {
-            public int ROWNUMBER { get; set; }
-            public int Id { get; set; }
-            public string FormGroupKey { get; set; }
-            public int FormID { get; set; }
-            public int UserID { get; set; }
-            public string Current_Status { get; set; }
-            public int Cycle { get; set; }
-            public int MasterFormID { get; set; }
-            public string MasterFormRow { get; set; }
-            public int FormRecordOrder { get; set; }
-            public int FormRecordStatus { get; set; }
-            public string ApprovalStatus { get; set; }
-            public string COMPANY_CODE { get; set; }
-            public string CALENDAR_CODE { get; set; }
-            public string Hidden_Fullcalendar { get; set; }
-            public string SchedulerFormGroupKey { get; set; }
-            public string Title { get; set; }
-            public DateTime Start { get; set; }
-            public DateTime End { get; set; }
-            public string AllDay { get; set; }
-            public string Resources { get; set; }
-            public string Activities { get; set; }
-            public string Description { get; set; }
-            public string Color { get; set; }
-            public DateTime Created_At { get; set; }
-            public DateTime Updated_At { get; set; }
-            public string Created_By { get; set; }
-            public string Updated_By { get; set; }
-            public string ResForm_2304 { get; set; }
-            public string ActFormID { get; set; }
-            public string ParentID { get; set; }
-            public string SeperatedFormIDs { get; set; }
-            public string SeperatedTitles { get; set; }
-            public string SeperatedIds { get; set; }
-            public string SeperatedResFormIDs { get; set; }
-            public string SeperatedResEntryIDs { get; set; }
-            public string SeperatedResColValues { get; set; }
-            public string SeperatedColorValues { get; set; }
-            public string Tabulator_1683726769059 { get; set; }
-            public string Tabulator_1683785383381 { get; set; }
-            public string SCHEDULAR_FORM_ID { get; set; }
-            public string CREATION_TYPE { get; set; }
-            public string SLOT_DURATION_IN_MINS { get; set; }
-            public string EVENT_TYPE { get; set; }
-            public string COMPANY_SUBSCRIPTION_ID { get; set; }
-            public string IS_UPLOAD_REQUIRED { get; set; }
-            public string UPLOAD_TIME { get; set; }
-            public string DOWNLOADABLE_ATTACHMENT { get; set; }
-            public string DOWNLOAD_FILE_LIST { get; set; }
-            public string IS_COURSE_EVENT { get; set; }
-            public string ResourceId { get; set; }
-            public string CustomFourthTitle { get; set; }
-            public string CustomTitle { get; set; }
-            public string CustomForms { get; set; }
-            public string CustomFormIds { get; set; }
-            public string Referrences_1 { get; set; }
-            public string Referrences_2 { get; set; }
-            public string Referrences_3 { get; set; }
-        }
+
 
 
 
@@ -1911,137 +1922,140 @@ namespace Barrway.Service.Repository
             return new List<IDictionary<string, object>>();
         }
 
-        public async Task<AddUpdateDelete> GetCalendarFilters(int FilterType, string CompanyCode, string CalendarCode)
+        public async Task<AddUpdateDelete> GetCalendarFilters(string CompanyCode, string CalendarCode)
         {
             try
             {
-                if (FilterType == 1)
+                calenderSettingsFormDetails data = new calenderSettingsFormDetails()
                 {
-                    // return calendar filter master
-                    var calendarData = await GetCalendarsByCompanyCode(CompanyCode);
-
-                    List<CalendarFilterModel> calendarFilter = new List<CalendarFilterModel>();
-
-                    if (calendarData.Status)
+                    CustomFilters = new List<CustomFilter>()
                     {
-                        var calendarDataRaw = calendarData.Data as List<CalendarModel>;
-
-                        calendarDataRaw.ForEach(x =>
+                        new CustomFilter()
                         {
-                            calendarFilter.Add(new CalendarFilterModel()
+                            FieldName = "COMPANY_CODE",
+                            Value = CompanyCode
+                        },
+                        new CustomFilter()
+                        {
+                            FieldName = "CALENDAR_CODE",
+                            Value = CalendarCode
+                        }
+                    },
+                    IsCustomFilter = true,
+                    action = 4,
+                    formId = 2305
+                };
+                var result = await formAPIRepository.getCalenderSettingsFormData(data);
+
+                List<CalendarFilterMasterModel> filterList = new List<CalendarFilterMasterModel>();
+
+                if (result != null)
+                {
+                    foreach (var item in result.ToList().Take(3))
+                    {
+                        var listData = new List<CalendarFilterModel>();
+
+                        item.formDataList.ForEach(x =>
+                        {
+                            if (item.resourceForm == (int)FormSetting.SERVICE_MASTER)
                             {
-                                Id = x.Id,
-                                Name = x.CALENDAR_NAME + " (" + x.CALENDAR_CODE + ")",
-                                Code = x.CALENDAR_CODE
-                            });
+                                listData.Add(new CalendarFilterModel()
+                                {
+                                    Code = x["ACTIVITY_CODE"]?.ToString(),
+                                    Id = Convert.ToInt32(x["id"]?.ToString()),
+                                    Name = x["ACTIVITY_NAME"]?.ToString()
+                                });
+                            }
+
+                            if (item.resourceForm == (int)FormSetting.SERVICE_PROVIDER_MASTER)
+                            {
+                                listData.Add(new CalendarFilterModel()
+                                {
+                                    Code = x["RESOURCE_CODE"]?.ToString(),
+                                    Id = Convert.ToInt32(x["id"]?.ToString()),
+                                    Name = x["FIRST_NAME"]?.ToString() + " " + x["LAST_NAME"]?.ToString() + x["CHINESE_NAME"]?.ToString()
+                                });
+                            }
+
+                            if (item.resourceForm == (int)FormSetting.LOCATION_MASTER)
+                            {
+                                listData.Add(new CalendarFilterModel()
+                                {
+                                    Code = x["LOCATION_CODE"]?.ToString(),
+                                    Id = Convert.ToInt32(x["id"]?.ToString()),
+                                    Name = x["LOCATION_ADDRESS"]?.ToString()
+                                });
+                            }
+
                         });
 
+                        filterList.Add(new CalendarFilterMasterModel()
+                        {
+                            FormId = item.resourceForm.ToString(),
+                            FormTableName = item.FormTableName,
+                            MinorGroup = item.minorGroup,
+                            Title = item.title,
+                            DataList = listData
+                        });
                     }
 
-                    return new AddUpdateDelete() { Status = true, Message = "Success", Data = calendarFilter };
+                    return new AddUpdateDelete() { Status = true, Message = "Success", Data = filterList };
+
                 }
                 else
                 {
-                    var dataModel = new calenderSettingsFormDetails()
-                    {
-                        action = 4,
-                        formId = 2305,
-                        IsCustomFilter = true,
-                        CustomFilters = new List<CustomFilter>()
-                        {
-                            new CustomFilter()
-                            {
-                                FieldName = "COMPANY_CODE",
-                                Value = CompanyCode
-                            },
-                            new CustomFilter()
-                            {
-                                FieldName = "CALENDAR_CODE",
-                                Value = CalendarCode
-                            }
-                        }
-                    };
-
-                    var rawData = await formAPIRepository.getCalenderSettingsFormData(dataModel);
-
-                    if (rawData != null && rawData.Count() > 0)
-                    {
-
-                        if (FilterType == 2)
-                        {
-                            // return service filter master
-                            var filterData = rawData.FirstOrDefault(x => x.activitiesForm != 0 && x.IsDefault).formDataList;
-
-                            List<CalendarFilterModel> serviceFilter = new List<CalendarFilterModel>();
-
-                            if (filterData != null && filterData.Count > 0)
-                            {
-                                filterData.ForEach(x =>
-                                {
-                                    serviceFilter.Add(new CalendarFilterModel()
-                                    {
-                                        Id = Convert.ToInt32(x["id"]?.ToString()),
-                                        Name = x["ACTIVITY_NAME"]?.ToString(),
-                                        Code = x["ACTIVITY_CODE"]?.ToString()
-                                    });
-                                });
-                            }
-
-                            return new AddUpdateDelete() { Status = true, Message = "Success", Data = serviceFilter };
-                        }
-                        else if (FilterType == 3)
-                        {
-                            // return service provider filter master
-                            var filterData = rawData.FirstOrDefault(x => x.resourceForm == 2304).formDataList;
-
-                            List<CalendarFilterModel> serviceProviderFilter = new List<CalendarFilterModel>();
-
-                            if (filterData != null && filterData.Count > 0)
-                            {
-                                filterData.ForEach(x =>
-                                {
-                                    serviceProviderFilter.Add(new CalendarFilterModel()
-                                    {
-                                        Id = Convert.ToInt32(x["id"]?.ToString()),
-                                        Name = x["FIRST_NAME"]?.ToString() + " " + x["FIRST_NAME"]?.ToString() + x["CHINESE_NAME"]?.ToString(),
-                                        Code = x["RESOURCE_CODE"]?.ToString()
-                                    });
-                                });
-                            }
-
-                            return new AddUpdateDelete() { Status = true, Message = "Success", Data = serviceProviderFilter };
-                        }
-                        else
-                        {
-                            // return location filter master
-                            var filterData = rawData.FirstOrDefault(x => x.resourceForm == 2306).formDataList;
-                            List<CalendarFilterModel> locationFilter = new List<CalendarFilterModel>();
-
-                            if (filterData != null && filterData.Count > 0)
-                            {
-                                filterData.ForEach(x =>
-                                {
-                                    locationFilter.Add(new CalendarFilterModel()
-                                    {
-                                        Id = Convert.ToInt32(x["id"]?.ToString()),
-                                        Name = x["LOCATION_ADDRESS"]?.ToString(),
-                                        Code = x["LOCATION_CODE"]?.ToString()
-                                    });
-                                });
-                            }
-
-                            return new AddUpdateDelete() { Status = true, Message = "Success", Data = locationFilter };
-                        }
-                    }
-                    else
-                    {
-                        return new AddUpdateDelete() { Status = true, Message = "No data found", Data = null };
-                    }
+                    return new AddUpdateDelete() { Status = false, Message = "No data found", Data = filterList };
                 }
+
             }
             catch (Exception ex)
             {
                 return new AddUpdateDelete() { Status = false, Message = "Something went wrong.", Data = null };
+            }
+        }
+
+        public async Task<AddUpdateDelete> getCalendarList(string CompanyCode)
+        {
+            try
+            {
+
+                string query = $@"SELECT TOP (1000) cal.[Id]
+                                      ,cal.[created_at]
+                                      ,[CALENDAR_NAME]
+                                      ,[CALENDAR_PHOTO_NAME]
+                                      ,[CALENDAR_PHOTO_PATH]
+                                      ,country.COUNTRY_NAME
+                                      ,city.CITY_NAME
+                                      ,dist.DISTRICT_NAME
+	                                  ,cal.CALENDAR_CATEGORY_ID
+                                      ,category.CALENDAR_CATEGORY_NAME CATEGORY_NAME
+                                      ,(STUFF((SELECT ',' + CONVERT(NVARCHAR(MAX), d.[CALENDAR_SUB_CATEGORY_NAME]) FROM CALENDAR_SUB_CATEGORY_MASTER_1930 AS d INNER JOIN BUSINESS_CALENDAR_MASTER_1925 AS ei ON ',' + CONVERT(VARCHAR(12), ei.[CALENDAR_SUB_CATEGORY_ID]) + ',' LIKE '%,' + CONVERT(VARCHAR(12), d.[Id]) + ',%' WHERE ei.[Id] = cal.[Id] ORDER BY d.[CALENDAR_SUB_CATEGORY_NAME] FOR XML PATH('')), 1, 1, N'')) as CALENDAR_SUB_CATEGORY_NAME
+                                      ,[COMPANY_CODE]
+                                      ,[CALENDAR_CODE]
+                                      ,[TAGS]
+                                      ,[IS_FEATURED]
+                                  FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] cal
+                                  left join COUNTRY_MASTER_1926 country on country.Id = cal.COUNTRY_ID
+                                  left join DISTRICT_MASTER_1928 dist on dist.Id = cal.DISTRICT_ID
+                                  left join CITY_MASTER_1927 city on city.Id = cal.CITY_ID
+                                  left join CALENDAR_CATEGORY_MASTER_1929 category on category.Id = cal.CALENDAR_CATEGORY_ID
+                                  left join  CALENDAR_SUB_CATEGORY_MASTER_1930  subCategory on EXISTS(SELECT * FROM split_string(cal.[CALENDAR_SUB_CATEGORY_ID] , ',') where tuple=subCategory.[Id]) 
+                                  where cal.COMPANY_CODE = '{CompanyCode}' and IS_VISIBLE = 'Y' and IS_VISIBLE_ON_MARKETPLACE_HOME = 'Y' and STATUS = 'PUBLISH'";
+
+                var result = (await sqlFunction.ExecuteSqlQuery<CalendarDetailsModel>(query)).ToList();
+                if (result.Count > 0)
+                {
+                    return new AddUpdateDelete() { Data = result, Status = true, Message = "Success" };
+                }
+                else
+                {
+                    return new AddUpdateDelete() { Status = false, Data = new List<CalendarDetailsModel>() };
+                }
+
+            }
+            catch (Exception ex)
+            {
+                return new AddUpdateDelete() { Status = false, Data = new List<CalendarDetailsModel>() };
             }
         }
 
@@ -2165,8 +2179,8 @@ namespace Barrway.Service.Repository
 		                                                        (select sum(B_COIN_PURCHASE) from PAYMENT_HISTORY_MASTER_1956 pay join ORDER_MASTER_1969 ord on ord.ORDER_NO = pay.PAYMENT_ID where ord.ORDER_TYPE = 'PACKAGE' and pay.USER_ID = N'{userId}' and pay.CALENDAR_CODE = calendarDetails.CALENDAR_CODE and '{DateTimeUtility.Now().ToString("yyyy-MM-dd HH:mm")}' < CREDIT_EXPIRE_DATE)
 	                                                        end
                                                         FROM LEDGER_MASTER_1957 led 
-                                                        join ORDER_MASTER_1969 ord on ord.ORDER_NO = led.ORDER_NO
-                                                        where ord.ORDER_TYPE = 'PACKAGE' and led.USER_ID = N'{userId}' and led.CALENDAR_CODE = calendarDetails.CALENDAR_CODE ) as 'COIN_BALANCE', 'Y' as 'PURCHASED'
+                                                        join ORDER_MASTER_1969 ord on ord.ORDER_NO = led.REFERENCE_ORDER_NO
+                                                        where led.LEDGER_TYPE = 'COIN' and ord.ORDER_TYPE = 'PACKAGE' and led.USER_ID = N'{userId}' and led.CALENDAR_CODE = calendarDetails.CALENDAR_CODE ) as 'COIN_BALANCE', 'Y' as 'PURCHASED'
                                               FROM [dbo].BUSINESS_CALENDAR_MASTER_1925 calendarDetails
                                               join BUSINESS_COMPANY_MASTER_1924 company on company.COMPANY_CODE = calendarDetails.COMPANY_CODE
 								              join CALENDAR_SUB_CATEGORY_MASTER_1930 subCategory ON ',' + calendarDetails.CALENDAR_SUB_CATEGORY_ID + ',' LIKE '%,' + CAST(subCategory.Id AS NVARCHAR(MAX)) + ',%'
@@ -2252,21 +2266,21 @@ namespace Barrway.Service.Repository
                                               select
 									  (select 
 											case when (
-												(select sum(B_COIN_PURCHASE) from PAYMENT_HISTORY_MASTER_1956 pay join ORDER_MASTER_1969 ord on ord.ORDER_NO = pay.PAYMENT_ID where ord.ORDER_TYPE = 'PACKAGE' and pay.USER_ID = @UserId and pay.CALENDAR_CODE = calendarDetails.CALENDAR_CODE and cast(@currentDate as datetime) < cast(substring(CREDIT_EXPIRE_DATE, 1, 16) as datetime)) - SUM(led.DEBIT_COIN) - SUM(led.DEBIT_COIN)
-											) is null or (select sum(B_COIN_PURCHASE) from PAYMENT_HISTORY_MASTER_1956 pay join ORDER_MASTER_1969 ord on ord.ORDER_NO = pay.PAYMENT_ID where ord.ORDER_TYPE = 'PACKAGE' and pay.USER_ID = @UserId and pay.CALENDAR_CODE = calendarDetails.CALENDAR_CODE and cast(@currentDate as datetime) < cast(substring(CREDIT_EXPIRE_DATE, 1, 16) as datetime)) - SUM(led.DEBIT_COIN) - SUM(led.DEBIT_COIN) <= 0
+												(select sum(B_COIN_PURCHASE) from PAYMENT_HISTORY_MASTER_1956 pay join ORDER_MASTER_1969 ord on ord.ORDER_NO = pay.PAYMENT_ID where ord.ORDER_TYPE = 'PACKAGE' and pay.USER_ID = @UserId and pay.CALENDAR_CODE = calendarDetails.CALENDAR_CODE and cast(@currentDate as datetime) < cast(substring(CREDIT_EXPIRE_DATE, 1, 16) as datetime)) - SUM(led.DEBIT_COIN) 
+											) is null or (select sum(B_COIN_PURCHASE) from PAYMENT_HISTORY_MASTER_1956 pay join ORDER_MASTER_1969 ord on ord.ORDER_NO = pay.PAYMENT_ID where ord.ORDER_TYPE = 'PACKAGE' and pay.USER_ID = @UserId and pay.CALENDAR_CODE = calendarDetails.CALENDAR_CODE and cast(@currentDate as datetime) < cast(substring(CREDIT_EXPIRE_DATE, 1, 16) as datetime)) - SUM(led.DEBIT_COIN) <= 0
 											then
 												0
 											else
 												(select sum(B_COIN_PURCHASE) from PAYMENT_HISTORY_MASTER_1956 pay join ORDER_MASTER_1969 ord on ord.ORDER_NO = pay.PAYMENT_ID where ord.ORDER_TYPE = 'PACKAGE' and pay.USER_ID = @UserId and pay.CALENDAR_CODE = calendarDetails.CALENDAR_CODE and cast(@currentDate as datetime) < cast(substring(CREDIT_EXPIRE_DATE, 1, 16) as datetime)) - SUM(led.DEBIT_COIN)
 											end
 										FROM LEDGER_MASTER_1957 led 
-										join ORDER_MASTER_1969 ord on ord.ORDER_NO = led.ORDER_NO
-										where led.USER_ID = @UserId and led.CALENDAR_CODE = calendarDetails.CALENDAR_CODE ) as 'COIN_BALANCE'
+										join ORDER_MASTER_1969 ord on ord.ORDER_NO = led.REFERENCE_ORDER_NO
+										where led.LEDGER_TYPE = 'COIN' and led.USER_ID = @UserId and led.CALENDAR_CODE = calendarDetails.CALENDAR_CODE ) as 'COIN_BALANCE'
 									  
 									  
 									  ,(select CREDIT_EXPIRE_DATE,
 										(
-										select case when (sum(CREDIT_COIN) - sum(DEBIT_COIN) <= 0) then 0 else cast(sum(CREDIT_COIN) - sum(DEBIT_COIN) as varchar) end from LEDGER_MASTER_1957 where ORDER_NO = pay.PAYMENT_ID
+										select case when (sum(CREDIT_COIN) - sum(DEBIT_COIN) <= 0) then 0 else cast(sum(CREDIT_COIN) - sum(DEBIT_COIN) as varchar) end from LEDGER_MASTER_1957 where LEDGER_TYPE = 'COIN' and REFERENCE_ORDER_NO = pay.PAYMENT_ID
 										) as 'Balance'
 										from PAYMENT_HISTORY_MASTER_1956 pay
 										join ORDER_MASTER_1969 ord on ord.ORDER_NO = pay.PAYMENT_ID
@@ -2415,7 +2429,233 @@ namespace Barrway.Service.Repository
             }
         }
 
+        public async Task<AddUpdateDelete> MarkPresent(string EventId, string userName)
+        {
+            try
+            {
+                string query = $@"select cf.[start], cf.[end], t.* from TRANSACTION_MASTER_1942 t
+                                  join CALENDAR_FORM_1935 cf on cf.Id = t.SLOT
+								  join PARTICIPANT_MASTER_1940 part on part.Id = t.STUDENT
+                                  where t.SLOT = '{EventId}' and part.STUDENT_ID = N'{userName}'";
 
+                var result = await sqlFunction.ExecuteSqlQuery(query);
+
+                if (result.Count > 0)
+                {
+                    if (result[0]["ATTENDANCE"]?.ToString() == "PRESENT")
+                    {
+                        return new AddUpdateDelete() { Status = false, Message = "Attendance already marked as present!" };
+                    }
+                    else
+                    {
+                        if (DateTimeUtility.Now() <= Convert.ToDateTime(result[0]["end"]?.ToString()) && DateTimeUtility.Now() >= Convert.ToDateTime(result[0]["start"]?.ToString()).AddMinutes(-30))
+                        {
+                            query = $@"update TRANSACTION_MASTER_1942 set ATTENDANCE = 'PRESENT' where Id = '{result[0]["Id"].ToString()}'";
+                            var result2 = await sqlFunction.ExecuteSqlCommandQuery(query);
+
+                            if (result2 > 0)
+                            {
+                                return new AddUpdateDelete() { Status = true, Message = "Attendance marked successfully!" };
+                            }
+                            else
+                            {
+                                return new AddUpdateDelete() { Status = false, Message = "Attendance not marked. Ask the company to mark your attendance." };
+                            }
+
+                        }
+                        else
+                        {
+                            return new AddUpdateDelete() { Status = false, Message = "Can't mark the attendance now." };
+                        }
+                    }
+                }
+                else
+                {
+                    return new AddUpdateDelete() { Status = false, Message = "You are not enrolled in this event!" };
+                }
+
+            }
+            catch (Exception ex)
+            {
+                return new AddUpdateDelete() { Status = false, Message = ex.Message };
+            }
+        }
+
+        public async Task<AddUpdateDelete> GetCurrentPackageDetails(string UserId, string CompanyCode, string CalendarCode, string ServiceId, CommonTimeObject TimeRange)
+        {
+            try
+            {
+                var companySubscription = await GetCompanyActiveSubscriptionDetails(CompanyCode);
+
+                if (companySubscription.Data != null)
+                {
+
+                    if (DateTimeUtility.Now() >= Convert.ToDateTime(companySubscription.Data["BUFFER_EXPIRY_DATE"]?.ToString()))
+                    {
+                        return new AddUpdateDelete() { Status = false, Message = "You can't book this session.", Data = new { fees = 0, company = "", hasPackages = false }, Code = (int)CodeList.ACTION_NOT_ALLOWED };
+                    }
+
+                    var balance = await GetUserCoinBalance(UserId, CompanyCode, CalendarCode);
+                    var service = await sqlFunction.ExecuteSqlQuery("select fees_1, IS_SERVICE_PAID from SERVICE_MASTER_1933 where Id = " + ServiceId);
+                    var calendar = await sqlFunction.ExecuteSqlQuery($@"select cmp.COMPANY_NAME_ENGLISH, cal.* from BUSINESS_CALENDAR_MASTER_1925 cal
+                                                                    join BUSINESS_COMPANY_MASTER_1924 cmp on cmp.COMPANY_CODE = cal.COMPANY_CODE where cal.CALENDAR_CODE = '{CalendarCode}'");
+
+                    var packages = await sqlFunction.ExecuteSqlQuery($@"select * from CALENDAR_PACKAGE_MASTER_1952 where CALENDAR_CODE = '{CalendarCode}'");
+
+                    bool IsServicePaid = false;
+                    double ServiceFees = 0;
+                    if (service.Count() > 0 && !string.IsNullOrEmpty(service[0]["IS_SERVICE_PAID"]?.ToString()))
+                    {
+                        if (service[0]["IS_SERVICE_PAID"]?.ToString() == "Y")
+                        {
+                            if (!string.IsNullOrEmpty(service[0]["fees_1"]?.ToString()))
+                            {
+                                if (Convert.ToInt32(service[0]["fees_1"]) > 0)
+                                {
+                                    IsServicePaid = true;
+
+                                    if (calendar.FirstOrDefault()["CALENDAR_CATEGORY_ID"]?.ToString() == "4" && calendar.FirstOrDefault()["CALENDAR_TYPE"]?.ToString() == "2")
+                                    {
+                                        ServiceFees = Convert.ToDouble(service[0]["fees_1"]);
+
+                                        if (TimeRange != null)
+                                        {
+                                            if (!string.IsNullOrEmpty(TimeRange.start) && !string.IsNullOrEmpty(TimeRange.end))
+                                            {
+                                                TimeSpan timeDifference = Convert.ToDateTime(TimeRange.end) - Convert.ToDateTime(TimeRange.start);
+                                                double hoursDifference = timeDifference.TotalHours;
+
+                                                ServiceFees = ServiceFees * hoursDifference;
+                                            }
+                                        }
+                                    }
+                                    else
+                                    {
+                                        ServiceFees = Convert.ToInt32(service[0]["fees_1"]);
+                                    }
+                                }
+                                else
+                                {
+                                    IsServicePaid = false;
+                                    ServiceFees = 0;
+                                }
+                            }
+                            else
+                            {
+                                IsServicePaid = false;
+                                ServiceFees = 0;
+                            }
+                        }
+                        else
+                        {
+                            IsServicePaid = false;
+                            ServiceFees = 0;
+                        }
+                    }
+                    else
+                    {
+                        IsServicePaid = false;
+                        ServiceFees = 0;
+                    }
+
+                    if (IsServicePaid)
+                    {
+                        if (balance.Data > 0)
+                        {
+                            if (Convert.ToInt32(balance.Data) < ServiceFees)
+                            {
+                                return new AddUpdateDelete() { Status = false, Message = $"You have {balance.Data} credits, not enough to book this slot.", Data = new { fees = ServiceFees.ToString(), company = calendar[0]["COMPANY_NAME_ENGLISH"].ToString(), hasPackages = (packages.Count > 0) ? true : false } };
+                            }
+                        }
+                        else
+                        {
+                            return new AddUpdateDelete() { Status = false, Message = $"You have {balance.Data} credits, not enough to book this slot.", Data = new { fees = ServiceFees.ToString(), company = calendar[0]["COMPANY_NAME_ENGLISH"].ToString(), hasPackages = (packages.Count > 0) ? true : false } };
+                        }
+
+                        return new AddUpdateDelete() { Status = true, Message = "" + ServiceFees.ToString() + " credits will be deducted from your " + calendar[0]["CALENDAR_NAME"].ToString() + " Calendar package.<br />(Balance after purchase " + (Convert.ToInt32(balance.Data) - ServiceFees).ToString() + " credits).", Data = new { fees = ServiceFees.ToString(), company = calendar[0]["COMPANY_NAME_ENGLISH"].ToString(), hasPackages = (packages.Count > 0) ? true : false } };
+                    }
+                    else
+                    {
+                        return new AddUpdateDelete() { Status = true, Message = "Are you sure to book this event?", Data = new { fees = ServiceFees.ToString(), company = calendar[0]["COMPANY_NAME_ENGLISH"].ToString(), hasPackages = (packages.Count > 0) ? true : false } };
+                    }
+                }
+                else
+                {
+                    return new AddUpdateDelete() { Status = false, Message = "You can't book this session.", Data = new { fees = 0, company = "", hasPackages = false }, Code = (int)CodeList.ACTION_NOT_ALLOWED };
+                }
+            }
+            catch (Exception ex)
+            {
+                return new AddUpdateDelete() { Status = false, Message = AppMessage.SomeInternalError };
+            }
+        }
+
+        public async Task<AddUpdateDelete> GetCompanyActiveSubscriptionDetails(string CompanyCode, bool IsCompanyId = false)
+        {
+
+            string query = $@"-- for company code OR basic details
+                                declare @CompanyCode varchar(10) = {((IsCompanyId) ? $@"(select COMPANY_CODE from BUSINESS_COMPANY_MASTER_1924 where Id = {CompanyCode})" : "'" + CompanyCode + "'")};
+                                declare @CompanySuperadminUserId nvarchar(50) = (select bau.ASSIGNED_USER from BUSINESS_ASSIGNED_USERS_1964 bau join BUSINESS_COMPANY_MASTER_1924 company_m on company_m.Id = bau.COMPANY_ID where company_m.COMPANY_CODE = @CompanyCode and bau.ROLE_TYPE = 'SUPERUSER')
+                                IF OBJECT_ID(N'tempdb..#temptable') IS NOT NULL  BEGIN DROP TABLE #temptable END;
+                                with cte as (
+                                select top 1 bom.*, plans.YEARLY_PRICE as 'ORIGINAL_YEARA_PRICE' from BUSINESS_ORDER_MASTER_1970 bom
+                                join USER_MASTER_1915 um on um.USER_ID = bom.USER_ID
+                                join BUSINESS_PLAN_MASTER_1966 plans on plans.Id = bom.PACKAGE_ID
+                                where um.Id = @CompanySuperadminUserId and bom.IS_ACTIVE = 'Y'
+                                order by bom.Id desc
+                                )
+                                select * into #temptable from cte
+
+                            select 
+                        subs.Id as 'SUBS_ID', subs.Id, subs.PACKAGE_ID, subs.ORDER_PRICE, subs.TRANSACTION_FEE,
+                        subs.CALENDAR_AVAILABLE as 'ASSIGNED_CALENDARS',
+                        (select isNUll(subs.CALENDAR_AVAILABLE, 0) - cast((select isNull(count(*), 0) from BUSINESS_CALENDAR_MASTER_1925 cal where cal.COMPANY_CODE = @CompanyCode) as integer)) as 'AVAILABLE_CALENDARS',
+                        (select isNull(count(*), 0) from BUSINESS_CALENDAR_MASTER_1925 cal where cal.COMPANY_CODE = @CompanyCode) as 'CALENDARS_CREATED',
+                        subs.BOOKING_SESSION_COMPANY as 'ASSIGNED_BOOKINGS',
+                        subs.SESSION_MONTH_COMPANY as 'ASSIGNED_SESSIONS',
+                        subs.ADMIN_AVAILABLE as 'ASSIGNED_ADMIN',
+                        (select isNUll(subs.ADMIN_AVAILABLE, 0) - cast((select isNull(count(*), 0) from BUSINESS_ASSIGNED_USERS_1964 bau where bau.COMPANY_ID = subs.COMPANY_ID and bau.ROLE_TYPE = 'ADMIN') as integer)) as 'AVAILABLE_ADMIN',
+                        subs.COMPANY_AVAILABLE as 'ASSIGNED_COMPANY',
+                        (select isNUll(subs.COMPANY_AVAILABLE, 0) - cast((select isNull(count(*), 0) from BUSINESS_ASSIGNED_USERS_1964 bau join BUSINESS_COMPANY_MASTER_1924 bcm on bcm.Id = bau.COMPANY_ID where bau.ASSIGNED_USER = (select Id from USER_MASTER_1915 um where um.USER_ID = subs.USER_ID) and bau.ROLE_TYPE = 'SUPERUSER') as integer)) as 'AVAILABLE_COMPANY',
+                        (select isNull(count(*), 0) from BUSINESS_ASSIGNED_USERS_1964 bau join BUSINESS_COMPANY_MASTER_1924 bcm on bcm.Id = bau.COMPANY_ID where bau.ASSIGNED_USER = (select Id from USER_MASTER_1915 um where um.USER_ID = subs.USER_ID) and bau.ROLE_TYPE = 'SUPERUSER') as 'COMPANY_CREATED',
+                        subs.PAYMENT_DATE as 'ACTIVATION_DATE',
+                        subs.VALID_TILL as 'EXPIRY_DATE',
+                        subs.VALID_TILL as 'BUFFER_EXPIRY_DATE',
+                        subs.ORIGINAL_YEARA_PRICE,
+                        subs.PLAN_NAME,
+                        subs.PLAN_DESCRIPTION,
+                        subs.USER_ID
+                        from #temptable subs;";
+
+            var result = await sqlFunction.ExecuteSqlQuery(query);
+
+            if (result.Count > 0)
+            {
+                try
+                {
+                    result.FirstOrDefault()["BUFFER_EXPIRY_DATE"] = Convert.ToDateTime(result.FirstOrDefault()["BUFFER_EXPIRY_DATE"]?.ToString()).AddDays(2).ToString("yyyy-MM-dd HH:mm");
+
+                    var validTill = Convert.ToDateTime(result[0]["EXPIRY_DATE"]?.ToString());
+                    if (validTill < DateTimeUtility.Now())
+                    {
+                        return new AddUpdateDelete() { Status = false, Message = "Your Subscription Plan is Expired", Data = result.FirstOrDefault() };
+                    }
+                    else
+                    {
+                        return new AddUpdateDelete() { Status = true, Message = AppMessage.Success, Data = result.FirstOrDefault() };
+                    }
+                }
+                catch (Exception ex)
+                {
+                    return new AddUpdateDelete() { Status = false, Message = "No Active Subscription Plan" };
+                }
+            }
+            else
+            {
+                return new AddUpdateDelete() { Status = false, Message = "No Active Subscription Plan" };
+            }
+
+        }
 
         public async Task<List<PaymentHistoryApiModel>> PaymentHistory(PaymentHistorySearchApiModel data, string userName)
         {
@@ -2597,8 +2837,19 @@ namespace Barrway.Service.Repository
                 if (result != null)
                 {
 
-                    result.CALENDAR_PHOTO_PATH = GetFilepath(result.CALENDAR_PHOTO_PATH);
-
+                        result.CALENDAR_PHOTO_PATH = GetFilepath(result.CALENDAR_PHOTO_PATH);
+                        string categoryId = result.CALENDAR_CATEGORY_ID?.ToString() ?? "";
+                        string clrType = result.CALENDAR_TYPE?.ToString() ?? "";
+                        using (StreamReader sr = new StreamReader(HostingEnvironment.MapPath("~/CalendarSetupMatrix/CalendarSetupMatrix.json")))
+                        {
+                            var json = sr.ReadToEnd();
+                            dynamic jsonData = JsonConvert.DeserializeObject(json);
+                            int _categoryId, _clrType;
+                            if (int.TryParse(categoryId, out _categoryId) && int.TryParse(clrType, out _clrType))
+                            {
+                                result.SETUP_JSON=JsonConvert.DeserializeObject<Dictionary<string,object>>(jsonData["Type" + categoryId]["Step2"]["Steps"]["Step" + clrType].ToString());
+                            }
+                        }
                     return result;
                 }
                 else
