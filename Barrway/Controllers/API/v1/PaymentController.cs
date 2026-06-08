@@ -151,7 +151,7 @@ namespace Barrway.Controllers.API.v1
                 var session = service.Get(SessionId);
                 var PackageData = JsonConvert.DeserializeObject<IDictionary<string, object>>(session.Metadata["Data"]);
 
-                string query = $@"update ORDER_MASTER_1969 set PAYMENT_STATUS = '{session.Status}',PAYMENT_ID = '{session.Id}' where ORDER_NO = '{PackageData["OrderNo"].ToString()}' ";
+                string query = $@"update ORDER_MASTER_1969 set PAYMENT_STATUS = '{((session.Status == "succeeded") ? "complete" : session.Status)}',PAYMENT_ID = '{session.Id}' where ORDER_NO = '{PackageData["OrderNo"].ToString()}' ";
                 var updateResult = await sqlFunction.ExecuteSqlCommandQuery(query);
 
                 PaymentTrackerModel tracker = new PaymentTrackerModel()
@@ -317,7 +317,7 @@ namespace Barrway.Controllers.API.v1
             {
                 return BadRequest("Event not found");
             }
-            
+
         }
 
         [HttpPost]
@@ -398,7 +398,7 @@ namespace Barrway.Controllers.API.v1
                 eventData = JsonConvert.DeserializeObject<IDictionary<string, object>>(session.Metadata["Data"]);
 
                 var PackageData = (await publicUserService.GetSingleEventDetails(eventData["Id"]?.ToString())).Data;
-                
+
                 string query = $@"update ORDER_MASTER_1969 set PAYMENT_STATUS = '{session.Status}', PAYMENT_ID = '{session.Id}' where ORDER_NO = '{eventData["OrderNo"].ToString()}' ";
                 var updateResult = await sqlFunction.ExecuteSqlCommandQuery(query);
 
@@ -451,8 +451,6 @@ namespace Barrway.Controllers.API.v1
                     USER_ID = UserIdentity.UserName,
                     participant = new DTO.PublicModels.CalendarParticipantModel()
                     {
-                        COMPANY_CODE = paymentHistoryModel.COMPANY_CODE,
-                        CALENDAR_CODE = paymentHistoryModel.CALENDAR_CODE,
                         DESCRIPTION = ""
                     },
                     transaction = new DTO.PublicModels.TransactionMasterModel()

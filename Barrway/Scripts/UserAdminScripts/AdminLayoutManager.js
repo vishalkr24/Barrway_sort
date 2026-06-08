@@ -1,4 +1,5 @@
 ﻿$(document).ready(function () {
+   
     setUserDetails();
     setCompanyDetails();
 });
@@ -6,8 +7,8 @@
 function setCompanyDetails() {
     
     var allCompanies = getAllCompanies();
-    var user = getSingleUserDetailsByUserId().data;
-
+    var user = getSingleUserDetailsByUserId().Data;
+    debugger;
     if (allCompanies.Status) {
         var data = allCompanies.Data;
         $("#user-admin-layout-all-company").empty();
@@ -73,8 +74,9 @@ function openCompanyDashboard(companyId) {
 }
 
 function setUserDetails() {
-    var user = getSingleUserDetailsByUserId().data;
+    var user = getSingleUserDetailsByUserId();
     var coinBalance = getUserCoinBalance();
+    debugger;
     $(".user-total-coin-balance").text(coinBalance.Data);
     if (user.Status) {
 

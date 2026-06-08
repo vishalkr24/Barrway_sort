@@ -18,6 +18,8 @@ using Barrway.Utility.Common;
 using Microsoft.AspNet.SignalR;
 using Barrway.WebSocket;
 using Microsoft.IdentityModel.Tokens;
+using DocumentFormat.OpenXml.Office2010.Excel;
+using DocumentFormat.OpenXml.EMMA;
 
 namespace Barrway.Controllers
 {
@@ -30,7 +32,7 @@ namespace Barrway.Controllers
         private readonly IPublicUserService publicUserService;
         private readonly IAuthService authService;
         private readonly IQueueService queueService;
-        
+
         public BusinessAdminController(IBusinessUserService businessUserService, IGlobalMasterService globalMasterService, IAuthService authService, IQueueService queueService, IPublicUserService publicUserService)
         {
             this.businessUserService = businessUserService;
@@ -64,7 +66,9 @@ namespace Barrway.Controllers
         //    return true;
         //}
 
-        public async Task<ActionResult> Dashboard()
+        
+
+        public async Task<ActionResult> Dashboard(string id)
         {
             try
             {
@@ -75,44 +79,100 @@ namespace Barrway.Controllers
                     ViewBag.ErrorMessage = TempData["ErrorMessage"]?.ToString();
                 }
 
-                AddUpdateDelete userWebsite = await businessUserService.GetSingleBusinessWebsite(User.Identity.Name);
 
-                if (userWebsite.Status)
+                if (!string.IsNullOrEmpty(TempData["SuccessMessage"]?.ToString()))
                 {
-                    string currentStep = userWebsite.Data["CURRENT_STEP"]?.ToString();
-
-                    if (currentStep == "REGISTRATION")
+                    ViewBag.SuccessMessage = TempData["SuccessMessage"]?.ToString();
+                }
+                
+                if (Session["FIRST_COMP_CREATE"]?.ToString() == "Y")
+                {
+                    var result = await ExecuteCompanyProfileDetails(new CompanyProfileViewModel()
                     {
-                        TempData["VERIFICATION"] = "Pending";
-                        TempData["VERIFICATION_EMAIL"] = User.Identity.Name.ToString();
-                        return RedirectToAction("EmailVerification", "Account");
+                        COMPANY_NAME_ENGLISH = Session["COMPANY_NAME_ENGLISH"]?.ToString(),
+                        COMPANY_NAME_CHINESE = Session["COMPANY_NAME_CHINESE"]?.ToString(),
+                    }, true);
+
+                    if (result.Status)
+                    {
+                        ViewBag.SuccessMessage = result.Message;
+                        ViewBag.CompanyId = result.Data;
                     }
                     else
                     {
-                        return View();
+                        ViewBag.ErrorMessage = result.Message;
                     }
+
+                    Session.Remove("FIRST_COMP_CREATE");
+                    Session.Remove("COMPANY_NAME_ENGLISH");
+                    Session.Remove("COMPANY_NAME_CHINESE");
                 }
-                else
+                                
+                //AddUpdateDelete userWebsite = await businessUserService.GetSingleBusinessWebsite(User.Identity.Name, id, true);
+
+                //if (userWebsite.Status)
+                //{
+                //    string currentStep = userWebsite.Data["CURRENT_STEP"]?.ToString();
+
+                //    if (currentStep == "REGISTRATION")
+                //    {
+                //        TempData["VERIFICATION"] = "Pending";
+                //        TempData["VERIFICATION_EMAIL"] = User.Identity.Name.ToString();
+                //        return RedirectToAction("EmailVerification", "Account");
+                //    }
+                //    else
+                //    {
+                //        return View();
+                //    }
+                //}
+                //else
+                //{
+                //    // Business Website Entry not found
+
+                //    if (UserIdentity.Role == "SUPERADMIN_USER")
+                //    {
+                //        return View();
+                //    }
+
+                //    Session.Clear();
+                //    Session.RemoveAll();
+                //    Session.Abandon();
+                //    TempData.Clear();
+
+                //    if (HttpContext != null)
+                //    {
+                //        HttpContext.Request.Cookies.Clear();
+                //    }
+
+                //    HttpContext.GetOwinContext().Authentication.SignOut();
+                //    return RedirectToAction("BusinessLogin", "Account");
+                //}
+
+            }
+            catch (Exception ex)
+            {
+
+            }
+
+
+            return View();
+        }
+
+        public async Task<ActionResult> QuickStartGuide(string id)
+        {
+            try
+            {
+                //var claimResult = await CheckRoleTypeClaim();
+
+                if (!string.IsNullOrEmpty(TempData["ErrorMessage"]?.ToString()))
                 {
-                    // Business Website Entry not found
+                    ViewBag.ErrorMessage = TempData["ErrorMessage"]?.ToString();
+                }
 
-                    if (UserIdentity.Role == "SUPERADMIN_USER")
-                    {
-                        return View();
-                    }
 
-                    Session.Clear();
-                    Session.RemoveAll();
-                    Session.Abandon();
-                    TempData.Clear();
-
-                    if (HttpContext != null)
-                    {
-                        HttpContext.Request.Cookies.Clear();
-                    }
-
-                    HttpContext.GetOwinContext().Authentication.SignOut();
-                    return RedirectToAction("BusinessLogin", "Account");
+                if (!string.IsNullOrEmpty(TempData["SuccessMessage"]?.ToString()))
+                {
+                    ViewBag.SuccessMessage = TempData["SuccessMessage"]?.ToString();
                 }
 
             }
@@ -125,7 +185,6 @@ namespace Barrway.Controllers
             return View();
         }
 
-        
 
         public async Task<ActionResult> SetupCompanyProfile(bool IsNew = false)
         {
@@ -233,7 +292,7 @@ namespace Barrway.Controllers
                         calendarModel.DISTRICT_ID = calendarModel2.DISTRICT_ID;
                         calendarModel.ADDITIONAL_FORM_ID = calendarModel2.ADDITIONAL_FORM_ID;
                         calendarModel.NEED_ADDITIONAL_FORM = calendarModel2.NEED_ADDITIONAL_FORM;
-                        calendarModel.REQUIRED_CALENDAR_VIEWS = calendarModel2.REQUIRED_CALENDAR_VIEWS.Contains(",") ? calendarModel2.REQUIRED_CALENDAR_VIEWS.Split(',').ToList(): new List<string>() { calendarModel2.REQUIRED_CALENDAR_VIEWS };
+                        calendarModel.REQUIRED_CALENDAR_VIEWS = calendarModel2.REQUIRED_CALENDAR_VIEWS.Contains(",") ? calendarModel2.REQUIRED_CALENDAR_VIEWS.Split(',').ToList() : new List<string>() { calendarModel2.REQUIRED_CALENDAR_VIEWS };
                         calendarModel.DEFAULT_CALENDAR_VIEW = calendarModel2.DEFAULT_CALENDAR_VIEW;
                         calendarModel.Id = calendarModel2.Id;
                         calendarModel.IS_VISIBLE = calendarModel2.IS_VISIBLE;
@@ -246,7 +305,7 @@ namespace Barrway.Controllers
                     {
                         return RedirectToAction("CalendarMaster");
                     }
-                    
+
                 }
 
                 return View(calendarModel);
@@ -269,13 +328,23 @@ namespace Barrway.Controllers
                     ViewBag.SuccessMessage = TempData["SuccessMessage"];
                 }
 
+                if (TempData.ContainsKey("ErrorMessage"))
+                {
+                    ViewBag.ErrorMessage = TempData["ErrorMessage"];
+                }
+
+                if (TempData.ContainsKey("ReturnUrl"))
+                {
+                    ViewBag.ReturnUrl = TempData["ReturnUrl"];
+                }
+
                 if (string.IsNullOrEmpty(CompanyId) && string.IsNullOrEmpty(CalendarCode))
                 {
                     return RedirectToAction("Dashboard");
                 }
 
                 BusinessCalendarViewModel calendarModel = new BusinessCalendarViewModel();
-                
+
                 if (string.IsNullOrEmpty(CalendarCode))
                 {
                     return RedirectToAction("Dashboard");
@@ -306,7 +375,7 @@ namespace Barrway.Controllers
                     {
                         return RedirectToAction("CalendarMaster");
                     }
-                    
+
                 }
 
                 return View(calendarModel);
@@ -321,7 +390,7 @@ namespace Barrway.Controllers
 
         public async Task<ActionResult> ManageCompanyWebsite(string CompanyId, int PId = 1) // PID is page id 1 for company details, 2 for service, 3 for calendar package, 4 for photo album
         {
-            AddUpdateDelete userWebsite = await businessUserService.GetSingleBusinessWebsite(User.Identity.Name);
+            AddUpdateDelete userWebsite = await businessUserService.GetSingleBusinessWebsite(User.Identity.Name, CompanyId, true);
 
             if (userWebsite.Status)
             {
@@ -360,11 +429,12 @@ namespace Barrway.Controllers
                             WECHAT_URL = company.Data["WECHAT_URL"].ToString(),
                             COUNTRY_ID = company.Data["COUNTRY_ID"].ToString(),
                             DISTRICT_ID = company.Data["DISTRICT_ID"].ToString(),
-                            Latitude= company.Data["Latitude"].ToString(),
-                            Longitude= company.Data["Longitude"].ToString(),
+                            Latitude = company.Data["Latitude"].ToString(),
+                            Longitude = company.Data["Longitude"].ToString(),
                             Id = company.Data["Id"].ToString(),
                             TWITTER_URL = company.Data["TWITTER_URL"].ToString(),
-                            photoAlbumList = new List<CompanyPhotoAlbumModel>()
+                            photoAlbumList = new List<CompanyPhotoAlbumModel>(),
+                            COMPANY_EMAIL= company.Data["COMPANY_EMAIL"]?.ToString()??""
 
                         };
 
@@ -387,7 +457,7 @@ namespace Barrway.Controllers
                         }
 
                         ViewBag.PageId = PId;
-                        if (TempData.Any(x=> x.Key == "SuccessMessage"))
+                        if (TempData.Any(x => x.Key == "SuccessMessage"))
                         {
                             ViewBag.SuccessMessage = TempData["SuccessMessage"]?.ToString();
                         }
@@ -395,6 +465,11 @@ namespace Barrway.Controllers
                         if (TempData.Any(x => x.Key == "ErrorMessage"))
                         {
                             ViewBag.ErrorMessage = TempData["ErrorMessage"]?.ToString();
+                        }
+
+                        if (TempData.Any(x => x.Key == "ReturnUrl"))
+                        {
+                            ViewBag.ReturnUrl = TempData["ReturnUrl"]?.ToString();
                         }
 
                         return View(businessCompanyModel);
@@ -442,6 +517,17 @@ namespace Barrway.Controllers
             {
                 ViewBag.SuccessMessage = TempData["SuccessMessage"]?.ToString();
             }
+
+            if (TempData.ContainsKey("ErrorMessage"))
+            {
+                ViewBag.ErrorMessage = TempData["ErrorMessage"]?.ToString();
+            }
+
+            if (TempData.ContainsKey("ReturnUrl"))
+            {
+                ViewBag.ReturnUrl = TempData["ReturnUrl"]?.ToString();
+            }
+
             return View();
         }
 
@@ -452,7 +538,8 @@ namespace Barrway.Controllers
 
         public async Task<ActionResult> AdminMaster(string CompanyId = null)
         {
-            if(string.IsNullOrEmpty(CompanyId)){
+            if (string.IsNullOrEmpty(CompanyId))
+            {
                 return RedirectToAction("Dashboard");
             }
 
@@ -504,6 +591,20 @@ namespace Barrway.Controllers
 
         public async Task<ActionResult> SubscriptionPlan()
         {
+            if (TempData["ErrorMessage"] != null)
+            {
+                ViewBag.ErrorMessage = TempData["ErrorMessage"];
+            }
+
+            if (TempData["SuccessMessage"] != null)
+            {
+                ViewBag.SuccessMessage = TempData["SuccessMessage"];
+            }
+
+            if (TempData["ReturnUrl"] != null)
+            {
+                ViewBag.ReturnUrl = TempData["ReturnUrl"];
+            }
             return View();
         }
 
@@ -516,11 +617,11 @@ namespace Barrway.Controllers
 
         #region Data Methods
 
-        public async Task<ActionResult> GetBusinessAccountWebsite(string UserId)
+        public async Task<ActionResult> GetBusinessAccountWebsite(string UserId, string CompanyCode)
         {
             try
             {
-                var userWebsite = await businessUserService.GetSingleBusinessWebsite(UserId);
+                var userWebsite = await businessUserService.GetSingleBusinessWebsite(UserId, CompanyCode);
 
                 if (userWebsite.Status)
                 {
@@ -553,34 +654,38 @@ namespace Barrway.Controllers
             }
         }
 
+        public async Task<ActionResult> GetSingleUserByCustomUserId(string UserId)
+        {
+            try
+            {
+                var user = await authService.GetUser(UserId);
+
+                return Json(new AddUpdateDelete() { Status = true, Data = user.Data, Message = AppMessage.Success }, JsonRequestBehavior.AllowGet);
+
+            }
+            catch (Exception ex)
+            {
+                return Json(new AddUpdateDelete() { Status = false, Message = ex.ToString() }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
         public async Task<ActionResult> GetDefaultCompany()
         {
             try
             {
-                var website = await businessUserService.GetSingleBusinessWebsite(User.Identity.Name.ToString());
+                var company = await businessUserService.GetDefaultCompanyByUserId(UserIdentity.UserID.ToString());
 
-                if (website.Data["COMPANY_PROFILE_STATUS"].ToString() == "Y")
+                if (company.Status)
                 {
-                    var company = await businessUserService.GetDefaultCompanyByUserId(UserIdentity.UserID.ToString());
-
-                    if (company.Status)
-                    {
-                        return Json(new AddUpdateDelete() { Status = true, Data = company.Data, Message = AppMessage.Success }, JsonRequestBehavior.AllowGet);
-                    }
-                    else
-                    {
-                        // change the flag to 'N' (in case entry is deleted and flag is still yes)
-                        var result = businessUserService.UpdateBusinessCompanyProfileStatusByUserId(User.Identity.Name.ToString(), false);
-
-                        return Json(new AddUpdateDelete() { Status = false, Message = "Company Not Found" }, JsonRequestBehavior.AllowGet);
-                    }
+                    return Json(new AddUpdateDelete() { Status = true, Data = company.Data, Message = AppMessage.Success }, JsonRequestBehavior.AllowGet);
                 }
                 else
                 {
+                    // change the flag to 'N' (in case entry is deleted and flag is still yes)
+                    var result = businessUserService.UpdateBusinessCompanyProfileStatusByUserId(User.Identity.Name.ToString(), false);
+
                     return Json(new AddUpdateDelete() { Status = false, Message = "Company Not Found" }, JsonRequestBehavior.AllowGet);
                 }
-
-
             }
             catch (Exception ex)
             {
@@ -841,12 +946,87 @@ namespace Barrway.Controllers
         [HttpPost]
         public async Task<ActionResult> SaveCompanyProfileDetails(CompanyProfileViewModel model, bool IsNew = false)
         {
+            return Json(await ExecuteCompanyProfileDetails(model, IsNew), JsonRequestBehavior.AllowGet);
+        }
+
+
+        private async Task<AddUpdateDelete> ExecuteCompanyProfileDetails(CompanyProfileViewModel model, bool IsNew = false)
+        {
             try
             {
+                // 1 series error stay on same page
+                // 2 series error redirect to subscription
+                // 3 
                 if (!ModelState.IsValid)
                 {
-                    ViewBag.IsNew = IsNew;
-                    return View("SetupCompanyProfile");
+                    //ViewBag.IsNew = IsNew;
+                    return new AddUpdateDelete() { Status = false, Message = "Please complete the form.", Code = 1000 };
+                    //return View("SetupCompanyProfile", model);
+                }
+                if ((await businessUserService.IsDuplicateCompanyNameEnglish(model.COMPANY_NAME_ENGLISH)))
+                {
+                    //ViewBag.IsNew = IsNew;
+                    //ModelState.AddModelError("COMPANY_NAME_ENGLISH", "Company name english is already exist!");
+                    //return View("SetupCompanyProfile", model);
+                    return new AddUpdateDelete() { Status = false, Message = "Company name english is already exist!", Code = 1001 };
+                }
+                if ((await businessUserService.IsDuplicateCompanyNameChines(model.COMPANY_NAME_CHINESE)))
+                {
+                    //ViewBag.IsNew = IsNew;
+                    //ModelState.AddModelError("COMPANY_NAME_CHINESE", "Company name chines is already exist!");
+                    //return View("SetupCompanyProfile", model);
+                    return new AddUpdateDelete() { Status = false, Message = "Company name chinese is already exist!", Code = 1002 };
+                }
+                
+
+                var _checkValidationResult = await businessUserService.GetUserActiveSubscriptionDetails(UserIdentity.UserName);
+
+                if (!_checkValidationResult.Status)
+                {
+                    _checkValidationResult.Code = 2001;
+
+                    if (_checkValidationResult.Data == null)
+                    {
+                        Session["FIRST_COMP_CREATE"] = "Y";
+                        Session["COMPANY_NAME_ENGLISH"] = model.COMPANY_NAME_ENGLISH;
+                        Session["COMPANY_NAME_CHINESE"] = model.COMPANY_NAME_CHINESE;
+                    }
+
+                    return _checkValidationResult;
+
+                    //ViewBag.IsNew = IsNew;
+                    //ViewBag.ErrorMessage = _checkValidationResult.Message;
+
+                    //if (_checkValidationResult.Data != null)
+                    //{
+                    //    TempData["ReturnUrl"] = "/BusinessAdmin/SubscriptionPlan";
+                    //}
+                    //else
+                    //{
+                    //    // User has never got any subscription
+
+                    //    Session["FIRST_COMP_CREATE"] = "Y";
+                    //    Session["COMPANY_NAME_ENGLISH"] = model.COMPANY_NAME_ENGLISH;
+                    //    Session["COMPANY_NAME_CHINESE"] = model.COMPANY_NAME_CHINESE;
+                    //}
+
+                    //TempData["ErrorMessage"] = _checkValidationResult.Message;
+                    //return RedirectToAction("SubscriptionPlan");
+                }
+                else
+                {
+                    if (Convert.ToInt32(_checkValidationResult.Data["AVAILABLE_COMPANY"]?.ToString()) <= 0 && Convert.ToInt32(_checkValidationResult.Data["ASSIGNED_COMPANY"]?.ToString()) != -1)
+                    {
+
+                        _checkValidationResult.Code = 2002;
+                        _checkValidationResult.Message = "Upgrade your plan to create a new company.";
+                        return _checkValidationResult;
+
+                        //ViewBag.IsNew = IsNew;
+                        //ViewBag.ErrorMessage = "Upgrade your plan to create a new company.";
+                        //ViewBag.ReturnUrl = "/BusinessAdmin/SubscriptionPlan";
+                        //return View("SetupCompanyProfile");
+                    }
                 }
 
                 BusinessCompanyModel businessCompanyModel = new BusinessCompanyModel()
@@ -854,10 +1034,11 @@ namespace Barrway.Controllers
                     CREATED_USER_ID = UserIdentity.UserID,
                     COMPANY_NAME_ENGLISH = model.COMPANY_NAME_ENGLISH,
                     COMPANY_NAME_CHINESE = model.COMPANY_NAME_CHINESE,
+                    CURRENT_STEP = "CALENDAR",
+                    COMPANY_PROFILE_STATUS = "N",
+                    COMPANY_CALENDAR_STATUS = "N",
                     Id = model.Id,
                     IS_ACTIVE = "Y",
-                    //COMPANY_CATEGORY_ID = model.COMPANY_CATEGORY_ID,
-                    //COMPANY_SUB_CATEGORY_ID = model.COMPANY_SUB_CATEGORY_ID,
                     IS_TEMPLATE = (UserIdentity.Role == "SUPERADMIN_USER") ? "Y" : "N"
                 };
 
@@ -881,38 +1062,93 @@ namespace Barrway.Controllers
 
                 if (saveDataResult.Status)
                 {
-                    if (UserIdentity.Role == "SUPERADMIN_USER")
-                    {
-                        return RedirectToAction("CompanyMaster");
-                    }
+                    //if (UserIdentity.Role == "SUPERADMIN_USER")
+                    //{
+                    //    return RedirectToAction("CompanyMaster");
+                    //}
 
-                    var website = await businessUserService.GetSingleBusinessWebsite(User.Identity.Name.ToString());
+                    var website = await businessUserService.GetSingleBusinessWebsite(User.Identity.Name.ToString(), businessCompanyModel.COMPANY_CODE);
 
-                    if (website.Data["COMPANY_PROFILE_STATUS"].ToString() == "Y")
-                    {
-                        ViewBag.SuccessMessage = "Company Created Successfully";
-                        return RedirectToAction("Dashboard");
-                    }
-                    else
-                    {
-                        ViewBag.SuccessMessage = "Company Created Successfully. Now setup the Calendar.";
-                        return RedirectToAction("SetupCompanyCalendar", saveDataResult);
-                    }
+                    //if (website.Data["COMPANY_PROFILE_STATUS"].ToString() == "Y")
+                    //{
+                    //    TempData["SuccessMessage"] = "Company Created Successfully";
+                    //    TempData["CompanyId"] = saveDataResult.Data;
+                    //    return RedirectToAction("Dashboard");
+                    //}
+                    //else
+                    //{
+                    //    TempData["SuccessMessage"] = "Company Created Successfully. Now setup the Calendar.";
+                    //    return RedirectToAction("SetupCompanyCalendar", saveDataResult);
+                    //}
+
+                    return new AddUpdateDelete() { Status = true, Message = "Company Created Successfully. Now setup the Calendar!", Code = 3001, Data = saveDataResult.Data };
 
                 }
                 else
                 {
-                    ViewBag.IsNew = IsNew;
-                    ViewBag.ErrorMessage = "Some error occured!";
-                    return View("SetupCompanyProfile");
+                    //ViewBag.IsNew = IsNew;
+                    //ViewBag.ErrorMessage = "Some error occured!";
+                    //return View("SetupCompanyProfile");
+                    return new AddUpdateDelete() { Status = false, Message = "Some error occured!", Code = 1004 };
                 }
 
             }
             catch (Exception ex)
             {
-                ViewBag.IsNew = IsNew;
-                ViewBag.ErrorMessage = "Some error occured!";
-                return View("SetupCompanyProfile");
+                //ViewBag.IsNew = IsNew;
+                //ViewBag.ErrorMessage = "Some error occured!";
+                //return View("SetupCompanyProfile");
+                return new AddUpdateDelete() { Status = false, Message = "Some error occured!", Code = 1004 };
+            }
+        }
+
+        public async Task<ActionResult> GetUserActiveSubscriptionPlan()
+        {
+            try
+            {
+                var activeSubscription = await businessUserService.GetUserActiveSubscriptionDetails(UserIdentity.UserName);
+                if (activeSubscription.Status)
+                {
+                    return Json(new AddUpdateDelete() { Status = true, Message = AppMessage.Success, Data = activeSubscription.Data }, JsonRequestBehavior.AllowGet);
+                }
+                else
+                {
+                    if (activeSubscription.Data != null)
+                    {
+                        return Json(new AddUpdateDelete() { Status = false, Message = "You subscription plan is expired! Renew your subscription to continue.", Data = activeSubscription.Data }, JsonRequestBehavior.AllowGet);
+                    }
+                    else
+                    {
+                        var user = await authService.GetUser(UserIdentity.UserName);
+
+                        if (user.Status)
+                        {
+                            var userData = user.Data as IDictionary<string, object>;
+
+                            if (userData != null)
+                            {
+                                if (userData["CURRENT_STEP"]?.ToString() == "COMPLETED")
+                                {
+                                    return Json(new AddUpdateDelete() { Status = false, Message = "Seems like you don't have any active subscription plan." }, JsonRequestBehavior.AllowGet);
+                                }
+                                else
+                                {
+                                    return Json(new AddUpdateDelete() { Status = true, Message = "" }, JsonRequestBehavior.AllowGet);
+                                }
+                            }
+
+                        }
+
+                        return Json(new AddUpdateDelete() { Status = true, Message = "" }, JsonRequestBehavior.AllowGet);
+
+                    }
+
+                }
+
+            }
+            catch (Exception ex)
+            {
+                return Json(new AddUpdateDelete() { Status = false, Message = "Seems like you don't have any active subscription plan." }, JsonRequestBehavior.AllowGet);
             }
         }
 
@@ -920,9 +1156,18 @@ namespace Barrway.Controllers
         {
             try
             {
-                var activeSubscription = await businessUserService.GetCompanyActiveSubscriptionDetails(CompanyId);
+                var company = await businessUserService.GetSingleCompanyById(CompanyId);
+                if (company.Status)
+                {
+                    var activeSubscription = await businessUserService.GetCompanyActiveSubscriptionDetails(company.Data["COMPANY_CODE"]?.ToString());
 
-                return Json(new AddUpdateDelete() { Status = true, Message = AppMessage.Success, Data = activeSubscription.Data }, JsonRequestBehavior.AllowGet);
+                    return Json(new AddUpdateDelete() { Status = true, Message = AppMessage.Success, Data = activeSubscription.Data }, JsonRequestBehavior.AllowGet);
+                }
+                else
+                {
+                    return Json(new AddUpdateDelete() { Status = false, Message = "Invalid company Id" }, JsonRequestBehavior.AllowGet);
+                }
+
             }
             catch (Exception ex)
             {
@@ -956,6 +1201,21 @@ namespace Barrway.Controllers
         {
             try
             {
+
+                var _validation = await businessUserService.GetCompanyActiveSubscriptionDetails(model.COMPANY_ID);
+
+                if (!_validation.Status)
+                {
+                    return Json(new AddUpdateDelete() { Status = false, Message = "Can't assign you as admin!" }, JsonRequestBehavior.AllowGet);
+                }
+                else
+                {
+                    if (Convert.ToInt32(_validation.Data["AVAILABLE_ADMIN"]?.ToString()) <= 0 && Convert.ToInt32(_validation.Data["ASSIGNED_ADMIN"]?.ToString()) != -1)
+                    {
+                        return Json(new AddUpdateDelete() { Status = false, Message = "Can't assign you as admin!" }, JsonRequestBehavior.AllowGet);
+                    }
+                }
+
                 var result = await businessUserService.UpdateInvitationStatus(model.REQUEST_TOKEN, model.STATUS, User.Identity.Name);
                 if (result.Status)
                 {
@@ -985,15 +1245,48 @@ namespace Barrway.Controllers
             {
                 ViewBag.ErrorMessage = "Some error occured!";
             }
-            
+
             return RedirectToAction("Dashboard");
         }
 
         [HttpPost]
-        public async Task<ActionResult> SendEmailInvite(string Email, string BusinessId)
+        public async Task<ActionResult> SendEmailInvite(string Email, string BusinessId) // BusinessId is CompanyId
         {
             try
             {
+
+                var invitationHistory = await businessUserService.GetAllRecentInvites(new GenerateDynamicFormData(), UserIdentity.UserID);
+                var _validation = await businessUserService.GetCompanyActiveSubscriptionDetails(BusinessId, true);
+
+                if (!_validation.Status)
+                {
+                    return Json(new AddUpdateDelete() { Status = false, Message = _validation.Message }, JsonRequestBehavior.AllowGet);
+                }
+                else
+                {
+                    if (Convert.ToInt32(_validation.Data["AVAILABLE_ADMIN"]?.ToString()) <= 0 && Convert.ToInt32(_validation.Data["ASSIGNED_ADMIN"]?.ToString()) != -1)
+                    {
+
+                        return Json(new AddUpdateDelete() { Status = false, Message = "Upgrade your plan to add more admin(s)." }, JsonRequestBehavior.AllowGet);
+                    }
+                    else
+                    {
+                        var _invitationData = invitationHistory.Data as List<IDictionary<string, object>>;
+                        if (_invitationData != null)
+                        {
+                            if (_invitationData.Count > 0)
+                            {
+                                if (_invitationData.Where(x => x["STATUS"]?.ToString() == "Pending").ToList().Count >= Convert.ToInt32(_validation.Data["AVAILABLE_ADMIN"]?.ToString()) && Convert.ToInt32(_validation.Data["ASSIGNED_ADMIN"]?.ToString()) != -1)
+                                {
+                                    return Json(new AddUpdateDelete() { Status = false, Message = "You have already invited maximum admins allowed." });
+                                }
+                            }
+                        }
+
+                    }
+
+                }
+
                 var targetUser = await authService.GetUserByEmail(Email);
 
                 if (targetUser.Status)
@@ -1135,7 +1428,7 @@ namespace Barrway.Controllers
                 {
                     ViewBag.PageId = 2;
                     TempData["SuccessMessage"] = "Service Updated Successfully!";
-                    return RedirectToAction("ManageCompanyWebsite", new {CompanyId = companyModel.Id, PId = 2});
+                    return RedirectToAction("ManageCompanyWebsite", new { CompanyId = companyModel.Id, PId = 2 });
                 }
                 else
                 {
@@ -1153,11 +1446,11 @@ namespace Barrway.Controllers
         }
 
         [HttpPost]
-        public  ActionResult CheckCmpanyUrlExists(string  Url, string CompanyCode)
+        public ActionResult CheckCmpanyUrlExists(string Url, string CompanyCode)
         {
             try
             {
-                if(Url != "")
+                if (Url != "")
                 {
                     string PAGE_URL = string.IsNullOrEmpty(Url) ? Url : Url.Replace(" ", "_");
                     bool IsComanyUrlExists = businessUserService.CheckCmpanyUrlExists(PAGE_URL, CompanyCode);
@@ -1182,8 +1475,8 @@ namespace Barrway.Controllers
                 return Json(new { Status = false }, JsonRequestBehavior.AllowGet);
             }
         }
-        
-        
+
+
         [HttpPost]
         public async Task<ActionResult> SaveCompanyWebsiteDetails(BusinessCompanyViewModel model)
         {
@@ -1194,13 +1487,14 @@ namespace Barrway.Controllers
                 {
                     return View("ManageCompanyWebsite", model);
                 }
-                
+
+
                 if (!string.IsNullOrEmpty(model.PAGE_URL))
                 {
                     string PAGE_URL = string.IsNullOrEmpty(model.PAGE_URL) ? model.PAGE_URL : model.PAGE_URL.Replace(" ", "_");
                     bool IsComanyUrlExists = businessUserService.CheckCmpanyUrlExists(PAGE_URL, model.COMPANY_CODE);
 
-                    if(IsComanyUrlExists)
+                    if (IsComanyUrlExists)
                     {
 
                         TempData["CompanyWeurlMessage"] = "This page url already exist !";
@@ -1208,7 +1502,7 @@ namespace Barrway.Controllers
                     }
 
                 }
-                
+
 
 
                 BusinessCompanyModel companyModel = new BusinessCompanyModel()
@@ -1233,11 +1527,12 @@ namespace Barrway.Controllers
                     IS_ACTIVE = "Y",
                     INSTAGRAM_URL = model.INSTAGRAM_URL,
                     IS_SEARCHABLE_IN_MARKETPLACE = model.IS_SEARCHABLE_IN_MARKETPLACE,
-                   // PAGE_URL = model.PAGE_URL.Replace(" ", "_"),
+                    // PAGE_URL = model.PAGE_URL.Replace(" ", "_"),
                     PAGE_URL = string.IsNullOrEmpty(model.PAGE_URL) ? model.PAGE_URL : model.PAGE_URL.Replace(" ", "_"),
                     TAGS = model.TAGS,
-                    Latitude=model.Latitude,
-                    Longitude=model.Longitude,
+                    Latitude = model.Latitude,
+                    Longitude = model.Longitude,
+                    COMPANY_CODE = model.COMPANY_CODE,
                     TWITTER_URL = model.TWITTER_URL,
                     WECHAT_URL = model.WECHAT_URL
                 };
@@ -1348,7 +1643,7 @@ namespace Barrway.Controllers
             }
             else
             {
-                return Json(new AddUpdateDelete() { Status = false, Message = "Kindly Refresh and Try Again!"});
+                return Json(new AddUpdateDelete() { Status = false, Message = "Kindly Refresh and Try Again!" });
             }
         }
 
@@ -1399,26 +1694,16 @@ namespace Barrway.Controllers
 
                 if (company.Status)
                 {
-                    var currentPlan = await businessUserService.GetCompanyActiveSubscriptionDetails(company.Data["Id"]?.ToString());
+                    var currentPlan = await businessUserService.GetCompanyActiveSubscriptionDetails(model.COMPANY_CODE);
 
                     if (currentPlan.Status || !IsPartial)
                     {
                         var currentPlanData = currentPlan.Data as IDictionary<string, object>;
 
-                        AddUpdateDelete allCalendars = await businessUserService.GetCompanyCalendarByCompanyId(company.Data["Id"]?.ToString());
+                        int calendarLimit = Convert.ToInt32(currentPlanData["AVAILABLE_CALENDARS"]?.ToString());
+                        bool UnilimitedCalendars = (Convert.ToInt32(currentPlanData["ASSIGNED_CALENDARS"]?.ToString()) == -1) ? true : false;
 
-                        int calendarLimit = Convert.ToInt32(currentPlanData["ASSIGNED_CALENDARS"]?.ToString());
-
-                        int currentCalendars = 0;
-                        if (allCalendars.Status)
-                        {
-                            if (allCalendars.Data != null)
-                            {
-                                currentCalendars = allCalendars.Data.Count;
-                            }
-                        }
-
-                        if (calendarLimit > 0 || !IsPartial)
+                        if (calendarLimit > 0 || !IsPartial || UnilimitedCalendars)
                         {
                             string path = "";
                             string fileName = "";
@@ -1468,7 +1753,7 @@ namespace Barrway.Controllers
                                 ALLOW_OVERLAP = model.ALLOW_OVERLAP,
                                 CALENDAR_USE_TYPE = model.CALENDAR_USE_TYPE,
                                 Id = model.Id,
-                                CALENDAR_FUNCTION_TYPE = (model.CALENDAR_CATEGORY_ID == "6") ? "QUEUE": "CALENDAR",
+                                CALENDAR_FUNCTION_TYPE = (model.CALENDAR_CATEGORY_ID == "6") ? "QUEUE" : "CALENDAR",
                                 SCHEDULAR_ID = (string.IsNullOrEmpty(model.SCHEDULAR_ID)) ? "" : model.SCHEDULAR_ID,
                                 DISTRICT_ID = model.DISTRICT_ID.ToString(),
                                 CITY_ID = model.CITY_ID.ToString(),
@@ -1483,7 +1768,7 @@ namespace Barrway.Controllers
                                 COMPANY_CODE = model.COMPANY_CODE.ToString(),
                                 COUNTRY_ID = model.COUNTRY_ID.ToString(),
                                 TAGS = ((model.TAGS != null) ? string.Join(", ", model.TAGS) : ""),
-                                INTERVAL_TIME= model.INTERVAL_TIME,
+                                INTERVAL_TIME = model.INTERVAL_TIME,
                             };
 
                             var result = await businessUserService.AddCalendar(calendarModel, User.Identity.Name.ToString());
@@ -1512,6 +1797,11 @@ namespace Barrway.Controllers
                             {
                                 ViewBag.IsPartial = IsPartial;
                                 ViewBag.ErrorMessage = result.Message;
+                                if (result.Data == "LIMIT")
+                                {
+
+                                    ViewBag.ReturnUrl = "/BusinessAdmin/SubscriptionPlan";
+                                }
                                 ViewBag.IsStep2 = 'Y';
                                 return View("SetupCompanyCalendar", model);
                             }
@@ -1522,7 +1812,8 @@ namespace Barrway.Controllers
                             ViewBag.IsPartial = IsPartial;
                             ViewBag.IsStep2 = 'Y';
                             ViewBag.ErrorMessage = "You have already created maximum no. of calendars in your current package. Please upgrade you package to create more calendars.";
-                            
+
+                            ViewBag.ReturnUrl = "/BusinessAdmin/SubscriptionPlan";
                             return View("SetupCompanyCalendar", model);
                         }
                     }
@@ -1531,6 +1822,7 @@ namespace Barrway.Controllers
                         ModelState.AddModelError("UNIVERSAL_ERROR", "No active package found for this company. Kindly subscribe to a package and try again!");
                         ViewBag.IsPartial = IsPartial;
                         ViewBag.ErrorMessage = "No active package found for this company. Kindly subscribe to a package and try again!";
+                        ViewBag.ReturnUrl = "/BusinessAdmin/SubscriptionPlan";
                         ViewBag.IsStep2 = 'Y';
                         return View("SetupCompanyCalendar", model);
                     }
@@ -1552,13 +1844,14 @@ namespace Barrway.Controllers
             {
                 try
                 {
-                    // for business id
-                    var business = await businessUserService.GetSingleBusinessWebsite(User.Identity.Name.ToString());
 
                     HttpFileCollectionBase files = Request.Files;
                     string CompanyCode = Request.Form["CompanyCode"].ToString();
                     string CompanyId = Request.Form["CompanyId"].ToString();
                     string fname;
+
+                    // for business id
+                    var business = await businessUserService.GetSingleBusinessWebsite(User.Identity.Name.ToString(), CompanyCode);
 
                     for (int i = 0; i < files.Count; i++)
                     {
@@ -1575,7 +1868,7 @@ namespace Barrway.Controllers
                             fname = file.FileName;
                         }
 
-                        string folderPath = Server.MapPath("~/UploadCompanyPhotoAlbum/" + business.Data["Id"].ToString() + "/" + CompanyCode);
+                        string folderPath = Server.MapPath("~/UploadCompanyPhotoAlbum/" + CompanyCode);
 
                         if (!Directory.Exists(folderPath))
                         {
@@ -1584,7 +1877,7 @@ namespace Barrway.Controllers
                         else
                         {
                             var fileName = Path.GetFileName(fname);
-                            var fullpath = System.Web.HttpContext.Current.Server.MapPath("~/UploadCompanyPhotoAlbum/" + business.Data["Id"].ToString() + "/" + CompanyCode);
+                            var fullpath = System.Web.HttpContext.Current.Server.MapPath("~/UploadCompanyPhotoAlbum/" + CompanyCode);
 
                             //deleting code starts here
                             string[] checkfiles = System.IO.Directory.GetFiles(fullpath, $"{fname}.*");
@@ -1594,7 +1887,7 @@ namespace Barrway.Controllers
                             }
                         }
 
-                        string path = "~/UploadCompanyPhotoAlbum/" + business.Data["Id"].ToString() + "/" + CompanyCode + "/" + fname;
+                        string path = "~/UploadCompanyPhotoAlbum/" + CompanyCode + "/" + fname;
                         CompanyPhotoAlbumModel albumModel = new CompanyPhotoAlbumModel()
                         {
                             ALBUM_PHOTO_NAME = fname,
@@ -1608,7 +1901,7 @@ namespace Barrway.Controllers
                         if (result.Status)
                         {
                             // Save image in folder
-                            file.SaveAs(Server.MapPath("~/UploadCompanyPhotoAlbum/" + business.Data["Id"].ToString() + "/" + CompanyCode + "/" + fname));
+                            file.SaveAs(Server.MapPath("~/UploadCompanyPhotoAlbum/" + CompanyCode + "/" + fname));
                         }
 
                     }
@@ -1794,7 +2087,7 @@ namespace Barrway.Controllers
         {
             try
             {
-                var subscriptionPlanData = await businessUserService.GetAllSubscriptionPlansForBusiness();
+                var subscriptionPlanData = await businessUserService.GetAllSubscriptionPlansForBusiness(UserIdentity.UserName);
 
                 return Json(new AddUpdateDelete() { Status = true, Message = "Sucess", Data = subscriptionPlanData.Data }, JsonRequestBehavior.AllowGet);
 
@@ -1831,92 +2124,5 @@ namespace Barrway.Controllers
 
         #endregion
 
-        private const string ZoomApiKey = "YOUR_ZOOM_API_KEY";
-        private const string ZoomApiSecret = "YOUR_ZOOM_API_SECRET";
-
-        public async Task<ActionResult> CreateMeeting()
-        {
-            string meetingTopic = "My ASP.NET MVC Zoom Meeting";
-            string meetingStartTime = DateTime.UtcNow.AddMinutes(10).ToString("yyyy-MM-ddTHH:mm:ssZ");
-            int meetingDuration = 60; // Meeting duration in minutes
-
-            HttpClient httpClient = new HttpClient();
-            httpClient.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
-
-            // Generate JWT Token
-            var jwtToken = GenerateJWTToken(ZoomApiKey, ZoomApiSecret);
-
-            // Create Zoom Meeting
-            string apiUrl = "https://api.zoom.us/v2/users/me/meetings";
-            httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", jwtToken);
-
-            var requestBody = new
-            {
-                topic = meetingTopic,
-                type = 2, // Scheduled Meeting
-                start_time = meetingStartTime,
-                duration = meetingDuration,
-                timezone = "UTC",
-                settings = new
-                {
-                    host_video = true,
-                    participant_video = true
-                }
-            };
-
-            var requestContent = new StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(requestBody), Encoding.UTF8, "application/json");
-            var response = await httpClient.PostAsync(apiUrl, requestContent);
-            var responseContent = await response.Content.ReadAsStringAsync();
-
-            if (response.IsSuccessStatusCode)
-            {
-
-                ViewBag.Message = "Zoom meeting created successfully.";
-                ViewBag.Response = responseContent;
-            }
-            else
-            {
-
-                ViewBag.Message = "Failed to create Zoom meeting.";
-                ViewBag.Response = responseContent;
-            }
-
-            return View("Index");
-        }
-
-        private static string GenerateJWTToken(string apiKey, string apiSecret)
-        {
-            var payload = new
-            {
-                iss = apiKey,
-                exp = DateTimeOffset.UtcNow.AddMinutes(10).ToUnixTimeSeconds()
-            };
-
-            var header = new { alg = "HS256", typ = "JWT" };
-            string base64UrlEncodedHeader = Base64UrlEncode(Newtonsoft.Json.JsonConvert.SerializeObject(header));
-            string base64UrlEncodedPayload = Base64UrlEncode(Newtonsoft.Json.JsonConvert.SerializeObject(payload));
-
-            string signature = ComputeHMACSHA256($"{base64UrlEncodedHeader}.{base64UrlEncodedPayload}", apiSecret);
-
-            return $"{base64UrlEncodedHeader}.{base64UrlEncodedPayload}.{signature}";
-        }
-
-        private static string Base64UrlEncode(string input)
-        {
-            byte[] inputBytes = Encoding.UTF8.GetBytes(input);
-            string base64String = Convert.ToBase64String(inputBytes);
-            return base64String.TrimEnd('=').Replace('+', '-').Replace('/', '_');
-        }
-
-        private static string ComputeHMACSHA256(string input, string key)
-        {
-            byte[] keyBytes = Encoding.UTF8.GetBytes(key);
-            using (var hmac = new System.Security.Cryptography.HMACSHA256(keyBytes))
-            {
-                byte[] inputBytes = Encoding.UTF8.GetBytes(input);
-                byte[] hashBytes = hmac.ComputeHash(inputBytes);
-                return Convert.ToBase64String(hashBytes).TrimEnd('=').Replace('+', '-').Replace('/', '_');
-            }
-        }
     }
 }

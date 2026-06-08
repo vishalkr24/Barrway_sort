@@ -25,6 +25,7 @@ namespace Barrway.Service.IRepository
         
         Task<AddUpdateDelete> GetToken(string token, string userName);
         Task<AddUpdateDelete> GetToken(string token);
+        Task<AddUpdateDelete> GetTokenListByUserId(string UserId);
         Task<AddUpdateDelete> UserVerification(string token, string userID);
         Task<AddUpdateDelete> forgotPassword(string email);
         Task<AddUpdateDelete> ResetPassword(string token, string userName, string newPassword);
@@ -53,6 +54,7 @@ namespace Barrway.Service.IRepository
 
         Task<AddUpdateDelete> ResetPasswordPhone(string userName, string newPassword);
         Task<List<IDictionary<string, object>>> GetAllUser(string ids);
+        Task<AddUpdateDelete> GuestUserSignUp();
 
     }
 }

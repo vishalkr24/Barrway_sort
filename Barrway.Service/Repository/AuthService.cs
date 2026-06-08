@@ -45,7 +45,7 @@ namespace Barrway.Service.Repository
                                      join PUBLIC_USER_ACCOUNT_1943 pua on pua.USER_ID = user_m.USER_ID
                                      where user_m.USER_EMAIL = '{email}'";
 
-                var result = await sqlFunction.ExecuteSqlQuery(sqlQuery);
+                var result = await sqlFunction.ExecuteSqlQuery(sqlQuery, true);
                 if (result.Count() > 0)
                 {
                     var user = result.FirstOrDefault();
@@ -61,7 +61,7 @@ namespace Barrway.Service.Repository
 
                     if (user["IS_ACTIVE"]?.ToString() == "Y")
                     {
-                        user["USER_PASSWORD"] = Aes256CbcEncrypter.Decrypt(user["USER_PASSWORD"]?.ToString());
+                        //user["USER_PASSWORD"] = Aes256CbcEncrypter.Decrypt(user["USER_PASSWORD"]?.ToString());
                         return new AddUpdateDelete<IDictionary<string, object>>() { Status = true, Message = "Success", Data = user };
 
                     }
@@ -88,24 +88,24 @@ namespace Barrway.Service.Repository
         {
             try
             {
-                string sqlQuery = $@"select user_m.*, role_m.ROLE_NAME, pua.FIRST_NAME, pua.LAST_NAME from USER_MASTER_1915 user_m
+                string sqlQuery = $@"select user_m.*, role_m.ROLE_NAME, pua.FIRST_NAME, pua.LAST_NAME,pua.PROFILE_PHOTO_PATH from USER_MASTER_1915 user_m
                                      join ROLE_MASTER_1917 role_m on role_m.Id = user_m.ROLE_ID
                                      join PUBLIC_USER_ACCOUNT_1943 pua on pua.USER_ID = user_m.USER_ID
                                      where user_m.USER_EMAIL = '{email}'";
 
-                var result = await sqlFunction.ExecuteSqlQuery(sqlQuery);
+                var result = await sqlFunction.ExecuteSqlQuery(sqlQuery, true);
                 if (result.Count() > 0)
                 {
                     var user = result.FirstOrDefault();
                     if (string.IsNullOrEmpty(user["USER_PASSWORD"]?.ToString()) || Aes256CbcEncrypter.Decrypt(user["USER_PASSWORD"].ToString()) != password)
                     {
-                        string a = Aes256CbcEncrypter.Decrypt(user["USER_PASSWORD"].ToString());
+                        //string a = Aes256CbcEncrypter.Decrypt(user["USER_PASSWORD"].ToString());
                         return new AddUpdateDelete<IDictionary<string, object>>() { Status = false, Message = "Invalid email or password" };
                     }
 
                     if (!(user["IS_EMAIL_VERIFIED"]?.ToString() == "Y"))
                     {
-                        return new AddUpdateDelete<IDictionary<string, object>>() { Status = false, Message = "Email not verified, click on forgot password and reset your password for email verification" };
+                        return new AddUpdateDelete<IDictionary<string, object>>() { Status = false, Message = "We noticed that your email isn't verified yet. Please check your inbox or junk folder. If you haven't received the email, feel free to request a new verification email.", Code = 5001 };
                     }
 
                     if (user["IS_ACTIVE"]?.ToString() == "Y")
@@ -113,31 +113,8 @@ namespace Barrway.Service.Repository
 
                         if (isToken)
                         {
-                            user["USER_PASSWORD"] = Aes256CbcEncrypter.Decrypt(user["USER_PASSWORD"]?.ToString());
+                            //user["USER_PASSWORD"] = Aes256CbcEncrypter.Decrypt(user["USER_PASSWORD"]?.ToString());
                             return new AddUpdateDelete<IDictionary<string, object>>() { Status = true, Message = "Success", Data = user };
-                        }
-
-                        if (RoleId == 1)
-                        {
-                            if (user["ROLE_NAME"].ToString().ToUpper() == "BUSINESS_USER")
-                            {
-                                return new AddUpdateDelete<IDictionary<string, object>>() { Status = true, Message = "Success", Data = user };
-                            }
-                            else
-                            {
-                                return new AddUpdateDelete<IDictionary<string, object>>() { Status = false, Message = "Access denied!!" };
-                            }
-                        }
-                        else if (RoleId == 2)
-                        {
-                            if (user["ROLE_NAME"].ToString().ToUpper() == "PUBLIC_USER")
-                            {
-                                return new AddUpdateDelete<IDictionary<string, object>>() { Status = true, Message = "Success", Data = user };
-                            }
-                            else
-                            {
-                                return new AddUpdateDelete<IDictionary<string, object>>() { Status = false, Message = "Access denied!!" };
-                            }
                         }
                         else
                         {
@@ -176,7 +153,7 @@ namespace Barrway.Service.Repository
                                      left join PUBLIC_USER_ACCOUNT_1943 pua on pua.USER_ID = user_m.USER_ID
                                      where REPLACE(user_m.USER_PHONE,' ','') = REPLACE('{Phone}',' ','') and Country_Code='{countrycode}' ";
 
-                var result = await sqlFunction.ExecuteSqlQuery(sqlQuery);
+                var result = await sqlFunction.ExecuteSqlQuery(sqlQuery,true);
                 if (result.Count() > 0)
                 {
                     var encryptPass = Aes256CbcEncrypter.Encrypt(password);
@@ -197,7 +174,7 @@ namespace Barrway.Service.Repository
 
                         if (isToken)
                         {
-                            user["USER_PASSWORD"] = Aes256CbcEncrypter.Decrypt(user["USER_PASSWORD"]?.ToString());
+                            //user["USER_PASSWORD"] = Aes256CbcEncrypter.Decrypt(user["USER_PASSWORD"]?.ToString());
                             return new AddUpdateDelete<IDictionary<string, object>>() { Status = true, Message = "Success", Data = user };
                         }
 
@@ -260,7 +237,7 @@ namespace Barrway.Service.Repository
                                      join PUBLIC_USER_ACCOUNT_1943 pua on pua.USER_ID = user_m.USER_ID
                                 where user_m.[USER_EMAIL]='{email}'";
 
-                var result = await sqlFunction.ExecuteSqlQuery(sqlQuery);
+                var result = await sqlFunction.ExecuteSqlQuery(sqlQuery,true);
                 if (result.Count() > 0)
                 {
                     var user = result.FirstOrDefault();
@@ -277,7 +254,7 @@ namespace Barrway.Service.Repository
 
                     if (user["IS_ACTIVE"]?.ToString() == "YES")
                     {
-                        user["USER_PASSWORD"] = Aes256CbcEncrypter.Decrypt(user["USER_PASSWORD"]?.ToString());
+                        //user["USER_PASSWORD"] = Aes256CbcEncrypter.Decrypt(user["USER_PASSWORD"]?.ToString());
                         return new AddUpdateDelete() { Status = true, Message = "Success", Data = user };
                     }
                     else
@@ -309,7 +286,7 @@ namespace Barrway.Service.Repository
                                      join PUBLIC_USER_ACCOUNT_1943 pua on pua.USER_ID = user_m.USER_ID
                                 where user_m.[USER_PHONE]='{phone}'";
 
-                var result = await sqlFunction.ExecuteSqlQuery(sqlQuery);
+                var result = await sqlFunction.ExecuteSqlQuery(sqlQuery, true);
                 if (result.Count() > 0)
                 {
                     var user = result.FirstOrDefault();
@@ -326,7 +303,7 @@ namespace Barrway.Service.Repository
 
                     if (user["IS_ACTIVE"]?.ToString() == "YES")
                     {
-                        user["USER_PASSWORD"] = Aes256CbcEncrypter.Decrypt(user["USER_PASSWORD"]?.ToString());
+                        //user["USER_PASSWORD"] = Aes256CbcEncrypter.Decrypt(user["USER_PASSWORD"]?.ToString());
                         return new AddUpdateDelete() { Status = true, Message = "Success", Data = user };
                     }
                     else
@@ -391,7 +368,7 @@ namespace Barrway.Service.Repository
         {
             try
             {
-                string sqlQuery = $@"select user_m.*, role_m.ROLE_NAME, pua.FIRST_NAME, pua.LAST_NAME from USER_MASTER_1915 user_m
+                string sqlQuery = $@"select user_m.*, role_m.ROLE_NAME, pua.FIRST_NAME, pua.LAST_NAME,pua.PROFILE_PHOTO_PATH,pua.GENDER,pua.DATE_OF_BIRTH from USER_MASTER_1915 user_m
                                      join ROLE_MASTER_1917 role_m on role_m.Id = user_m.ROLE_ID
                                      join PUBLIC_USER_ACCOUNT_1943 pua on pua.USER_ID = user_m.USER_ID
                                     where user_m.[USER_ID]='{userID}'";
@@ -400,7 +377,7 @@ namespace Barrway.Service.Repository
                 if (result.Count() > 0)
                 {
                     var user = result.FirstOrDefault();
-                    user["USER_PASSWORD"] = Aes256CbcEncrypter.Decrypt(user["USER_PASSWORD"]?.ToString());
+                    //user["USER_PASSWORD"] = Aes256CbcEncrypter.Decrypt(user["USER_PASSWORD"]?.ToString());
                     return new AddUpdateDelete() { Status = true, Message = "Success", Data = user };
                 }
                 else
@@ -433,12 +410,19 @@ namespace Barrway.Service.Repository
                                     join ROLE_MASTER_1917 user_role on user_role.Id = user_m.ROLE_ID
                                     where user_m.USER_ID = N'{userID}' and user_m.ROLE_ID = '{((int)formRole).ToString()}' and bau.ASSIGNED_USER = user_m.Id";
                 }
+                else if((int)formRole == 5)
+                {
+                    sqlQuery = $@"select user_m.*, role_m.ROLE_NAME
+                                  from USER_MASTER_1915 user_m
+                                  join ROLE_MASTER_1917 role_m on role_m.Id = user_m.ROLE_ID
+                                  where user_m.USER_ID = N'{userID}' and user_m.ROLE_ID = '{((int)formRole).ToString()}'";
+                }
                 else
                 {
                     sqlQuery = $@"select user_m.*, role_m.ROLE_NAME,p_user.FIRST_NAME from USER_MASTER_1915 user_m
-join ROLE_MASTER_1917 role_m on role_m.Id = user_m.ROLE_ID
-join PUBLIC_USER_ACCOUNT_1943 p_user on p_user.USER_ID=user_m.USER_ID
-                                    where user_m.USER_ID = N'{userID}' and user_m.ROLE_ID = '{((int)formRole).ToString()}'";
+                                  join ROLE_MASTER_1917 role_m on role_m.Id = user_m.ROLE_ID
+                                  join PUBLIC_USER_ACCOUNT_1943 p_user on p_user.USER_ID=user_m.USER_ID
+                                  where user_m.USER_ID = N'{userID}' and user_m.ROLE_ID = '{((int)formRole).ToString()}'";
                 }
 
 
@@ -447,7 +431,7 @@ join PUBLIC_USER_ACCOUNT_1943 p_user on p_user.USER_ID=user_m.USER_ID
                 if (result.Count() > 0)
                 {
                     var user = result.FirstOrDefault();
-                    user["USER_PASSWORD"] = Aes256CbcEncrypter.Decrypt(user["USER_PASSWORD"]?.ToString());
+                    //user["USER_PASSWORD"] = Aes256CbcEncrypter.Decrypt(user["USER_PASSWORD"]?.ToString());
                     return new AddUpdateDelete() { Status = true, Message = "Success", Data = user };
                 }
                 else
@@ -475,7 +459,7 @@ join PUBLIC_USER_ACCOUNT_1943 p_user on p_user.USER_ID=user_m.USER_ID
                 if (result.Count() > 0)
                 {   
                     var user = result.FirstOrDefault(); 
-                    user["USER_PASSWORD"] = Aes256CbcEncrypter.Decrypt(user["USER_PASSWORD"]?.ToString());
+                    //user["USER_PASSWORD"] = Aes256CbcEncrypter.Decrypt(user["USER_PASSWORD"]?.ToString());
                     return new AddUpdateDelete() { Status = true, Message = "Success", Data = user };
                 }
                 else
@@ -503,7 +487,7 @@ join PUBLIC_USER_ACCOUNT_1943 p_user on p_user.USER_ID=user_m.USER_ID
                 if (result.Count() > 0)
                 {
                     var user = result.FirstOrDefault();
-                    user["USER_PASSWORD"] = Aes256CbcEncrypter.Decrypt(user["USER_PASSWORD"]?.ToString());
+                    //user["USER_PASSWORD"] = Aes256CbcEncrypter.Decrypt(user["USER_PASSWORD"]?.ToString());
                     return new AddUpdateDelete() { Status = true, Message = "Success", Data = user };
                 }
                 else
@@ -551,7 +535,7 @@ join PUBLIC_USER_ACCOUNT_1943 p_user on p_user.USER_ID=user_m.USER_ID
                 if (result.Count() > 0)
                 {
                     var user = result.FirstOrDefault();
-                    user["USER_PASSWORD"] = Aes256CbcEncrypter.Decrypt(user["USER_PASSWORD"]?.ToString());
+                    //user["USER_PASSWORD"] = Aes256CbcEncrypter.Decrypt(user["USER_PASSWORD"]?.ToString());
                     return new AddUpdateDelete() { Status = true, Message = "Success", Data = user };
                 }
                 else
@@ -597,7 +581,7 @@ join PUBLIC_USER_ACCOUNT_1943 p_user on p_user.USER_ID=user_m.USER_ID
                 if (result.Count() > 0)
                 {
                     var user = result.FirstOrDefault();
-                    user["USER_PASSWORD"] = Aes256CbcEncrypter.Decrypt(user["USER_PASSWORD"]?.ToString());
+                    //user["USER_PASSWORD"] = Aes256CbcEncrypter.Decrypt(user["USER_PASSWORD"]?.ToString());
                     return new AddUpdateDelete() { Status = true, Message = "Success", Data = user };
                 }
                 else
@@ -625,7 +609,7 @@ join PUBLIC_USER_ACCOUNT_1943 p_user on p_user.USER_ID=user_m.USER_ID
                 if (result.Count() > 0)
                 {
                     var user = result.FirstOrDefault();
-                    user["USER_PASSWORD"] = Aes256CbcEncrypter.Decrypt(user["USER_PASSWORD"]?.ToString());
+                    //user["USER_PASSWORD"] = Aes256CbcEncrypter.Decrypt(user["USER_PASSWORD"]?.ToString());
                     return new AddUpdateDelete() { Status = true, Message = "Success", Data = user };
 
 
@@ -803,6 +787,22 @@ join PUBLIC_USER_ACCOUNT_1943 p_user on p_user.USER_ID=user_m.USER_ID
             }
         }
 
+        public async Task<AddUpdateDelete> GetTokenListByUserId(string UserId)
+        {
+
+            string sqlString = $@" select * from [dbo].[USER_TOKEN_1923] where [USER_ID]='{UserId}' order by TOKEN_TIME desc";
+            var result = await sqlFunction.ExecuteSqlQuery(sqlString);
+
+            if (result.Count() > 0)
+            {
+                return new AddUpdateDelete() { Status = true, Message = AppMessage.Success, Data = result.ToList() };
+            }
+            else
+            {
+                return new AddUpdateDelete() { Status = false, Message = AppMessage.NotFound };
+            }
+        }
+
         public async Task<AddUpdateDelete> forgotPassword(string email)
         {
 
@@ -906,7 +906,7 @@ join PUBLIC_USER_ACCOUNT_1943 p_user on p_user.USER_ID=user_m.USER_ID
                               ,publicUser.[IS_ACTIVE]
                               ,publicUser.[PROFILE_STATUS]
                               ,publicUser.[ROLE_ID]
-                              ,publicUser.[SIGNUP_TYPE], publicUser.[Id]      ,publicUser.[created_at]      ,publicUser.[updated_at]      ,publicUser.[created_by]      ,publicUser.[updated_by]      ,publicUser.[USER_ID]      ,[SUBSCRIPTION_PLAN_ID]      ,publicUser.[CURRENT_STEP]     ,[FIRST_NAME]      ,[LAST_NAME]      ,[PROFILE_PHOTO_PATH]      ,[PROFILE_PHOTO_NAME]      ,[CHINESE_NAME]      ,[NICK_NAME]      ,[GENDER]      ,[DATE_OF_BIRTH]  
+                              ,publicUser.[SIGNUP_TYPE], publicUser.[Id]      ,publicUser.[created_at]      ,publicUser.[updated_at]      ,publicUser.[created_by]      ,publicUser.[updated_by]      ,publicUser.[USER_ID]      ,[SUBSCRIPTION_PLAN_ID]    ,[FIRST_NAME]      ,[LAST_NAME]      ,[PROFILE_PHOTO_PATH]      ,[PROFILE_PHOTO_NAME]      ,[CHINESE_NAME]      ,[NICK_NAME]      ,[GENDER]      ,[DATE_OF_BIRTH]  
                         FROM[dbo].[PUBLIC_USER_ACCOUNT_1943] account 
                         join USER_MASTER_1915 publicUser on publicUser.USER_ID = account.USER_ID
                         where publicUser.USER_ID = N'" + UserId + "'";
@@ -1060,6 +1060,40 @@ join PUBLIC_USER_ACCOUNT_1943 p_user on p_user.USER_ID=user_m.USER_ID
             return result;
         }
 
+        public async Task<AddUpdateDelete> GuestUserSignUp()
+        {
+            var modelDic = new Dictionary<string, object>();
+            var guestid = Guid.NewGuid().ToString();
+            modelDic.Add("USER_ID", guestid);
+            modelDic.Add("ROLE_ID", ((int)FormRole.GUEST_USER).ToString());
+            modelDic.Add("IS_ACTIVE", "N");
+            modelDic.Add("IS_EMAIL_VERIFIED", "N");
+            modelDic.Add("IS_PHONE_VERIFIED", "N");
+            modelDic.Add("USER_EMAIL", guestid+"@barrway.com");
+            modelDic.Add("IS_EXTERNAL_SIGNUP", "N");
+            modelDic.Add("PROFILE_STATUS", "PENDING");
+            modelDic.Add("SIGNUP_TYPE", "GUEST");
+            modelDic.Add("COMPANY_PROFILE_STATUS", "N");
+            modelDic.Add("COMPANY_CALENDAR_STATUS", "N");
+            
+
+            Form_DataTable data = new Form_DataTable();
+            data.action = (int)FormAction.Save;
+            data.formId = (int)FormSetting.USER_MASTER;
+            data.formfieldDataListTemp = CustomMethods.ConvertDicToNameValuePair(modelDic);
+            data.formGroupKey = Guid.NewGuid().ToString();
+            var formResult = (await formAPIRepository.GeneratedFormData(data)).Data;
+            if (formResult.res == 1)
+            {
+                var user = (await GetUser(guestid, FormRole.GUEST_USER)).Data;
+                return new AddUpdateDelete() { Status = true, Message = AppMessage.Success, Data = user };
+            }
+            else
+            {
+                return new AddUpdateDelete() { Status = false, Message = formResult.Message };
+
+            }
+        }
 
     }
 }
