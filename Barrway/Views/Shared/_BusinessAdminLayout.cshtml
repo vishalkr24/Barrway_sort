@@ -439,7 +439,7 @@
                     <!-- Logo -->
 
                     <a class="navbar-brand" href="/Marketplace/Index" aria-label="Front">
-                        <img class="business-logo company-image-brand" src="../assets/svg/logos/favicon.png"  style="height:42px; width:42px;" alt="Logo" data-hs-theme-appearance="default">
+                        <img class="business-logo company-image-brand" src="../assets/svg/logos/favicon.png" style="height:42px; width:42px;" alt="Logo" data-hs-theme-appearance="default">
                         @*<span class="bui">@Resource.Business</span>*@
                     </a>
 
@@ -487,7 +487,7 @@
                                         <div class="dropdown-item">
                                             <a href="/UserAdmin#/userdashboard">My Dashboard</a>
                                         </div>
-                                        
+
                                         <div class="dropdown-item">
                                             <a href="@Url.Action("Index", "Marketplace")">Marketplace</a>
                                         </div>
@@ -1294,13 +1294,44 @@
 
         function checkLogin() {
 
+
+
             $.ajax({
                 url: "/public/GetRole",
                 type: "get",
                 success: function (response) {
-                    if (response != "BUSINESS_USER" && response != "SUPERADMIN_USER" && response != "GENERAL_USER") {
+                    if (response != "GENERAL_USER") {
                         window.location.href = "/Account/BusinessLogin"
                     }
+
+                    $.ajax({
+                        url: "/BusinessAdmin/GetUserActiveSubscriptionPlan",
+                        type: "get",
+                        success: function (response) {
+
+                            if (!response.Status) {
+                                if (!window.location.href.includes('/BusinessAdmin/SubscriptionPlan') && !window.location.href.includes('/Payment')) {
+                                    swal({
+                                        icon: "warning",
+                                        title: "Oops!",
+                                        text: response.Message
+                                    }).then(function (check) {
+                                        if (response.Data != null) {
+                                            if (moment(response.Data.BUFFER_EXPIRY_DATE) < moment()) {
+                                                window.location.href = '/BusinessAdmin/SubscriptionPlan';
+                                            }
+                                        } else {
+                                            window.location.href = '/BusinessAdmin/SubscriptionPlan';
+                                        }
+
+
+                                    })
+                                }
+
+                            }
+                        }
+                    })
+
                 }
             })
 
@@ -1360,11 +1391,15 @@
     </script>
     <script>
         $(document).ready(function () {
-            if (("@ViewBag.SuccessMessage" != null && "@ViewBag.SuccessMessage" != "" && "@ViewBag.SuccessMessage" != "null") || ("@ViewBag.ErrorMessage" != null && "@ViewBag.ErrorMessage" != "" && "@ViewBag.ErrorMessage" != "null")) {
+            if ((`@ViewBag.SuccessMessage` != null && `@ViewBag.SuccessMessage` != `` && `@ViewBag.SuccessMessage` != `null`) || (`@ViewBag.ErrorMessage` != null && `@ViewBag.ErrorMessage` != `` && `@ViewBag.ErrorMessage` != `null`)) {
                 swal({
-                    icon: ("@ViewBag.SuccessMessage" != "" && "@ViewBag.SuccessMessage" != null) ? "success" : "error",
-                    title: ("@ViewBag.SuccessMessage" != "" && "@ViewBag.SuccessMessage" != null) ? "Success" : "Error",
-                    text: ("@ViewBag.SuccessMessage" != "" && "@ViewBag.SuccessMessage" != null) ? "@ViewBag.SuccessMessage" : "@ViewBag.ErrorMessage",
+                    icon: (`@ViewBag.SuccessMessage` != `` && `@ViewBag.SuccessMessage` != null) ? `success` : `error`,
+                    title: (`@ViewBag.SuccessMessage` != `` && `@ViewBag.SuccessMessage` != null) ? `Success` : `Error`,
+                    text: (`@ViewBag.SuccessMessage` != `` && `@ViewBag.SuccessMessage` != null) ? `@ViewBag.SuccessMessage` : `@ViewBag.ErrorMessage`,
+                }).then(function (check) {
+                    if (`@ViewBag.ReturnUrl` != `` && `@ViewBag.ReturnUrl` != null) {
+                        window.location.href = `@ViewBag.ReturnUrl`;
+                    }
                 })
             }
         });

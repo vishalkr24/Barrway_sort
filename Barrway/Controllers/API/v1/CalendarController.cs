@@ -58,12 +58,25 @@ namespace Barrway.Controllers.API.v1
 
         [Route("api/calendar/getFilters")]
         [HttpPost]
-        // filter type : 1= Calendar, 2= Service, 3= Service Provider
-        public async Task<IHttpActionResult> GetCalendarFilters(int FilterType, string CompanyCode, string CalendarCode = null)
+        public async Task<IHttpActionResult> GetCalendarFilters(string CompanyCode, string CalendarCode = null)
         {
             try
             {
-                return Ok(await mobileAPIService.GetCalendarFilters(FilterType, CompanyCode, CalendarCode));
+                return Ok(await mobileAPIService.GetCalendarFilters(CompanyCode, CalendarCode));
+            }
+            catch (Exception ex)
+            {
+                return InternalServerError();
+            }
+        }
+
+        [Route("api/calendar/getCalendarList")]
+        [HttpPost]
+        public async Task<IHttpActionResult> getCalendarList(string CompanyCode)
+        {
+            try
+            {
+                return Ok(await mobileAPIService.getCalendarList(CompanyCode));
             }
             catch (Exception ex)
             {
