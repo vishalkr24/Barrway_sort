@@ -8,8 +8,6 @@ namespace Barrway.DTO.PublicModels
 {
     public class CalendarParticipantModel
     {
-        public string CALENDAR_CODE { get; set; }
-        public string COMPANY_CODE { get; set; }
         public string STUDENT_ID { get; set; }
         public string STUDENT_NAME { get; set; }
         public string PARENT_NAME { get; set; }

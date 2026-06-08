@@ -57,6 +57,13 @@ namespace Barrway.Service.IRepository
         Task<List<MyFavouriteCompany>> GetPaymentCompanyList(string userName);
 
         Task<List<object>> GetPaymentYearList(string userName);
+
+        Task<AddUpdateDelete> MarkPresent(string EventId, string UserName);
+
+        Task<AddUpdateDelete> GetCurrentPackageDetails(string UserId, string CompanyCode, string CalendarCode, string ServiceId, CommonTimeObject TimeRange);
+
+        Task<AddUpdateDelete> GetCompanyActiveSubscriptionDetails(string CompanyCode, bool IsCompanyId = false);
+
         Task<AddUpdateDeleteAPI> AddToFavoriteCalendar(FavoriteCalendarViewModel model, string UserId);
 
         Task<AddUpdateDelete> RemoveFavoriteCalendar(FavoriteCalendarViewModel model, string UserId);
@@ -79,7 +86,8 @@ namespace Barrway.Service.IRepository
 
         Task<List<IDictionary<string, object>>> GetUserEvents(UserEventsViewmodel model, string userEmail);
 
-        Task<AddUpdateDelete> GetCalendarFilters(int FilterType, string CompanyCode, string CalendarCode);
+        Task<AddUpdateDelete> GetCalendarFilters(string CompanyCode, string CalendarCode);
+        Task<AddUpdateDelete> getCalendarList(string CompanyCode);
 
         Task<AddUpdateDelete<BlogDetailModel>> GetBlogdetail(int BlogId);
 
@@ -92,9 +100,9 @@ namespace Barrway.Service.IRepository
 
         Task<AddUpdateDelete> UpdatePublicUserProfilePic(PublicAccountModel model);
 
-        Task<List<EventLIst>> GetCalnderEvents(CalendarEvents Request);
-
+        Task<List<EventList>> GetCalnderEvents(CalendarEvents Request);
         Task<AddUpdateDelete> GetcalanderDetails(FavoriteCalendarViewModel model);
+
         #region
 
         Task<AddUpdateDelete> GetSingleCalendarPackage(string PackageId);

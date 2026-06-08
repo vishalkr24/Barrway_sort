@@ -628,9 +628,25 @@
                                             </div>
                                         }
 
+
+                                        @if (@TempData["MobileVerificationErrorMessage"] != null)
+                                        {
+                                            <div class="alert" role="alert" style="color: #c9002d;">
+                                                @TempData["MobileVerificationErrorMessage"]
+                                            </div>
+                                        }
+
+
                                         @Html.AntiForgeryToken()
 
                                         @Html.ValidationMessageFor(model => model.ERROR_MESSAGE, "", new { @class = "invalid-feedback-2", @autocomplete = "new-password" })
+
+                                        @if (@TempData["LogInErrorMessage"] != null)
+                                        {
+                                            <div class="alert" role="alert" style="color: #00c9a7;">
+                                                <a href="/Account/ResendvarificationCode" style="color: green;font-weight: bold;">Click here to a new verification SMS </a>
+                                            </div>
+                                        }
 
                                         <div class="form-group">
 

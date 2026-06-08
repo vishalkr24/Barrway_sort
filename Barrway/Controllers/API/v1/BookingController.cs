@@ -2,8 +2,10 @@
 using Barrway.DTO.APIModels.Calendar;
 using Barrway.DTO.APIModels.Dashboard;
 using Barrway.DTO.APIModels.SearchAPI;
+using Barrway.DTO.Common;
 using Barrway.Security;
 using Barrway.Service.IRepository;
+using Barrway.Service.Repository;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -43,7 +45,7 @@ namespace Barrway.Controllers.API.v1
         }
 
         [HttpPost]
-        [Route("api/user/BookinggDetails")]
+        [Route("api/user/bookinggdetails")]
         [ResponseType(typeof(ModifiedMyBooking))]
         public async Task<IHttpActionResult> BookinggDetails(string EventId)
         {
@@ -60,12 +62,12 @@ namespace Barrway.Controllers.API.v1
 
 
         [HttpPost]
-        [Route("api/user/CancelBooking/{SLOT}")]
-        public async Task<IHttpActionResult> CancelBooking(string SLOT)
+        [Route("api/user/cancelbooking/{slot}")]
+        public async Task<IHttpActionResult> CancelBooking(string slot)
         {
             try
             {
-                var result = await mobileAPIService.CancelBooking(SLOT, APIUserIdentity.UserName); //APIUserIdentity.UserID
+                var result = await mobileAPIService.CancelBooking(slot, APIUserIdentity.UserName); //APIUserIdentity.UserID
                 return Ok(result); 
             }
             catch (Exception ex)
@@ -76,7 +78,7 @@ namespace Barrway.Controllers.API.v1
 
 
         [HttpPost]
-        [Route("api/user/Slot/Review")]
+        [Route("api/user/slot/review")]
         public async Task<IHttpActionResult> SessionReview(Session_ReviewViewModel model)
         {
             try
@@ -97,9 +99,6 @@ namespace Barrway.Controllers.API.v1
             }
         }
 
-
-
-
         [HttpPost]
         [Route("api/user/pastbooking")]
         [ResponseType(typeof(List<ModifiedMyBooking>))]
@@ -116,12 +115,8 @@ namespace Barrway.Controllers.API.v1
             }
         }
 
-
-
-
-
         [HttpPost]
-        [Route("api/user/PaymentHistory")]
+        [Route("api/user/paymenthistory")]
         [ResponseType(typeof(List<PaymentHistoryApiModel>))]
         public async Task<IHttpActionResult> PaymentHistory(PaymentHistorySearchApiModel data)
         {
@@ -138,7 +133,7 @@ namespace Barrway.Controllers.API.v1
 
 
         [HttpGet]
-        [Route("api/user/PaymentCompanyList")]
+        [Route("api/user/paymentcompanylist")]
         [ResponseType(typeof(List<MyFavouriteCompany>))]
         public async Task<IHttpActionResult> PaymentCompanyList()
         {
@@ -154,7 +149,7 @@ namespace Barrway.Controllers.API.v1
         }
 
         [HttpGet]
-        [Route("api/user/PaymentYearList")]
+        [Route("api/user/paymentyearlist")]
         [ResponseType(typeof(List<MyFavouriteCompany>))]
         public async Task<IHttpActionResult> PaymentYearList()
         {
@@ -168,6 +163,67 @@ namespace Barrway.Controllers.API.v1
                 return InternalServerError();
             }
         }
+
+        [HttpPost]
+        [Route("api/user/markattendance")]
+        public async Task<IHttpActionResult> MarkAttendance(string EventId)
+        {
+            try
+            {
+                var result = await mobileAPIService.MarkPresent(EventId, APIUserIdentity.UserName);
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                return InternalServerError();
+            }
+        }
+
+        [HttpPost]
+        [Route("api/user/getcurrentpackagedetails")]
+        public async Task<IHttpActionResult> GetCurrentPackageDetails(CalendarPackageCheckRequestModel model)
+        {
+            try
+            {
+                var result = await mobileAPIService.GetCurrentPackageDetails(APIUserIdentity.UserName, model.CompanyCode, model.CalendarCode, model.ServiceId, new CommonTimeObject() { start = model.start, end = model.end });
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                return InternalServerError();
+            }
+        }
+
+        #region slot booking
+        
+        //[Route("api/user/creditbooking")]
+        //[HttpPost]
+        //public async Task<AddUpdateDelete> EnrollPublicUserForCalendar(CalendarEnrollModel model)
+        //{
+        //    try
+        //    {
+        //        model.USER_ID = User.Identity.Name;
+        //        model.USER_EMAIL = UserIdentity.UserEmail;
+        //        model.transaction.TRAN_USER_ID = UserIdentity.UserName;
+
+        //        var result = await publicUserService.EnrollPublicUserForCalendar(model);
+
+        //        if (result.Status)
+        //        {
+        //            // send email to user
+        //            //var resultEmail = await masterService.SendCalendarFile(UserIdentity.UserEmail, result.Data?.ToString());
+        //        }
+
+        //        //return result, JsonRequestBehavior.AllowGet);
+
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        return new AddUpdateDelete() { Status = false, Message = "Failed" };
+        //        //return Json(new AddUpdateDelete() { Status = false, Message = "Failed" }, JsonRequestBehavior.AllowGet);
+        //    }
+        //}
+        #endregion
 
     }
 }

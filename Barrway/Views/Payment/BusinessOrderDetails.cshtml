@@ -9,7 +9,7 @@
 
 
     /* Hide the browser's default radio button */
-    .container input {
+    .container input[type=radio] {
         position: absolute;
         opacity: 0;
         cursor: pointer;
@@ -66,13 +66,13 @@
     .order-details-card {
         border: 1px solid lightgrey;
         border-radius: 8px;
-        margin-top: 40px;
         min-height: 350px;
         font-size: 16px;
+        color: #3b3b3b;
     }
 
         .order-details-card .col-md-4.custom-col {
-            border-left: 1px solid #ebebeb;
+            border-left: 1px dashed #cbcbcb;
             border-top: none;
             min-height: 350px;
         }
@@ -122,137 +122,503 @@
 </style>
 
 <div style="min-height: 100vh;">
-    <div class="container">
+    <input type="number" id="readonly-price-value" readonly disabled class="d-none" value="@Model.Order.ORDER_PRICE" />
+    <input type="number" id="readonly-upgrade-value" readonly disabled class="d-none" value="@Model.Order.UPGRADE_PACKAGE_ADJUSTMENT" />
+    <input type="number" id="readonly-min-mandatory-month-value" readonly disabled class="d-none" value="@ViewBag.mandatoryMinimumMonths" />
+
+    <div class="container" style="margin-top: 3rem;">
+        <div>
+            <h2 style="font-size: 26px; font-weight: 600;">Your Order Summary</h2>
+        </div>
         <div class="order-details-card">
-            <div class="row">
+            <form action="/Payment/CreateBusinessCheckoutSession" method="post" id="final-payment-form">
+                <div class="row">
 
-                <div class="col-md-8">
-                    <div style="padding:20px;">
-                        <div class="order-heading">
-                            @Resource.Order #@Model.Order.ORDER_NO
-                        </div>
-                        <div style="padding-top: 8px">
-                            <p>
-                                @DateTimeUtility.Now().ToString("dd-MM-yyyy") @*<span style="padding-left: 8px;">Order #@Model.Order.ORDER_NO</span>*@
-                            </p>
+                    <div class="col-md-8">
+                        <div style="padding:20px;">
+                            <div class="order-heading">
+                                @Resource.Order #@Model.Order.ORDER_NO
+                            </div>
+                            <div>
+                                <p>
+                                    @DateTimeUtility.Now().ToString("dd-MM-yyyy") @*<span style="padding-left: 8px;">Order #@Model.Order.ORDER_NO</span>*@
+                                </p>
 
-                            <p style="padding-top: 0px;">
-                                <div class="row">
-                                    <div class="col-md-12">
-                                        <table width="100%" class="primary-order-details-table">
-                                            <thead>
-                                                <tr>
-                                                    <td width="80%">
-                                                        <span style="font-weight: 500">@Resource.Package_Details</span><br />
-                                                        <span style="color:crimson; font-size:smaller;">*Package will be activated ONLY on the current Company</span>
-                                                    </td>
+                                <p style="padding-top: 0px;">
+                                    <div class="row">
+                                        <div class="col-md-12">
+                                            <table width="100%" class="primary-order-details-table">
+                                                <thead>
+                                                    <tr>
+                                                        <td width="60%">
+                                                            <span style="font-weight: 500">@Resource.Package_Details</span><br />
+                                                            @*<span style="color:crimson; font-size:smaller;">*Package will be activated ONLY on the current Company</span>*@
+                                                        </td>
+                                                        <td class="text-center" width="20%">
+                                                            <span style="font-weight: 500">Duration</span>
+                                                        </td>
+                                                        <td class="text-right">
+                                                            <span style="font-weight: 500">@Resource.Price</span>
+                                                            @if (Model.Order.IS_MONTHLY == "Y")
+                                                            {
+                                                                <span style="font-size:smaller"> (per month)</span>
+                                                            }
+                                                            else
+                                                            {
+                                                                <span style="font-size:smaller"> (per year)</span>
+                                                            }
 
-                                                    <td class="text-right">
-                                                        <span style="font-weight: 500">@Resource.Price</span>
-                                                    </td>
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                <tr>
-                                                    <td width="80%">
-                                                        <span>@Model.Order.PLAN_NAME</span><br />
-                                                        <span style="color:grey; font-size: smaller;">
-                                                            @Model.Order.PLAN_DESCRIPTION<br />
-                                                            @((Model.Order.CALENDAR_AVAILABLE == "-1")? "Unilimited": Model.Order.CALENDAR_AVAILABLE) x Calendars<br />
-                                                            @((Model.Order.SESSION_MONTH_COMPANY == "-1")? "Unilimited": Model.Order.SESSION_MONTH_COMPANY) x Sessions per Month<br />
-                                                            @((Model.Order.BOOKING_SESSION_COMPANY == "-1")? "Unilimited": Model.Order.BOOKING_SESSION_COMPANY) x Bookings per Session
-                                                        </span>
-                                                    </td>
-                                                    <td class="text-right" style="vertical-align:top;">
-                                                        <span><b>$@Model.Order.ORDER_PRICE.ToString("n2") HKD</b></span>
-                                                    </td>
-                                                </tr>
-                                            </tbody>
-                                        </table>
+                                                        </td>
+                                                    </tr>
+
+                                                    <style>
+                                                        .math-action-controller {
+                                                            display: flex;
+                                                            width: 96%;
+                                                            min-width: 100px;
+                                                            max-width: 120px;
+                                                            justify-content: space-between;
+                                                            margin: auto;
+                                                            text-align: center;
+                                                            border: 2px solid lightgrey;
+                                                            border-radius: 50px;
+                                                        }
+
+                                                            .math-action-controller input {
+                                                                border: none;
+                                                                outline: none;
+                                                                text-align: center;
+                                                                margin: auto 4px;
+                                                            }
+
+                                                        .math-action-btns-1 {
+                                                            border-radius: 50px;
+                                                            background: white;
+                                                            border: none;
+                                                            margin: 4px;
+                                                            padding: 6px 11px;
+                                                            margin-right: 0px;
+                                                            color: black;
+                                                        }
+
+                                                        .math-action-btns-2 {
+                                                            border-radius: 50px;
+                                                            background: white;
+                                                            border: none;
+                                                            margin: 4px;
+                                                            padding: 6px 11px;
+                                                            margin-left: 0px;
+                                                            color: black;
+                                                        }
+
+                                                            .math-action-btns-2:hover {
+                                                                color: white;
+                                                            }
+
+                                                        .math-action-btns-1:hover {
+                                                            color: white;
+                                                        }
+
+                                                        .gateway-container {
+                                                            border-radius: 10px;
+                                                            padding: 12px 20px;
+                                                            cursor: pointer;
+                                                            transition: all 0.2s ease-in-out;
+                                                        }
+
+                                                        input[name=PAYMENT_TYPE]:checked + .gateway-container {
+                                                            /*background: #ed4c78;*/
+                                                            color: white;
+                                                            font-weight: 600;
+                                                            border: 1px solid #3c923c;
+                                                            /*border: 1px solid #8a8a8a;*/
+                                                            transition: all 0.2s ease-in-out;
+                                                        }
+
+                                                            input[name=PAYMENT_TYPE]:checked + .gateway-container:before {
+                                                                color: green;
+                                                                content: "\f058";
+                                                                font: normal normal normal 16px / 1 'FontAwesome';
+                                                                font-weight: 900;
+                                                                position: absolute;
+                                                                background: white;
+                                                                border-radius: 50px;
+                                                                margin-top: -10px;
+                                                                margin-left: -17px;
+                                                            }
+
+                                                        .pack {
+                                                            cursor: pointer;
+                                                        }
+
+                                                        .description {
+                                                            display: none;
+                                                        }
+
+                                                        .float {
+                                                            position: absolute;
+                                                            background: #ffffff;
+                                                            border-radius: 4px;
+                                                            box-shadow: 0px 0px 4px 2px #ddd;
+                                                            padding: 10px;
+                                                            font-size: 14px;
+                                                            width: 238px;
+                                                            display: block !important;
+                                                        }
+                                                    </style>
+                                                </thead>
+                                                <tbody>
+                                                    <tr>
+                                                        <td width="60%">
+                                                            <span>@Model.Order.PLAN_NAME</span><br />
+                                                            <span style="color:grey; font-size: smaller;">
+                                                                @Model.Order.PLAN_DESCRIPTION<br />
+                                                                @((Model.Order.CALENDAR_AVAILABLE == "-1")? "Unilimited": Model.Order.CALENDAR_AVAILABLE) x Calendars<br />
+                                                                @((Model.Order.SESSION_MONTH_COMPANY == "-1")? "Unilimited": Model.Order.SESSION_MONTH_COMPANY) x Sessions per Month<br />
+                                                                @((Model.Order.BOOKING_SESSION_COMPANY == "-1")? "Unilimited": Model.Order.BOOKING_SESSION_COMPANY) x Bookings per Session
+                                                            </span>
+                                                        </td>
+                                                        <td width="20%" class="text-center" style="vertical-align: bottom;">
+                                                            @if (Model.Order.IS_MONTHLY == "Y")
+                                                            {
+                                                                <div class="math-action-controller">
+                                                                    <div>
+                                                                        <button class="btn btn-primary math-action-btns math-action-btns-1" type="button" data-action="MINUS"><i class="fa fa-minus" aria-hidden="true"></i></button>
+                                                                    </div>
+
+                                                                    @Html.TextBoxFor(x => x.Order.VALIDITY_MONTHS, new { @class = "form-control quantity-input", @readonly = "true", @required = "true", @min = "1", @style = "padding:0px;" })
+                                                                    <div>
+                                                                        <button class="btn btn-primary math-action-btns math-action-btns-2" type="button" data-action="ADD"><i class="fa fa-plus" aria-hidden="true"></i></button>
+                                                                    </div>
+                                                                </div>
+                                                            }
+                                                            else
+                                                            {
+                                                                <div> 1 year </div>
+                                                            }
+
+
+                                                        </td>
+                                                        <td class="text-right" style="vertical-align:bottom;">
+                                                            <span>$@Model.Order.ORDER_PRICE.ToString("n2") HKD</span>
+                                                        </td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td colspan="2">
+                                                            <b>Package Total:</b>
+                                                        </td>
+                                                        <td align="right">
+                                                            <b>$<span class="common-price-value">@Model.Order.ORDER_PRICE.ToString("n2")</span> HKD</b>
+                                                        </td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
+
                                     </div>
 
-                                </div>
+                                </p>
 
-                            </p>
+                                @*<p style="padding-top: 8px;">
+                                        <div class="order-heading" style="margin-bottom: 12px;">
+                                            @Resource.Payment_method
+                                        </div>
+                                        <input type="radio" checked readonly /> <span class="checkmark"></span><span style="padding-left: 40px; font-weight: 500;">Stripe</span>
+                                    </p>*@
+                                <p style="padding-top: 8px;">
+                                    <div class="order-heading" style="margin-bottom: 12px;">
+                                        @Resource.Payment_method
+                                    </div>
+                                    <label for="Stripe">
+                                        <input type="radio" id="Stripe" name="PAYMENT_TYPE" value="STRIPE" checked>
+                                        <div class="gateway-container" style="width: 120px;">
+                                            <img src="~/assets/img/stripe-gateway.png" style="width: 100%; height:30px;" />
+                                        </div>
+                                    </label>
+                                    <label for="PayPal" style="margin-right: 8px;">
+                                        <input type="radio" id="PayPal" name="PAYMENT_TYPE" value="PAYPAL">
+                                        <div class="gateway-container" style="width: 160px;">
+                                            <img src="~/assets/img/paypal-gateway.png" style="width: 100%; height:30px;" />
+                                        </div>
+                                    </label>
+                                </p>
+                                @if (TempData["WarningMessage"] != null)
+                                {
+                                    <p>@TempData["WarningMessage"] </p>
+                                }
 
-                            <p style="padding-top: 8px;">
-                                <div class="order-heading" style="margin-bottom: 12px;">
-                                    @Resource.Payment_method
-                                </div>
-                                <input type="radio" checked readonly /> <span class="checkmark"></span><span style="padding-left: 40px; font-weight: 500;">Stripe</span>
-                            </p>
+
+                            </div>
+
                         </div>
 
                     </div>
+                    <div class="col-md-4 custom-col">
+                        <div style="padding:20px;">
+                            <div class="order-heading">@Resource.Payment_Details</div>
+                            <div style="padding-top: 16px;">
+                                <table width="100%" class="payment-details-table">
+                                    <tr style="border-bottom:1px solid lightgrey;">
+                                        <td width="60%" style="height:116px">
+                                            @Resource.Package_Details<br />
+                                            <div style="font-size: smaller; font-weight:bold;">
+                                                Valid for
+                                                <span class="display-duration">1</span>
+                                                @if (Model.Order.IS_MONTHLY == "Y")
+                                                {
+                                                    <span>month(s)</span>
+                                                }
+                                                else
+                                                {
+                                                    <span>year</span>
+                                                }
 
-                </div>
-                <div class="col-md-4 custom-col">
-                    <div style="padding:20px;">
-                        <div class="order-heading">@Resource.Payment_Details</div>
-                        <div style="padding-top: 16px;">
-                            <table width="100%" class="payment-details-table">
-                                <tr style="border-bottom:1px solid lightgrey;">
-                                    <td width="60%" style="height:116px">
-                                        @Resource.Package_Details<br />
-                                        <span style="font-size:smaller">
-                                            @Model.Order.PLAN_NAME<br />
-                                            @((Model.Order.CALENDAR_AVAILABLE == "-1")? "Unilimited": Model.Order.CALENDAR_AVAILABLE) x Calendars<br />
-                                            @((Model.Order.SESSION_MONTH_COMPANY == "-1")? "Unilimited": Model.Order.SESSION_MONTH_COMPANY) x Sessions per Month<br />
-                                            @((Model.Order.BOOKING_SESSION_COMPANY == "-1")? "Unilimited": Model.Order.BOOKING_SESSION_COMPANY) x Bookings per Session
-                                        </span>
-                                    </td>
-                                    <td class="text-right">
-                                        $@Model.Order.ORDER_PRICE.ToString("n2") HKD
-                                    </td>
-                                </tr>
-                            </table>
-                            <table class="total-table" width="100%">
-                                <tr>
-                                    <td width="60%">
-                                        @Resource.Sub_Total:
-                                    </td>
-                                    <td class="text-right">
-                                        $@Model.Order.ORDER_PRICE.ToString("n2") HKD
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td width="60%" class="pt-0">
-                                        Transaction Fee (@Model.Order.TRANSACTION_FEE%):
-                                    </td>
-                                    <td class="text-right pt-0">
-                                        $@(Convert.ToDouble((Model.Order.ORDER_PRICE * Model.Order.TRANSACTION_FEE)/100).ToString("n2")) HKD
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td width="60%">
-                                        <b>@Resource.Grand_Total:</b>
-                                    </td>
-                                    <td class="text-right">
-                                        <b>$@((Model.Order.ORDER_PRICE+ Convert.ToDouble((Model.Order.ORDER_PRICE * Model.Order.TRANSACTION_FEE) / 100)).ToString("n2")) HKD</b>
-                                    </td>
-                                </tr>
-                            </table>
-                            <br />
-                            <form action="/Payment/CreateBusinessCheckoutSession" method="post">
+                                            </div>
+                                            <span style="font-size:smaller">
+                                                @Model.Order.PLAN_NAME<br />
+                                                @((Model.Order.CALENDAR_AVAILABLE == "-1")? "Unilimited": Model.Order.CALENDAR_AVAILABLE) x Calendars<br />
+                                                @((Model.Order.SESSION_MONTH_COMPANY == "-1")? "Unilimited": Model.Order.SESSION_MONTH_COMPANY) x Sessions per Month<br />
+                                                @((Model.Order.BOOKING_SESSION_COMPANY == "-1")? "Unilimited": Model.Order.BOOKING_SESSION_COMPANY) x Bookings per Session
+                                            </span>
+                                        </td>
+                                        <td class="text-right">
+                                            $<span class="common-price-value">@Model.Order.ORDER_PRICE.ToString("n2")</span> HKD
+                                        </td>
+                                    </tr>
+                                </table>
+                                <table class="total-table" width="100%">
+                                    <tr>
+                                        <td width="60%">
+                                            @Resource.Sub_Total:
+                                        </td>
+                                        <td class="text-right">
+                                            $<span class="common-price-value">@Model.Order.ORDER_PRICE.ToString("n2")</span> HKD
+                                        </td>
+                                    </tr>
+                                    @if (Model.Order.UPGRADE_PACKAGE_ADJUSTMENT > 0)
+                                    {
+                                        <tr>
+                                            <td width="60%" class="pt-0" style="position:relative;">
+                                                <div class="pack">Current package balance : <i class="fa fa-caret-down" aria-hidden="true"></i> </div>
+                                                <div class="description">
+                                                    This amount is calculated on the basis of no. of days remaining in your current package.
+                                                </div>
+                                            </td>
+                                            <td class="text-right text-danger">
+                                                (-) $@Model.Order.UPGRADE_PACKAGE_ADJUSTMENT.ToString("n2") HKD
+                                            </td>
+                                        </tr>
+                                    }
+
+                                    <tr>
+                                        <td width="60%">
+                                            <b>@Resource.Grand_Total:</b>
+                                        </td>
+                                        <td class="text-right">
+                                            <b>$<span class="grand-price-value">@(((Model.Order.ORDER_PRICE - Model.Order.UPGRADE_PACKAGE_ADJUSTMENT < 0 )? 0: Model.Order.ORDER_PRICE - Model.Order.UPGRADE_PACKAGE_ADJUSTMENT).ToString("n2"))</span> HKD</b>
+                                        </td>
+                                    </tr>
+                                </table>
+                                <br />
+                                @*<form action="/Payment/CreateBusinessCheckoutSession" method="post" id="final-payment-form">
+                                        <input name="PACKAGE_ID" style="display:none;" readonly value="@Model.Order.PACKAGE_ID" />
+                                        <input name="ORDER_NO" style="display:none;" readonly value="@Model.Order.ORDER_NO" />
+                                        <input name="COMPANY_ID" style="display:none;" readonly value="@Model.Order.COMPANY_ID" />
+                                        <input name="IS_MONTHLY" style="display:none;" readonly value="@Model.Order.IS_MONTHLY" />
+                                        <input name="VALIDITY_MONTHS" style="display:none;" readonly value="@Model.Order.VALIDITY_MONTHS" />
+                                        <button type="submit" class="btn btn-primary" style="width: 100%;">Proceed to pay <i class="bi bi-lock-fill"></i></button>
+                                    </form>*@
+
+
                                 <input name="PACKAGE_ID" style="display:none;" readonly value="@Model.Order.PACKAGE_ID" />
                                 <input name="ORDER_NO" style="display:none;" readonly value="@Model.Order.ORDER_NO" />
                                 <input name="COMPANY_ID" style="display:none;" readonly value="@Model.Order.COMPANY_ID" />
                                 <input name="IS_MONTHLY" style="display:none;" readonly value="@Model.Order.IS_MONTHLY" />
-                                <button type="submit" class="btn btn-primary" style="width: 100%;">Proceed to pay <i class="bi bi-lock-fill"></i></button>
-                            </form>
+                                <input name="VALIDITY_MONTHS" style="display:none;" readonly value="@Model.Order.VALIDITY_MONTHS" />
+                                <button type="submit" class="btn btn-primary" style="width: 100%;">Pay through <span style="text-transform:capitalize;" class="payment-method-display">Stripe</span> <i class="bi bi-lock-fill"></i></button>
+
+                                <div class="text-center" style="display:flex; align-items:center; justify-content:center; margin: 24px auto;">
+                                    <img src="~/assets/img/stripe-gateway.png" style="width: auto; height: 24px; filter: grayscale(0.9)" />
+                                    <img src="~/assets/img/paypal-gateway.png" style="width: auto; height: 24px; filter: grayscale(0.9); margin-left: 16px;" />
+                                    <img src="~/assets/img/visa-png-payment.png" style="width: auto; height: 24px; filter: grayscale(0.9); margin-left: 16px;" />
+                                </div>
+
+                            </div>
 
                         </div>
 
                     </div>
 
                 </div>
-            </div>
+            </form>
         </div>
 
     </div>
 
 </div>
 <script>
-    $("#nav-company-package").addClass("active")
+
+
+    $(document).ready(function () {
+
+        $("#nav-company-package").addClass("active");
+
+        $(".math-action-btns").on("click", function () {
+            debugger;
+            let value = parseFloat($("#Order_VALIDITY_MONTHS").val());
+            let action = $(this).attr("data-action");
+            let price = parseFloat($("#readonly-price-value").val());
+            let upgradeValue = parseFloat($("#readonly-upgrade-value").val());
+            let mandatoryMinimumMonths = parseInt($("#readonly-min-mandatory-month-value").val());
+
+            if (upgradeValue < 0)
+                upgradeValue = 0;
+
+            if (value <= 0) {
+                value = 1;
+            } else {
+                if (action == "ADD") {
+                    value++;
+                } else {
+                    if (value > 1) {
+                        if (value > mandatoryMinimumMonths) {
+                            value--;
+                        } else {
+                            swal({
+                                icon: "warning",
+                                title: "Action not allowed",
+                                text: "You have to purchase subscription for atleast " + mandatoryMinimumMonths + " months."
+                            });
+                        }
+                    }
+
+                }
+            }
+
+            showLoader();
+
+            setTimeout(function () {
+                $("#Order_VALIDITY_MONTHS").val(value);
+                $("input[name=VALIDITY_MONTHS]").val(value);
+                $("#Order_VALIDITY_MONTHS").trigger("change");
+                hideLoader();
+            }, 1000)
+
+        });
+
+        $("input[name=PAYMENT_TYPE]").on("click", function () {
+            $(".payment-method-display").text($("input[name=PAYMENT_TYPE]:checked").val().toLowerCase())
+        })
+
+        $("#Order_VALIDITY_MONTHS").on("change paste keypress", function () {
+            calculateTotalValue();
+        });
+
+        calculateTotalValue();
+
+        function calculateTotalValue() {
+            let value = parseFloat($("#Order_VALIDITY_MONTHS").val());
+            let price = parseFloat($("#readonly-price-value").val());
+            let upgradeValue = parseFloat($("#readonly-upgrade-value").val());
+
+            $("input[name=VALIDITY_MONTHS]").val(value);
+            $(".display-duration").text(value);
+
+            let priceBeforeAdjustment = (parseFloat(price) * parseFloat(value));
+            let finalPrice = (parseFloat(price) * parseFloat(value)) - upgradeValue;
+
+            if (finalPrice < 0)
+                finalPrice = 0
+
+            $(".grand-price-value").text(parseFloat(finalPrice).toFixed(2));
+            $(".common-price-value").text(parseFloat(priceBeforeAdjustment).toFixed(2));
+        }
+
+        $("#final-payment-form").on("submit", function (evnt) {
+            showLoader();
+            debugger;
+            evnt.preventDefault();
+
+            let value = parseFloat($("#Order_VALIDITY_MONTHS").val());
+            let price = parseFloat($("#readonly-price-value").val());
+            let upgradeValue = parseFloat($("#readonly-upgrade-value").val());
+            let mandatoryMinimumMonths = parseInt($("#readonly-min-mandatory-month-value").val());
+
+            if (parseInt($("#Order_VALIDITY_MONTHS").val()) < mandatoryMinimumMonths || parseInt($("input[name=VALIDITY_MONTHS]").val()) < mandatoryMinimumMonths) {
+                $("#Order_VALIDITY_MONTHS").val(mandatoryMinimumMonths);
+                $("input[name=VALIDITY_MONTHS]").val(mandatoryMinimumMonths);
+                $("#Order_VALIDITY_MONTHS").trigger("change");
+
+                swal({
+                    icon: "info",
+                    title: "Alert",
+                    text: "You have to purchase this subscription for atleast " + mandatoryMinimumMonths + " months. Are you sure to proceed?",
+                    buttons: {
+                        confirm: "Yes, proceed",
+                        cancel: "No"
+                    }
+                }).then((res) => {
+                    if (!res) {
+                        hideLoader();
+                        return;
+                    } else {
+                        if (upgradeValue > (price * value)) {
+                            hideLoader();
+                            swal({
+                                icon: 'warning',
+                                title: "Alert",
+                                text: `You can still add more months to your subscription or you will loose ${parseFloat(upgradeValue - (price * value)).toFixed(2)} HKD. Do you still wish to continue?`,
+                                buttons: {
+                                    confirm: "Yes, Continue",
+                                    cancel: "No!"
+                                }
+                            }).then(function (check) {
+                                if (check) {
+                                    $('#final-payment-form').off('submit').submit();
+                                }
+                            })
+                        } else {
+                            $('#final-payment-form').off('submit').submit();
+                        }
+                    }
+                });
+
+                return;
+            } else {
+                if (upgradeValue > (price * value)) {
+                    hideLoader();
+                    swal({
+                        icon: 'warning',
+                        title: "Alert",
+                        text: `You can still add more months to your subscription or you will loose ${parseFloat(upgradeValue - (price * value)).toFixed(2)} HKD. Do you still wish to continue?`,
+                        buttons: {
+                            confirm: "Yes, Continue",
+                            cancel: "No!"
+                        }
+                    }).then(function (check) {
+                        if (check) {
+                            $('#final-payment-form').off('submit').submit();
+                        }
+                    })
+                } else {
+                    $('#final-payment-form').off('submit').submit();
+                }
+            }
+
+            
+
+
+
+        })
+
+        $(".pack").click(function () {
+            $(".description").toggleClass("float");
+        });
+
+
+    })
+
+
+
 </script>
 

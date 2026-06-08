@@ -12,6 +12,33 @@ $(document).on("change", "#CALENDAR_COMMON_CATEGORY_ID", function () {
     bindCalendarSubCategoryData($("#CALENDAR_COMMON_CATEGORY_ID option:selected").val())
 });
 
+
+//$(document).on("change", "#CALENDAR_PHOTO_PATH", function () {
+//    readURL(this);
+//})
+
+
+function readURL(input) {
+    if (input.files && input.files[0]) {
+        var reader = new FileReader();
+        reader.onload = function (e) {
+            $('#imagePreview').css('background-image', 'url(' + e.target.result + ')');
+            $('#imagePreview').hide();
+            $('#imagePreview').fadeIn(650);
+        }
+        reader.readAsDataURL(input.files[0]);
+        $("#CalanderPhotoPath").hide();
+        $("#imagePreview").addClass("imagePreview");
+        $("#imagePreview").removeClass("hideClass");
+    }
+}
+
+
+
+
+
+
+
 $(document).ready(function () {
 
     readyPage();
@@ -36,11 +63,15 @@ $(document).ready(function () {
         format: "hh:mm A"
     });
 
+    $("#CALENDAR_PHOTO_PATH").change(function () {
+        readURL(this);
+    });
+
     $("#basic-calendar-form").on("submit", function (evt) {
-        
+
         let requireTabs = $("#REQUIRED_CALENDAR_VIEWS").val();
         let defaultTab = $("#DEFAULT_CALENDAR_VIEW option:selected").val();
-       
+
         if (requireTabs.find(x => x == defaultTab) == null) {
             swal({
                 icon: "warning",
@@ -54,7 +85,7 @@ $(document).ready(function () {
                 if (check) {
                     requireTabs.push(defaultTab);
                     $("#REQUIRED_CALENDAR_VIEWS").val(requireTabs);
-                    
+
                     $("#basic-calendar-form").submit();
                     $("#createCalendarButton").prop("disabled", true)
                 } else {
@@ -81,8 +112,7 @@ function readyPage() {
         $("#content").hide();
         $("#content-2").show();
         $("#CALENDAR_SUB_CATEGORY_ID").attr("disabled", false);
-        setCurrentCalendarData();
-
+        setCurrentCalendarData();       
         $("#btn2").attr("onclick", "renderPage(2)");
 
         var obj = { 'create': true, 'placeholder': 'Add tags...', maxItems: 15 };
@@ -107,13 +137,41 @@ function readyPage() {
 
 }
 
-function setCurrentCalendarData() {
+function setSelectedCategoryDisplay(id) {
+    $(".selected-category-display").addClass("d-none");
+    $(".selected-category-display[data-category-display-id=" + id + "]").removeClass("d-none");
+    
+}
 
+function setCalendarSubCategory(id, type) {
+    let ConfigData = JSON.parse(getCalendarSetupMatrix());
+    let CalendarData = getSingleCalendar(localStorage.getItem("CALENDAR_CODE"));
+    let CurrentStep = 2;
+    
+    let ConfigStep = ConfigData["Type" + id]["Step" + CurrentStep];
+
+    let binderString = `<div class="chose-inner">
+                        <div class="one">
+                            <img src="${ConfigStep.Steps["Step" + type].Image}" onerror="this.src='../assets/svg/logos/favicon.png'" />
+                        </div>
+                        <div class="two">
+                            <p>${ConfigStep.Steps["Step" + type].Text}</p>
+                        </div>
+                    </div>`;
+
+    $(".selected-category-display[data-category-display-id=" + id + "] .choose").empty();
+    $(".selected-category-display[data-category-display-id=" + id + "] .choose").append(binderString);
+   
+}
+
+function setCurrentCalendarData() {
     var data = getSingleCalendar($("#calendarCodeInput").val());
 
-  
+
     if (data.Status == "true" || data.Status == true) {
 
+        setSelectedCategoryDisplay(data.Data.CALENDAR_CATEGORY_ID);
+        setCalendarSubCategory(data.Data.CALENDAR_CATEGORY_ID, data.Data.CALENDAR_TYPE)
         $("#COUNTRY_ID").val(data.Data.COUNTRY_ID);
         $("#COUNTRY_ID option[value=" + data.Data.COUNTRY_ID + "]").attr("selected", true);
         bindCityData(data.Data.COUNTRY_ID);
@@ -132,11 +190,11 @@ function setCurrentCalendarData() {
         $("#CALENDAR_SUB_CATEGORY_ID").val(data.Data.CALENDAR_SUB_CATEGORY_ID);
         //$("#CALENDAR_SUB_CATEGORY_ID option[value=" + data.Data.CALENDAR_SUB_CATEGORY_ID + "]").attr("selected", true);
 
-       
 
-       
 
-       
+
+
+
         if (data.Data.TAGS != null && data.Data.TAGS != "" && data.Data.TAGS != "null") {
 
             if (data.Data.TAGS.includes(",")) {
@@ -159,8 +217,8 @@ function setCurrentCalendarData() {
         if (data.Data.ALLOW_OVERLAP != null && data.Data.ALLOW_OVERLAP != "") {
             $("#ALLOW_OVERLAP[value=" + data.Data.ALLOW_OVERLAP + "]").prop("checked", true);
         }
-       
-        $("#DEFAULT_CALENDAR_VIEW").val(data.Data.DEFAULT_CALENDAR_VIEW);  
+
+        $("#DEFAULT_CALENDAR_VIEW").val(data.Data.DEFAULT_CALENDAR_VIEW);
         $("#REQUIRED_CALENDAR_VIEWS").val(((data.Data.REQUIRED_CALENDAR_VIEWS.includes(',')) ? data.Data.REQUIRED_CALENDAR_VIEWS.split(',') : data.Data.REQUIRED_CALENDAR_VIEWS));
 
 
@@ -174,9 +232,10 @@ function renderForm(CategoryId) {
     $("#CALENDAR_CATEGORY_ID").val(CategoryId);
     //$("#CALENDAR_CATEGORY_ID option[value=" + CategoryId + "]").attr("selected", true);
     /*$("#CALENDAR_CATEGORY_ID").attr("disabled", true);*/
-
+    setSelectedCategoryDisplay(CategoryId);
     $("#content").hide();
     $("#content-2").show();
+    
 }
 
 function closeSchedularModal() {
@@ -245,7 +304,7 @@ function renderCategory() {
 }
 
 function checkRegistrationStep() {
-    var data = getCompanyWebsite().Data;
+    var data = getCompanyWebsite(localStorage.getItem("COMPANY_CODE")).Data;
 
     if (data.COMPANY_PROFILE_STATUS == "N") {
         lockCalendarSetup();
@@ -272,53 +331,85 @@ function setCalendarCommonCategory() {
 
 function setCountryData() {
     var data = getCountryMaster();
-
-    console.log(data);
-
     $("#COUNTRY_ID").empty();
     $("#COUNTRY_ID").append(`<option value="-1" selected disabled>Select a Country</option>`);
-
+    var defaultValue = 0;
     if (data.Status == "true" || data.Status == true) {
         for (var i = 0; i < data.Data.length; i++) {
 
+            if (data.Data[i].Is_default_co == "Y") {
+                defaultValue = data.Data[i].Id;
+            }
+
             $("#COUNTRY_ID").append(`<option value="${data.Data[i].Id}">${data.Data[i].COUNTRY_NAME}</option>`);
         }
+
+        if (defaultValue > 0) {
+
+            $("#COUNTRY_ID").val(defaultValue);
+            bindCityData(defaultValue);
+        }
+
     }
 }
 
 function bindCityData(countryId) {
     var data = getCityMaster(countryId);
 
-    console.log(data);
+    console.log(data, "bindCityData");
 
     $("#CITY_ID").empty();
     $("#CITY_ID").append(`<option value="-1" selected disabled>Select a City</option>`);
-
+    var defaultValue = 0;
     if (data.Status == "true" || data.Status == true) {
         for (var i = 0; i < data.Data.length; i++) {
+
+            //
+            if (data.Data[i].Is_default_city == "Y") {
+                defaultValue = data.Data[i].Id;
+            }
+
+
             $("#CITY_ID").append(`<option value="${data.Data[i].Id}">${data.Data[i].CITY_NAME}</option>`);
         }
+
+        if (defaultValue > 0) {
+            $("#CITY_ID").val(defaultValue);
+            bindDistrictData(defaultValue);
+        }
+
     }
 }
 
 function bindDistrictData(cityId) {
     var data = getDistrictMaster(cityId);
 
-    console.log(data);
+    console.log(data, "bindDistrictData");
 
     $("#DISTRICT_ID").empty();
     $("#DISTRICT_ID").append(`<option value="-1" selected disabled>Select a District</option>`);
-
+    var defaultValue = 0;
     if (data.Status == "true" || data.Status == true) {
         for (var i = 0; i < data.Data.length; i++) {
+
+            //Is_default_dist
+            if (data.Data[i].Is_default_dist == "Y") {
+                defaultValue = data.Data[i].Id;
+            }
+
             $("#DISTRICT_ID").append(`<option value="${data.Data[i].Id}">${data.Data[i].DISTRICT_NAME}</option>`);
+        }
+
+        if (defaultValue > 0) {
+            $("#DISTRICT_ID").val(defaultValue);
+
         }
     }
 }
 
 function bindCalendarSubCategoryData(id) {
     var data = getCalendarSubCategory(id);
-    console.log(data.Data,"datasubcategory");
+    console.log(data.Data, "datasubcategory");
 
     if (data.Data != null) {
         var dynamic_Class = "js_select_" + uuidv4();
@@ -347,7 +438,7 @@ function bindCalendarSubCategoryData(id) {
         HSCore.components.HSTomSelect.init("." + dynamic_Class);
     }
 
-    
+
 
 }
 
@@ -355,9 +446,9 @@ function bindCalendarSubCategoryData(id) {
 function SetbindCalendarSubCategoryData(id, CALENDAR_SUB_CATEGORY_ID) {
     var data = getCalendarSubCategory(id);
     console.log(data.Data, "SetbindCalendarSubCategoryDatadatasubcategory");
-   
+
     var valuesArray = CALENDAR_SUB_CATEGORY_ID.split(',');
-   
+
     if (data.Data != null) {
         var dynamic_Class = "js_select_" + uuidv4();
         $("#Su_category").empty();
@@ -369,7 +460,7 @@ function SetbindCalendarSubCategoryData(id, CALENDAR_SUB_CATEGORY_ID) {
 
         if (data.Status == "true" || data.Status == true) {
             for (var i = 0; i < data.Data.length; i++) {
-                
+
                 var exists = CALENDAR_SUB_CATEGORY_ID.includes(data.Data[i].Id);
                 if (exists) {
                     $("#CALENDAR_SUB_CATEGORY").append(`<option value="${data.Data[i].Id}" Selected>${data.Data[i].CALENDAR_SUB_CATEGORY_NAME}</option>`);
@@ -377,7 +468,7 @@ function SetbindCalendarSubCategoryData(id, CALENDAR_SUB_CATEGORY_ID) {
                     $("#CALENDAR_SUB_CATEGORY").append(`<option value="${data.Data[i].Id}">${data.Data[i].CALENDAR_SUB_CATEGORY_NAME}</option>`);
                 }
 
-                
+
             }
         }
         HSCore.components.HSTomSelect.init("." + dynamic_Class);
