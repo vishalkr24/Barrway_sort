@@ -1,0 +1,39 @@
+﻿
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+
+<html>
+<head>
+    <meta name="viewport" content="width=device-width" />
+    <title>@Resource.Payment @Resource.Failed</title>
+    <link rel="stylesheet" href="/assets/css/vendor.min.css">
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/css/bootstrap.min.css">
+    <link rel="stylesheet" type="text/css" href="~/assets/marketplace/css/style.css">
+    <link rel="stylesheet" href="~/assets/marketplace/owl/owl.carousel.min.css">
+    <link rel="stylesheet" href="~/assets/marketplace/owl/owl.theme.default.min.css">
+
+    <link rel="stylesheet" type="text/css" href="~/assets/marketplace/css/media.css">
+    <script src="~/assets/marketplace/owl/jquery.min.js"></script>
+</head>
+<body>
+    <input value="@ViewBag.PaymentId" readonly style="display:none;" id="read-payment-id" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/sweetalert/2.1.2/sweetalert.min.js" integrity="sha512-AA1Bzp5Q0K1KanKKmvN/4d3IRKVlv9PYgwFPvm32nPO6QS8yH1HO7LbgB1pgiOxPtfeg5zEn2ba64MUcqJx6CA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <script>
+        $(document).ready(function () {
+            swal({
+                icon: "error",
+                title: "@Resource.Payment @Resource.Failed!",
+                text: "@Resource.Your_payment_was_Failed!",
+                buttons: {
+                    confirm: "@Resource.Okay"
+                }
+            }).then(function () {
+                window.location.href = "/Marketplace/Index";
+            })
+        });
+    </script>
+</body>
+</html>

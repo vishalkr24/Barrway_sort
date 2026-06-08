@@ -381,7 +381,7 @@
                     showElementById("nav-register-form-master-parent");
                 }
 
-
+                debugger;
                 $(".lbl-company-name").text(localStorage.getItem("COMPANY_NAME_ENGLISH"));
                 $(".lbl-calendar-name").text($("#ddlMasterCalendar option:selected").text());
 
@@ -425,9 +425,32 @@
     };
 
     $scope.getCalendarDetails = function (id) {
+        
         adminService.postAsync('/MarketPlace/GetCalendarDetails/' + id, {}).then(function (res) {
             if (res.data.Status) {
                 $scope.calendarMaster = res.data.Data;
+
+                if (window.location.href.includes('calendar/index')) {
+                    if ($scope.calendarMaster.CALENDAR_TYPE == 'null' || $scope.calendarMaster.CALENDAR_TYPE == null) {
+                        swal({
+                            icon: "warning",
+                            title: "Alert",
+                            text: "Calendar setup is not completed.",
+                            buttons: {
+                                confirm: "Setup now!",
+                                cancel: "Setup later"
+                            }
+                        }).then((res) => {
+                            if (res) {
+                                window.location.href = `/BusinessAdmin/SetupCalendarEvent?CompanyId=${localStorage.getItem("COMPANY_ID")}&CalendarCode=${id}&Step=2`
+                            } else {
+                                window.location.href = `/BusinessAdmin/Dashboard`;
+                            }
+                        })
+                    }
+                }
+                
+
             } else {
                 alert('Please choose/create a calendar');
             }

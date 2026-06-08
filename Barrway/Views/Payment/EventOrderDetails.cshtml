@@ -120,108 +120,146 @@
                 font-size: 13px;
             }
     }
+    .pay_check input {
+        position: static;
+        opacity: 1;
+        height: auto;
+        width: auto;
+    }
+
 </style>
 
 <div style="min-height: 100vh;">
     <br /><br />
     <div class="container">
         <div class="order-details-card">
-            <div class="row">
+            <form action="/Payment/EventCheckoutSession" method="post">
+                <div class="row">
 
-                <div class="col-md-8">
-                    <div style="padding:20px;">
-                        <div class="order-heading">
-                            @Resource.Order #@Model.Order.ORDER_NO
-                        </div>
-                        <div style="padding-top: 8px">
-                            <p>
-                                @DateTimeUtility.Now().ToString("dd-MM-yyyy") @*<span style="padding-left: 8px;">Order #@Model.Order.ORDER_NO</span>*@
-                            </p>
+                    <div class="col-md-8">
+                        <div style="padding:20px;">
+                            <div class="order-heading">
+                                @Resource.Order #@Model.Order.ORDER_NO
+                            </div>
+                            <div style="padding-top: 8px">
+                                <p>
+                                    @DateTimeUtility.Now().ToString("dd-MM-yyyy") @*<span style="padding-left: 8px;">Order #@Model.Order.ORDER_NO</span>*@
+                                </p>
 
-                            <p style="padding-top: 0px;">
-                                <div class="row">
-                                    <div class="col-md-12">
-                                        <table width="100%" class="primary-order-details-table">
-                                            <thead>
-                                                <tr>
-                                                    <td width="50%">
-                                                        <span style="font-weight: 500">@Resource.Event_Details</span>
-                                                    </td>
-                                                    <td>
-                                                        <span style="font-weight: 500">Total Events</span>
-                                                    </td>
-                                                    <td class="text-right">
-                                                        <span style="font-weight: 500">@Resource.Price</span>
-                                                    </td>
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                <tr>
-                                                    <td width="50%">
-                                                        <span>@Model.CalendarPackageModel.PACKAGE_NAME</span><br />
-                                                        <span style="color:grey;">@Model.CalendarPackageModel.PACKAGE_DESCRIPTION</span>
-                                                    </td>
-                                                    <td>
-                                                        <span>1</span>
-                                                    </td>
-                                                    <td class="text-right">
-                                                        <span><b>$@Model.CalendarPackageModel.PACKAGE_PRICE.ToString("n2") HKD</b></span>
-                                                    </td>
-                                                </tr>
-                                            </tbody>
-                                        </table>
+                                <p style="padding-top: 0px;">
+                                    <div class="row">
+                                        <div class="col-md-12">
+                                            <table width="100%" class="primary-order-details-table">
+                                                <thead>
+                                                    <tr>
+                                                        <td width="50%">
+                                                            <span style="font-weight: 500">@Resource.Event_Details</span>
+                                                        </td>
+                                                        <td>
+                                                            <span style="font-weight: 500">Total Events</span>
+                                                        </td>
+                                                        <td class="text-right">
+                                                            <span style="font-weight: 500">@Resource.Price</span>
+                                                        </td>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <tr>
+                                                        <td width="50%">
+                                                            <span>@Model.CalendarPackageModel.PACKAGE_NAME</span><br />
+                                                            <span style="color:grey;">@Model.CalendarPackageModel.PACKAGE_DESCRIPTION</span>
+                                                        </td>
+                                                        <td>
+                                                            <span>1</span>
+                                                        </td>
+                                                        <td class="text-right">
+                                                            <span><b>$@Model.CalendarPackageModel.PACKAGE_PRICE.ToString("n2") HKD</b></span>
+                                                        </td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
+
                                     </div>
 
-                                </div>
+                                </p>
 
-                            </p>
+                                @*<p style="padding-top: 8px;">
+                                        <div class="order-heading" style="margin-bottom: 12px;">
+                                            @Resource.Payment_method
+                                        </div>
+                                        <input type="radio" checked readonly /> <span class="checkmark"></span><span style="padding-left: 40px; font-weight: 500;">Stripe</span>
+                                    </p>*@
 
-                            <p style="padding-top: 8px;">
-                                <div class="order-heading" style="margin-bottom: 12px;">
-                                    @Resource.Payment_method
-                                </div>
-                                <input type="radio" checked readonly /> <span class="checkmark"></span><span style="padding-left: 40px; font-weight: 500;">Stripe</span>
-                            </p>
+
+                                <p style="padding-top: 8px;">
+                                    <div class="order-heading" style="margin-bottom: 12px;">
+                                        @Resource.Payment_method
+                                    </div>
+                                    <div class="pay_check">
+                                        <input type="radio" id="Stripe" name="Order.PAYMENT_TYPE" value="STRIPE" checked>
+                                        <label for="Stripe">Stripe</label>
+                                    </div>
+                                    <div class="pay_check">
+                                        <input type="radio" id="PayPal" name="Order.PAYMENT_TYPE" value="PAYPAL">
+                                        <label for="PayPal">PayPal</label>
+                                    </div>
+                                </p>
+
+
+
+
+
+                            </div>
+
                         </div>
 
                     </div>
+                    <div class="col-md-4 custom-col">
+                        <div style="padding:20px;">
+                            <div class="order-heading">@Resource.Payment_Details</div>
+                            <div style="padding-top: 16px;">
+                                <table width="100%" class="payment-details-table">
+                                    <tr style="border-bottom:1px solid lightgrey;">
+                                        <td width="50%" style="height:100px">
+                                            @Resource.Event_Details<br />
+                                            <span style="font-size:smaller">@Model.CalendarPackageModel.PACKAGE_NAME</span>
+                                        </td>
+                                        <td class="text-right">
+                                            $@Model.CalendarPackageModel.PACKAGE_PRICE.ToString("n2") HKD
+                                        </td>
+                                    </tr>
+                                </table>
+                                <table class="total-table" width="100%">
+                                    <tr>
+                                        <td>
+                                            @Resource.Sub_Total:
+                                        </td>
+                                        <td class="text-right">
+                                            $@Model.CalendarPackageModel.PACKAGE_PRICE.ToString("n2") HKD
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <b>@Resource.Grand_Total:</b>
+                                        </td>
+                                        <td class="text-right">
+                                            <b>$@Model.CalendarPackageModel.PACKAGE_PRICE.ToString("n2") HKD</b>
+                                        </td>
+                                    </tr>
+                                </table>
+                                <br />
+                                @*<form action="/Payment/EventCheckoutSession" method="post">
+                                        <input name="Order.SLOT_ID" style="display:none;" readonly value="@Model.Order.SLOT_ID" />
+                                        <input name="Order.SERVICE_ID" style="display:none;" readonly value="@Model.Order.SERVICE_ID" />
+                                        <input name="Order.ORDER_NO" style="display:none;" readonly value="@Model.Order.ORDER_NO" />
+                                        <input name="Order.ORDER_TYPE" style="display:none;" readonly value="@Model.Order.ORDER_TYPE" />
+                                        <input name="start" style="display:none;" readonly value="@Model.start" />
+                                        <input name="end" style="display:none;" readonly value="@Model.end" />
+                                        <button type="submit" class="btn btn-primary" style="width: 100%;">Proceed to pay <i class="bi bi-lock-fill"></i></button>
+                                    </form>*@
 
-                </div>
-                <div class="col-md-4 custom-col">
-                    <div style="padding:20px;">
-                        <div class="order-heading">@Resource.Payment_Details</div>
-                        <div style="padding-top: 16px;">
-                            <table width="100%" class="payment-details-table">
-                                <tr style="border-bottom:1px solid lightgrey;">
-                                    <td width="50%" style="height:100px">
-                                        @Resource.Event_Details<br />
-                                        <span style="font-size:smaller">@Model.CalendarPackageModel.PACKAGE_NAME</span>
-                                    </td>
-                                    <td class="text-right">
-                                        $@Model.CalendarPackageModel.PACKAGE_PRICE.ToString("n2") HKD
-                                    </td>
-                                </tr>
-                            </table>
-                            <table class="total-table" width="100%">
-                                <tr>
-                                    <td>
-                                        @Resource.Sub_Total:
-                                    </td>
-                                    <td class="text-right">
-                                        $@Model.CalendarPackageModel.PACKAGE_PRICE.ToString("n2") HKD
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td>
-                                        <b>@Resource.Grand_Total:</b>
-                                    </td>
-                                    <td class="text-right">
-                                        <b>$@Model.CalendarPackageModel.PACKAGE_PRICE.ToString("n2") HKD</b>
-                                    </td>
-                                </tr>
-                            </table>
-                            <br />
-                            <form action="/Payment/EventCheckoutSession" method="post">
+
                                 <input name="Order.SLOT_ID" style="display:none;" readonly value="@Model.Order.SLOT_ID" />
                                 <input name="Order.SERVICE_ID" style="display:none;" readonly value="@Model.Order.SERVICE_ID" />
                                 <input name="Order.ORDER_NO" style="display:none;" readonly value="@Model.Order.ORDER_NO" />
@@ -229,19 +267,21 @@
                                 <input name="start" style="display:none;" readonly value="@Model.start" />
                                 <input name="end" style="display:none;" readonly value="@Model.end" />
                                 <button type="submit" class="btn btn-primary" style="width: 100%;">Proceed to pay <i class="bi bi-lock-fill"></i></button>
-                            </form>
 
+
+
+                            </div>
+
+                            @*<div style="padding-top: 1px; padding-left:30px;">
+                                    <p>
+                                        <input type="radio" checked readonly /> <span class="checkmark"></span><span style="padding-left: 8px; font-weight: 500">Stripe</span>
+                                    </p>
+                                </div>*@
                         </div>
 
-                        @*<div style="padding-top: 1px; padding-left:30px;">
-                                <p>
-                                    <input type="radio" checked readonly /> <span class="checkmark"></span><span style="padding-left: 8px; font-weight: 500">Stripe</span>
-                                </p>
-                            </div>*@
                     </div>
-
                 </div>
-            </div>
+            </form>
         </div>
 
     </div>

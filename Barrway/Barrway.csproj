@@ -205,6 +205,9 @@
     <Reference Include="Owin, Version=1.0.0.0, Culture=neutral, PublicKeyToken=f0ebd12fd5e55cc5, processorArchitecture=MSIL">
       <HintPath>..\packages\Owin.1.0\lib\net40\Owin.dll</HintPath>
     </Reference>
+    <Reference Include="PayPal, Version=1.9.1.0, Culture=neutral, PublicKeyToken=5b4afc1ccaef40fb, processorArchitecture=MSIL">
+      <HintPath>..\packages\PayPal.1.9.1\lib\net451\PayPal.dll</HintPath>
+    </Reference>
     <Reference Include="PresentationCore" />
     <Reference Include="PresentationFramework" />
     <Reference Include="QRCoder, Version=1.4.3.0, Culture=neutral, PublicKeyToken=c4ed5b9ae8358a28, processorArchitecture=MSIL">
@@ -528,6 +531,7 @@
     <Compile Include="Security\ApiKeyAuthorizationFilterAttribute.cs" />
     <Compile Include="Security\ApplicationAuthProvider.cs" />
     <Compile Include="Security\AuthenticationFailureResult.cs" />
+    <Compile Include="Security\CustomValidateAntiForgeryTokenAttribute.cs" />
     <Compile Include="Security\HttpAuthenticationChallengeContextExtensions.cs" />
     <Compile Include="Security\JwtAuthenticationAttribute.cs" />
     <Compile Include="Security\MyAuthorize.cs" />
@@ -547,10 +551,6 @@
   <ItemGroup>
     <Content Include="assets\CalanderScheduler\fullcalendar\main.css" />
     <Content Include="assets\CalanderScheduler\fullcalendar\main.js" />
-    <Content Include="assets\CalanderScheduler\icons\arrow %281%29.svg" />
-    <Content Include="assets\CalanderScheduler\icons\calendar %281%29.svg" />
-    <Content Include="assets\CalanderScheduler\icons\clock.png" />
-    <Content Include="assets\CalanderScheduler\icons\clock.svg" />
     <Content Include="assets\CalanderScheduler\script\index.js" />
     <Content Include="assets\css\custom-styles.css" />
     <Content Include="assets\css\docs.css" />
@@ -650,7 +650,11 @@
     <Content Include="assets\img\barway_latest.svg" />
     <Content Include="assets\img\blocks.svg" />
     <Content Include="assets\img\bmarketplace.png" />
+    <Content Include="assets\img\paypal-gateway.png" />
+    <Content Include="assets\img\stripe-gateway.png" />
+    <Content Include="assets\marketplace\image\cal-navw.png" />
     <Content Include="assets\img\calender.svg" />
+    <Content Include="assets\marketplace\image\cal_navp.png" />
     <Content Include="assets\img\cha.png" />
     <Content Include="assets\img\chat.png" />
     <Content Include="assets\img\cridcard.png" />
@@ -908,6 +912,7 @@
     <Content Include="assets\marketplace\image\trans1.png" />
     <Content Include="assets\marketplace\image\user.png" />
     <Content Include="assets\marketplace\image\user1.png" />
+    <Content Include="assets\marketplace\image\venue-card-placeholder.png" />
     <Content Include="assets\marketplace\image\web.png" />
     <Content Include="assets\marketplace\image\web1.png" />
     <Content Include="assets\marketplace\image\whatsapp.png" />
@@ -3613,9 +3618,24 @@
     <Content Include="Views\Account\ChangePassword.cshtml" />
     <Content Include="Views\PublicCalendar\Index.cshtml" />
     <Content Include="Views\PublicCalendar\SchortCodetoembade.cshtml" />
+    <Content Include="Views\Account\sessionerror.cshtml" />
+    <Content Include="Views\Payment\paymentfailed.cshtml" />
+    <Content Include="Views\Payment\PayPalcancel.cshtml" />
+    <Content Include="Views\Payment\PayPalsuccess.cshtml" />
+    <Content Include="Views\Payment\SessionPaypalsuccess.cshtml" />
+    <Content Include="Views\Payment\SessionPaypalcancel.cshtml" />
+    <Content Include="Views\Payment\EventSuccess.cshtml" />
+    <Content Include="Views\Payment\EventCancel.cshtml" />
+    <Content Include="Views\Payment\PayPalEventSuccess.cshtml" />
+    <Content Include="Views\Payment\PayPalEventCancel.cshtml" />
+    <Content Include="Views\BusinessAdmin\QuickStartGuide.cshtml" />
+    <Content Include="Views\BusinessAdmin\CompanyPreview.cshtml" />
+    <Content Include="Views\Shared\_BusinessCommonHeader.cshtml" />
+    <Content Include="Views\Account\ResendvarificationCode.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\TempFileUploads\" />
+    <Folder Include="assets\CalanderScheduler\icons\" />
     <Folder Include="fg-assets\fullcalendar\dist\locale\" />
     <Folder Include="fg-newAssets\icons\" />
     <Folder Include="Logs\" />
