@@ -1,0 +1,475 @@
+﻿
+@{
+    Layout = "~/Views/Shared/_BusinessAdminLayout.cshtml";
+    ViewBag.Title = @Resource.Dashboard;
+}
+
+<style>
+    .setup-card {
+        min-width: max-content;
+        max-width: 320px;
+    }
+
+    .card-icon {
+        font-size: 2rem;
+    }
+
+    .card-text {
+        margin-top: 1rem;
+    }
+
+    .bg-colo-grey {
+        background-color: #f7f4ff;
+    }
+    .quick_guide_wrap {
+        width: 100%;
+        float: left;
+    }
+
+    .quick_guide_inner {
+        max-width: 90%;
+        margin: 0 auto;
+        display: flex;
+        justify-content: flex-start;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+        .quick_guide_inner a {
+            width: 19%;
+            margin-bottom: 30px;
+        }
+
+            .quick_guide_inner a .card {
+                margin-bottom: 0px;
+                height: 100%;
+            }
+    @@media screen and (max-width:1365px) {
+        .quick_guide_inner a {
+            width: 24%;
+        }
+    }
+    @@media screen and (max-width:1024px) {
+        .quick_guide_inner a {
+            width: 32%;
+        }
+    }
+    @@media screen and (max-width:767px) {
+        .quick_guide_inner a {
+            width: 100%;
+        }
+        .quick_guide_inner a {
+            margin-bottom: 15px;
+        }
+        .quick_guide_inner {
+            max-width: 100%;
+        }
+    }
+</style>
+
+
+<main id="content-3" class="main">
+    <!-- Content -->
+    <div class="content">
+        <div class="row">
+            <div class="col-md-12">
+                <div class="bredcrump">
+                    <span><a class="lbl-company-name" href="javascript:void(0)">Company name</a> / <a href="javascript:void(0)">@Resource.Dashboard</a> </span>
+                </div>
+            </div>
+        </div>
+        @* <div class="row">
+            <div class="col-md-1"></div>
+             <div class="col-md-2">
+                 <a href="/BusinessAdmin/Dashboard">
+                     <div class="card">
+                         <div class="card-body">
+                             <div class="card-icon">
+                                 <img src="/assets/marketplace/image/graph.png" alt="" class="hns" />
+                             </div>
+                             <h5 class="card-title">Company Dashboard</h5>
+                             <p class="card-text">This is a dashboard for the information related to your company.</p>
+                         </div>
+                     </div>
+                 </a>
+             </div>
+             <div class="col-md-2">
+                 <a href="javascript:void(0)" onclick="showComapanyWebsiteDetails(1)">
+                     <div class="card">
+                         <div class="card-body">
+                             <div class="card-icon">
+                                 <img src="/assets/marketplace/image/web.png" alt="" class="hns">
+                             </div>
+                             <h5 class="card-title">Company </h5>
+                             <p class="card-text">You can set up a website to showcase your service and company information.</p>
+                         </div>
+                     </div>
+                 </a>
+             </div>
+
+             <div class="col-md-2">
+                 <a href="/BusinessAdmin/CalendarMaster">
+                     <div class="card">
+                         <div class="card-body">
+                             <div class="card-icon">
+                                 <img src="/assets/marketplace/image/cal_navp.png" alt="" class="hns">
+                             </div>
+                             <h5 class="card-title">Calendar Master</h5>
+                             <p class="card-text">List of all your calendars under this company.</p>
+                         </div>
+                     </div>
+                 </a>
+             </div>
+
+             <div class="col-md-2">
+                 <a href="/calendar/index#/calendar/location-master/2306">
+                     <div class="card">
+                         <div class="card-body">
+                             <div class="card-icon">
+                                 <img src="/assets/marketplace/image/Real_State_Icons.png" alt="" class="hns">
+                             </div>
+                             <h5 class="card-title">Location Master</h5>
+                             <p class="card-text">Table for your event location (eg. Room A, Shop B)</p>
+                         </div>
+                     </div>
+                 </a>
+             </div>
+
+             <div class="col-md-2">
+                 <a href="/calendar/index#/calendar/service-master/2303">
+                     <div class="card">
+                         <div class="card-body">
+                             <div class="card-icon">
+                                 <img src="/assets/marketplace/image/Group 811540.png" alt="" class="hns">
+                             </div>
+                             <h5 class="card-title">Service Master</h5>
+                             <p class="card-text">Table for your service (eg. massage, dentist, hair cut)</p>
+                         </div>
+                     </div>
+                 </a>
+             </div>
+
+             <div class="col-md-1"></div>
+
+             <div class="col-md-1"></div>
+             <div class="col-md-2">
+                 <a href="/calendar/index#/calendar/service-provider-master/2304">
+                     <div class="card">
+                         <div class="card-body">
+                             <div class="card-icon">
+                                 <img src="/assets/marketplace/image/Group 811536.png" alt="" class="hns">
+                             </div>
+                             <h5 class="card-title">Service Provider Master</h5>
+                             <p class="card-text">Table for your service (eg. massage, dentist, hair cut)</p>
+                         </div>
+                     </div>
+                 </a>
+             </div>
+
+             <div class="col-md-2">
+                 <a href="calendar/index#/calendar/calendar-package/2322">
+                     <div class="card">
+                         <div class="card-body">
+                             <div class="card-icon">
+                                 <img src="/assets/marketplace/image/sp.png" alt="" class="hns">
+                             </div>
+                             <h5 class="card-title">Service package </h5>
+                             <p class="card-text">Set up sale package for your customers to purchase your services.</p>
+                         </div>
+                     </div>
+                 </a>
+             </div>
+             <div class="col-md-2">
+                 <a href="/BusinessAdmin/SubscriptionPlan">
+                     <div class="card">
+                         <div class="card-body">
+                             <div class="card-icon">
+                                 <img src="/assets/marketplace/image/subs.png" alt="" class="hns">
+                             </div>
+                             <h5 class="card-title">Subscription</h5>
+                             <p class="card-text">This is your subscription with our Barrway.com service.</p>
+                         </div>
+                     </div>
+                 </a>
+             </div>
+             <div class="col-md-2">
+                 <a href="javascript:void(0)" onclick="goToCompanyAdminMaster()">
+                     <div class="card">
+                         <div class="card-body">
+                             <div class="card-icon">
+                                 <img src="/assets/marketplace/image/user.png" alt="" class="hns">
+                             </div>
+                             <h5 class="card-title">User </h5>
+                             <p class="card-text">Table for users who can manage admin portal</p>
+                         </div>
+                     </div>
+                 </a>
+             </div>
+             <div class="col-md-2">
+                 <a href="/BusinessAdmin/Reports">
+                     <div class="card">
+                         <div class="card-body">
+                             <div class="card-icon">
+                                 <img src="/assets/marketplace/image/Business_Icons_2.png" alt="" class="hns">
+                             </div>
+                             <h5 class="card-title">Report</h5>
+                             <p class="card-text">Reports for you to analyses your business</p>
+                         </div>
+                     </div>
+                 </a>
+             </div>
+
+             <div class="col-md-1"></div>
+         </div>
+        <div class="row mt-4">
+             <div class="col-md-1"></div>
+
+             <div class="col-md-2">
+                 <a href="/calendar/index#/home">
+                     <div class="card bg-colo-grey">
+                         <div class="card-body">
+                             <div class="card-icon">
+                                 <img src="/assets/marketplace/image/cal.png" alt="" class="hns">
+                             </div>
+                             <h5 class="card-title">Calendar Dashboard </h5>
+                             <p class="card-text">This is a dashboard for your calendar upcoming booking information.</p>
+                         </div>
+                     </div>
+                 </a>
+             </div>
+             <div class="col-md-2">
+                 <a href="/calendar/index#/calendar">
+                     <div class="card bg-colo-grey">
+                         <div class="card-body">
+                             <div class="card-icon">
+                                 <img src="/assets/marketplace/image/oncal.png" alt="" class="hns">
+                             </div>
+                             <h5 class="card-title">Calendar </h5>
+                             <p class="card-text">The is the calendar for all your events/booking. You can add/edit any booking here.</p>
+                         </div>
+                     </div>
+                 </a>
+             </div>
+             <div class="col-md-2">
+                 <a href="javascript:void(0)" onclick="openCalendarSetting()">
+                     <div class="card bg-colo-grey">
+                         <div class="card-body">
+                             <div class="card-icon">
+                                 <img src="/assets/marketplace/image/calse.png" alt="" class="hns">
+                             </div>
+                             <h5 class="card-title">Calendar Setting</h5>
+                             <p class="card-text">You may edit your calendar setting here (e.g. calendar display time, format)</p>
+                         </div>
+                     </div>
+                 </a>
+             </div>
+             <div class="col-md-2">
+                 <a href="/calendar/index#/calendar/schedular-form-table/2311">
+                     <div class="card bg-colo-grey">
+                         <div class="card-body">
+                             <div class="card-icon">
+                                 <img src="/assets/marketplace/image/sch.png" alt="" class="hns">
+                             </div>
+                             <h5 class="card-title">Schedular</h5>
+                             <p class="card-text">Use this to up multiple events in the calendar.</p>
+                         </div>
+                     </div>
+                 </a>
+             </div>
+             <div class="col-md-2">
+                 <a href="/calendar/index#/calendar/transaction-master/2312">
+                     <div class="card bg-colo-grey">
+                         <div class="card-body">
+                             <div class="card-icon">
+                                 <img src="/assets/marketplace/image/trans.png" alt="" class="hns">
+                             </div>
+                             <h5 class="card-title">Attendance</h5>
+                             <p class="card-text">Table shows your customers attendance record.</p>
+                         </div>
+                     </div>
+                 </a>
+             </div>
+
+             <div class="col-md-1"></div>
+         </div>*@
+        <div class="quick_guide_wrap">
+            <div class="quick_guide_inner">
+                <a href="/BusinessAdmin/Dashboard">
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="card-icon">
+                                <img src="/assets/marketplace/image/graph.png" alt="" class="hns" />
+                            </div>
+                            <h5 class="card-title">Company Dashboard</h5>
+                            <p class="card-text">This is a dashboard for the information related to your company.</p>
+                        </div>
+                    </div>
+                </a>
+                <a href="javascript:void(0)" onclick="showComapanyWebsiteDetails(1)">
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="card-icon">
+                                <img src="/assets/marketplace/image/web.png" alt="" class="hns">
+                            </div>
+                            <h5 class="card-title">Company </h5>
+                            <p class="card-text">You can set up a website to showcase your service and company information.</p>
+                        </div>
+                    </div>
+                </a>
+                <a href="/BusinessAdmin/CalendarMaster">
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="card-icon">
+                                <img src="/assets/marketplace/image/cal_navp.png" alt="" class="hns">
+                            </div>
+                            <h5 class="card-title">Calendar Master</h5>
+                            <p class="card-text">List of all your calendars under this company.</p>
+                        </div>
+                    </div>
+                </a>
+                <a href="/calendar/index#/calendar/location-master/2306">
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="card-icon">
+                                <img src="/assets/marketplace/image/Real_State_Icons.png" alt="" class="hns">
+                            </div>
+                            <h5 class="card-title">Location Master</h5>
+                            <p class="card-text">Table for your event location (eg. Room A, Shop B)</p>
+                        </div>
+                    </div>
+                </a>
+                <a href="/calendar/index#/calendar/service-master/2303">
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="card-icon">
+                                <img src="/assets/marketplace/image/Group 811540.png" alt="" class="hns">
+                            </div>
+                            <h5 class="card-title">Service Master</h5>
+                            <p class="card-text">Table for your service (eg. massage, dentist, hair cut)</p>
+                        </div>
+                    </div>
+                </a>
+                <a href="/calendar/index#/calendar/service-provider-master/2304">
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="card-icon">
+                                <img src="/assets/marketplace/image/Group 811536.png" alt="" class="hns">
+                            </div>
+                            <h5 class="card-title">Service Provider Master</h5>
+                            <p class="card-text">Table for your service (eg. massage, dentist, hair cut)</p>
+                        </div>
+                    </div>
+                </a>
+                <a href="calendar/index#/calendar/calendar-package/2322">
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="card-icon">
+                                <img src="/assets/marketplace/image/sp.png" alt="" class="hns">
+                            </div>
+                            <h5 class="card-title">Service package </h5>
+                            <p class="card-text">Set up sale package for your customers to purchase your services.</p>
+                        </div>
+                    </div>
+                </a>
+                <a href="/BusinessAdmin/SubscriptionPlan">
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="card-icon">
+                                <img src="/assets/marketplace/image/subs.png" alt="" class="hns">
+                            </div>
+                            <h5 class="card-title">Subscription</h5>
+                            <p class="card-text">This is your subscription with our Barrway.com service.</p>
+                        </div>
+                    </div>
+                </a>
+                <a href="javascript:void(0)" onclick="goToCompanyAdminMaster()">
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="card-icon">
+                                <img src="/assets/marketplace/image/user.png" alt="" class="hns">
+                            </div>
+                            <h5 class="card-title">User </h5>
+                            <p class="card-text">Table for users who can manage admin portal</p>
+                        </div>
+                    </div>
+                </a>
+                <a href="/BusinessAdmin/Reports">
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="card-icon">
+                                <img src="/assets/marketplace/image/Business_Icons_2.png" alt="" class="hns">
+                            </div>
+                            <h5 class="card-title">Report</h5>
+                            <p class="card-text">Reports for you to analyses your business</p>
+                        </div>
+                    </div>
+                </a>
+            </div>
+        </div>
+        <div class="quick_guide_wrap">
+            <div class="quick_guide_inner">
+                <a href="/calendar/index#/home">
+                    <div class="card bg-colo-grey">
+                        <div class="card-body">
+                            <div class="card-icon">
+                                <img src="/assets/marketplace/image/cal.png" alt="" class="hns">
+                            </div>
+                            <h5 class="card-title">Calendar Dashboard </h5>
+                            <p class="card-text">This is a dashboard for your calendar upcoming booking information.</p>
+                        </div>
+                    </div>
+                </a>
+                <a href="/calendar/index#/calendar">
+                    <div class="card bg-colo-grey">
+                        <div class="card-body">
+                            <div class="card-icon">
+                                <img src="/assets/marketplace/image/oncal.png" alt="" class="hns">
+                            </div>
+                            <h5 class="card-title">Calendar </h5>
+                            <p class="card-text">The is the calendar for all your events/booking. You can add/edit any booking here.</p>
+                        </div>
+                    </div>
+                </a>
+                <a href="javascript:void(0)" onclick="openCalendarSetting()">
+                    <div class="card bg-colo-grey">
+                        <div class="card-body">
+                            <div class="card-icon">
+                                <img src="/assets/marketplace/image/calse.png" alt="" class="hns">
+                            </div>
+                            <h5 class="card-title">Calendar Setting</h5>
+                            <p class="card-text">You may edit your calendar setting here (e.g. calendar display time, format)</p>
+                        </div>
+                    </div>
+                </a>
+                <a href="/calendar/index#/calendar/schedular-form-table/2311">
+                    <div class="card bg-colo-grey">
+                        <div class="card-body">
+                            <div class="card-icon">
+                                <img src="/assets/marketplace/image/sch.png" alt="" class="hns">
+                            </div>
+                            <h5 class="card-title">Schedular</h5>
+                            <p class="card-text">Use this to up multiple events in the calendar.</p>
+                        </div>
+                    </div>
+                </a>
+                <a href="/calendar/index#/calendar/transaction-master/2312">
+                    <div class="card bg-colo-grey">
+                        <div class="card-body">
+                            <div class="card-icon">
+                                <img src="/assets/marketplace/image/trans.png" alt="" class="hns">
+                            </div>
+                            <h5 class="card-title">Attendance</h5>
+                            <p class="card-text">Table shows your customers attendance record.</p>
+                        </div>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </div>
+</main>
+
+
+
+@section scripts{
+    <script src="~/Scripts/BusinessScripts/AdminDashboard.js"></script>
+}

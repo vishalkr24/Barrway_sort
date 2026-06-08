@@ -1,5 +1,6 @@
 ﻿using Barrway.DTO.Common;
 using Barrway.DTO.FormAPI;
+using Barrway.DTO.UserAdminModels;
 using Barrway.Security;
 using Barrway.Service.IRepository;
 using Barrway.Utility.Common;
@@ -57,12 +58,12 @@ namespace Barrway.Controllers
         public async Task<ActionResult> ManageForm(FormTable data)
         {
 
-            if(!string.IsNullOrEmpty(data.customForms) && data.customForms.Contains("2310"))
+            if (!string.IsNullOrEmpty(data.customForms) && data.customForms.Contains("2310"))
             {
-                string[] customFormsSplit= data.customForms.Split(',');
-                int index = customFormsSplit.ToList().FindIndex(x=>x=="2310");
+                string[] customFormsSplit = data.customForms.Split(',');
+                int index = customFormsSplit.ToList().FindIndex(x => x == "2310");
                 customFormsSplit = customFormsSplit.Where(x => x != "2310").ToArray();
-                data.customForms=string.Join(",", customFormsSplit);
+                data.customForms = string.Join(",", customFormsSplit);
                 string[] customFormIdsSplit = data.customFormIds.Split(',');
                 customFormIdsSplit = customFormIdsSplit.Where(x => x != customFormIdsSplit[index]).ToArray();
                 data.customFormIds = string.Join(",", customFormIdsSplit);
@@ -344,6 +345,12 @@ namespace Barrway.Controllers
                 try
                 {
                     var deserData = JsonConvert.DeserializeObject<List<Dictionary<string, object>>>(data.formfieldDataListTemp);
+                    var checkOverlap = await checkOverlapEvent(deserData,data);
+                    if (!checkOverlap.Status)
+                    {
+                        return Json(new GenerateDynamicFormData() { res=0,Message= checkOverlap.Message});
+                    }
+
                     if (deserData.Any(x => x["name"]?.ToString() == "COMPANY_CODE"))
                     {
                         string companyCode = deserData.FirstOrDefault(x => x["name"]?.ToString() == "COMPANY_CODE")["value"]?.ToString();
@@ -360,12 +367,12 @@ namespace Barrway.Controllers
                                 return Json(new AddUpdateDelete() { Status = false, Message = "Can not create event after the package expiry date." });
                             }
 
-                            if (Convert.ToInt32(checkResult.Data["AVAILABLE_SESSIONS"]?.ToString()) == 0)
+                            if (Convert.ToInt32(checkResult.Data["AVAILABLE_SESSIONS"]?.ToString()) == 0 && Convert.ToInt32(checkResult.Data["ASSIGNED_SESSIONS"]?.ToString()) != -1)
                             {
                                 return Json(new AddUpdateDelete() { Status = false, Message = "You have reached the maximum limit of creating Session for this month. Upgrade your Plan to create Sessions." });
                             }
 
-                            var package = await businessUserService.GetCompanyActiveSubscriptionDetails(companyCode, true);
+                            var package = await businessUserService.GetCompanyActiveSubscriptionDetails(companyCode);
 
                             if (data.action == 1)
                             {
@@ -450,8 +457,6 @@ namespace Barrway.Controllers
             }
 
             var result = (await formAPIRepository.GeneratedFormData(data)).Data;
-
-
 
             if (IsCourseEvent == "COURSE" && data.action == 1)
             {
@@ -561,19 +566,77 @@ namespace Barrway.Controllers
                               ,[ASSESSMENT_FILES_LIST]
                           FROM [dbo].[TRANSACTION_MASTER_1942] t where t.ACTIVITY = '{serviceId}' and t.SLOT = @SlotId;
                     end";
-
                     var result2 = await sqlFunction.ExecuteSqlCommandQuery(query);
                 }
                 catch (Exception ex)
                 {
 
                 }
-
-
             }
-
             return Json(result);
         }
+
+        private async Task<AddUpdateDelete> checkOverlapEvent(List<Dictionary<string,object>> dataset, Form_DataTable data)
+        {
+            string GetValueByName(string name)
+            {
+                return dataset.FirstOrDefault(x => x["name"].ToString() == name)?["value"]?.ToString();
+            }
+
+            if (dataset != null)
+            {
+                if (new[] { "resources", "start", "end", "CALENDAR_CODE" }.All(name => dataset.Any(x => x["name"]?.ToString() == name)))
+                {
+                    string resourceid = GetValueByName("resources");
+                    int _resourceid;
+                    if(!int.TryParse(resourceid,out _resourceid))
+                    {
+                        _resourceid = 0;
+                    }
+                    string start = GetValueByName("start");
+                    string end = GetValueByName("end");
+                    string CALENDAR_CODE = GetValueByName("CALENDAR_CODE");
+                    //check resource overlap event
+                    CheckOverlapEvent checkOverlap = new CheckOverlapEvent() { 
+                    CALENDAR_CODE= CALENDAR_CODE,
+                    FORM_ID=data.resourceFormId.ToString(),
+                    ID= _resourceid,
+                    START_TIME=start,
+                    TO_TIME=end,
+                    };
+                   var resourceOverlap =  await calendarService.CheckOverlapEventSameResource(checkOverlap);
+                    if (resourceOverlap.Status)
+                    {
+                        return new AddUpdateDelete() { Status=false,Message="Same resource overlap event issue"};
+                    }
+                    //service provider overlap issue check.
+                    if (new[] { "activities_2304"}.All(name => dataset.Any(x => x["name"]?.ToString() == name)))
+                    {
+                        string activities_2304 = GetValueByName("activities_2304");
+                        int _activities_2304;
+                        if (!int.TryParse(activities_2304, out _activities_2304))
+                        {
+                            _activities_2304 = 0;
+                        }
+                        checkOverlap = new CheckOverlapEvent()
+                        {
+                            CALENDAR_CODE = CALENDAR_CODE,
+                            FORM_ID = "2304",
+                            ID = _activities_2304,
+                            START_TIME = start,
+                            TO_TIME = end,
+                        };
+                        var serviceProviderOverlap = await calendarService.CheckOverlapEventSameResource(checkOverlap);
+                        if (serviceProviderOverlap.Status)
+                        {
+                            return new AddUpdateDelete() { Status = false, Message = "Same service provider overlap event issue" };
+                        }
+                    }
+                }
+            }
+            return new AddUpdateDelete(){ Status=true};
+        }
+        
 
         [HttpPost]
         public async Task<ActionResult> GeneratedAdditionalFormData(Form_DataTable data)
@@ -582,8 +645,9 @@ namespace Barrway.Controllers
             string calendarCode = "";
             string comapnyCode = "";
             var deserData = JsonConvert.DeserializeObject<List<Dictionary<string, object>>>(data.formfieldDataListTemp);
-            if (deserData == null || deserData.Count()==0) {
-                return Json(new GenerateDynamicFormData(){ res=0,Message=AppMessage.InvaidRequest});
+            if (deserData == null || deserData.Count() == 0)
+            {
+                return Json(new GenerateDynamicFormData() { res = 0, Message = AppMessage.InvaidRequest });
             }
             if (deserData.Any(x => x["name"]?.ToString() == "COMPANY_CODE"))
             {
@@ -600,8 +664,10 @@ namespace Barrway.Controllers
 
             var result = await publicUserService.CreateDynamicFormEntry(data, comapnyCode, calendarCode, userId);
 
-            if (!result.Status) {
-                if (result.Data != null) {
+            if (!result.Status)
+            {
+                if (result.Data != null)
+                {
                     return Json(result.Data);
                 }
                 else
@@ -1060,13 +1126,13 @@ namespace Barrway.Controllers
                             var checkData = checkResult.Data as List<IDictionary<string, string>>;
                             if (checkData != null && checkData.Count > 0)
                             {
-                                if (checkData.Any(x=> x["OverlapBookingFlag"]?.ToString() == "N"))
+                                if (checkData.Any(x => x["OverlapBookingFlag"]?.ToString() == "N"))
                                 {
                                     parseData = checkData;
                                     data.formfieldDataListTemp = JsonConvert.SerializeObject(parseData);
                                     return Json(new AddUpdateDelete() { Status = false, Message = "Can't enroll in overlapping slots!", Data = data }, JsonRequestBehavior.AllowGet);
                                 }
-                                    
+
                             }
                         }
 
@@ -1164,17 +1230,7 @@ namespace Barrway.Controllers
 
 
         [HttpPost]
-        public ActionResult UploadFile(
- string reqType,
- string uid,
- string appId,
- string appTitle,
- string formId,
- string formTitle,
- bool isImportData,
- int userId,
- string actionType,
- List<HttpPostedFileBase> file1)
+        public ActionResult UploadFile( string reqType, string uid, string appId, string appTitle, string formId, string formTitle, bool isImportData, int userId, string actionType, List<HttpPostedFileBase> file1)
         {
             if (file1 != null && file1.Count() > 0)
             {
@@ -1232,17 +1288,7 @@ namespace Barrway.Controllers
         }
 
         [HttpPost]
-        public ActionResult UploadFileCustom(
-string reqType,
-string uid,
-string appId,
-string appTitle,
-string formId,
-string formTitle,
-bool isImportData,
-int userId,
-string actionType,
-List<HttpPostedFileBase> file1)
+        public ActionResult UploadFileCustom(string reqType, string uid, string appId, string appTitle, string formId, string formTitle, bool isImportData, int userId, string actionType, List<HttpPostedFileBase> file1)
         {
             if (file1 != null && file1.Count() > 0)
             {
@@ -1387,17 +1433,7 @@ List<HttpPostedFileBase> file1)
         }
 
 
-        private FileUploadResponse ForwardToExternalApi(
-       List<string> filePath,
-       string reqType,
-       string uid,
-       string appId,
-       string appTitle,
-       string formId,
-       string formTitle,
-       bool isImportData,
-       int userId,
-       string actionType)
+        private FileUploadResponse ForwardToExternalApi(List<string> filePath, string reqType, string uid, string appId, string appTitle, string formId, string formTitle, bool isImportData, int userId, string actionType)
         {
             // Define the API endpoint
             var baseapi = System.Web.Configuration.WebConfigurationManager.AppSettings["webapibaseurl"].ToString();

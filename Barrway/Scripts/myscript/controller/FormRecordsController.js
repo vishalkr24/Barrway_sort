@@ -4294,7 +4294,7 @@
                 if ($scope.currentFormId == 2326) {
                     customFilter = [{ "FieldName": "USER_ID", "Value": "" }]
                 } else {
-                    if ($scope.currentFormId == 2312) {
+                    if ($scope.currentFormId == 2312 || $scope.currentFormId == 2322) {
                         customFilter = [{ "FieldName": "f.COMPANY_CODE", "Value": localStorage.getItem("COMPANY_CODE") },
                         { "FieldName": "f.CALENDAR_CODE", "Value": localStorage.getItem("CALENDAR_CODE") }
                         ]
@@ -4327,7 +4327,7 @@
                         persistentLayout: true,
                         persistence: {
                             sort: true, //persist column sorting
-                            filter: true, //persist filter sorting
+                            filter: false, //persist filter sorting
                             columns: false, //persist columns
                         },
                         persistenceWriterFunc: function (id, type, data) {

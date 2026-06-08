@@ -65,7 +65,6 @@ namespace Barrway.Service.Repository
                 Dictionary<string, string> filters = new Dictionary<string, string>() {
                     { "USER_ID","f.USER_ID"},
                     { "USER_EMAIL","f.USER_EMAIL"},
-                    { "USER_PASSWORD","F.USER_PASSWORD"},
                     { "SIGNUP_TYPE","F.SIGNUP_TYPE"},
                     { "IS_ACTIVE","f.IS_ACTIVE"},
                 };

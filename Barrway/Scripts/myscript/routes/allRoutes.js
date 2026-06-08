@@ -1943,6 +1943,20 @@
                     parent: 'home'
                 }
             })
+            .state('schedular_form_copy', {
+                url: '/calendar/schedular-form/:Id?operation=',
+                onEnter: function ($window) { $window.document.title = "Schedular Form"; },
+                views: {
+                    'content': {
+                        templateUrl: '/Templates/calendar-master/schedular-form.html?token=' + uuid,
+                        controller: 'NewSchedularFormController'
+                    }
+                },
+                ncyBreadcrumb: {
+                    label: 'admin-users',
+                    parent: 'home'
+                }
+            })
             .state('individual_schedular_form', {
                 url: '/calendar/individual-schedular-form/:Id',
                 onEnter: function ($window) { $window.document.title = "Schedular Form"; },
@@ -2198,6 +2212,36 @@
                     parent: 'home'
                 }
             })
+
+            .state('company_inbox', {
+                url: '/company/inbox',
+                onEnter: function ($window) { $window.document.title = "Company Inbox"; },
+                views: {
+                    'content': {
+                        templateUrl: '/Templates/inbox/inbox-view-page.html?token=' + uuid,
+                        controller: 'BusinessChatController'
+                    }
+                },
+                ncyBreadcrumb: {
+                    label: 'admin-users',
+                    parent: 'home'
+                }
+            })
+            .state('company_inbox_chat', {
+                url: '/company/inbox/:inboxId',
+                onEnter: function ($window) { $window.document.title = "Company Inbox"; },
+                views: {
+                    'content': {
+                        templateUrl: '/Templates/inbox/inbox-view-page.html?token=' + uuid,
+                        controller: 'BusinessChatController'
+                    }
+                },
+                ncyBreadcrumb: {
+                    label: 'admin-users',
+                    parent: 'home'
+                }
+            })
+
             .state('client_payment_history', {
                 url: '/calendar/client-payment-history/',
                 onEnter: function ($window) { $window.document.title = "Client payment history"; },

@@ -75,6 +75,11 @@
         .social-links a img {
             width: 35px;
         }
+        ul.dropdown-menu.subcatageory {
+            height: 300px;
+            overflow-y: auto;
+            overflow-x: hidden;
+        }
     </style>
     <script>
         function changeLanguage() {
@@ -423,7 +428,7 @@
             // Loop through the JSON data and create dropdown menu items
             $.each(data, function (index, item) {
                 var listItem = $('<li>');
-                var anchor = $('<a>').attr('href', '/Marketplace/AllCalanders?subcategory=' + item.Id +'').text(item.CALENDAR_SUB_CATEGORY_NAME);
+                var anchor = $('<a>').attr('href', '/Marketplace/SubcategorywiseCalanders?subcategory=' + item.Id +'').text(item.CALENDAR_SUB_CATEGORY_NAME);
                 listItem.append(anchor);
                 dropdownMenu.append(listItem);
             });

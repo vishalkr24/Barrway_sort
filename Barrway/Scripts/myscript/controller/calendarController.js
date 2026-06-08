@@ -9860,31 +9860,86 @@
             $scope.isYSelectionSelected = false;
             $scope.createEventDetails = {};
         };
-
+        function CheckOverlap(data) {
+            var data;
+            $.ajax({
+                url: "/Calendar/CheckOverlapEventService/",
+                data: data,
+                async: false,
+                type: "POST",
+                success: function (response) {
+                    data = response;
+                },
+                error: function (errorResponse) {
+                    data = null;
+                }
+            })
+            return data;
+        }
         $scope.changeRefrenceForm = function (formid) {
             var service = $scope.createEventDetails.dropdownList.find(x => x.formId == formid);
             var current_tab = $('#tabs .ui-tabs-panel:eq(' + $("#tabs").tabs("option", "active") + ')').attr('id');
             if (current_tab == "vertical-resource-view") {
-                if (service.formTitle && service.formTitle.toLowerCase().contains("service")) {
+                if (service.formTitle && service.formTitle.toLowerCase().trim() == "service") {
                     var value = $(`[data-id="dropdwn_${formid}"]`).val();
                     if (value && isNumber(value)) {
                         var data = service.dropdownListData.formDataList.find(x => x.id == value);
-                        if (data['DURATION_FIELD'] && isNumber(data['DURATION_FIELD'])) {
+                        
+                        if (data['DURATION_FIELD'] && data["REST_PERIOD_BETWEEN_SESSION"] && isNumber(data['DURATION_FIELD']) && isNumber(data['REST_PERIOD_BETWEEN_SESSION'])) {
+                            debugger;
+                            var rest_period =data['REST_PERIOD_BETWEEN_SESSION'];
+                            let startTime = moment($scope.createEventDetails.start, "YYYY/MM/DD HH:mm").add(parseInt("-" + rest_period), 'minutes').format("YYYY-MM-DD HH:mm");
+                            let endTime = moment($scope.createEventDetails.end, "YYYY/MM/DD HH:mm").format("YYYY-MM-DD HH:mm");
+                            let overlapCheck = { CALENDAR_CODE: localStorage.getItem("CALENDAR_CODE"), START_TIME: startTime, TO_TIME: endTime, ID: $scope.createEventDetails.resourceId.id, FORM_ID: $scope.createEventDetails.resourceFormId };
+
+                            let overlapCheckResponse = CheckOverlap(overlapCheck);
+
+                            $scope.sduration = data['DURATION_FIELD'];
+                            var duration = data['DURATION_FIELD'];
+                            if (overlapCheckResponse.Status) {
+                                $scope.rest_period = data['REST_PERIOD_BETWEEN_SESSION'];
+                                $scope.createEventDetails.start = moment($scope.createEventDetails.start, "YYYY/MM/DD HH:mm").add(rest_period, 'minutes').format("YYYY/MM/DD HH:mm");
+                            } else {
+                                $scope.rest_period = "";
+                            }
+                            $scope.createEventDetails.startTime = moment($scope.createEventDetails.start).format("HH:mm");
+                            $scope.createEventDetails.startTimeFormat = moment($scope.createEventDetails.start).format("hh:mm A");
+                            $('#createEventDetails_startTime').val(moment($scope.createEventDetails.start).format("HH:mm"));
+
+                            $scope.createEventDetails.end = moment($scope.createEventDetails.start, "YYYY/MM/DD HH:mm").add(duration, 'minutes').format("YYYY/MM/DD HH:mm");
+                            $scope.createEventDetails.endTime = moment($scope.createEventDetails.end).format("HH:mm");
+                            $scope.createEventDetails.endTimeFormat = moment($scope.createEventDetails.end).format("hh:mm A");
+                            $('#createEventDetails_endTime').val(moment($scope.createEventDetails.end).format("HH:mm"));
+
+                        }
+                        else if (data['DURATION_FIELD'] && isNumber(data['DURATION_FIELD'])) {
+                            $scope.rest_period = "";
                             $scope.sduration = data['DURATION_FIELD'];
                             var duration = data['DURATION_FIELD'];
                             $scope.createEventDetails.end = moment($scope.createEventDetails.start, "YYYY/MM/DD HH:mm").add(duration, 'minutes').format("YYYY/MM/DD HH:mm");
                             $scope.createEventDetails.endTime = moment($scope.createEventDetails.end).format("HH:mm");
-                            $scope.createEventDetails.endTimeFormat = moment($scope.createEventDetails.end).format("HH:mm A");
+                            $scope.createEventDetails.endTimeFormat = moment($scope.createEventDetails.end).format("hh:mm A");
                             $('#createEventDetails_endTime').val(moment($scope.createEventDetails.end).format("HH:mm"));
                             
                         } else {
-                            $scope.sduration ="";
+                            $scope.sduration = "";
+                            $scope.rest_period = "";
                         }
                     } else {
                         $scope.sduration = "";
-
+                        $scope.rest_period = "";
                     }
                 }
+            }
+
+            if (formid == '2303') {
+                var dataList = service.dropdownListData.formDataList;
+                if (dataList && dataList.length > 0) {
+                    var value = $(`[data-id="dropdwn_${formid}"]`).val();
+                    var data = service.dropdownListData.formDataList.find(x => x.id == value);
+                    $scope.createEventDetails.MAXIMUM_CAPACITY = data.MAXIMUM_NO_OF_PARTICIPANTS;
+                }
+
             }
             $rootScope.safeApply();
         }
@@ -10313,14 +10368,51 @@
                     beforeSend: function () {
                         showLoader();
                     },
-                    complete: function () {
-                        var _ScrollOffset = window["scrollOffset"];
-                        window.scrollTo(0, _ScrollOffset);
-                        $.unblockUI();
-                    }
+                    //complete: function () {
+                    //    var _ScrollOffset = window["scrollOffset"];
+                    //    window.scrollTo(0, _ScrollOffset);
+                    //    $.unblockUI();
+                    //}
                 });
 
             }
+        }
+
+
+        $scope.UpdateEditEvent = function (field) {
+
+            if ($('#selectEventDetails_' + field).val() == undefined || $('#selectEventDetails_' + field).val() == '') {
+                $scope.editmsg = field + " field is required";
+                return;
+            }
+
+            let data = { eventId: $scope.selectEventDetails.Id, data: [{ "field": field, value: $('#selectEventDetails_' + field).val() }] };
+
+            $.ajax({
+                method: 'POST',
+                url: BASE_URL + "UserAdmin/UpdateEventFieldsData",
+                dataType: 'json',
+                contentType: "application/json",
+                data: JSON.stringify(data),
+                success: function (response) {
+                    $("#customEventDetailsModelPopUp").modal("hide");
+                    if (response.Status) {
+                        notifierService.notifyMessage('success', 'FormEntry', "Update Successfully");
+                        $(".calendar").fullCalendar('removeEvents');
+                        $(".calendar").fullCalendar('refetchEvents');
+                    } else {
+                        notifierService.notifyMessage('error', 'Calender', response.Message);
+                    }
+                },
+                beforeSend: function () {
+                    showLoader();
+                },
+                //complete: function () {
+                //    var _ScrollOffset = window["scrollOffset"];
+                //    window.scrollTo(0, _ScrollOffset);
+                //    $.unblockUI();
+                //}
+            });
         }
 
 
@@ -10383,6 +10475,7 @@
             temp.push({ "name": "IS_UPLOAD_REQUIRED", "value": $scope.createEventDetails.IS_UPLOAD_REQUIRED });
             temp.push({ "name": "UPLOAD_TIME", "value": $scope.createEventDetails.UPLOAD_TIME });
             temp.push({ "name": "DOWNLOAD_FILE_LIST", "value": $scope.createEventDetails.DOWNLOAD_FILE_LIST });
+            temp.push({ "name": "MAXIMUM_CAPACITY", "value": $scope.createEventDetails.MAXIMUM_CAPACITY });
 
 
             param.formfieldDataListTemp = JSON.stringify(temp);
@@ -17023,9 +17116,11 @@
         $("#user-nav-dashboard").addClass("active")
 
         adminService.postAsync('/UserAdmin/GetRecentlyBookedCalendars/').then(function (res) {
-            for (var i = 0; i < res.data.Data.length; i++) {
-                res.data.Data[i].SlotCreated = moment(res.data.Data[i].SlotCreated).format("YYYY-MM-DD HH:mm");
-                res.data.Data[i].COMPANY_LOGO_PATH = res.data.Data[i].COMPANY_LOGO_PATH.replace('~', '..')
+            if (res.data.Data) {
+                for (var i = 0; i < res.data.Data.length; i++) {
+                    res.data.Data[i].SlotCreated = moment(res.data.Data[i].SlotCreated).format("YYYY-MM-DD HH:mm");
+                    res.data.Data[i].COMPANY_LOGO_PATH = res.data.Data[i].COMPANY_LOGO_PATH.replace('~', '..')
+                }
             }
             $scope.CalendarCompanyList = res.data.Data;
         }, function (err) {
@@ -18295,10 +18390,11 @@
         });
         $("#DATE_OF_BIRTH").datepicker("option", "dateFormat", "dd-mm-yy");
         $("#user-nav-myprofile").addClass("active")
-        adminService.postAsync('/UserAdmin/GetSingleUserByUserId/', { UserId: $("#userIdHidden").val() }).then(function (res) {
-            if (res.data.data.Status) {
-                var userData = res.data.data.Data;
-                userData.PROFILE_PHOTO_PATH = userData.PROFILE_PHOTO_PATH.replace("~", "..");
+        adminService.postAsync('/BusinessAdmin/GetSingleUserByCustomUserId/', { UserId: $("#userIdHidden").val() }).then(function (res) {
+            debugger;
+            if (res.data.Status) {
+                var userData = res.data.Data;
+                userData.PROFILE_PHOTO_PATH = userData.PROFILE_PHOTO_PATH?.replace("~", "..");
 
                 const dateStr = userData.DATE_OF_BIRTH;
                 const timestamp = moment(dateStr).valueOf();
@@ -18426,12 +18522,12 @@
                 $("#USER_ID_ERROR").hide();
             }
 
-            if (data.USER_PASSWORD.length < 6 || data.USER_PASSWORD.length > 12) {
-                check = false;
-                $("#USER_PASSWORD_ERROR").show();
-            } else {
-                $("#USER_PASSWORD_ERROR").hide();
-            }
+            //if (data.USER_PASSWORD.length < 6 || data.USER_PASSWORD.length > 12) {
+            //    check = false;
+            //    $("#USER_PASSWORD_ERROR").show();
+            //} else {
+            //    $("#USER_PASSWORD_ERROR").hide();
+            //}
 
             if (data.NICK_NAME == "") {
                 check = false;
