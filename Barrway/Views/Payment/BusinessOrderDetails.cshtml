@@ -215,12 +215,24 @@
                                         $@Model.Order.ORDER_PRICE.ToString("n2") HKD
                                     </td>
                                 </tr>
+                                @if (Model.Order.UPGRADE_PACKAGE_ADJUSTMENT > 0)
+                                {
+                                    <tr>
+                                        <td width="60%" class="pt-0">
+                                            Package upgrade adjustment:
+                                        </td>
+                                        <td class="text-right text-danger">
+                                            - $@Model.Order.UPGRADE_PACKAGE_ADJUSTMENT.ToString("n2") HKD
+                                        </td>
+                                    </tr>
+                                }
+
                                 <tr>
                                     <td width="60%" class="pt-0">
                                         Transaction Fee (@Model.Order.TRANSACTION_FEE%):
                                     </td>
                                     <td class="text-right pt-0">
-                                        $@(Convert.ToDouble((Model.Order.ORDER_PRICE * Model.Order.TRANSACTION_FEE)/100).ToString("n2")) HKD
+                                        $@(Convert.ToDouble(((Model.Order.ORDER_PRICE - Model.Order.UPGRADE_PACKAGE_ADJUSTMENT) * Model.Order.TRANSACTION_FEE)/100).ToString("n2")) HKD
                                     </td>
                                 </tr>
                                 <tr>
@@ -228,7 +240,7 @@
                                         <b>@Resource.Grand_Total:</b>
                                     </td>
                                     <td class="text-right">
-                                        <b>$@((Model.Order.ORDER_PRICE+ Convert.ToDouble((Model.Order.ORDER_PRICE * Model.Order.TRANSACTION_FEE) / 100)).ToString("n2")) HKD</b>
+                                        <b>$@(((Model.Order.ORDER_PRICE - Model.Order.UPGRADE_PACKAGE_ADJUSTMENT) + Convert.ToDouble(((Model.Order.ORDER_PRICE - Model.Order.UPGRADE_PACKAGE_ADJUSTMENT) * Model.Order.TRANSACTION_FEE) / 100)).ToString("n2")) HKD</b>
                                     </td>
                                 </tr>
                             </table>

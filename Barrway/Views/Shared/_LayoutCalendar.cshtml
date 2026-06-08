@@ -1626,11 +1626,11 @@
         })()</script>
     <script>
         $(document).ready(function () {
-            if (("@ViewBag.SuccessMessage" != null && "@ViewBag.SuccessMessage" != "") || ("@ViewBag.ErrorMessage" != null && "@ViewBag.ErrorMessage" != "")) {
+            if ((`@ViewBag.SuccessMessage` != null && `@ViewBag.SuccessMessage` != ``) || (`@ViewBag.ErrorMessage` != null && `@ViewBag.ErrorMessage` != ``)) {
                 swal({
-                    icon: ("@ViewBag.SuccessMessage" != null) ? "success" : "error",
-                    title: ("@ViewBag.SuccessMessage" != null) ? "Success" : "Error",
-                    text: ("@ViewBag.SuccessMessage" != null) ? "@ViewBag.SuccessMessage" : "@ViewBag.ErrorMessage",
+                    icon: (`@ViewBag.SuccessMessage` != null) ? `success` : `error`,
+                    title: (`@ViewBag.SuccessMessage` != null) ? `Success` : `Error`,
+                    text: (`@ViewBag.SuccessMessage` != null) ? `@ViewBag.SuccessMessage` : `@ViewBag.ErrorMessage`,
                 })
             }
         });
@@ -1652,9 +1652,30 @@
                 url: "/public/GetRole",
                 type: "get",
                 success: function (response) {
-                    if (response != "BUSINESS_USER" && response != "SUPERADMIN_USER" && response != "GENERAL_USER") {
+                    if (response != "GENERAL_USER") {
                         window.location.href = "/Account/BusinessLogin"
                     }
+
+                    $.ajax({
+                        url: "/BusinessAdmin/GetUserActiveSubscriptionPlan",
+                        type: "get",
+                        success: function (response) {
+                            debugger;
+                            if (!response.Status) {
+                                if (!window.location.href.includes('/BusinessAdmin/SubscriptionPlan') && !window.location.href.includes('/Payment')) {
+                                    swal({
+                                        icon: "warning",
+                                        title: "Oops!",
+                                        text: response.Message
+                                    }).then(function (check) {
+                                        window.location.href = '/BusinessAdmin/SubscriptionPlan';
+                                    })
+                                }
+
+                            }
+                        }
+                    })
+
                 }
             })
 

@@ -18,6 +18,7 @@ using Barrway.DTO.MarketplaceModels;
 using System.Runtime.InteropServices;
 using System.IO;
 using System.Web;
+using System.ComponentModel;
 
 namespace Barrway.Service.Repository
 {
@@ -465,7 +466,7 @@ namespace Barrway.Service.Repository
                                     Join BUSINESS_ACCOUNT_WEBSITE_1918 account on account.Id = f.BUSINESS_ACCOUNT_ID
                                     where f.BUSINESS_ACCOUNT_ID in (select cast(item as integer) from dbo.SplitString(@Ids,','))";
 
-            var SubscriptionData = await GetCompanyActiveSubscriptionDetails(CompanyCode, true);
+            var SubscriptionData = await GetCompanyActiveSubscriptionDetails(CompanyCode);
             var SubsData2 = await GetSessionsForThisMonthCalendarWise(CompanyCode);
 
             List<IDictionary<string, object>> result = await sqlFunction.ExecuteSqlQuery(query);
@@ -1096,7 +1097,7 @@ from BUSINESS_CALENDAR_MASTER_1925 calendar
             }
         }
 
-        public async Task<AddUpdateDelete> GetAllSubscriptionPlansForBusiness()
+        public async Task<AddUpdateDelete> GetAllSubscriptionPlansForBusiness(string Username)
         {
             var disc = Convert.ToDecimal(ConfigurationManager.AppSettings["BUS_YEAR_DISC"]);
             string query = $@"SELECT [Id]
@@ -1104,10 +1105,10 @@ from BUSINESS_CALENDAR_MASTER_1925 calendar
                                 ,[PLAN_NAME]
                                 ,[PLAN_DESC]
                                 ,[PLAN_PRICE]   
-                                ,[PLAN_PRICE]*12- ((PLAN_PRICE*12*{disc})/100) [YEARA_PRICE]
+                                ,[YEARLY_PRICE] [YEARA_PRICE]
                                 ,(case when NUM_OF_AVAIL_CLR=-1 then 'Unlimited' else cast(NUM_OF_AVAIL_CLR as varchar(50)) end) NUM_OF_AVAIL_CLR
 								,(case when VALID_SESSIONS=-1 then 'Unlimited' else cast(VALID_SESSIONS as varchar(50)) end) VALID_SESSIONS
-                                ,isnull(COMPANY_ADMIN,'N/A') as COMPANY_ADMIN ,Isnull(COMPANY_WEBSITE,'N/A') as COMPANY_WEBSITE,isnull(PAYMENT_GATEWAY,'N/A') as PAYMENT_GATEWAY ,[PAYMENT_TRAN_FEE]
+                                ,isnull(COMPANY_ADMIN,'N/A') as COMPANY_ADMIN ,Isnull(COMPANY_WEBSITE,'N/A') as COMPANY_WEBSITE,isnull(PAYMENT_GATEWAY,'N/A') as PAYMENT_GATEWAY ,[PAYMENT_TRAN_FEE], AVAILABLE_COMPANY
                                 ,[PLAN_STATUS]
                                 ,[created_at]
                                 ,[IS_FREE_PLAN]
@@ -1118,8 +1119,19 @@ from BUSINESS_CALENDAR_MASTER_1925 calendar
 
             if (result.Count > 0)
             {
+                var currentSubscription = await GetUserActiveSubscriptionDetails(Username);
+
                 result.ForEach(x =>
                 {
+                    if (currentSubscription.Data != null)
+                    {
+                        x.Add("CAN_ACTIVATE_FREE_PLAN", "N");
+                    }
+                    else
+                    {
+                        x.Add("CAN_ACTIVATE_FREE_PLAN", "Y");
+                    }
+
                     x["PLAN_PRICE"] = Convert.ToDecimal(x["PLAN_PRICE"]?.ToString()).ToString("N0");
                     x["YEARA_PRICE"] = Convert.ToDecimal(x["YEARA_PRICE"]?.ToString()).ToString("N0");
                 });
@@ -1506,6 +1518,7 @@ FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
             }
         }
 
+
         public async Task<AddUpdateDelete> GetSingleCompanyByCompanyCode(string CompanyCode)
         {
             string query = $@"SELECT company.[Id], company.[IS_TEMPLATE], company.TEMPLATE_ID,company.Latitude,company.Longitude, company.PALETTE_ID, country.COUNTRY_NAME as 'COMPANY_COUNTRY_NAME', city.CITY_NAME as 'COMPANY_CITY_NAME', district.DISTRICT_NAME as 'COMPANY_DISTRICT_NAME'     ,company.[created_at]      ,company.[updated_at]      ,company.[created_by]      ,company.[updated_by]      ,[BUSINESS_ACCOUNT_ID]      ,[COMPANY_CODE]      ,[COMPANY_NAME_ENGLISH]      ,[COMPANY_NAME_CHINESE]      ,[COMPANY_LOGO_NAME]      ,[COMPANY_LOGO_PATH]      ,[COMPANY_BANNER_NAME]      ,[COMPANY_BANNER_PATH]      ,[COMPANY_PHONE]      ,[COMPANY_ADDRESS]      ,[FACEBOOK_URL]      ,[INSTAGRAM_URL]      ,[WECHAT_URL]      ,[TWITTER_URL]      ,[PAGE_URL]      ,[COMPANY_DESCRIPTION]      ,[COMPANY_SERVICE]      ,[TAGS]      ,[IS_SEARCHABLE_IN_MARKETPLACE]      ,company.[COMPANY_CATEGORY_ID]      ,[COMPANY_SUB_CATEGORY_ID],     [COMPANY_EMAIL]      ,company.[COUNTRY_ID]      ,company.[CITY_ID]      ,[DISTRICT_ID]      ,[TOTAL_WEBSITE_VISITS]      ,[IS_DEFAULT],[IS_ACTIVE]  
@@ -1676,9 +1689,6 @@ FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
 
                     if (website.Status)
                     {
-                        //bool ActivateFreePlan = false;
-                        bool ActivateFreePlan = true;
-
                         if (website.Data["COMPANY_PROFILE_STATUS"].ToString() == "N")
                         {
                             query = "update USER_MASTER_1915 set COMPANY_PROFILE_STATUS = 'Y', updated_at = '" + DateTimeUtility.Now().ToString("yyyy-MM-dd") + "' where USER_ID = N'" + UserName + "'";
@@ -1697,75 +1707,6 @@ FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
                                 query = "update USER_MASTER_1915 set CURRENT_STEP = 'COMPLETED', updated_at = '" + DateTimeUtility.Now().ToString("yyyy-MM-dd") + "'  where USER_ID = N'" + UserName + "'";
                                 saveResult = await sqlFunction.ExecuteSqlCommandQuery(query);
 
-                                // registration and 3 steps are completed here and now activate free plan of user
-
-                                //if (saveResult > 0)
-                                //{
-                                //    ActivateFreePlan = true;
-                                //}
-
-                            }
-                        }
-                        else
-                        {
-                            //ActivateFreePlan = true;
-                        }
-
-                        if (ActivateFreePlan)
-                        {
-                            AddUpdateDelete freeSubscription = await GetCompanyFreeSubscriptionDetails(formResult.Id.ToString());
-
-                            if (!freeSubscription.Status)
-                            {
-                                var freeSubscriptionPackage = await GetFreeCompanyPackage();
-
-                                if (freeSubscriptionPackage.Status)
-                                {
-                                    try
-                                    {
-                                        BusinessOrderModel businessOrderModel = new BusinessOrderModel()
-                                        {
-                                            BOOKING_SESSION_COMPANY = freeSubscriptionPackage.Data["VALID_BOOKING_SESSION"]?.ToString(),
-                                            CALENDAR_AVAILABLE = freeSubscriptionPackage.Data["NUM_OF_AVAIL_CLR"]?.ToString(),
-                                            PACKAGE_ID = freeSubscriptionPackage.Data["Id"]?.ToString(),
-                                            PLAN_DESCRIPTION = freeSubscriptionPackage.Data["PLAN_DESC"]?.ToString(),
-                                            PLAN_NAME = freeSubscriptionPackage.Data["PLAN_NAME"]?.ToString(),
-                                            SESSION_MONTH_COMPANY = freeSubscriptionPackage.Data["VALID_SESSIONS"]?.ToString(),
-                                            VALIDITY_DAYS = 30,
-                                            VALID_TILL = DateTimeUtility.Now().AddMonths(1).ToString("yyyy-MM-dd HH:mm"),
-                                            ORDER_PRICE = 0,
-                                            USER_ID = UserId,
-                                            ORDER_QTY = 1,
-                                            IS_MONTHLY = "Y",
-                                            COMPANY_ID = formResult.Id.ToString()
-                                        };
-
-                                        var orderResult = await masterService.CreateBusinessOrder(businessOrderModel);
-
-                                        if (orderResult.Status)
-                                        {
-                                            CompanySubscriptionDetailsModel companySubscriptionDetailsModel = new CompanySubscriptionDetailsModel()
-                                            {
-                                                ASSIGNED_BOOKINGS = Convert.ToDouble(businessOrderModel.BOOKING_SESSION_COMPANY),
-                                                ASSIGNED_CALENDARS = Convert.ToDouble(businessOrderModel.CALENDAR_AVAILABLE),
-                                                ASSIGNED_SESSIONS = Convert.ToDouble(businessOrderModel.SESSION_MONTH_COMPANY),
-                                                ORDER_ID = orderResult.Data,
-                                                PLAN_ID = freeSubscriptionPackage.Data["Id"]?.ToString(),
-                                                COMPANY_ID = formResult.Id.ToString(),
-                                                IS_FREE_PLAN = "Y",
-                                                IS_ACTIVE = "Y",
-                                            };
-
-                                            var subscriptionSaveResult = await AddCompanySubscriptionDetails(companySubscriptionDetailsModel);
-                                        }
-                                    }
-                                    catch (Exception ex)
-                                    {
-
-                                    }
-
-
-                                }
                             }
                         }
 
@@ -1849,7 +1790,6 @@ FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
                             saveResult = await sqlFunction.ExecuteSqlCommandQuery(query);
                         }
 
-
                         if (website.Data["CURRENT_STEP"].ToString() != "COMPLETED")
                         {
                             if (website.Data["CURRENT_STEP"].ToString() == "COMPANY PROFILE")
@@ -1861,53 +1801,6 @@ FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
                             {
                                 query = "update USER_MASTER_1915 set CURRENT_STEP = 'COMPLETED', updated_at = getdate()  where USER_ID = N'" + UserName + "'";
                                 saveResult = await sqlFunction.ExecuteSqlCommandQuery(query);
-                            }
-
-                            AddUpdateDelete freeSubscription = await GetCompanyFreeSubscriptionDetails(CompanyDetails.Data["Id"].ToString());
-
-                            if (!freeSubscription.Status)
-                            {
-                                var freeSubscriptionPackage = await GetFreeCompanyPackage();
-
-                                if (freeSubscriptionPackage.Status)
-                                {
-                                    BusinessOrderModel businessOrderModel = new BusinessOrderModel()
-                                    {
-                                        BOOKING_SESSION_COMPANY = freeSubscription.Data["BOOKING_SESSION_COMPANY"]?.ToString(),
-                                        CALENDAR_AVAILABLE = freeSubscription.Data["CALENDAR_AVAILABLE"]?.ToString(),
-                                        PACKAGE_ID = freeSubscription.Data["Id"]?.ToString(),
-                                        PLAN_DESCRIPTION = freeSubscription.Data["PLAN_DESCRIPTION"]?.ToString(),
-                                        PLAN_NAME = freeSubscription.Data["PLAN_NAME"]?.ToString(),
-                                        SESSION_MONTH_COMPANY = freeSubscription.Data["SESSION_MONTH_COMPANY"]?.ToString(),
-                                        VALIDITY_DAYS = 30,
-                                        VALID_TILL = DateTimeUtility.Now().AddMonths(1).ToString("yyyy-MM-dd HH:mm"),
-                                        ORDER_PRICE = 0,
-                                        USER_ID = UserId,
-                                        ORDER_QTY = 1,
-                                        IS_MONTHLY = "Y",
-                                        COMPANY_ID = CompanyDetails.Data["Id"].ToString()
-                                    };
-
-                                    var orderResult = await masterService.CreateBusinessOrder(businessOrderModel);
-
-                                    if (orderResult.Status)
-                                    {
-                                        CompanySubscriptionDetailsModel companySubscriptionDetailsModel = new CompanySubscriptionDetailsModel()
-                                        {
-                                            ASSIGNED_BOOKINGS = Convert.ToDouble(businessOrderModel.BOOKING_SESSION_COMPANY),
-                                            ASSIGNED_CALENDARS = Convert.ToDouble(businessOrderModel.CALENDAR_AVAILABLE),
-                                            ASSIGNED_SESSIONS = Convert.ToDouble(businessOrderModel.SESSION_MONTH_COMPANY),
-                                            ORDER_ID = orderResult.Data,
-                                            PLAN_ID = freeSubscription.Data["Id"]?.ToString(),
-                                            COMPANY_ID = CompanyDetails.Data["Id"].ToString(),
-                                            IS_FREE_PLAN = "Y",
-                                            IS_ACTIVE = "Y",
-                                        };
-
-                                        var subscriptionSaveResult = await AddCompanySubscriptionDetails(companySubscriptionDetailsModel);
-                                    }
-                                }
-
                             }
 
                         }
@@ -1996,9 +1889,6 @@ FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
 
         }
 
-
-
-
         public async Task<AddUpdateDelete> UpdateTemplatePalette(BusinessCompanyModel model)
         {
             try
@@ -2023,25 +1913,54 @@ FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
 
         }
 
-        public async Task<AddUpdateDelete> GetCompanyActiveSubscriptionDetails(string Id, bool isCompanyCode = false)
+
+
+
+        #region Subscription Methods
+        /// <summary>
+        /// One function to provide subscription related data
+        /// </summary>
+        /// <param name="CompanyCode"></param>
+        /// <param name="flag">
+        /// BASIC = Basic Details, SESSION = Available Sessions per CalendarCode, BOOKING = Bookings available per SLOT
+        /// </param>
+        /// <param name="CalendarCode">
+        /// Required for SESSION
+        /// </param>
+        /// <param name="SLotId">
+        /// Required for BOOKING
+        /// </param>
+        /// <returns></returns>
+
+        public async Task<AddUpdateDelete> GetUserActiveSubscriptionDetails(string Username)
         {
 
-            string query = "";
+            string query = $@"-- for company code OR basic details
+                                declare @CompanySuperadminUserId nvarchar(50) = '{Username}';
+                                IF OBJECT_ID(N'tempdb..#temptable') IS NOT NULL  BEGIN DROP TABLE #temptable END;
+                                with cte as (
+                                select top 1 bom.* from BUSINESS_ORDER_MASTER_1970 bom
+                                where bom.USER_ID = @CompanySuperadminUserId and bom.IS_ACTIVE = 'Y'
+                                order by bom.Id desc
+                                )
+                                select * into #temptable from cte
 
-            if (isCompanyCode)
-            {
-                query = $@"select subsdet.Id as 'SUBS_ID', subsdet.ASSIGNED_CALENDARS, subsdet.ASSIGNED_BOOKINGS, subsdet.ASSIGNED_SESSIONS, bom.* from COMPANY_SUBSCRIPTION_DETAILS_1939 subsdet
-                            join BUSINESS_COMPANY_MASTER_1924 company on company.Id = subsdet.COMPANY_ID
-                            join BUSINESS_ORDER_MASTER_1970 bom on bom.ORDER_NO = subsdet.ORDER_ID
-                            where company.COMPANY_CODE = '{Id}' and subsdet.IS_ACTIVE = 'Y'";
-            }
-            else
-            {
-                query = $@"select subsdet.Id as 'SUBS_ID', subsdet.ASSIGNED_CALENDARS, subsdet.ASSIGNED_BOOKINGS, subsdet.ASSIGNED_SESSIONS, bom.* from COMPANY_SUBSCRIPTION_DETAILS_1939 subsdet
-                            join BUSINESS_COMPANY_MASTER_1924 company on company.Id = subsdet.COMPANY_ID
-                            join BUSINESS_ORDER_MASTER_1970 bom on bom.ORDER_NO = subsdet.ORDER_ID
-                            where company.Id = '{Id}' and subsdet.IS_ACTIVE = 'Y'";
-            }
+                            select 
+                        subs.Id as 'SUBS_ID', subs.Id, subs.PACKAGE_ID, subs.ORDER_PRICE,
+                        subs.CALENDAR_AVAILABLE as 'ASSIGNED_CALENDARS',
+                        subs.BOOKING_SESSION_COMPANY as 'ASSIGNED_BOOKINGS',
+                        subs.SESSION_MONTH_COMPANY as 'ASSIGNED_SESSIONS',
+                        subs.ADMIN_AVAILABLE as 'ASSIGNED_ADMIN',
+                        subs.COMPANY_AVAILABLE as 'ASSIGNED_COMPANY',
+                        (select isNUll(subs.COMPANY_AVAILABLE, 0) - cast((select isNull(count(*), 0) from BUSINESS_ASSIGNED_USERS_1964 bau join BUSINESS_COMPANY_MASTER_1924 bcm on bcm.Id = bau.COMPANY_ID where bau.ASSIGNED_USER = (select Id from USER_MASTER_1915 um where um.USER_ID = subs.USER_ID) and bau.ROLE_TYPE = 'SUPERUSER') as integer)) as 'AVAILABLE_COMPANY',
+                        (select isNull(count(*), 0) from BUSINESS_ASSIGNED_USERS_1964 bau join BUSINESS_COMPANY_MASTER_1924 bcm on bcm.Id = bau.COMPANY_ID where bau.ASSIGNED_USER = (select Id from USER_MASTER_1915 um where um.USER_ID = subs.USER_ID) and bau.ROLE_TYPE = 'SUPERUSER') as 'COMPANY_CREATED',
+                        subs.PAYMENT_DATE as 'ACTIVATION_DATE',
+                        subs.VALID_TILL as 'EXPIRY_DATE',
+                        subs.VALID_TILL as 'BUFFER_EXPIRY_DATE',
+                        subs.PLAN_NAME,
+                        subs.PLAN_DESCRIPTION,
+                        subs.USER_ID
+                        from #temptable subs;";
 
             var result = await sqlFunction.ExecuteSqlQuery(query);
 
@@ -2049,7 +1968,74 @@ FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
             {
                 try
                 {
-                    var validTill = Convert.ToDateTime(result[0]["VALID_TILL"]?.ToString());
+                    result.FirstOrDefault()["BUFFER_EXPIRY_DATE"] = Convert.ToDateTime(result.FirstOrDefault()["BUFFER_EXPIRY_DATE"]?.ToString()).AddDays(2).ToString("yyyy-MM-dd HH:mm");
+
+                    var validTill = Convert.ToDateTime(result[0]["EXPIRY_DATE"]?.ToString());
+                    if (validTill < DateTimeUtility.Now())
+                    {
+                        return new AddUpdateDelete() { Status = false, Message = "Your Subscription Plan is Expired", Data = result.FirstOrDefault() };
+                    }
+                    else
+                    {
+                        return new AddUpdateDelete() { Status = true, Message = AppMessage.Success, Data = result.FirstOrDefault() };
+                    }
+                }
+                catch (Exception ex)
+                {
+                    return new AddUpdateDelete() { Status = false, Message = "No Active Subscription Plan" };
+                }
+            }
+            else
+            {
+                return new AddUpdateDelete() { Status = false, Message = "Activate a subscription plan to continue." };
+            }
+
+        }
+
+        public async Task<AddUpdateDelete> GetCompanyActiveSubscriptionDetails(string CompanyCode, bool IsCompanyId = false)
+        {
+
+            string query = $@"-- for company code OR basic details
+                                declare @CompanyCode varchar(10) = {((IsCompanyId) ? $@"(select COMPANY_CODE from BUSINESS_COMPANY_MASTER_1924 where Id = {CompanyCode})" : "'" + CompanyCode + "'")};
+                                declare @CompanySuperadminUserId nvarchar(50) = (select bau.ASSIGNED_USER from BUSINESS_ASSIGNED_USERS_1964 bau join BUSINESS_COMPANY_MASTER_1924 company_m on company_m.Id = bau.COMPANY_ID where company_m.COMPANY_CODE = @CompanyCode and bau.ROLE_TYPE = 'SUPERUSER')
+                                IF OBJECT_ID(N'tempdb..#temptable') IS NOT NULL  BEGIN DROP TABLE #temptable END;
+                                with cte as (
+                                select top 1 bom.* from BUSINESS_ORDER_MASTER_1970 bom
+                                join USER_MASTER_1915 um on um.USER_ID = bom.USER_ID
+                                where um.Id = @CompanySuperadminUserId and bom.IS_ACTIVE = 'Y'
+                                order by bom.Id desc
+                                )
+                                select * into #temptable from cte
+
+                            select 
+                        subs.Id as 'SUBS_ID', subs.Id, subs.PACKAGE_ID, subs.ORDER_PRICE,
+                        subs.CALENDAR_AVAILABLE as 'ASSIGNED_CALENDARS',
+                        (select isNUll(subs.CALENDAR_AVAILABLE, 0) - cast((select isNull(count(*), 0) from BUSINESS_CALENDAR_MASTER_1925 cal where cal.COMPANY_CODE = @CompanyCode) as integer)) as 'AVAILABLE_CALENDARS',
+                        (select isNull(count(*), 0) from BUSINESS_CALENDAR_MASTER_1925 cal where cal.COMPANY_CODE = @CompanyCode) as 'CALENDARS_CREATED',
+                        subs.BOOKING_SESSION_COMPANY as 'ASSIGNED_BOOKINGS',
+                        subs.SESSION_MONTH_COMPANY as 'ASSIGNED_SESSIONS',
+                        subs.ADMIN_AVAILABLE as 'ASSIGNED_ADMIN',
+                        (select isNUll(subs.ADMIN_AVAILABLE, 0) - cast((select isNull(count(*), 0) from BUSINESS_ASSIGNED_USERS_1964 bau where bau.COMPANY_ID = subs.COMPANY_ID and bau.ROLE_TYPE = 'ADMIN') as integer)) as 'AVAILABLE_ADMIN',
+                        subs.COMPANY_AVAILABLE as 'ASSIGNED_COMPANY',
+                        (select isNUll(subs.COMPANY_AVAILABLE, 0) - cast((select isNull(count(*), 0) from BUSINESS_ASSIGNED_USERS_1964 bau join BUSINESS_COMPANY_MASTER_1924 bcm on bcm.Id = bau.COMPANY_ID where bau.ASSIGNED_USER = (select Id from USER_MASTER_1915 um where um.USER_ID = subs.USER_ID) and bau.ROLE_TYPE = 'SUPERUSER') as integer)) as 'AVAILABLE_COMPANY',
+                        (select isNull(count(*), 0) from BUSINESS_ASSIGNED_USERS_1964 bau join BUSINESS_COMPANY_MASTER_1924 bcm on bcm.Id = bau.COMPANY_ID where bau.ASSIGNED_USER = (select Id from USER_MASTER_1915 um where um.USER_ID = subs.USER_ID) and bau.ROLE_TYPE = 'SUPERUSER') as 'COMPANY_CREATED',
+                        subs.PAYMENT_DATE as 'ACTIVATION_DATE',
+                        subs.VALID_TILL as 'EXPIRY_DATE',
+                        subs.VALID_TILL as 'BUFFER_EXPIRY_DATE',
+                        subs.PLAN_NAME,
+                        subs.PLAN_DESCRIPTION,
+                        subs.USER_ID
+                        from #temptable subs;";
+
+            var result = await sqlFunction.ExecuteSqlQuery(query);
+
+            if (result.Count > 0)
+            {
+                try
+                {
+                    result.FirstOrDefault()["BUFFER_EXPIRY_DATE"] = Convert.ToDateTime(result.FirstOrDefault()["BUFFER_EXPIRY_DATE"]?.ToString()).AddDays(2).ToString("yyyy-MM-dd HH:mm");
+
+                    var validTill = Convert.ToDateTime(result[0]["EXPIRY_DATE"]?.ToString());
                     if (validTill < DateTimeUtility.Now())
                     {
                         return new AddUpdateDelete() { Status = false, Message = "Your Subscription Plan is Expired", Data = result.FirstOrDefault() };
@@ -2073,12 +2059,23 @@ FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
 
         public async Task<AddUpdateDelete> GetSessionsForThisMonth(string CompanyCode, string CalendarCode)
         {
-            string query = $@"  declare @CompanyCode varchar(100) = '{CompanyCode}';
+            string query = $@"  -- for Session Details
+                                declare @CompanyCode varchar(10) = '{CompanyCode}';
+                                declare @CompanySuperadminUserId nvarchar(50) = (select bau.ASSIGNED_USER from BUSINESS_ASSIGNED_USERS_1964 bau join BUSINESS_COMPANY_MASTER_1924 company_m on company_m.Id = bau.COMPANY_ID where company_m.COMPANY_CODE = @CompanyCode and bau.ROLE_TYPE = 'SUPERUSER')
+                                IF OBJECT_ID(N'tempdb..#temptable') IS NOT NULL  BEGIN DROP TABLE #temptable END;
+                                with cte as (
+                                select top 1 bom.* from BUSINESS_ORDER_MASTER_1970 bom
+                                join USER_MASTER_1915 um on um.USER_ID = bom.USER_ID
+                                where um.Id = @CompanySuperadminUserId and bom.IS_ACTIVE = 'Y'
+                                order by bom.Id desc
+                                )
+                                select * into #temptable from cte
+  
                                 declare @CalendarCode varchar(100) = '{CalendarCode}';
                                 declare @SubscriptionDate varchar(200);
                                 declare @SubscriptionEndDate varchar(200);
-                                set @SubscriptionDate = (select top 1 f.created_at from COMPANY_SUBSCRIPTION_DETAILS_1939 f join BUSINESS_COMPANY_MASTER_1924 company on company.Id = f.COMPANY_ID join BUSINESS_ORDER_MASTER_1970 bom on bom.ORDER_NO = f.ORDER_ID where company.COMPANY_CODE = @CompanyCode and f.IS_ACTIVE = 'Y' order by f.created_at desc)
-                                set @SubscriptionEndDate = (select top 1 bom.VALID_TILL from COMPANY_SUBSCRIPTION_DETAILS_1939 f join BUSINESS_COMPANY_MASTER_1924 company on company.Id = f.COMPANY_ID join BUSINESS_ORDER_MASTER_1970 bom on bom.ORDER_NO = f.ORDER_ID where company.COMPANY_CODE = @CompanyCode and f.IS_ACTIVE = 'Y' order by f.created_at desc)
+                                set @SubscriptionDate = (select top 1 f.created_at from #temptable f order by Id desc)
+                                set @SubscriptionEndDate = (select top 1 f.VALID_TILL from #temptable f order by Id desc)
 
                                 if(@SubscriptionDate is not null and @SubscriptionEndDate is not null)
                                 begin
@@ -2105,13 +2102,13 @@ FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
 	                                end
 	
 	                                if(@Validity = 'Y')
-		                                with cte as (
+		                                with cte2 as (
 		                                    select count(*) as 'CREATED_EVENTS',
-		                                    ((select top 1 f.ASSIGNED_SESSIONS from COMPANY_SUBSCRIPTION_DETAILS_1939 f join BUSINESS_COMPANY_MASTER_1924 company on company.Id = f.COMPANY_ID where company.COMPANY_CODE = @CompanyCode and f.IS_ACTIVE = 'Y' order by f.created_at desc)) as 'ASSIGNED_SESSIONS',
-                                            ((select top 1 bom.VALID_TILL from COMPANY_SUBSCRIPTION_DETAILS_1939 f join BUSINESS_COMPANY_MASTER_1924 company on company.Id = f.COMPANY_ID join BUSINESS_ORDER_MASTER_1970 bom on bom.ORDER_NO = f.ORDER_ID  where company.COMPANY_CODE = @CompanyCode and f.IS_ACTIVE = 'Y' order by f.created_at desc)) as 'VALID_TILL'		                                    
+		                                    (select assign_m.SESSION_MONTH_COMPANY from #temptable assign_m) as 'ASSIGNED_SESSIONS',
+                                            (select assign_m.VALID_TILL from #temptable assign_m) as 'VALID_TILL'		                                    
                                             from CALENDAR_FORM_1935 f
 		                                    where f.COMPANY_CODE = @CompanyCode and f.CALENDAR_CODE = @CalendarCode and created_at >= @StartDate and created_at <= @EndDate)
-		                                    select *, (ASSIGNED_SESSIONS - CREATED_EVENTS) as 'AVAILABLE_SESSIONS' from cte
+		                                    select *, (ASSIGNED_SESSIONS - CREATED_EVENTS) as 'AVAILABLE_SESSIONS' from cte2
 	                                else 
 		                                select null as 'result'
                                 end
@@ -2142,11 +2139,23 @@ FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
         {
             try
             {
-                string query = $@"declare @CompanyCode varchar(100) = '{CompanyCode}';
+                string query = $@"  -- for Session Details
+                                declare @CompanyCode varchar(10) = '{CompanyCode}';
+                                declare @CompanySuperadminUserId nvarchar(50) = (select bau.ASSIGNED_USER from BUSINESS_ASSIGNED_USERS_1964 bau join BUSINESS_COMPANY_MASTER_1924 company_m on company_m.Id = bau.COMPANY_ID where company_m.COMPANY_CODE = @CompanyCode and bau.ROLE_TYPE = 'SUPERUSER')
+                                IF OBJECT_ID(N'tempdb..#temptable') IS NOT NULL  BEGIN DROP TABLE #temptable END;
+                                with cte as (
+                                select top 1 bom.* from BUSINESS_ORDER_MASTER_1970 bom
+                                join USER_MASTER_1915 um on um.USER_ID = bom.USER_ID
+                                where um.Id = @CompanySuperadminUserId and bom.IS_ACTIVE = 'Y'
+                                order by bom.Id desc
+                                )
+                                select * into #temptable from cte
+
+                                -- get considerable start and end date for session filter -- 
                                 declare @SubscriptionDate varchar(200);
                                 declare @SubscriptionEndDate varchar(200);
-                                set @SubscriptionDate = (select top 1 f.created_at from COMPANY_SUBSCRIPTION_DETAILS_1939 f join BUSINESS_COMPANY_MASTER_1924 company on company.Id = f.COMPANY_ID join BUSINESS_ORDER_MASTER_1970 bom on bom.ORDER_NO = f.ORDER_ID where company.COMPANY_CODE = @CompanyCode and f.IS_ACTIVE = 'Y' order by f.created_at desc)
-                                set @SubscriptionEndDate = (select top 1 bom.VALID_TILL from COMPANY_SUBSCRIPTION_DETAILS_1939 f join BUSINESS_COMPANY_MASTER_1924 company on company.Id = f.COMPANY_ID join BUSINESS_ORDER_MASTER_1970 bom on bom.ORDER_NO = f.ORDER_ID where company.COMPANY_CODE = @CompanyCode and f.IS_ACTIVE = 'Y' order by f.created_at desc)
+                                set @SubscriptionDate = (select top 1 f.created_at from #temptable f order by Id desc)
+                                set @SubscriptionEndDate = (select top 1 f.VALID_TILL from #temptable f order by Id desc)
 
                                 if(@SubscriptionDate is not null and @SubscriptionEndDate is not null)
                                 begin
@@ -2173,19 +2182,16 @@ FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
 	                                end
 	
 	                                if(@Validity = 'Y')
-		                                with cte as (
-											select 
-                                            f.created_at,
+		                                with cte2 as (
+		                                    select f.created_at,
 											f.CALENDAR_NAME, 
-											csd.ASSIGNED_SESSIONS,
+		                                    (select assign_m.SESSION_MONTH_COMPANY from #temptable assign_m) as 'ASSIGNED_SESSIONS',
+                                            (select assign_m.VALID_TILL from #temptable assign_m) as 'VALID_TILL',
 											(select count(*) from CALENDAR_FORM_1935 where CALENDAR_CODE = f.CALENDAR_CODE and created_at >= @StartDate and created_at <= @EndDate) as 'SESSIONS_CREATED'
-											from BUSINESS_CALENDAR_MASTER_1925 f
+                                            from BUSINESS_CALENDAR_MASTER_1925 f
 											JOIN BUSINESS_COMPANY_MASTER_1924 CMP ON CMP.COMPANY_CODE = F.COMPANY_CODE
-											left Join (select * from COMPANY_SUBSCRIPTION_DETAILS_1939 where IS_ACTIVE = 'Y') csd on csd.COMPANY_ID = CMP.Id
-		                                    where f.COMPANY_CODE = @CompanyCode and f.IS_VISIBLE = 'Y'
-											
-										)
-		                                select * from cte ORDER BY created_at DESC
+		                                     where f.COMPANY_CODE = @CompanyCode and f.IS_VISIBLE = 'Y')
+		                                    select * from cte2 ORDER BY created_at DESC
 	                                else 
 		                                select null as 'result'
                                 end
@@ -2218,79 +2224,25 @@ FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
 
         }
 
-        public async Task<AddUpdateDelete> CheckCreditLimit(string CompanyCode)
-        {
-            string query = $@"declare @CompanyCode varchar(100) = '{CompanyCode}';
-                                declare @SubscriptionDate varchar(200);
-                                declare @SubscriptionEndDate varchar(200);
-                                set @SubscriptionDate = (select top 1 f.created_at from COMPANY_SUBSCRIPTION_DETAILS_1939 f join BUSINESS_COMPANY_MASTER_1924 company on company.Id = f.COMPANY_ID join BUSINESS_ORDER_MASTER_1970 bom on bom.ORDER_NO = f.ORDER_ID where company.COMPANY_CODE = @CompanyCode and f.IS_ACTIVE = 'Y' order by f.created_at desc)
-                                set @SubscriptionEndDate = (select top 1 bom.VALID_TILL from COMPANY_SUBSCRIPTION_DETAILS_1939 f join BUSINESS_COMPANY_MASTER_1924 company on company.Id = f.COMPANY_ID join BUSINESS_ORDER_MASTER_1970 bom on bom.ORDER_NO = f.ORDER_ID where company.COMPANY_CODE = @CompanyCode and f.IS_ACTIVE = 'Y' order by f.created_at desc)
-
-                                if(@SubscriptionDate is not null and @SubscriptionEndDate is not null)
-                                begin
-	                                declare @StartDate datetime;
-	                                declare @EndDate datetime;
-	                                declare @Validity varchar(2) = 'N';
-
-	                                set @StartDate = cast(@SubscriptionDate as datetime);
-	                                set @EndDate = cast(DATEADD(MONTH, 1, @StartDate) as datetime);
-	
-	                                while (cast(@EndDate as datetime) <= cast(@SubscriptionEndDate as datetime)) 
-	                                begin
-		                                if(@StartDate <= cast(getDate() as datetime) and cast(getDate() as datetime) <= @EndDate)
-		                                begin
-			                                set @Validity = 'Y'
-			                                break;
-		                                end
-		                                else
-		                                begin
-			                                set @StartDate = @EndDate
-			                                set @EndDate = cast(DATEADD(MONTH, 1, @EndDate) as datetime)
-		                                end
-		
-	                                end
-	
-	                                if(@Validity = 'Y')
-		                                with cte as (
-		                                    select count(*) as 'CREATED_EVENTS',
-		                                    ((select top 1 f.ASSIGNED_SESSIONS from COMPANY_SUBSCRIPTION_DETAILS_1939 f join BUSINESS_COMPANY_MASTER_1924 company on company.Id = f.COMPANY_ID where company.COMPANY_CODE = @CompanyCode and f.IS_ACTIVE = 'Y' order by f.created_at desc)) as 'ASSIGNED_SESSIONS',
-                                            ((select top 1 bom.VALID_TILL from COMPANY_SUBSCRIPTION_DETAILS_1939 f join BUSINESS_COMPANY_MASTER_1924 company on company.Id = f.COMPANY_ID join BUSINESS_ORDER_MASTER_1970 bom on bom.ORDER_NO = f.ORDER_ID  where company.COMPANY_CODE = @CompanyCode and f.IS_ACTIVE = 'Y' order by f.created_at desc)) as 'VALID_TILL'		                                    
-                                            from CALENDAR_FORM_1935 f
-		                                    where f.COMPANY_CODE = @CompanyCode and created_at >= @StartDate and created_at <= @EndDate)
-		                                    select *, (ASSIGNED_SESSIONS - CREATED_EVENTS) as 'AVAILABLE_SESSIONS' from cte
-	                                else 
-		                                select null as 'result'
-                                end
-                                else
-	                                select null as 'result'";
-
-            var result = await sqlFunction.ExecuteSqlQuery(query);
-
-            if (result.Count > 0)
-            {
-                if (result.Any(x => x.ContainsKey("result")))
-                {
-                    return new AddUpdateDelete() { Status = false, Message = "You Don't have any active subscription plan" };
-                }
-                else
-                {
-                    return new AddUpdateDelete() { Status = true, Message = AppMessage.Success, Data = result.FirstOrDefault() };
-                }
-            }
-            else
-            {
-                return new AddUpdateDelete() { Status = false, Message = "You Don't have any active subscription plan" };
-            }
-
-        }
-
         public async Task<AddUpdateDelete> GetBookingsForThisMonth(string CompanyCode, string SlotId)
         {
-            string query = $@"declare @CompanyCode varchar(100) = '{CompanyCode}';
+            string query = $@"  -- for Bookings Details
+                                declare @CompanyCode varchar(10) = '{CompanyCode}';
+                                declare @CompanySuperadminUserId nvarchar(50) = (select bau.ASSIGNED_USER from BUSINESS_ASSIGNED_USERS_1964 bau join BUSINESS_COMPANY_MASTER_1924 company_m on company_m.Id = bau.COMPANY_ID where company_m.COMPANY_CODE = @CompanyCode and bau.ROLE_TYPE = 'SUPERUSER')
+                                IF OBJECT_ID(N'tempdb..#temptable') IS NOT NULL  BEGIN DROP TABLE #temptable END;
+                                with cte as (
+                                select top 1 bom.* from BUSINESS_ORDER_MASTER_1970 bom
+                                join USER_MASTER_1915 um on um.USER_ID = bom.USER_ID
+                                where um.Id = @CompanySuperadminUserId and bom.IS_ACTIVE = 'Y'
+                                order by bom.Id desc
+                                )
+                                select * into #temptable from cte
+  
+                                declare @CalendarCode varchar(100) = 'CLR00101';
                                 declare @SubscriptionDate varchar(200);
                                 declare @SubscriptionEndDate varchar(200);
-                                set @SubscriptionDate = (select top 1 f.created_at from COMPANY_SUBSCRIPTION_DETAILS_1939 f join BUSINESS_COMPANY_MASTER_1924 company on company.Id = f.COMPANY_ID join BUSINESS_ORDER_MASTER_1970 bom on bom.ORDER_NO = f.ORDER_ID where company.COMPANY_CODE = @CompanyCode and f.IS_ACTIVE = 'Y' order by f.created_at desc)
-                                set @SubscriptionEndDate = (select top 1 bom.VALID_TILL from COMPANY_SUBSCRIPTION_DETAILS_1939 f join BUSINESS_COMPANY_MASTER_1924 company on company.Id = f.COMPANY_ID join BUSINESS_ORDER_MASTER_1970 bom on bom.ORDER_NO = f.ORDER_ID where company.COMPANY_CODE = @CompanyCode and f.IS_ACTIVE = 'Y' order by f.created_at desc)
+                                set @SubscriptionDate = (select top 1 f.created_at from #temptable f order by Id desc)
+                                set @SubscriptionEndDate = (select top 1 f.VALID_TILL from #temptable f order by Id desc)
 
                                 if(@SubscriptionDate is not null and @SubscriptionEndDate is not null)
                                 begin
@@ -2317,14 +2269,13 @@ FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
 	                                end
 	
 	                                if(@Validity = 'Y')
-		                               with cte as (
+		                                with cte2 as (
 		                                    select count(*) as 'MONTHLY_BOOKINGS',
-		                                    ((select top 1 f.ASSIGNED_BOOKINGS from COMPANY_SUBSCRIPTION_DETAILS_1939 f join BUSINESS_COMPANY_MASTER_1924 company on company.Id = f.COMPANY_ID where company.COMPANY_CODE = @CompanyCode and f.IS_ACTIVE = 'Y' order by f.created_at desc)) as 'ASSIGNED_BOOKINGS'
-		                                    from TRANSACTION_MASTER_1942 f
+		                                    (select assign_m.BOOKING_SESSION_COMPANY from #temptable assign_m) as 'ASSIGNED_BOOKINGS'                        
+                                            from TRANSACTION_MASTER_1942 f
 		                                    join CALENDAR_FORM_1935 clf on clf.Id = f.SLOT
-		                                    where f.SLOT = '{SlotId}' and f.COMPANY_CODE = @CompanyCode and f.created_at >= @StartDate and f.created_at <= @EndDate
-		                                    )
-		                                    select *, (ASSIGNED_BOOKINGS - MONTHLY_BOOKINGS) as 'AVAILABLE_BOOKINGS' from cte
+		                                    where f.SLOT = '{SlotId}' and f.COMPANY_CODE = @CompanyCode and f.created_at >= @StartDate and f.created_at <= @EndDate)
+		                                    select *, (ASSIGNED_BOOKINGS - MONTHLY_BOOKINGS) as 'AVAILABLE_BOOKINGS' from cte2
 	                                else 
 		                                select null as 'result'
                                 end
@@ -2351,6 +2302,172 @@ FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
 
         }
 
+        #endregion
+
+        public async Task<AddUpdateDelete> CheckValidationsForSubscription(string packageId, string Username, string UserId)
+        {
+            try
+            {
+                var currentPackage = await GetUserActiveSubscriptionDetails(Username);
+                var requestedPackage = await masterService.GetSingleCompanyPackage(packageId);
+
+                if (requestedPackage.Status)
+                {
+                    if (requestedPackage.Data["IS_FREE_PLAN"]?.ToString() == "Y" && currentPackage.Data != null)
+                    {
+                        // user requested for free package after having paid package
+                        return new AddUpdateDelete() { Status = false, Message = "Sorry, You can not activate free package now." };
+                    }
+
+                    if (currentPackage.Status)
+                    {
+                        // subscription is active and can only upgrade the package
+
+                        if (Convert.ToDouble(currentPackage.Data["ORDER_PRICE"]?.ToString()) >= Convert.ToDouble(requestedPackage.Data["YEARA_PRICE"]?.ToString()))
+                        {
+                            // downgrade
+                            return new AddUpdateDelete() { Status = false, Message = "Can not downgrade an ongoing subscription plan." };
+                        }
+                        else
+                        {
+                            // upgrade
+                            double priceDiff = Convert.ToDouble(requestedPackage.Data["YEARA_PRICE"]?.ToString()) - Convert.ToDouble(currentPackage.Data["ORDER_PRICE"]?.ToString());
+                            return new AddUpdateDelete() { Status = true, Message = "Success", Data = priceDiff };
+                        }
+
+                    }
+                    else
+                    {
+                        // subscription is not active can downgrade and upgrade both
+
+                        if (currentPackage.Data == null)
+                        {
+                            return new AddUpdateDelete() { Status = true, Message = "Success", Data = Convert.ToDouble(requestedPackage.Data["YEARA_PRICE"]?.ToString()) };
+                        }
+                        else
+                        {
+                            if (Convert.ToDouble(currentPackage.Data["ORDER_PRICE"]?.ToString()) >= Convert.ToDouble(requestedPackage.Data["YEARA_PRICE"]?.ToString()))
+                            {
+                                // downgrade
+
+                                int CompanyCreated = 0;
+                                int RequestedCalendar = 0, RequestedCompany = 0;
+                                var companyData = await GetAllCompaniesByUserId(UserId);
+
+                                var companies = companyData.Data as List<IDictionary<string, object>>;
+
+                                CompanyCreated = Convert.ToInt32(currentPackage.Data["COMPANY_CREATED"]?.ToString());
+
+                                if (requestedPackage.Data["NUM_OF_AVAIL_CLR"]?.ToString() == "Unlimited" || requestedPackage.Data["NUM_OF_AVAIL_CLR"]?.ToString() == "-1")
+                                {
+                                    RequestedCalendar = -1;
+                                }
+                                else
+                                {
+                                    RequestedCalendar = Convert.ToInt32(requestedPackage.Data["NUM_OF_AVAIL_CLR"]?.ToString());
+                                }
+
+                                if (requestedPackage.Data["AVAILABLE_COMPANY"]?.ToString() == "-1" || requestedPackage.Data["AVAILABLE_COMPANY"]?.ToString() == "Unlimited")
+                                {
+                                    RequestedCompany = -1;
+                                }
+                                else
+                                {
+                                    RequestedCompany = Convert.ToInt32(requestedPackage.Data["AVAILABLE_COMPANY"]?.ToString());
+                                }
+
+                                bool finalCheck = true;
+
+                                // company check
+
+                                int companyDiff = 0;
+
+                                if (RequestedCompany != -1)
+                                    if (CompanyCreated > RequestedCompany)
+                                    {
+                                        companyDiff = CompanyCreated - RequestedCompany;
+                                        finalCheck = false;
+                                    }
+
+                                // calendar check
+
+                                List<string> CalendarErrors = new List<string>();
+
+                                if (companies != null && companies.Count > 0)
+                                {
+                                    foreach (var x in companies)
+                                    {
+                                        var _validation = await GetCompanyActiveSubscriptionDetails(x["COMPANY_CODE"]?.ToString());
+
+                                        if (_validation.Data != null)
+                                        {
+                                            if (Convert.ToInt32(_validation.Data["CALENDARS_CREATED"]?.ToString()) > RequestedCalendar)
+                                            {
+                                                finalCheck = false;
+                                                CalendarErrors.Add($"{CalendarErrors.Count + 1}.) {(Convert.ToInt32(_validation.Data["CALENDARS_CREATED"]?.ToString()) - RequestedCalendar)} calendars from {x["COMPANY_NAME_ENGLISH"]}");
+                                            }
+                                        }
+                                    }
+                                }
+
+                                if (finalCheck)
+                                {
+                                    return new AddUpdateDelete() { Status = true, Message = "Succes", Data = Convert.ToDouble(requestedPackage.Data["YEARA_PRICE"]?.ToString()) };
+                                }
+                                else
+                                {
+
+                                    string error = "Looks like you need to delete these to downgrade your plan:\n\n";
+
+                                    error += string.Join("\n", CalendarErrors);
+
+                                    if (companyDiff > 0)
+                                    {
+                                        error += $"\n{(CalendarErrors.Count + 1)}.) Any {companyDiff} companies";
+                                    }
+
+                                    return new AddUpdateDelete() { Status = false, Message = error };
+                                }
+
+                            }
+                            else
+                            {
+                                // upgrade
+                                double packagePrice = Convert.ToDouble(requestedPackage.Data["YEARA_PRICE"]?.ToString());
+                                return new AddUpdateDelete() { Status = true, Message = "Success", Data = packagePrice };
+                            }
+                        }
+                    }
+                }
+                else
+                {
+                    return new AddUpdateDelete() { Status = false, Message = "Can not subscribe to requested package." };
+                }
+            }
+            catch (Exception ex)
+            {
+                return new AddUpdateDelete() { Status = false, Message = "Failed to verify package details." };
+            }
+
+        }
+
+        public async Task<AddUpdateDelete> GetSingleBusinessOrder(string OrderNo)
+        {
+            string query = $@"select * from BUSINESS_ORDER_MASTER_1970 where ORDER_NO = '{OrderNo}'";
+
+            List<IDictionary<string, object>> Result = await sqlFunction.ExecuteSqlQuery(query);
+
+            if (Result.Count > 0)
+            {
+                var order = Result.FirstOrDefault();
+                return new AddUpdateDelete() { Status = true, Message = AppMessage.Success, Data = order };
+            }
+            else
+            {
+                return new AddUpdateDelete() { Status = false, Message = AppMessage.NotFound };
+            }
+        }
+
         public async Task<AddUpdateDelete> AddCalendar(BusinessCalendarModel model, string UserId)
         {
             AddUpdateDelete CalendarDetails = new AddUpdateDelete()
@@ -2375,11 +2492,11 @@ FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
                     return new AddUpdateDelete() { Status = false, Message = "Calendar with same name already exists!" };
                 }
 
-                sqlQuery = $@"select ASSIGNED_CALENDARS from COMPANY_SUBSCRIPTION_DETAILS_1939 subsdet
-                                join BUSINESS_COMPANY_MASTER_1924 company on company.Id = subsdet.COMPANY_ID
-                                where company.COMPANY_CODE = '{model.COMPANY_CODE}' and subsdet.IS_ACTIVE = 'Y'";
+                //sqlQuery = $@"select ASSIGNED_CALENDARS from COMPANY_SUBSCRIPTION_DETAILS_1939 subsdet
+                //                join BUSINESS_COMPANY_MASTER_1924 company on company.Id = subsdet.COMPANY_ID
+                //                where company.COMPANY_CODE = '{model.COMPANY_CODE}' and subsdet.IS_ACTIVE = 'Y'";
 
-                var package = await GetCompanyActiveSubscriptionDetails(model.COMPANY_CODE, true);
+                var package = await GetCompanyActiveSubscriptionDetails(model.COMPANY_CODE);
 
                 if (package.Status)
                 {
@@ -2401,7 +2518,7 @@ FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
                                    SET [CALENDAR_CODE] = '{model.CALENDAR_CODE}'
                                  WHERE Id = '{formResult.Id.ToString()}';
                                 
-                                 update COMPANY_SUBSCRIPTION_DETAILS_1939 set ASSIGNED_CALENDARS = ASSIGNED_CALENDARS - 1 where COMPANY_ID = (select Id from BUSINESS_COMPANY_MASTER_1924 where COMPANY_CODE = '{model.COMPANY_CODE}') and IS_ACTIVE = 'Y'
+                                 --update COMPANY_SUBSCRIPTION_DETAILS_1939 set ASSIGNED_CALENDARS = ASSIGNED_CALENDARS - 1 where COMPANY_ID = (select Id from BUSINESS_COMPANY_MASTER_1924 where COMPANY_CODE = '{model.COMPANY_CODE}') and IS_ACTIVE = 'Y'
                             ";
 
                             int saveResult = await sqlFunction.ExecuteSqlCommandQuery(query);
@@ -2510,80 +2627,23 @@ FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
             }
         }
 
-        public async Task<AddUpdateDelete> AddCompanySubscriptionDetails(CompanySubscriptionDetailsModel model)
-        {
-            AddUpdateDelete CompanyDetails = new AddUpdateDelete()
-            {
-                Status = false
-            };
+        //public async Task<AddUpdateDelete> GetCompanyFreeSubscriptionDetails(string CompanyId)
+        //{
+        //    string query = $@"SELECT *
+        //                  FROM [dbo].[COMPANY_SUBSCRIPTION_DETAILS_1939] WHERE IS_FREE_PLAN = 'Y' and IS_ACTIVE = 'Y' and COMPANY_ID = '{CompanyId}' order by created_at desc";
 
-            if (!string.IsNullOrEmpty(model.COMPANY_ID))
-            {
-                CompanyDetails = await GetSingleCompanyById(model.COMPANY_ID);
-            }
+        //    List<IDictionary<string, object>> Result = await sqlFunction.ExecuteSqlQuery(query);
 
-            string query = $@"select top 1
-                                f.ASSIGNED_CALENDARS as 'TOTAL_CAL',
-                                f.ASSIGNED_SESSIONS as 'TOTAL_SESSIONS'
-                                from COMPANY_SUBSCRIPTION_DETAILS_1939 f where COMPANY_ID = '{model.COMPANY_ID}' and (f.ASSIGNED_SESSIONS != -1 and f.ASSIGNED_CALENDARS != -1) order by created_at desc";
-            var checkData = await sqlFunction.ExecuteSqlQuery(query);
-
-            if (CompanyDetails.Status)
-            {
-                if (checkData.Count > 0)
-                {
-                    if (model.ASSIGNED_CALENDARS != -1)
-                        model.ASSIGNED_CALENDARS += Convert.ToDouble(checkData[0]["TOTAL_CAL"]?.ToString());
-                }
-
-                Form_DataTable data = new Form_DataTable();
-                data.action = (int)FormAction.Save;
-                data.formId = (int)FormSetting.COMPANY_SUBSCRIPTION_DETAILS;
-
-                data.formfieldDataListTemp = CustomMethods.ConvertDicToNameValuePair(model.ToDictionary());
-                data.formGroupKey = Guid.NewGuid().ToString();
-                var formResult = (await formAPIRepository.GeneratedFormData(data)).Data;
-
-                string sqlQuery = $@"update COMPANY_SUBSCRIPTION_DETAILS_1939 set IS_ACTIVE = 'N' where COMPANY_ID = '{model.COMPANY_ID}' and Id != '{formResult.Id.ToString()}'";
-                var result = await sqlFunction.ExecuteSqlCommandQuery(sqlQuery);
-
-                if (formResult.res == 1)
-                {
-                    return new AddUpdateDelete() { Message = AppMessage.Success, Status = true, Data = formResult.Id.ToString() };
-                }
-                else
-                {
-                    return new AddUpdateDelete() { Message = formResult.Message, Status = false };
-                }
-
-            }
-            else
-            {
-                return new AddUpdateDelete() { Message = AppMessage.NotFound, Status = false };
-            }
-
-
-
-
-        }
-
-        public async Task<AddUpdateDelete> GetCompanyFreeSubscriptionDetails(string CompanyId)
-        {
-            string query = $@"SELECT *
-                          FROM [dbo].[COMPANY_SUBSCRIPTION_DETAILS_1939] WHERE IS_FREE_PLAN = 'Y' and IS_ACTIVE = 'Y' and COMPANY_ID = '{CompanyId}' order by created_at desc";
-
-            List<IDictionary<string, object>> Result = await sqlFunction.ExecuteSqlQuery(query);
-
-            if (Result.Count > 0)
-            {
-                var freeSubscription = Result.FirstOrDefault();
-                return new AddUpdateDelete() { Status = true, Message = AppMessage.Success, Data = freeSubscription };
-            }
-            else
-            {
-                return new AddUpdateDelete() { Status = false, Message = AppMessage.NotFound };
-            }
-        }
+        //    if (Result.Count > 0)
+        //    {
+        //        var freeSubscription = Result.FirstOrDefault();
+        //        return new AddUpdateDelete() { Status = true, Message = AppMessage.Success, Data = freeSubscription };
+        //    }
+        //    else
+        //    {
+        //        return new AddUpdateDelete() { Status = false, Message = AppMessage.NotFound };
+        //    }
+        //}
 
         public async Task<AddUpdateDelete> GetFreeCompanyPackage()
         {
@@ -2602,24 +2662,6 @@ FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
                 return new AddUpdateDelete() { Status = false, Message = AppMessage.NotFound };
             }
         }
-
-        //public async Task<AddUpdateDelete> GetCompanyActiveSubscriptionDetails(string CompanyId)
-        //{
-        //    string query = $@"SELECT *
-        //                  FROM [dbo].[COMPANY_SUBSCRIPTION_DETAILS_1939] WHERE COMPANY_ID = '{CompanyId}' and IS_ACTIVE = 'Y' order by created_at desc";
-
-        //    List<IDictionary<string, object>> Result = await sqlFunction.ExecuteSqlQuery(query);
-
-        //    if (Result.Count > 0)
-        //    {
-        //        var freeSubscription = Result.FirstOrDefault();
-        //        return new AddUpdateDelete() { Status = true, Message = AppMessage.Success, Data = freeSubscription };
-        //    }
-        //    else
-        //    {
-        //        return new AddUpdateDelete() { Status = false, Message = AppMessage.NotFound };
-        //    }
-        //}
 
         public async Task<AddUpdateDelete> GetCompanyPaymentHistory(GenerateDynamicFormData data, string CompanyId)
         {
@@ -3632,24 +3674,28 @@ FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
             var result = await sqlFunction.ExecuteSqlQuery(sqlString);
             if (result.Count() > 0)
             {
-                bool IS_ADDITIONAL_FORM_ENTRY= false;
-                string clr_code = result[0]["CALENDAR_CODE"]?.ToString()??"";
-                string cmp_code = result[0]["COMPANY_CODE"]?.ToString()??"";
-                if (!string.IsNullOrEmpty(clr_code) && !string.IsNullOrEmpty(cmp_code)) {
+                bool IS_ADDITIONAL_FORM_ENTRY = false;
+                string clr_code = result[0]["CALENDAR_CODE"]?.ToString() ?? "";
+                string cmp_code = result[0]["COMPANY_CODE"]?.ToString() ?? "";
+                if (!string.IsNullOrEmpty(clr_code) && !string.IsNullOrEmpty(cmp_code))
+                {
                     sqlString = $"select *from BUSINESS_CALENDAR_MASTER_1925 where CALENDAR_CODE='{clr_code}'";
                     var clr_result = await sqlFunction.ExecuteSqlQuery(sqlString);
-                    if (clr_result.Count() > 0) {
+                    if (clr_result.Count() > 0)
+                    {
 
                         string add_formid = clr_result[0]["ADDITIONAL_FORM_ID"]?.ToString() ?? "";
 
                         sqlString = $"select *from USER_MASTER_1915 where USER_ID='{userName}'";
 
                         var user_result = await sqlFunction.ExecuteSqlQuery(sqlString);
-                        if (user_result.Count() > 0) {
+                        if (user_result.Count() > 0)
+                        {
                             int id = Convert.ToInt32(user_result[0]["Id"]);
                             int _add_formid;
-                            if (int.TryParse(add_formid, out _add_formid)) {
-                                IS_ADDITIONAL_FORM_ENTRY = await CheckAddtionalFormUserEntry(_add_formid, id,cmp_code);
+                            if (int.TryParse(add_formid, out _add_formid))
+                            {
+                                IS_ADDITIONAL_FORM_ENTRY = await CheckAddtionalFormUserEntry(_add_formid, id, cmp_code);
                             }
                         }
                     }
@@ -3666,7 +3712,7 @@ FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] calendar
             }
         }
 
-        public async Task<bool> CheckAddtionalFormUserEntry(int formId, int createdId,string companyCode)
+        public async Task<bool> CheckAddtionalFormUserEntry(int formId, int createdId, string companyCode)
         {
             try
             {

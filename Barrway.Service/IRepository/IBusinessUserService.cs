@@ -109,26 +109,27 @@ namespace Barrway.Service.IRepository
 
         #region Company Suscription
 
-        Task<AddUpdateDelete> GetAllSubscriptionPlansForBusiness();
+        Task<AddUpdateDelete> GetAllSubscriptionPlansForBusiness(string Username);
 
         Task<AddUpdateDelete> GetCompanyPaymentHistory(GenerateDynamicFormData data, string CompanyId);
 
-        Task<AddUpdateDelete> GetCompanyFreeSubscriptionDetails(string CompanyId);
+        //Task<AddUpdateDelete> GetCompanyFreeSubscriptionDetails(string CompanyId);
 
         Task<AddUpdateDelete> GetFreeCompanyPackage();
 
-        Task<AddUpdateDelete> GetCompanyActiveSubscriptionDetails(string Id, bool isCompanyCode = false);
+        Task<AddUpdateDelete> GetUserActiveSubscriptionDetails(string Username);
+
+        Task<AddUpdateDelete> GetCompanyActiveSubscriptionDetails(string CompanyCode, bool IsCompanyId = false);
 
         Task<AddUpdateDelete> GetSessionsForThisMonth(string CompanyCode, string CalendarCode);
 
         Task<AddUpdateDelete> GetSessionsForThisMonthCalendarWise(string CompanyCode);
 
-        Task<AddUpdateDelete> CheckCreditLimit(string CompanyCode);
-
         Task<AddUpdateDelete> GetBookingsForThisMonth(string CompanyCode, string SlotId);
 
+        Task<AddUpdateDelete> CheckValidationsForSubscription(string packageId, string Username, string UserId);
 
-        Task<AddUpdateDelete> AddCompanySubscriptionDetails(CompanySubscriptionDetailsModel model);
+        Task<AddUpdateDelete> GetSingleBusinessOrder(string OrderNo);
 
         #endregion
 

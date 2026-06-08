@@ -23,6 +23,7 @@ using Twilio.TwiML.Voice;
 using Barrway.DTO.APIModels.Account;
 using Barrway.DTO.APIModels.Payment;
 using Barrway.DTO.PublicModels;
+using System.Net.PeerToPeer;
 
 namespace Barrway.Service.Repository
 {
@@ -750,7 +751,7 @@ namespace Barrway.Service.Repository
                 var bookingsCheckData = await GetBookingsForThisMonth(model.participant.COMPANY_CODE, model.transaction.SLOT);
                 if (bookingsCheckData.Status)
                 {
-                    if (Convert.ToInt32(bookingsCheckData.Data["AVAILABLE_BOOKINGS"]?.ToString()) == 0)
+                    if (Convert.ToInt32(bookingsCheckData.Data["AVAILABLE_BOOKINGS"]?.ToString()) == 0 && Convert.ToInt32(bookingsCheckData.Data["ASSIGNED_BOOKINGS"]?.ToString()) != -1)
                     {
                         return new AddUpdateDelete() { Status = false, Message = "Unable to book this event" };
                     }
@@ -1577,16 +1578,47 @@ namespace Barrway.Service.Repository
 
 
         #region calendar service
+        /// <summary>
+        ///     Form Id: 2303 - Service Master, 2304 - Service Provider Master, 2306 - Location Master
+        /// </summary>
+        /// <param name="calendarRequest"></param>
+        /// <returns></returns>
         public async Task<List<IDictionary<string, object>>> GetEvents(CalendarRequestModel calendarRequest)
         {
+            GenerateDynamicFormData data = new GenerateDynamicFormData()
+            {
+                action = 29,
+                IsMarketplaceRequest = true,
+                formId = 2305,
+                created_by = 30314,
+                updated_by = 30314,
+                formTableName = "CALENDAR_FORM_1935",
+                CALENDAR_CODE = calendarRequest.CALENDAR_CODE,
+                COMPANY_CODE = calendarRequest.COMPANY_CODE,
+                CustomFilters = new List<CustomFilter>()
+                {
+                    new CustomFilter()
+                    {
+                        FieldName = "f.COMPANY_CODE",
+                        Value = calendarRequest.COMPANY_CODE
+                    },
+                    new CustomFilter()
+                    {
+                        FieldName = "f.CALENDAR_CODE",
+                        Value = calendarRequest.CALENDAR_CODE
+                    }
+                },
+                IsCustomFilter = true,
 
-            Form_DataTable data = mapper.Map<Form_DataTable>(calendarRequest);
-            data.action = 1;
-            data.ActivityFormId = (int)FormSetting.SERVICE_MASTER;
-            data.resourceFormId = (int)FormSetting.LOCATION_MASTER;
-            data.isEvent = 1;
-            data.isCalender = 1;
-            data.formId = (int)FormSetting.CALENDAR_FORM;
+            };
+
+            //Form_DataTable data = mapper.Map<Form_DataTable>(calendarRequest);
+            //data.action = 29;
+            //data.ActivityFormId = (int)FormSetting.SERVICE_MASTER;
+            //data.resourceFormId = (int)FormSetting.LOCATION_MASTER;
+            //data.isEvent = 1;
+            //data.isCalender = 1;
+            //data.formId = (int)FormSetting.CALENDAR_FORM;
             string filterQuery = CustomMethods.GetDateQuery(calendarRequest.start, calendarRequest.end);
 
             string fiterstring = "";
@@ -1596,45 +1628,72 @@ namespace Barrway.Service.Repository
                 fiterstring += " and F.COMPANY_CODE=N'" + calendarRequest.COMPANY_CODE + "'";
             }
 
-
-            if (!string.IsNullOrEmpty(calendarRequest.CALENDAR_CODE))
+            if (!calendarRequest.calendarFilters.Any(x => x.FilterFormId == 2304))
             {
-                fiterstring += " and F.CALENDAR_CODE=N'" + calendarRequest.CALENDAR_CODE + "'";
+                if (!string.IsNullOrEmpty(calendarRequest.CALENDAR_CODE))
+                {
+                    fiterstring += " and F.CALENDAR_CODE=N'" + calendarRequest.CALENDAR_CODE + "'";
+                }
             }
+
+            data.formTableColumnData = "";
+            data.formTableColumnName = "";
 
             if (calendarRequest.calendarFilters != null)
             {
                 if (calendarRequest.calendarFilters.Count > 0)
                 {
-                    calendarRequest.calendarFilters.ForEach(x =>
+                    for (int i = 0; i < calendarRequest.calendarFilters.Count; i++)
                     {
-                        // code to apply filter 
+                        var x = calendarRequest.calendarFilters[i];
 
-                        //switch (x.FilterType)
-                        //{
-                        //    case 2:
-                        //        fiterstring += $@" and (SERVICE_MASTER_1933.ACTIVITY_NAME like N'Cycle Repairing')";
-                        //        break;
-                        //    case 3:
-                        //        fiterstring += $@" and (LOCATION_MASTER_1936.LOCATION_ADDRESS like N'{x.FilterValue}')";
-                        //        break;
-                        //    case 4:
-                        //        fiterstring += $@" and (SERVICE_PROVIDER_MASTER_1934.FIRST_NAME like N'{x.FilterValue}')";
-                        //        break;
-                        //}
-                        
-                    });
+                        switch (x.FilterFormId)
+                        {
+                            case 2303:
+                                data.formTableColumnData += $@"  {((i >= 1) ? " and " : "")} ((SERVICE_MASTER_1933.ACTIVITY_NAME like N'{x.FilterValue}))";
+                                data.formTableColumnName += $@" left join SERVICE_MASTER_1933 on SERVICE_MASTER_1933.formId=f1.referrenceFormId and SERVICE_MASTER_1933.Id=f1.referrenceId    ";
+                                break;
+                            case 2304:
+                                data.formTableColumnData += $@"  {((i >= 1) ? " and " : "")} ((SERVICE_PROVIDER_MASTER_1934.FIRST_NAME like N'{x.FilterValue}'))";
+                                data.formTableColumnName += $@" left join SERVICE_PROVIDER_MASTER_1934 on SERVICE_PROVIDER_MASTER_1934.formId=f1.referrenceFormId and SERVICE_PROVIDER_MASTER_1934.Id=f1.referrenceId    ";
+                                break;
+                            case 2306:
+                                data.formTableColumnData += $@"  {((i >= 1) ? " and " : "")} ((LOCATION_MASTER_1936.LOCATION_ADDRESS like N'{x.FilterValue}'))";
+                                data.formTableColumnName += $@" left join LOCATION_MASTER_1936 on LOCATION_MASTER_1936.formId=f1.referrenceFormId and LOCATION_MASTER_1936.Id=f1.referrenceId   ";
+                                break;
+                        }
+                    }
+
                 }
             }
 
             data.filter = new FilterDTO() { field = "start", value = filterQuery + fiterstring };
             //data.filter = new FilterDTO() { field = "start", value = filterQuery + " and F.COMPANY_CODE=N'" + calendarRequest.COMPANY_CODE + "' and F.CALENDAR_CODE=N'" + calendarRequest.CALENDAR_CODE + "'" };
 
-            ReferalFormDataResponseModel result = await formAPIRepository.getReferralFormFields(data);
+            //ReferalFormDataResponseModel result = await formAPIRepository.getReferralFormFields(data);
 
-            if (result != null && result.events != null)
+            var result = (await formAPIRepository.GetFormRecordList(data)).Data;
+            if (data.formId == (int)FormSetting.CALENDAR_FORM)
             {
-                return result.events;
+                if (result.data != null && result.data.Count() > 0)
+                {
+                    result.data.ForEach(e =>
+                    {
+                        if (e.ContainsKey("start") && e["start"] != null)
+                        {
+                            e["start"] = Convert.ToDateTime(e["start"]).ToString("yyyy-MM-ddTHH:mm:ss");
+                        }
+                        if (e.ContainsKey("end") && e["end"] != null)
+                        {
+                            e["end"] = Convert.ToDateTime(e["end"]).ToString("yyyy-MM-ddTHH:mm:ss");
+                        }
+                    });
+                }
+            }
+
+            if (result != null && result.data != null)
+            {
+                return result.data;
             }
             return new List<IDictionary<string, object>>();
         }
@@ -1911,137 +1970,140 @@ namespace Barrway.Service.Repository
             return new List<IDictionary<string, object>>();
         }
 
-        public async Task<AddUpdateDelete> GetCalendarFilters(int FilterType, string CompanyCode, string CalendarCode)
+        public async Task<AddUpdateDelete> GetCalendarFilters(string CompanyCode, string CalendarCode)
         {
             try
             {
-                if (FilterType == 1)
+                calenderSettingsFormDetails data = new calenderSettingsFormDetails()
                 {
-                    // return calendar filter master
-                    var calendarData = await GetCalendarsByCompanyCode(CompanyCode);
-
-                    List<CalendarFilterModel> calendarFilter = new List<CalendarFilterModel>();
-
-                    if (calendarData.Status)
+                    CustomFilters = new List<CustomFilter>()
                     {
-                        var calendarDataRaw = calendarData.Data as List<CalendarModel>;
-
-                        calendarDataRaw.ForEach(x =>
+                        new CustomFilter()
                         {
-                            calendarFilter.Add(new CalendarFilterModel()
+                            FieldName = "COMPANY_CODE",
+                            Value = CompanyCode
+                        },
+                        new CustomFilter()
+                        {
+                            FieldName = "CALENDAR_CODE",
+                            Value = CalendarCode
+                        }
+                    },
+                    IsCustomFilter = true,
+                    action = 4,
+                    formId = 2305
+                };
+                var result = await formAPIRepository.getCalenderSettingsFormData(data);
+
+                List<CalendarFilterMasterModel> filterList = new List<CalendarFilterMasterModel>();
+
+                if (result != null)
+                {
+                    foreach (var item in result.ToList().Take(3))
+                    {
+                        var listData = new List<CalendarFilterModel>();
+
+                        item.formDataList.ForEach(x =>
+                        {
+                            if (item.resourceForm == (int)FormSetting.SERVICE_MASTER)
                             {
-                                Id = x.Id,
-                                Name = x.CALENDAR_NAME + " (" + x.CALENDAR_CODE + ")",
-                                Code = x.CALENDAR_CODE
-                            });
+                                listData.Add(new CalendarFilterModel()
+                                {
+                                    Code = x["ACTIVITY_CODE"]?.ToString(),
+                                    Id = Convert.ToInt32(x["id"]?.ToString()),
+                                    Name = x["ACTIVITY_NAME"]?.ToString()
+                                });
+                            }
+
+                            if (item.resourceForm == (int)FormSetting.SERVICE_PROVIDER_MASTER)
+                            {
+                                listData.Add(new CalendarFilterModel()
+                                {
+                                    Code = x["RESOURCE_CODE"]?.ToString(),
+                                    Id = Convert.ToInt32(x["id"]?.ToString()),
+                                    Name = x["FIRST_NAME"]?.ToString() + " " + x["LAST_NAME"]?.ToString() + x["CHINESE_NAME"]?.ToString()
+                                });
+                            }
+
+                            if (item.resourceForm == (int)FormSetting.LOCATION_MASTER)
+                            {
+                                listData.Add(new CalendarFilterModel()
+                                {
+                                    Code = x["LOCATION_CODE"]?.ToString(),
+                                    Id = Convert.ToInt32(x["id"]?.ToString()),
+                                    Name = x["LOCATION_ADDRESS"]?.ToString()
+                                });
+                            }
+
                         });
 
+                        filterList.Add(new CalendarFilterMasterModel()
+                        {
+                            FormId = item.resourceForm.ToString(),
+                            FormTableName = item.FormTableName,
+                            MinorGroup = item.minorGroup,
+                            Title = item.title,
+                            DataList = listData
+                        });
                     }
 
-                    return new AddUpdateDelete() { Status = true, Message = "Success", Data = calendarFilter };
+                    return new AddUpdateDelete() { Status = true, Message = "Success", Data = filterList };
+
                 }
                 else
                 {
-                    var dataModel = new calenderSettingsFormDetails()
-                    {
-                        action = 4,
-                        formId = 2305,
-                        IsCustomFilter = true,
-                        CustomFilters = new List<CustomFilter>()
-                        {
-                            new CustomFilter()
-                            {
-                                FieldName = "COMPANY_CODE",
-                                Value = CompanyCode
-                            },
-                            new CustomFilter()
-                            {
-                                FieldName = "CALENDAR_CODE",
-                                Value = CalendarCode
-                            }
-                        }
-                    };
-
-                    var rawData = await formAPIRepository.getCalenderSettingsFormData(dataModel);
-
-                    if (rawData != null && rawData.Count() > 0)
-                    {
-
-                        if (FilterType == 2)
-                        {
-                            // return service filter master
-                            var filterData = rawData.FirstOrDefault(x => x.activitiesForm != 0 && x.IsDefault).formDataList;
-
-                            List<CalendarFilterModel> serviceFilter = new List<CalendarFilterModel>();
-
-                            if (filterData != null && filterData.Count > 0)
-                            {
-                                filterData.ForEach(x =>
-                                {
-                                    serviceFilter.Add(new CalendarFilterModel()
-                                    {
-                                        Id = Convert.ToInt32(x["id"]?.ToString()),
-                                        Name = x["ACTIVITY_NAME"]?.ToString(),
-                                        Code = x["ACTIVITY_CODE"]?.ToString()
-                                    });
-                                });
-                            }
-
-                            return new AddUpdateDelete() { Status = true, Message = "Success", Data = serviceFilter };
-                        }
-                        else if (FilterType == 3)
-                        {
-                            // return service provider filter master
-                            var filterData = rawData.FirstOrDefault(x => x.resourceForm == 2304).formDataList;
-
-                            List<CalendarFilterModel> serviceProviderFilter = new List<CalendarFilterModel>();
-
-                            if (filterData != null && filterData.Count > 0)
-                            {
-                                filterData.ForEach(x =>
-                                {
-                                    serviceProviderFilter.Add(new CalendarFilterModel()
-                                    {
-                                        Id = Convert.ToInt32(x["id"]?.ToString()),
-                                        Name = x["FIRST_NAME"]?.ToString() + " " + x["FIRST_NAME"]?.ToString() + x["CHINESE_NAME"]?.ToString(),
-                                        Code = x["RESOURCE_CODE"]?.ToString()
-                                    });
-                                });
-                            }
-
-                            return new AddUpdateDelete() { Status = true, Message = "Success", Data = serviceProviderFilter };
-                        }
-                        else
-                        {
-                            // return location filter master
-                            var filterData = rawData.FirstOrDefault(x => x.resourceForm == 2306).formDataList;
-                            List<CalendarFilterModel> locationFilter = new List<CalendarFilterModel>();
-
-                            if (filterData != null && filterData.Count > 0)
-                            {
-                                filterData.ForEach(x =>
-                                {
-                                    locationFilter.Add(new CalendarFilterModel()
-                                    {
-                                        Id = Convert.ToInt32(x["id"]?.ToString()),
-                                        Name = x["LOCATION_ADDRESS"]?.ToString(),
-                                        Code = x["LOCATION_CODE"]?.ToString()
-                                    });
-                                });
-                            }
-
-                            return new AddUpdateDelete() { Status = true, Message = "Success", Data = locationFilter };
-                        }
-                    }
-                    else
-                    {
-                        return new AddUpdateDelete() { Status = true, Message = "No data found", Data = null };
-                    }
+                    return new AddUpdateDelete() { Status = false, Message = "No data found", Data = filterList };
                 }
+
             }
             catch (Exception ex)
             {
                 return new AddUpdateDelete() { Status = false, Message = "Something went wrong.", Data = null };
+            }
+        }
+
+        public async Task<AddUpdateDelete> getCalendarList(string CompanyCode)
+        {
+            try
+            {
+
+                string query = $@"SELECT TOP (1000) cal.[Id]
+                                      ,cal.[created_at]
+                                      ,[CALENDAR_NAME]
+                                      ,[CALENDAR_PHOTO_NAME]
+                                      ,[CALENDAR_PHOTO_PATH]
+                                      ,country.COUNTRY_NAME
+                                      ,city.CITY_NAME
+                                      ,dist.DISTRICT_NAME
+	                                  ,cal.CALENDAR_CATEGORY_ID
+                                      ,category.CALENDAR_CATEGORY_NAME CATEGORY_NAME
+                                      ,(STUFF((SELECT ',' + CONVERT(NVARCHAR(MAX), d.[CALENDAR_SUB_CATEGORY_NAME]) FROM CALENDAR_SUB_CATEGORY_MASTER_1930 AS d INNER JOIN BUSINESS_CALENDAR_MASTER_1925 AS ei ON ',' + CONVERT(VARCHAR(12), ei.[CALENDAR_SUB_CATEGORY_ID]) + ',' LIKE '%,' + CONVERT(VARCHAR(12), d.[Id]) + ',%' WHERE ei.[Id] = cal.[Id] ORDER BY d.[CALENDAR_SUB_CATEGORY_NAME] FOR XML PATH('')), 1, 1, N'')) as CALENDAR_SUB_CATEGORY_NAME
+                                      ,[COMPANY_CODE]
+                                      ,[CALENDAR_CODE]
+                                      ,[TAGS]
+                                      ,[IS_FEATURED]
+                                  FROM [dbo].[BUSINESS_CALENDAR_MASTER_1925] cal
+                                  left join COUNTRY_MASTER_1926 country on country.Id = cal.COUNTRY_ID
+                                  left join DISTRICT_MASTER_1928 dist on dist.Id = cal.DISTRICT_ID
+                                  left join CITY_MASTER_1927 city on city.Id = cal.CITY_ID
+                                  left join CALENDAR_CATEGORY_MASTER_1929 category on category.Id = cal.CALENDAR_CATEGORY_ID
+                                  left join  CALENDAR_SUB_CATEGORY_MASTER_1930  subCategory on EXISTS(SELECT * FROM split_string(cal.[CALENDAR_SUB_CATEGORY_ID] , ',') where tuple=subCategory.[Id]) 
+                                  where cal.COMPANY_CODE = '{CompanyCode}' and IS_VISIBLE = 'Y' and IS_VISIBLE_ON_MARKETPLACE_HOME = 'Y' and STATUS = 'PUBLISH'";
+
+                var result = (await sqlFunction.ExecuteSqlQuery<CalendarDetailsModel>(query)).ToList();
+                if (result.Count > 0)
+                {
+                    return new AddUpdateDelete() { Data = result, Status = true, Message = "Success" };
+                }
+                else
+                {
+                    return new AddUpdateDelete() { Status = false, Data = new List<CalendarDetailsModel>() };
+                }
+
+            }
+            catch (Exception ex)
+            {
+                return new AddUpdateDelete() { Status = false, Data = new List<CalendarDetailsModel>() };
             }
         }
 
