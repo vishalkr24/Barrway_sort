@@ -3350,31 +3350,76 @@ async function rendarPopupCalendar(assignDate) {
                                         cancel: "Cancel",
                                         confirm: "Yes"
                                     }
+                                } else {
+                                    if (!response.Data.hasPackages && !response.Status) {
+                                        buttonsWrap = {
+                                            cancel: "Cancel",
+                                            individualButton: {
+                                                text: "Buy Now",
+                                                value: "other"
+                                            },
+                                        }
+                                    }
                                 }
 
                                 swal({
                                     title: "You are going to book",
                                     content: wrapper,
                                     buttons: buttonsWrap
-
                                 }).then(function (check) {
-                                    if (check == true) {
-                                        if (response.Status) {
-                                            bookingService(start, end, bgevent);
-                                        } else {
-                                            window.location.replace("/company/package/" + localStorage.getItem("COMPANY_CODE") + "/" + localStorage.getItem("CALENDAR_CODE"));
+
+                                    $.ajax({
+                                        url: "/UserAdmin/CheckAdditionalFormDetails",
+                                        method: "GET",
+                                        data: {
+                                            CalendarCode: eventData.CALENDAR_CODE
+                                        },
+                                        success: function (additionalFormResponse) {
+                                            if (additionalFormResponse.Status) {
+                                                // ------- Additional form already filled no need to fill ------- //
+
+                                                if (response.Status) {
+                                                    if (check == true) {
+                                                        invokeBookingService(star, end, bgevent);
+                                                    } else if (check === "other") {
+                                                        buyEventDynamic(eventData.Id ,eventData.start, eventData.end);
+                                                    }
+                                                } else {
+                                                    if (check == true) {
+                                                        window.location.replace("/company/package/" + localStorage.getItem("COMPANY_CODE") + "/" + localStorage.getItem("CALENDAR_CODE"));
+                                                    } else if (check === "other") {
+                                                        buyEventDynamic(eventData.Id, eventData.start, eventData.end);
+                                                    }
+                                                }
+
+
+
+                                            } else {
+                                                // -------- user needs to fill additional form -------- //
+                                                if (check == true) {
+                                                    angular.element($("#AdditionalDetailsFormModal")).scope().registrationType = "CREDIT"
+                                                } else if (check === "other") {
+                                                    angular.element($("#AdditionalDetailsFormModal")).scope().registrationType = "BUY"
+                                                }
+
+                                                angular.element($("#AdditionalDetailsFormModal")).scope().selectEventDetails = $scope.selectEventDetails;
+                                                angular.element($("#AdditionalDetailsFormModal")).scope().EventType = "EVENT";
+                                                angular.element($("#AdditionalDetailsFormModal")).scope().bgEventDetails = {
+                                                    start: star,
+                                                    end: end,
+                                                    bgevent: bgevent
+                                                };
+                                                angular.element($("#AdditionalDetailsFormModal")).scope().IsEventBackground = true;
+                                                angular.element($("#AdditionalDetailsFormModal")).scope().renderAdditionalDetailsForm();
+                                            }
+                                        },
+                                        error: function (error) {
+                                            console.error(error);
                                         }
-
-                                    } else if (check === "other") {
-                                        buyEventDynamic(eventData.Id, start, end);
-                                    }
+                                    });
                                 });
-
                             }
                         });
-
-
-
                     }
                 }
             });
@@ -3417,34 +3462,6 @@ async function rendarPopupCalendar(assignDate) {
         //$("#agenda-view2 div.calendar").fullCalendar('render');
     });
 
-}
-
-
-function bookingService(star, end, bgevent) {
-    $.ajax({
-        url: "/UserAdmin/CheckAdditionalFormDetails",
-        method: "GET",
-        data: {
-            CalendarCode: CALENDAR_CODE
-        },
-        success: function (response) {
-            if (response.Status) {
-                invokeBookingService(star, end, bgevent);
-            } else {
-                angular.element($("#AdditionalDetailsFormModal")).scope().bgEventDetails = {
-                    start: star,
-                    end: end,
-                    bgevent: bgevent
-                };
-                angular.element($("#AdditionalDetailsFormModal")).scope().IsEventBackground = true;
-                angular.element($("#AdditionalDetailsFormModal")).scope().renderAdditionalDetailsForm();
-            }
-        },
-        error: function (error) {
-            console.error(error);
-        }
-    });
-    
 }
 
 function invokeBookingService(star, end, bgevent) {

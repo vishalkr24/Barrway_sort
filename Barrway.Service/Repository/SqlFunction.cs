@@ -15,6 +15,7 @@ namespace Barrway.Service.Repository
     public class SqlFunction: ISqlFunction
     {
         private readonly string connectionString;
+        private readonly string[] execludeColumns = new string[] { "current_status", "cycle", "masterformid", "masterformrow", "masterformrow", "formrecordstatus", "approvalstatus" };
         public SqlFunction()
         {
             connectionString = ConfigurationManager.ConnectionStrings["connectionString"].ConnectionString;
@@ -45,7 +46,9 @@ namespace Barrway.Service.Repository
                         var dict = new Dictionary<string, object>();
                         for (var i = 0; i < reader.FieldCount; i++)
                         {
-                            dict[reader.GetName(i)] = reader.GetValue(i);
+                            if (!execludeColumns.Contains(reader.GetName(i).ToLower()) && !reader.GetName(i).ToLower().Contains("password")) {
+                                dict[reader.GetName(i)] = reader.GetValue(i);
+                            }
                         }
                         rows.Add(dict);
                     }

@@ -546,6 +546,30 @@ namespace Barrway.Service.Repository
                 }
             }
 
+            var service = await sqlFunction.ExecuteSqlQuery("select fees_1 from SERVICE_MASTER_1933 where Id = " + model.transaction.ACTIVITY);
+
+            
+            int ServiceFees = 0;
+
+            if (!string.IsNullOrEmpty(service[0]["fees_1"]?.ToString()))
+            {
+                if (Convert.ToInt32(service[0]["fees_1"]) > 0)
+                {
+                    ServiceFees = Convert.ToInt32(service[0]["fees_1"]);
+                }
+                else
+                {
+                    ServiceFees = 0;
+                }
+            }
+            else
+            {
+                ServiceFees = 0;
+            }
+
+            model.transaction.transaction_fees = ServiceFees.ToString();
+
+
             List<IDictionary<string, object>> participantCheckResult = await sqlFunction.ExecuteSqlQuery($@"select * from PARTICIPANT_MASTER_1940 where STUDENT_ID = N'{model.USER_ID}' and COMPANY_CODE = '{model.participant.COMPANY_CODE}' and CALENDAR_CODE = '{model.participant.CALENDAR_CODE}'");
 
             string StudentId = "";
@@ -567,7 +591,7 @@ namespace Barrway.Service.Repository
                 var bookingsCheckData = await businessUserService.GetBookingsForThisMonth(model.participant.COMPANY_CODE, model.transaction.SLOT);
                 if (bookingsCheckData.Status)
                 {
-                    if (Convert.ToInt32(bookingsCheckData.Data["AVAILABLE_BOOKINGS"]?.ToString()) == 0)
+                    if (Convert.ToInt32(bookingsCheckData.Data["AVAILABLE_BOOKINGS"]?.ToString()) == 0 && Convert.ToInt32(bookingsCheckData.Data["ASSIGNED_BOOKINGS"]?.ToString()) != -1)
                     {
                         return new AddUpdateDelete() { Status = false, Message = "Unable to book this event" };
                     }
@@ -704,23 +728,90 @@ namespace Barrway.Service.Repository
             {
                 string paymentId = PaymentId;
 
+                List<LedgerModel> balanceList = new List<LedgerModel>();
+
                 if (string.IsNullOrEmpty(paymentId))
                 {
-                    string orderNoQuery = $@"select *,
-                                                    (
-                                                    select case when (sum(CREDIT_COIN) - sum(DEBIT_COIN) <= 0) then 0 else sum(CREDIT_COIN) - sum(DEBIT_COIN) end from LEDGER_MASTER_1957 where ORDER_NO = PAYMENT_ID
-                                                    ) as 'Balance'
-                                                    from PAYMENT_HISTORY_MASTER_1956 where COMPANY_CODE = '{model.participant.COMPANY_CODE}' and CALENDAR_CODE = '{model.participant.CALENDAR_CODE.ToString()}' and STATUS = 'complete' and '{DateTimeUtility.Now().ToString("yyyy-MM-dd HH:mm")}' < CREDIT_EXPIRE_DATE and USER_ID = N'{model.USER_ID}'
-                                                    order by cast(created_at as datetime)";
+                    string orderNoQuery = $@"select (
+                                            select case when (sum(CREDIT_COIN) - sum(DEBIT_COIN) <= 0) then 0 else sum(CREDIT_COIN) - sum(DEBIT_COIN) end from LEDGER_MASTER_1957 where LEDGER_TYPE = 'COIN' and REFERENCE_ORDER_NO = pay.PAYMENT_ID
+                                            ) as 'Balance',* from PAYMENT_HISTORY_MASTER_1956 pay
+                                            join ORDER_MASTER_1969 ord on ord.ORDER_NO = pay.PAYMENT_ID
+                                            where COMPANY_CODE = '{model.participant.COMPANY_CODE}' and pay.CALENDAR_CODE = '{model.participant.CALENDAR_CODE.ToString()}' and STATUS = 'complete' and '{DateTimeUtility.Now().ToString("yyyy-MM-dd HH:mm")}' < CREDIT_EXPIRE_DATE and pay.USER_ID = N'{model.USER_ID}' and ord.ORDER_TYPE = 'PACKAGE'
+                                            order by cast(pay.created_at as datetime)";
 
                     var orderNoResult = await sqlFunction.ExecuteSqlQuery(orderNoQuery);
 
-                    paymentId = orderNoResult.FirstOrDefault(x => Convert.ToInt32(x["Balance"]) > 0)["PAYMENT_ID"]?.ToString();
-                }
+                    foreach (var result in orderNoResult)
+                    {
+                        if (Convert.ToInt32(result["Balance"]) >= ServiceFees)
+                        {
+                            balanceList.Add(new LedgerModel() { DEBIT_COIN = ServiceFees - balanceList.Sum(x=> x.DEBIT_COIN), REFERENCE_ORDER_NO = result["ORDER_NO"]?.ToString() });
+                            break;
+                        }
+                        else
+                        {
+                            balanceList.Add(new LedgerModel() { DEBIT_COIN = Convert.ToInt32(result["Balance"]), REFERENCE_ORDER_NO = result["ORDER_NO"]?.ToString() });
+                        }
+                    }
 
-                // add entry in ledger
-                try
+                    
+                    foreach (var balance in balanceList)
+                    {
+                        OrderModel order = new OrderModel()
+                        {
+                            ORDER_COIN = 0,
+                            CALENDAR_CODE = model.participant.CALENDAR_CODE,
+                            PAYMENT_TYPE = "OTHER",
+                            ORDER_PRICE = 0,
+                            ORDER_QTY = 1,
+                            SLOT_ID = model.transaction.SLOT,
+                            SERVICE_ID = null,
+                            ORDER_TYPE = "COIN DEDUCTED",
+                            USER_ID = model.USER_ID,
+                            PAYMENT_ID = "",
+                            PAYMENT_STATUS = ""
+                        };
+
+                        var result = await masterService.CreateOrder(order);
+
+
+                        LedgerModel ledger = new LedgerModel()
+                        {
+                            CALENDAR_CODE = model.transaction.CALENDAR_CODE,
+                            COMPANY_CODE = model.transaction.COMPANY_CODE,
+                            DEBIT_COIN = balance.DEBIT_COIN,
+                            USER_ID = model.USER_ID,
+                            CREDIT_COIN = 0,
+                            ORDER_NO = result.Data,
+                            TRANSACTION_TYPE = "Booking",
+                            LEDGER_TYPE = "COIN",
+                            REFERENCE_ORDER_NO = balance.REFERENCE_ORDER_NO
+                        };
+
+                        var ledgerResult = await masterService.CreateLedgerEntry(ledger);
+                    }
+
+                }
+                else
                 {
+                    OrderModel order = new OrderModel()
+                    {
+                        ORDER_COIN = 0,
+                        CALENDAR_CODE = model.participant.CALENDAR_CODE,
+                        PAYMENT_TYPE = "OTHER",
+                        ORDER_PRICE = 0,
+                        ORDER_QTY = 1,
+                        SLOT_ID = model.transaction.SLOT,
+                        SERVICE_ID = null,
+                        ORDER_TYPE = "COIN DEDUCTED",
+                        USER_ID = model.USER_ID,
+                        PAYMENT_ID = "",
+                        PAYMENT_STATUS = ""
+                    };
+
+                    var result = await masterService.CreateOrder(order);
+
+
                     LedgerModel ledger = new LedgerModel()
                     {
                         CALENDAR_CODE = model.transaction.CALENDAR_CODE,
@@ -728,16 +819,17 @@ namespace Barrway.Service.Repository
                         DEBIT_COIN = Convert.ToDouble(model.transaction.transaction_fees),
                         USER_ID = model.USER_ID,
                         CREDIT_COIN = 0,
-                        ORDER_NO = (model.transaction.transaction_fees == "0") ? "" : paymentId,
-                        TRANSACTION_TYPE = "Booking"
+                        ORDER_NO = result.Data,
+                        TRANSACTION_TYPE = "Booking",
+                        LEDGER_TYPE = "COIN",
+                        REFERENCE_ORDER_NO = (model.transaction.transaction_fees == "0") ? "" : paymentId
                     };
-                    var ledgerResult = await masterService.CreateLedgerEntry(ledger);
 
+                    var ledgerResult = await masterService.CreateLedgerEntry(ledger);
                 }
-                catch (Exception ex)
-                {
-                    return new AddUpdateDelete() { Message = "Failed to enroll on calendar", Status = false };
-                }
+
+                // add entry in ledger
+                
             }
 
             try
@@ -894,7 +986,7 @@ namespace Barrway.Service.Repository
                     var bookingsCheckData = await businessUserService.GetBookingsForThisMonth(model.participant.COMPANY_CODE, result[0]["Id"]?.ToString());
                     if (bookingsCheckData.Status)
                     {
-                        if (Convert.ToInt32(bookingsCheckData.Data["AVAILABLE_BOOKINGS"]?.ToString()) == 0)
+                        if (Convert.ToInt32(bookingsCheckData.Data["AVAILABLE_BOOKINGS"]?.ToString()) == 0 && Convert.ToInt32(bookingsCheckData.Data["ASSIGNED_BOOKINGS"]?.ToString()) != -1)
                         {
                             return new AddUpdateDelete() { Status = false, Message = "Unable to book this event" };
                         }
@@ -1024,23 +1116,90 @@ namespace Barrway.Service.Repository
                 {
                     string paymentId = PaymentId;
 
+                    List<LedgerModel> balanceList = new List<LedgerModel>();
+
                     if (string.IsNullOrEmpty(paymentId))
                     {
-                        string orderNoQuery = $@"select *,
-                                                    (
-                                                    select case when (sum(CREDIT_COIN) - sum(DEBIT_COIN) <= 0) then 0 else sum(CREDIT_COIN) - sum(DEBIT_COIN) end from LEDGER_MASTER_1957 where ORDER_NO = PAYMENT_ID
-                                                    ) as 'Balance'
-                                                    from PAYMENT_HISTORY_MASTER_1956 where COMPANY_CODE = '{model.participant.COMPANY_CODE}' and CALENDAR_CODE = '{model.participant.CALENDAR_CODE.ToString()}' and STATUS = 'complete' and '{DateTimeUtility.Now().ToString("yyyy-MM-dd HH:mm")}' < CREDIT_EXPIRE_DATE and USER_ID = N'{model.USER_ID}'
-                                                    order by cast(created_at as datetime)";
+                        string orderNoQuery = $@"select (
+                                            select case when (sum(CREDIT_COIN) - sum(DEBIT_COIN) <= 0) then 0 else sum(CREDIT_COIN) - sum(DEBIT_COIN) end from LEDGER_MASTER_1957 where LEDGER_TYPE = 'COIN' and REFERENCE_ORDER_NO = pay.PAYMENT_ID
+                                            ) as 'Balance',* from PAYMENT_HISTORY_MASTER_1956 pay
+                                            join ORDER_MASTER_1969 ord on ord.ORDER_NO = pay.PAYMENT_ID
+                                            where COMPANY_CODE = '{model.participant.COMPANY_CODE}' and pay.CALENDAR_CODE = '{model.participant.CALENDAR_CODE.ToString()}' and STATUS = 'complete' and '{DateTimeUtility.Now().ToString("yyyy-MM-dd HH:mm")}' < CREDIT_EXPIRE_DATE and pay.USER_ID = N'{model.USER_ID}' and ord.ORDER_TYPE = 'PACKAGE'
+                                            order by cast(pay.created_at as datetime)";
 
                         var orderNoResult = await sqlFunction.ExecuteSqlQuery(orderNoQuery);
 
-                        paymentId = orderNoResult.FirstOrDefault(x => Convert.ToInt32(x["Balance"]) > 0)["PAYMENT_ID"]?.ToString();
-                    }
+                        foreach (var item in orderNoResult)
+                        {
+                            if (Convert.ToInt32(item["Balance"]) >= ServiceFees)
+                            {
+                                balanceList.Add(new LedgerModel() { DEBIT_COIN = ServiceFees - balanceList.Sum(x => x.DEBIT_COIN), REFERENCE_ORDER_NO = item["ORDER_NO"]?.ToString() });
+                                break;
+                            }
+                            else
+                            {
+                                balanceList.Add(new LedgerModel() { DEBIT_COIN = Convert.ToInt32(item["Balance"]), REFERENCE_ORDER_NO = item["ORDER_NO"]?.ToString() });
+                            }
+                        }
 
-                    // add entry in ledger
-                    try
+
+                        foreach (var item in balanceList)
+                        {
+                            OrderModel order = new OrderModel()
+                            {
+                                ORDER_COIN = 0,
+                                CALENDAR_CODE = model.participant.CALENDAR_CODE,
+                                PAYMENT_TYPE = "OTHER",
+                                ORDER_PRICE = 0,
+                                ORDER_QTY = 1,
+                                SLOT_ID = model.transaction.SLOT,
+                                SERVICE_ID = null,
+                                ORDER_TYPE = "COIN DEDUCTED",
+                                USER_ID = model.USER_ID,
+                                PAYMENT_ID = "",
+                                PAYMENT_STATUS = ""
+                            };
+
+                            var orderResult = await masterService.CreateOrder(order);
+
+
+                            LedgerModel ledger = new LedgerModel()
+                            {
+                                CALENDAR_CODE = model.transaction.CALENDAR_CODE,
+                                COMPANY_CODE = model.transaction.COMPANY_CODE,
+                                DEBIT_COIN = item.DEBIT_COIN,
+                                USER_ID = model.USER_ID,
+                                CREDIT_COIN = 0,
+                                ORDER_NO = orderResult.Data,
+                                TRANSACTION_TYPE = "Booking",
+                                LEDGER_TYPE = "COIN",
+                                REFERENCE_ORDER_NO = item.REFERENCE_ORDER_NO
+                            };
+
+                            var ledgerResult = await masterService.CreateLedgerEntry(ledger);
+                        }
+
+                    }
+                    else
                     {
+                        OrderModel order = new OrderModel()
+                        {
+                            ORDER_COIN = 0,
+                            CALENDAR_CODE = model.participant.CALENDAR_CODE,
+                            PAYMENT_TYPE = "OTHER",
+                            ORDER_PRICE = 0,
+                            ORDER_QTY = 1,
+                            SLOT_ID = model.transaction.SLOT,
+                            SERVICE_ID = null,
+                            ORDER_TYPE = "COIN DEDUCTED",
+                            USER_ID = model.USER_ID,
+                            PAYMENT_ID = "",
+                            PAYMENT_STATUS = ""
+                        };
+
+                        var orderResult = await masterService.CreateOrder(order);
+
+
                         LedgerModel ledger = new LedgerModel()
                         {
                             CALENDAR_CODE = model.transaction.CALENDAR_CODE,
@@ -1048,16 +1207,17 @@ namespace Barrway.Service.Repository
                             DEBIT_COIN = Convert.ToDouble(model.transaction.transaction_fees),
                             USER_ID = model.USER_ID,
                             CREDIT_COIN = 0,
-                            ORDER_NO = (model.transaction.transaction_fees == "0") ? "" : paymentId,
-                            TRANSACTION_TYPE = "Booking"
+                            ORDER_NO = orderResult.Data,
+                            TRANSACTION_TYPE = "Booking",
+                            LEDGER_TYPE = "COIN",
+                            REFERENCE_ORDER_NO = (model.transaction.transaction_fees == "0") ? "" : paymentId
                         };
-                        var ledgerResult = await masterService.CreateLedgerEntry(ledger);
 
+                        var ledgerResult = await masterService.CreateLedgerEntry(ledger);
                     }
-                    catch (Exception ex)
-                    {
-                        return new AddUpdateDelete() { Message = "Failed to enroll on calendar", Status = false };
-                    }
+
+                    // add entry in ledger
+
                 }
 
                 try
@@ -1510,34 +1670,110 @@ namespace Barrway.Service.Repository
                             {
                                 string paymentId = PaymentId;
 
+                                List<LedgerModel> balanceList = new List<LedgerModel>();
+
                                 if (string.IsNullOrEmpty(paymentId))
                                 {
-                                    string orderNoQuery = $@"select *,
-                                                    (
-                                                    select case when (sum(CREDIT_COIN) - sum(DEBIT_COIN) <= 0) then 0 else sum(CREDIT_COIN) - sum(DEBIT_COIN) end from LEDGER_MASTER_1957 where ORDER_NO = PAYMENT_ID
-                                                    ) as 'Balance'
-                                                    from PAYMENT_HISTORY_MASTER_1956 where COMPANY_CODE = '{eventModal.companyCode.ToString()}' and CALENDAR_CODE = '{eventModal.calendarCode.ToString()}' and STATUS = 'complete' and '{DateTimeUtility.Now().ToString("yyyy-MM-dd HH:mm")}' < CREDIT_EXPIRE_DATE and USER_ID = N'{userName}'
-                                                    order by cast(created_at as datetime)";
+                                    string orderNoQuery = $@"select (
+                                            select case when (sum(CREDIT_COIN) - sum(DEBIT_COIN) <= 0) then 0 else sum(CREDIT_COIN) - sum(DEBIT_COIN) end from LEDGER_MASTER_1957 where LEDGER_TYPE = 'COIN' and REFERENCE_ORDER_NO = pay.PAYMENT_ID
+                                            ) as 'Balance',* from PAYMENT_HISTORY_MASTER_1956 pay
+                                            join ORDER_MASTER_1969 ord on ord.ORDER_NO = pay.PAYMENT_ID
+                                            where COMPANY_CODE = '{eventModal.companyCode.ToString()}' and pay.CALENDAR_CODE = '{eventModal.calendarCode.ToString()}' and STATUS = 'complete' and '{DateTimeUtility.Now().ToString("yyyy-MM-dd HH:mm")}' < CREDIT_EXPIRE_DATE and pay.USER_ID = N'{userName}' and ord.ORDER_TYPE = 'PACKAGE'
+                                            order by cast(pay.created_at as datetime)";
 
                                     var orderNoResult = await sqlFunction.ExecuteSqlQuery(orderNoQuery);
 
-                                    paymentId = orderNoResult.FirstOrDefault(x => Convert.ToInt32(x["Balance"]) > 0)["PAYMENT_ID"]?.ToString();
+                                    foreach (var item in orderNoResult)
+                                    {
+                                        if (Convert.ToInt32(item["Balance"]) >= ServiceFees)
+                                        {
+                                            balanceList.Add(new LedgerModel() { DEBIT_COIN = ServiceFees - balanceList.Sum(x => x.DEBIT_COIN), REFERENCE_ORDER_NO = item["ORDER_NO"]?.ToString() });
+                                            break;
+                                        }
+                                        else
+                                        {
+                                            balanceList.Add(new LedgerModel() { DEBIT_COIN = Convert.ToInt32(item["Balance"]), REFERENCE_ORDER_NO = item["ORDER_NO"]?.ToString() });
+                                        }
+                                    }
+
+
+                                    foreach (var item in balanceList)
+                                    {
+                                        OrderModel order = new OrderModel()
+                                        {
+                                            ORDER_COIN = 0,
+                                            CALENDAR_CODE = eventModal.calendarCode,
+                                            PAYMENT_TYPE = "OTHER",
+                                            ORDER_PRICE = 0,
+                                            ORDER_QTY = 1,
+                                            SLOT_ID = eventModal.eventId.ToString(),
+                                            SERVICE_ID = null,
+                                            ORDER_TYPE = "COIN DEDUCTED",
+                                            USER_ID = userName,
+                                            PAYMENT_ID = "",
+                                            PAYMENT_STATUS = ""
+                                        };
+
+                                        var orderResult = await masterService.CreateOrder(order);
+
+                                        // add entry in ledger
+                                        LedgerModel ledger = new LedgerModel()
+                                        {
+                                            CALENDAR_CODE = eventModal.calendarCode.ToString(),
+                                            COMPANY_CODE = eventModal.companyCode.ToString(),
+                                            DEBIT_COIN = Convert.ToDouble(ServiceFees),
+                                            USER_ID = userName,
+                                            CREDIT_COIN = 0,
+                                            ORDER_NO = orderResult.Data,
+                                            LEDGER_TYPE = "COIN",
+                                            REFERENCE_ORDER_NO = item.REFERENCE_ORDER_NO,
+                                            TRANSACTION_TYPE = "Booking"
+                                        };
+
+                                        var ledgerResult = await masterService.CreateLedgerEntry(ledger);
+
+                                    }
+
+                                }
+                                else
+                                {
+                                    OrderModel order = new OrderModel()
+                                    {
+                                        ORDER_COIN = 0,
+                                        CALENDAR_CODE = eventModal.calendarCode,
+                                        PAYMENT_TYPE = "OTHER",
+                                        ORDER_PRICE = 0,
+                                        ORDER_QTY = 1,
+                                        SLOT_ID = eventModal.eventId.ToString(),
+                                        SERVICE_ID = null,
+                                        ORDER_TYPE = "COIN DEDUCTED",
+                                        USER_ID = userName,
+                                        PAYMENT_ID = "",
+                                        PAYMENT_STATUS = ""
+                                    };
+
+                                    var orderResult = await masterService.CreateOrder(order);
+
+                                    // add entry in ledger
+                                    LedgerModel ledger = new LedgerModel()
+                                    {
+                                        CALENDAR_CODE = eventModal.calendarCode.ToString(),
+                                        COMPANY_CODE = eventModal.companyCode.ToString(),
+                                        DEBIT_COIN = Convert.ToDouble(ServiceFees),
+                                        USER_ID = userName,
+                                        CREDIT_COIN = 0,
+                                        ORDER_NO = orderResult.Data,
+                                        LEDGER_TYPE = "COIN",
+                                        REFERENCE_ORDER_NO = paymentId,
+                                        TRANSACTION_TYPE = "Booking"
+                                    };
+
+                                    var ledgerResult = await masterService.CreateLedgerEntry(ledger);
+
                                 }
 
 
-                                // add entry in ledger
-                                LedgerModel ledger = new LedgerModel()
-                                {
-                                    CALENDAR_CODE = eventModal.calendarCode.ToString(),
-                                    COMPANY_CODE = eventModal.companyCode.ToString(),
-                                    DEBIT_COIN = Convert.ToDouble(ServiceFees),
-                                    USER_ID = userName,
-                                    CREDIT_COIN = 0,
-                                    ORDER_NO = paymentId,
-                                    TRANSACTION_TYPE = "Booking"
-                                };
 
-                                var ledgerResult = await masterService.CreateLedgerEntry(ledger);
                             }
 
 
@@ -2061,44 +2297,6 @@ namespace Barrway.Service.Repository
         {
             try
             {
-                //                string query = $@"declare @Ids varchar(max) = stuff((SELECT distinct ',' + cast(calendarDetails.Id as varchar)
-                //                                  FROM [dbo].[CALENDAR_FORM_1935] calendar
-                //                                  join TRANSACTION_MASTER_1942 transaction_m on calendar.CALENDAR_CODE = transaction_m.CALENDAR_CODE
-                //                                  join PARTICIPANT_MASTER_1940 participant on participant.Id = transaction_m.STUDENT
-                //								  join SERVICE_MASTER_1933 service_m on service_m.Id = transaction_m.ACTIVITY
-                //                                  join BUSINESS_COMPANY_MASTER_1924 company on company.COMPANY_CODE = calendar.COMPANY_CODE
-                //								  join BUSINESS_CALENDAR_MASTER_1925 calendarDetails on calendarDetails.CALENDAR_CODE = calendar.CALENDAR_CODE
-                //								  join CALENDAR_SUB_CATEGORY_MASTER_1930 subCategory on subCategory.Id = calendarDetails.CALENDAR_SUB_CATEGORY_ID
-                //                                  where EMAIL = '{userEmail}' and calendar.Id = transaction_m.SLOT
-                //								  for xml path('')), 1, 1, '')
-
-                //								  select top 4
-                //									  (select 
-                //	case when (
-                //		(select sum(B_COIN_PURCHASE) from PAYMENT_HISTORY_MASTER_1956 where USER_ID = '{userId}' and CALENDAR_CODE = calendarDetails.CALENDAR_CODE and getdate() < CREDIT_EXPIRE_DATE) - SUM(led.DEBIT_COIN)
-                //	) is null or (select sum(B_COIN_PURCHASE) from PAYMENT_HISTORY_MASTER_1956 where USER_ID = '{userId}' and CALENDAR_CODE = calendarDetails.CALENDAR_CODE and getdate() < CREDIT_EXPIRE_DATE) - SUM(led.DEBIT_COIN) <= 0
-                //	then
-                //		0
-                //	else
-                //		(select sum(B_COIN_PURCHASE) from PAYMENT_HISTORY_MASTER_1956 where USER_ID = '{userId}' and CALENDAR_CODE = calendarDetails.CALENDAR_CODE and getdate() < CREDIT_EXPIRE_DATE) - SUM(led.DEBIT_COIN)
-                //	end
-                //FROM LEDGER_MASTER_1957 led 
-                //where USER_ID = '{userId}' and CALENDAR_CODE = calendarDetails.CALENDAR_CODE ) as 'COIN_BALANCE'
-                //									  ,company.Id as 'CompanyId'
-                //                                      ,calendarDetails.*
-                //	                                  ,company.COMPANY_NAME_ENGLISH
-                //									  , calendarDetails.CALENDAR_NAME
-                //                                      ,company.COMPANY_LOGO_PATH
-                //                                      ,subCategory.CALENDAR_SUB_CATEGORY_NAME
-                //									  ,stuff( (select distinct ',' + ACTIVITY_NAME from SERVICE_MASTER_1933 service_m where service_m.CALENDAR_CODE = calendarDetails.CALENDAR_CODE for xml path('')), 1, 1, '') as 'ServiceList'
-                //									  FROM BUSINESS_CALENDAR_MASTER_1925 calendarDetails
-                //                                  join BUSINESS_COMPANY_MASTER_1924 company on company.COMPANY_CODE = calendarDetails.COMPANY_CODE
-                //								  join CALENDAR_SUB_CATEGORY_MASTER_1930 subCategory on subCategory.Id = calendarDetails.CALENDAR_SUB_CATEGORY_ID
-                //                                  where calendarDetails.Id in (select cast(item as integer) from dbo.SplitString(@Ids, ','))";
-
-
-
-
                 string query = $@"IF OBJECT_ID(N'tempdb..#temptable') IS NOT NULL  BEGIN DROP TABLE #temptable END;
                                     with cte as (SELECT distinct top 4 subquery.CALENDAR_CODE, AVG(RowOrder) as avgOrd
                                     FROM (
@@ -2133,8 +2331,8 @@ namespace Barrway.Service.Repository
 		                                        (select sum(B_COIN_PURCHASE) from PAYMENT_HISTORY_MASTER_1956 pay join ORDER_MASTER_1969 ord on ord.ORDER_NO = pay.PAYMENT_ID where ord.ORDER_TYPE = 'PACKAGE' and pay.USER_ID = N'{userId}' and pay.CALENDAR_CODE = calendarDetails.CALENDAR_CODE and '{DateTimeUtility.Now().ToString("yyyy-MM-dd HH:mm")}' < CREDIT_EXPIRE_DATE) - SUM(led.DEBIT_COIN)
 	                                        end
                                         FROM LEDGER_MASTER_1957 led 
-                                        join ORDER_MASTER_1969 ord on ord.ORDER_NO = led.ORDER_NO
-                                        where ord.ORDER_TYPE = 'PACKAGE' and led.USER_ID = N'{userId}' and led.CALENDAR_CODE = calendarDetails.CALENDAR_CODE ) as 'COIN_BALANCE'
+                                        join ORDER_MASTER_1969 ord on ord.ORDER_NO = led.REFERENCE_ORDER_NO
+                                        where led.LEDGER_TYPE = 'COIN' and ord.ORDER_TYPE = 'PACKAGE' and led.USER_ID = N'{userId}' and led.CALENDAR_CODE = calendarDetails.CALENDAR_CODE ) as 'COIN_BALANCE'
 									  ,company.Id as 'CompanyId'
                                       ,calendarDetails.*
 	                                  ,company.COMPANY_NAME_ENGLISH
@@ -2289,8 +2487,8 @@ namespace Barrway.Service.Repository
 		(select sum(B_COIN_PURCHASE) from PAYMENT_HISTORY_MASTER_1956 pay join ORDER_MASTER_1969 ord on ord.ORDER_NO = pay.PAYMENT_ID where ord.ORDER_TYPE = 'PACKAGE' and pay.USER_ID = N'{userId}' and pay.CALENDAR_CODE = calendarDetails.CALENDAR_CODE and '{DateTimeUtility.Now().ToString("yyyy-MM-dd HH:mm")}' < CREDIT_EXPIRE_DATE) - SUM(led.DEBIT_COIN)
 	end
 FROM LEDGER_MASTER_1957 led 
-join ORDER_MASTER_1969 ord on ord.ORDER_NO = led.ORDER_NO
-where ord.ORDER_TYPE = 'PACKAGE' and led.USER_ID = N'{userId}' and led.CALENDAR_CODE = calendarDetails.CALENDAR_CODE ) as 'COIN_BALANCE', 'Y' as 'PURCHASED'
+join ORDER_MASTER_1969 ord on ord.ORDER_NO = led.REFERENCE_ORDER_NO
+where led.LEDGER_TYPE = 'COIN' and ord.ORDER_TYPE = 'PACKAGE' and led.USER_ID = N'{userId}' and led.CALENDAR_CODE = calendarDetails.CALENDAR_CODE ) as 'COIN_BALANCE', 'Y' as 'PURCHASED'
                                               FROM [dbo].BUSINESS_CALENDAR_MASTER_1925 calendarDetails
                                               join BUSINESS_COMPANY_MASTER_1924 company on company.COMPANY_CODE = calendarDetails.COMPANY_CODE
 								              --join CALENDAR_SUB_CATEGORY_MASTER_1930 subCategory ON ',' + calendarDetails.CALENDAR_SUB_CATEGORY_ID + ',' LIKE '%,' + CAST(subCategory.Id AS NVARCHAR(MAX)) + ',%'
@@ -2402,21 +2600,21 @@ where ord.ORDER_TYPE = 'PACKAGE' and led.USER_ID = N'{userId}' and led.CALENDAR_
                                               select
 									  (select 
 											case when (
-												(select sum(B_COIN_PURCHASE) from PAYMENT_HISTORY_MASTER_1956 pay join ORDER_MASTER_1969 ord on ord.ORDER_NO = pay.PAYMENT_ID where ord.ORDER_TYPE = 'PACKAGE' and pay.USER_ID = @UserId and pay.CALENDAR_CODE = calendarDetails.CALENDAR_CODE and cast(@currentDate as datetime) < cast(substring(CREDIT_EXPIRE_DATE, 1, 16) as datetime)) - SUM(led.DEBIT_COIN) - SUM(led.DEBIT_COIN)
-											) is null or (select sum(B_COIN_PURCHASE) from PAYMENT_HISTORY_MASTER_1956 pay join ORDER_MASTER_1969 ord on ord.ORDER_NO = pay.PAYMENT_ID where ord.ORDER_TYPE = 'PACKAGE' and pay.USER_ID = @UserId and pay.CALENDAR_CODE = calendarDetails.CALENDAR_CODE and cast(@currentDate as datetime) < cast(substring(CREDIT_EXPIRE_DATE, 1, 16) as datetime)) - SUM(led.DEBIT_COIN) - SUM(led.DEBIT_COIN) <= 0
+												(select sum(B_COIN_PURCHASE) from PAYMENT_HISTORY_MASTER_1956 pay join ORDER_MASTER_1969 ord on ord.ORDER_NO = pay.PAYMENT_ID where ord.ORDER_TYPE = 'PACKAGE' and pay.USER_ID = @UserId and pay.CALENDAR_CODE = calendarDetails.CALENDAR_CODE and cast(@currentDate as datetime) < cast(substring(CREDIT_EXPIRE_DATE, 1, 16) as datetime)) - SUM(led.DEBIT_COIN)
+											) is null or (select sum(B_COIN_PURCHASE) from PAYMENT_HISTORY_MASTER_1956 pay join ORDER_MASTER_1969 ord on ord.ORDER_NO = pay.PAYMENT_ID where ord.ORDER_TYPE = 'PACKAGE' and pay.USER_ID = @UserId and pay.CALENDAR_CODE = calendarDetails.CALENDAR_CODE and cast(@currentDate as datetime) < cast(substring(CREDIT_EXPIRE_DATE, 1, 16) as datetime)) - SUM(led.DEBIT_COIN) <= 0
 											then
 												0
 											else
 												(select sum(B_COIN_PURCHASE) from PAYMENT_HISTORY_MASTER_1956 pay join ORDER_MASTER_1969 ord on ord.ORDER_NO = pay.PAYMENT_ID where ord.ORDER_TYPE = 'PACKAGE' and pay.USER_ID = @UserId and pay.CALENDAR_CODE = calendarDetails.CALENDAR_CODE and cast(@currentDate as datetime) < cast(substring(CREDIT_EXPIRE_DATE, 1, 16) as datetime)) - SUM(led.DEBIT_COIN)
 											end
 										FROM LEDGER_MASTER_1957 led 
-										join ORDER_MASTER_1969 ord on ord.ORDER_NO = led.ORDER_NO
-										where  ord.ORDER_TYPE = 'PACKAGE' and led.USER_ID = @UserId and led.CALENDAR_CODE = calendarDetails.CALENDAR_CODE ) as 'COIN_BALANCE'
+										join ORDER_MASTER_1969 ord on ord.ORDER_NO = led.REFERENCE_ORDER_NO
+										where led.LEDGER_TYPE = 'COIN' and ord.ORDER_TYPE = 'PACKAGE' and led.USER_ID = @UserId and led.CALENDAR_CODE = calendarDetails.CALENDAR_CODE ) as 'COIN_BALANCE'
 									  
 									  
 									  ,(select CREDIT_EXPIRE_DATE,
 										(
-										select case when (sum(CREDIT_COIN) - sum(DEBIT_COIN) <= 0) then 0 else cast(sum(CREDIT_COIN) - sum(DEBIT_COIN) as varchar) end from LEDGER_MASTER_1957 where ORDER_NO = pay.PAYMENT_ID
+										select case when (sum(CREDIT_COIN) - sum(DEBIT_COIN) <= 0) then 0 else cast(sum(CREDIT_COIN) - sum(DEBIT_COIN) as varchar) end from LEDGER_MASTER_1957 where LEDGER_TYPE = 'COIN' and REFERENCE_ORDER_NO = pay.PAYMENT_ID
 										) as 'Balance'
 										from PAYMENT_HISTORY_MASTER_1956 pay
 										join ORDER_MASTER_1969 ord on ord.ORDER_NO = pay.PAYMENT_ID
@@ -2502,15 +2700,22 @@ where ord.ORDER_TYPE = 'PACKAGE' and led.USER_ID = N'{userId}' and led.CALENDAR_
                         {
                             TableName = TableNameRaw[0]["FormTableName"]?.ToString();
 
-                            //query = $@"select * from {TableName} where USER_ID = '{UserId}' and COMPANY_CODE = (select COMPANY_CODE from BUSINESS_CALENDAR_MASTER_1925 where CALENDAR_CODE = '{CalendarCode}')";
+                            query = $@"select * from {TableName} where USER_ID = '{UserId}' and COMPANY_CODE = (select COMPANY_CODE from BUSINESS_CALENDAR_MASTER_1925 where CALENDAR_CODE = '{CalendarCode}')";
 
-                            //result = await sqlFunction.ExecuteSqlQuery(query);
+                            result = await sqlFunction.ExecuteSqlQuery(query);
 
-                            return new AddUpdateDelete() { Status = true, Message = AppMessage.Success, Data = TableName };
+                            if (result.Count > 0)
+                            {
+                                return new AddUpdateDelete() { Status = true, Message = AppMessage.Success, Data = TableName };
+                            }
+                            else
+                            {
+                                return new AddUpdateDelete() { Status = false, Message = AppMessage.NotFound, Data = TableName };
+                            }
                         }
                         else
                         {
-                            return new AddUpdateDelete() { Status = true, Message = AppMessage.Success };
+                            return new AddUpdateDelete() { Status = false, Message = AppMessage.NotFound };
                         }
                     }
                     else
@@ -2538,16 +2743,16 @@ where ord.ORDER_TYPE = 'PACKAGE' and led.USER_ID = N'{userId}' and led.CALENDAR_
                                         declare @currentDate varchar(100) = '{DateTimeUtility.Now().ToString("yyyy-MM-dd HH:mm")}';
                                         select 
 											case when (
-												(select sum(B_COIN_PURCHASE) from PAYMENT_HISTORY_MASTER_1956 pay join ORDER_MASTER_1969 ord on ord.ORDER_NO = pay.PAYMENT_ID where ord.ORDER_TYPE = 'PACKAGE' and pay.USER_ID = @UserId and cast(@currentDate as datetime) < cast(substring(CREDIT_EXPIRE_DATE, 1, 16) as datetime)) - SUM(led.DEBIT_COIN) - SUM(led.DEBIT_COIN)
-											) is null or (select sum(B_COIN_PURCHASE) from PAYMENT_HISTORY_MASTER_1956 pay join ORDER_MASTER_1969 ord on ord.ORDER_NO = pay.PAYMENT_ID where ord.ORDER_TYPE = 'PACKAGE' and pay.USER_ID = @UserId and cast(@currentDate as datetime) < cast(substring(CREDIT_EXPIRE_DATE, 1, 16) as datetime)) - SUM(led.DEBIT_COIN) - SUM(led.DEBIT_COIN) <= 0
+												(select sum(B_COIN_PURCHASE) from PAYMENT_HISTORY_MASTER_1956 pay join ORDER_MASTER_1969 ord on ord.ORDER_NO = pay.PAYMENT_ID where ord.ORDER_TYPE = 'PACKAGE' and pay.USER_ID = @UserId and cast(@currentDate as datetime) < cast(substring(CREDIT_EXPIRE_DATE, 1, 16) as datetime)) - SUM(led.DEBIT_COIN)
+											) is null or (select sum(B_COIN_PURCHASE) from PAYMENT_HISTORY_MASTER_1956 pay join ORDER_MASTER_1969 ord on ord.ORDER_NO = pay.PAYMENT_ID where ord.ORDER_TYPE = 'PACKAGE' and pay.USER_ID = @UserId and cast(@currentDate as datetime) < cast(substring(CREDIT_EXPIRE_DATE, 1, 16) as datetime)) - SUM(led.DEBIT_COIN) <= 0
 											then
 												0
 											else
 												(select sum(B_COIN_PURCHASE) from PAYMENT_HISTORY_MASTER_1956 pay join ORDER_MASTER_1969 ord on ord.ORDER_NO = pay.PAYMENT_ID where ord.ORDER_TYPE = 'PACKAGE' and pay.USER_ID = @UserId and cast(@currentDate as datetime) < cast(substring(CREDIT_EXPIRE_DATE, 1, 16) as datetime)) - SUM(led.DEBIT_COIN)
 											end as 'COIN_BALANCE'
 										FROM LEDGER_MASTER_1957 led 
-										join ORDER_MASTER_1969 ord on ord.ORDER_NO = led.ORDER_NO
-										where ord.ORDER_TYPE = 'PACKAGE' and led.USER_ID = @UserId";
+										join ORDER_MASTER_1969 ord on ord.ORDER_NO = led.REFERENCE_ORDER_NO
+										where led.LEDGER_TYPE = 'COIN' and ord.ORDER_TYPE = 'PACKAGE' and led.USER_ID = @UserId";
 
                 List<IDictionary<string, object>> result = await sqlFunction.ExecuteSqlQuery(query);
 
@@ -2588,8 +2793,8 @@ where ord.ORDER_TYPE = 'PACKAGE' and led.USER_ID = N'{userId}' and led.CALENDAR_
 		                                (select sum(B_COIN_PURCHASE) from PAYMENT_HISTORY_MASTER_1956 f join ORDER_MASTER_1969 ord on ord.ORDER_NO = f.PAYMENT_ID where  f.USER_ID = N'{UserId}' and f.CALENDAR_CODE = '{CalendarCode}' and '{DateTimeUtility.Now().ToString("yyyy-MM-dd HH:mm")}' < CREDIT_EXPIRE_DATE and ord.ORDER_TYPE = 'PACKAGE') - SUM(led.DEBIT_COIN)
 	                                end as 'COIN_BALANCE'
                                 FROM LEDGER_MASTER_1957 led 
-                                join ORDER_MASTER_1969 ord on ord.ORDER_NO = led.ORDER_NO
-                                where led.USER_ID = N'{UserId}' and ord.ORDER_TYPE = 'PACKAGE'  and led.COMPANY_CODE = '{CompanyCode}' and led.CALENDAR_CODE = '{CalendarCode}'";
+                                join ORDER_MASTER_1969 ord on ord.ORDER_NO = led.REFERENCE_ORDER_NO
+                                where led.LEDGER_TYPE = 'COIN' and led.USER_ID = N'{UserId}' and ord.ORDER_TYPE = 'PACKAGE'  and led.COMPANY_CODE = '{CompanyCode}' and led.CALENDAR_CODE = '{CalendarCode}'";
 
                 List<IDictionary<string, object>> result = await sqlFunction.ExecuteSqlQuery(query);
 
@@ -2624,6 +2829,8 @@ where ord.ORDER_TYPE = 'PACKAGE' and led.USER_ID = N'{userId}' and led.CALENDAR_
                 var service = await sqlFunction.ExecuteSqlQuery("select fees_1, IS_SERVICE_PAID from SERVICE_MASTER_1933 where Id = " + ServiceId);
                 var calendar = await sqlFunction.ExecuteSqlQuery($@"select cmp.COMPANY_NAME_ENGLISH, cal.* from BUSINESS_CALENDAR_MASTER_1925 cal
                                                                     join BUSINESS_COMPANY_MASTER_1924 cmp on cmp.COMPANY_CODE = cal.COMPANY_CODE where cal.CALENDAR_CODE = '{CalendarCode}'");
+
+                var packages = await sqlFunction.ExecuteSqlQuery($@"select * from CALENDAR_PACKAGE_MASTER_1952 where CALENDAR_CODE = '{CalendarCode}'");
 
                 bool IsServicePaid = false;
                 double ServiceFees = 0;
@@ -2687,19 +2894,19 @@ where ord.ORDER_TYPE = 'PACKAGE' and led.USER_ID = N'{userId}' and led.CALENDAR_
                     {
                         if (Convert.ToInt32(balance.Data) < ServiceFees)
                         {
-                            return new AddUpdateDelete() { Status = false, Message = $"You have {balance.Data} credits, not enough to book this slot.", Data = new { fees = ServiceFees.ToString(), company = calendar[0]["COMPANY_NAME_ENGLISH"].ToString() } };
+                            return new AddUpdateDelete() { Status = false, Message = $"You have {balance.Data} credits, not enough to book this slot.", Data = new { fees = ServiceFees.ToString(), company = calendar[0]["COMPANY_NAME_ENGLISH"].ToString(), hasPackages = (packages.Count > 0) ? true : false } };
                         }
                     }
                     else
                     {
-                        return new AddUpdateDelete() { Status = false, Message = $"You have {balance.Data} credits, not enough to book this slot.", Data = new { fees = ServiceFees.ToString(), company = calendar[0]["COMPANY_NAME_ENGLISH"].ToString() } };
+                        return new AddUpdateDelete() { Status = false, Message = $"You have {balance.Data} credits, not enough to book this slot.", Data = new { fees = ServiceFees.ToString(), company = calendar[0]["COMPANY_NAME_ENGLISH"].ToString(), hasPackages = (packages.Count > 0) ? true : false } };
                     }
 
-                    return new AddUpdateDelete() { Status = true, Message = "" + ServiceFees.ToString() + " credits will be deducted from your " + calendar[0]["CALENDAR_NAME"].ToString() + " Calendar package.<br />(Balance after purchase " + (Convert.ToInt32(balance.Data) - ServiceFees).ToString() + " credits).", Data = new { fees = ServiceFees.ToString(), company = calendar[0]["COMPANY_NAME_ENGLISH"].ToString() } };
+                    return new AddUpdateDelete() { Status = true, Message = "" + ServiceFees.ToString() + " credits will be deducted from your " + calendar[0]["CALENDAR_NAME"].ToString() + " Calendar package.<br />(Balance after purchase " + (Convert.ToInt32(balance.Data) - ServiceFees).ToString() + " credits).", Data = new { fees = ServiceFees.ToString(), company = calendar[0]["COMPANY_NAME_ENGLISH"].ToString(), hasPackages = (packages.Count > 0) ? true : false } };
                 }
                 else
                 {
-                    return new AddUpdateDelete() { Status = true, Message = "Are you sure to book this event?", Data = new { fees = ServiceFees.ToString(), company = calendar[0]["COMPANY_NAME_ENGLISH"].ToString() } };
+                    return new AddUpdateDelete() { Status = true, Message = "Are you sure to book this event?", Data = new { fees = ServiceFees.ToString(), company = calendar[0]["COMPANY_NAME_ENGLISH"].ToString(), hasPackages = (packages.Count > 0) ? true : false } };
                 }
 
             }
